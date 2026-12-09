@@ -7,6 +7,7 @@ export interface ShowcaseResumeInput {
   experienceBullet: string;
   template: string;
   reversedSections: boolean;
+  email?: string;
 }
 
 export const SHOWCASE_DEFAULTS = {
@@ -140,7 +141,12 @@ export function buildShowcaseResume(input: ShowcaseResumeInput): Resume {
       fullName: input.fullName || " ",
       jobTitle: input.jobTitle || " ",
       details: [
-        { id: "det-email", visible: true, type: "email", value: "clara@lindqvist.design" },
+        {
+          id: "det-email",
+          visible: true,
+          type: "email",
+          value: input.email?.trim() ? input.email.trim() : "clara@lindqvist.design",
+        },
         { id: "det-loc", visible: true, type: "location", value: "Zurich, Switzerland" },
         {
           id: "det-link",
