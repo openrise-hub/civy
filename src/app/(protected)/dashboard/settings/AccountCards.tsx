@@ -34,7 +34,7 @@ export function ProfileCard(): React.JSX.Element {
   const [displayName, setDisplayName] = useState(initialName);
   const [pending, startTransition] = useTransition();
 
-  const handleSubmit = (e: React.FormEvent): void => {
+  const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement>): void => {
     e.preventDefault();
     startTransition(async () => {
       const result = await updateDisplayName(displayName);
@@ -87,7 +87,7 @@ export function EmailChangeCard(): React.JSX.Element {
   const [newEmail, setNewEmail] = useState("");
   const [pending, startTransition] = useTransition();
 
-  const handleSubmit = (e: React.FormEvent): void => {
+  const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement>): void => {
     e.preventDefault();
     startTransition(async () => {
       const result = await changeEmail(newEmail);
@@ -141,7 +141,7 @@ export function PasswordCard(): React.JSX.Element | null {
 
   if (user?.app_metadata.provider !== "email") return null;
 
-  const handleSubmit = (e: React.FormEvent): void => {
+  const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement>): void => {
     e.preventDefault();
     if (newPassword !== confirmPassword) {
       toastManager.add({ type: "error", title: t("passwordMismatch") });

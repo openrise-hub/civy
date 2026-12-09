@@ -24,7 +24,7 @@ function UpdatePasswordForm({
   loading: boolean;
   onNewPasswordChange: (value: string) => void;
   onConfirmPasswordChange: (value: string) => void;
-  onSubmit: (e: React.FormEvent) => void;
+  onSubmit: (e: React.SyntheticEvent<HTMLFormElement>) => void;
 }): React.JSX.Element {
   const t = useTranslations("auth");
   return (
@@ -72,7 +72,7 @@ function ResetPasswordForm(): React.JSX.Element {
   const [message, setMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
 
-  const handleRequestReset = async (e: React.FormEvent): Promise<void> => {
+  const handleRequestReset = async (e: React.SyntheticEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
     setLoading(true);
     setError(null);
@@ -84,7 +84,7 @@ function ResetPasswordForm(): React.JSX.Element {
     setLoading(false);
   };
 
-  const handleUpdatePassword = async (e: React.FormEvent): Promise<void> => {
+  const handleUpdatePassword = async (e: React.SyntheticEvent<HTMLFormElement>): Promise<void> => {
     e.preventDefault();
     setLoading(true);
     setError(null);

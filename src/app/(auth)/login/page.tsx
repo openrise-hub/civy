@@ -112,8 +112,8 @@ function EmailAuthTabs({
   onPasswordChange: (value: string) => void;
   onDisplayNameChange: (value: string) => void;
   onConfirmPasswordChange: (value: string) => void;
-  onSignIn: (e: React.FormEvent) => void;
-  onSignUp: (e: React.FormEvent) => void;
+  onSignIn: (e: React.SyntheticEvent<HTMLFormElement>) => void;
+  onSignUp: (e: React.SyntheticEvent<HTMLFormElement>) => void;
   onResend: () => void;
 }): React.JSX.Element {
   const t = useTranslations("auth");

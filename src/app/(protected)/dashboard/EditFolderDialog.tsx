@@ -47,7 +47,7 @@ export function EditFolderDialog({
     setName(folder?.name ?? "");
   }
 
-  const handleSubmit = (e: React.FormEvent): void => {
+  const handleSubmit = (e: React.SyntheticEvent<HTMLFormElement>): void => {
     e.preventDefault();
     if (!folder || !name.trim()) return;
     startTransition(async () => {
