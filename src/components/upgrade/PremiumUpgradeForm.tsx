@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, useEffect, useCallback } from "react";
+import type * as React from "react";
+import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
 import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
 import { Button } from "@/components/ui/button";
@@ -9,50 +10,260 @@ import { CheckIcon, CreditCardIcon } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { changeSubscriptionTier, getPricingPlans } from "@/lib/profile/actions";
 import { getGumroadProductUrl, isGumroadConfigured } from "@/lib/gumroad";
+import type { PricingTier } from "@/lib/billing/plans";
 import { useUser } from "@/contexts/UserContext";
 
-export type PricingTier = "monthly" | "quarterly" | "yearly";
+export type { PricingTier };
 
-type PremiumUpgradeFormProps = {
-  isPremium?: boolean;
-  currentTier?: PricingTier | null;
+interface PremiumUpgradeFormProps {
+  isPremium?: boolean | undefined;
+  currentTier?: PricingTier | null | undefined;
   onSuccess?: () => void;
+}
+
+const PLAN_IDS: Record<PricingTier, string> = {
+  monthly: process.env.NEXT_PUBLIC_PAYPAL_PLAN_MONTHLY ?? "",
+  quarterly: process.env.NEXT_PUBLIC_PAYPAL_PLAN_QUARTERLY ?? "",
+  yearly: process.env.NEXT_PUBLIC_PAYPAL_PLAN_YEARLY ?? "",
 };
 
-export function PremiumUpgradeForm({ isPremium, currentTier, onSuccess }: PremiumUpgradeFormProps) {
-  const t = useTranslations("premium");
-  const [selectedTier, setSelectedTier] = useState<PricingTier>("yearly");
-  const [isProcessing, setIsProcessing] = useState(false);
-  const [pricing, setPricing] = useState<Record<PricingTier, string> | null>(null);
+const TIER_ORDER: readonly PricingTier[] = ["monthly", "quarterly", "yearly"];
 
-  const planLabels = { monthly: t("monthly"), quarterly: t("quarterly"), yearly: t("yearly") };
-  const features = [t("features.resumes"), t("features.templates"), t("features.history"), t("features.support")];
+function PricingTierGrid({
+  selectedTier,
+  onSelectTier,
+  pricing,
+  planLabels,
+  isChangingPlan,
+  currentTier,
+  bestValueLabel,
+  currentTierLabel,
+  billedLabel,
+}: {
+  selectedTier: PricingTier;
+  onSelectTier: (tier: PricingTier) => void;
+  pricing: Record<PricingTier, string> | null;
+  planLabels: Record<PricingTier, string>;
+  isChangingPlan: boolean;
+  currentTier: PricingTier | null | undefined;
+  bestValueLabel: string;
+  currentTierLabel: string;
+  billedLabel: (cycle: string) => string;
+}): React.JSX.Element {
+  return (
+    <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+      {TIER_ORDER.map((tier) => {
+        const label = planLabels[tier];
+        return (
+          <button
+            key={tier}
+            type="button"
+            onClick={() => {
+              onSelectTier(tier);
+            }}
+            className={cn(
+              "relative rounded-xl border p-4 text-left transition-all",
+              selectedTier === tier
+                ? "border-primary bg-primary/5 ring-2 ring-primary"
+                : "border-border hover:border-primary/50",
+              isChangingPlan && tier === currentTier && "opacity-60",
+            )}
+          >
+            {tier === "yearly" ? (
+              <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 w-max rounded-full bg-primary px-2 py-0.5 text-[10px] font-medium text-primary-foreground">
+                {bestValueLabel}
+              </span>
+            ) : null}
+            {isChangingPlan && tier === currentTier ? (
+              <span className="absolute -top-2.5 right-2 rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium">
+                {currentTierLabel}
+              </span>
+            ) : null}
+            <div className="text-sm font-medium">{label}</div>
+            <div className="mt-1 text-2xl font-bold">
+              {pricing ? `$${pricing[tier]}` : "..."}
+            </div>
+            <div className="text-xs text-muted-foreground w-max">
+              {billedLabel(label.toLowerCase())}
+            </div>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+
+function CheckoutOptions({
+  selectedTier,
+  pricing,
+  userId,
+  paypalClientId,
+  isProcessing,
+  onApprove,
+  subscribeLabel,
+  perMonthLabel,
+  payWithCardLabel,
+  paymentErrorLabel,
+  tryAgainLabel,
+}: {
+  selectedTier: PricingTier;
+  pricing: Record<PricingTier, string> | null;
+  userId: string | undefined;
+  paypalClientId: string | undefined;
+  isProcessing: boolean;
+  onApprove: (subscriptionId: string) => Promise<void>;
+  subscribeLabel: string;
+  perMonthLabel: string;
+  payWithCardLabel: string;
+  paymentErrorLabel: string;
+  tryAgainLabel: string;
+}): React.JSX.Element {
+  const productUrl = isGumroadConfigured() ? getGumroadProductUrl(selectedTier) : null;
+  const origin = typeof window !== "undefined" ? window.location.origin : "";
+
+  return (
+    <>
+      {productUrl ? (
+        <div className="space-y-3">
+          <a
+            href={userId ? `${productUrl}?custom_user_id=${encodeURIComponent(userId)}` : productUrl}
+            data-gumroad-single-product="true"
+            data-gumroad-redirect-url={`${origin}/api/gumroad/activate?user_id=${encodeURIComponent(userId ?? "")}`}
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
+          >
+            <CreditCardIcon className="size-4" />
+            {subscribeLabel} ${pricing ? pricing[selectedTier] : "..."}
+            {perMonthLabel}
+          </a>
+          <p className="text-center text-xs text-muted-foreground">{payWithCardLabel}</p>
+        </div>
+      ) : null}
+
+      {paypalClientId ? (
+        <PayPalScriptProvider
+          options={{ clientId: paypalClientId, vault: true, intent: "subscription" }}
+        >
+          <div className="min-h-[150px]">
+            <PayPalButtons
+              style={{ shape: "rect", color: "gold", layout: "vertical", label: "subscribe" }}
+              disabled={isProcessing}
+              createSubscription={(_data, actions) =>
+                actions.subscription.create({
+                  plan_id: PLAN_IDS[selectedTier],
+                  ...(userId ? { custom_id: userId } : {}),
+                })
+              }
+              onApprove={async (data) => {
+                if (data.subscriptionID) {
+                  await onApprove(data.subscriptionID);
+                }
+              }}
+              onError={() => {
+                toastManager.add({
+                  type: "error",
+                  title: paymentErrorLabel,
+                  description: tryAgainLabel,
+                });
+              }}
+            />
+          </div>
+        </PayPalScriptProvider>
+      ) : (
+        <div className="rounded-lg border border-dashed bg-muted/30 p-4 text-center text-sm text-muted-foreground">
+          PayPal not configured. Set NEXT_PUBLIC_PAYPAL_CLIENT_ID in .env.local
+        </div>
+      )}
+    </>
+  );
+}
+
+function getChangePlanLabel(
+  isProcessing: boolean,
+  canChangePlan: boolean,
+  t: ReturnType<typeof useTranslations>,
+): string {
+  if (isProcessing) return t("processing");
+  return canChangePlan ? t("changePlan") : t("currentTier");
+}
+
+function useUpgradeActions(
+  selectedTier: PricingTier,
+  onSuccess: (() => void) | undefined,
+  t: ReturnType<typeof useTranslations>,
+): {
+  isProcessing: boolean;
+  handleApprove: (subscriptionId: string) => Promise<void>;
+  handleChangePlan: () => Promise<void>;
+} {
+  const [isProcessing, setIsProcessing] = useState(false);
+
+  const finishSuccess = (): void => {
+    if (onSuccess) onSuccess();
+    else window.location.reload();
+  };
+
+  const handleApprove = async (subscriptionId: string): Promise<void> => {
+    setIsProcessing(true);
+    try {
+      const response = await fetch("/api/paypal/activate", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ subscriptionId, tier: selectedTier }),
+      });
+      if (!response.ok) throw new Error("Failed to activate subscription");
+      toastManager.add({ type: "success", title: t("welcomeToPro"), description: t("subscriptionActive") });
+      finishSuccess();
+    } catch {
+      toastManager.add({ type: "error", title: t("subscriptionFailed"), description: t("contactSupport") });
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  const handleChangePlan = async (): Promise<void> => {
+    setIsProcessing(true);
+    try {
+      const result = await changeSubscriptionTier(selectedTier);
+      if (result.error) {
+        toastManager.add({ type: "error", title: result.error });
+        return;
+      }
+      if (result.approvalUrl) {
+        window.location.assign(result.approvalUrl);
+        return;
+      }
+      toastManager.add({ type: "success", title: t("planChanged") });
+      finishSuccess();
+    } catch {
+      toastManager.add({ type: "error", title: t("failedToChangePlan"), description: t("tryAgain") });
+    } finally {
+      setIsProcessing(false);
+    }
+  };
+
+  return { isProcessing, handleApprove, handleChangePlan };
+}
+
+export function PremiumUpgradeForm({
+  isPremium,
+  currentTier,
+  onSuccess,
+}: PremiumUpgradeFormProps): React.JSX.Element {
+  const t = useTranslations("premium");
+  const { profile: userProfile } = useUser();
+  const [selectedTier, setSelectedTier] = useState<PricingTier>("yearly");
+  const [pricing, setPricing] = useState<Record<PricingTier, string> | null>(null);
+  const { isProcessing, handleApprove, handleChangePlan } = useUpgradeActions(selectedTier, onSuccess, t);
 
   useEffect(() => {
     let isMounted = true;
-    getPricingPlans().then((data) => {
-      if (isMounted && data) {
-        setPricing(data);
-      }
+    void getPricingPlans().then((data) => {
+      if (isMounted) setPricing(data);
     });
-    return () => {
-      isMounted = false;
-    };
+    return () => { isMounted = false; };
   }, []);
 
-  const paypalClientId = process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID;
-
-  if (!paypalClientId) {
-    console.warn("NEXT_PUBLIC_PAYPAL_CLIENT_ID not set");
-  }
-
-  const isChangingPlan = isPremium && currentTier;
-  const canChangePlan = isChangingPlan && selectedTier !== currentTier;
-  const { profile: userProfile } = useUser();
-  const userId = userProfile?.id;
-
   useEffect(() => {
-    // Load Gumroad JS for overlay
     if (!document.querySelector('script[src="https://assets.gumroad.com/js/gumroad.js"]')) {
       const script = document.createElement("script");
       script.src = "https://assets.gumroad.com/js/gumroad.js";
@@ -61,116 +272,25 @@ export function PremiumUpgradeForm({ isPremium, currentTier, onSuccess }: Premiu
     }
   }, []);
 
-  const handleApprove = async (subscriptionId: string) => {
-    setIsProcessing(true);
-    try {
-      const response = await fetch("/api/paypal/activate", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ subscriptionId, tier: selectedTier }),
-      });
-
-      if (!response.ok) {
-        throw new Error("Failed to activate subscription");
-      }
-
-      toastManager.add({
-        type: "success",
-        title: t("welcomeToPro"),
-        description: t("subscriptionActive"),
-      });
-
-      if (onSuccess) {
-        onSuccess();
-      } else {
-        window.location.reload();
-      }
-    } catch {
-      toastManager.add({
-        type: "error",
-        title: t("subscriptionFailed"),
-        description: t("contactSupport"),
-      });
-    } finally {
-      setIsProcessing(false);
-    }
-  };
-
-  const handleChangePlan = async () => {
-    setIsProcessing(true);
-    try {
-      const result = await changeSubscriptionTier(selectedTier);
-
-      if (result.error) {
-        toastManager.add({ type: "error", title: result.error });
-        return;
-      }
-
-      if (result.approvalUrl) {
-        // Redirect to PayPal for approval
-        window.location.href = result.approvalUrl;
-      } else {
-        toastManager.add({
-          type: "success",
-          title: t("planChanged"),
-        });
-        if (onSuccess) {
-          onSuccess();
-        } else {
-          window.location.reload();
-        }
-      }
-    } catch {
-      toastManager.add({
-        type: "error",
-        title: t("failedToChangePlan"),
-        description: t("tryAgain"),
-      });
-    } finally {
-      setIsProcessing(false);
-    }
-  };
+  const isChangingPlan = Boolean(isPremium && currentTier);
+  const canChangePlan = isChangingPlan && selectedTier !== currentTier;
+  const planLabels = { monthly: t("monthly"), quarterly: t("quarterly"), yearly: t("yearly") };
+  const features = [t("features.resumes"), t("features.templates"), t("features.history"), t("features.support")];
 
   return (
     <div className="space-y-6">
-      {/* Pricing Cards */}
-      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        {(Object.entries(planLabels) as [PricingTier, string][]).map(
-          ([tier, label]) => (
-            <button
-              key={tier}
-              onClick={() => setSelectedTier(tier)}
-              className={cn(
-                "relative rounded-xl border p-4 text-left transition-all",
-                selectedTier === tier
-                  ? "border-primary bg-primary/5 ring-2 ring-primary"
-                  : "border-border hover:border-primary/50",
-                isChangingPlan && tier === currentTier && "opacity-60"
-              )}
-            >
-              {tier === "yearly" && (
-                <span className="absolute -top-2.5 left-1/2 -translate-x-1/2 w-max rounded-full bg-primary px-2 py-0.5 text-[10px] font-medium text-primary-foreground">
-                  {t("bestValue")}
-                </span>
-              )}
-              {isChangingPlan && tier === currentTier && (
-                <span className="absolute -top-2.5 right-2 rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium">
-                  {t("currentTier")}
-                </span>
-              )}
-              <div className="text-sm font-medium">{label}</div>
-              <div className="mt-1 text-2xl font-bold">
-                {pricing ? `$${pricing[tier]}` : "..."}
-              </div>
-              <div className="text-xs text-muted-foreground w-max">
-                {t("billed", { cycle: label.toLowerCase() })}
-              </div>
-            </button>
-          )
-        )}
-      </div>
+      <PricingTierGrid
+        selectedTier={selectedTier}
+        onSelectTier={setSelectedTier}
+        pricing={pricing}
+        planLabels={planLabels}
+        isChangingPlan={isChangingPlan}
+        currentTier={currentTier}
+        bestValueLabel={t("bestValue")}
+        currentTierLabel={t("currentTier")}
+        billedLabel={(cycle) => t("billed", { cycle })}
+      />
 
-      {/* Features */}
       <div className="rounded-lg border bg-muted/30 p-4">
         <h4 className="mb-3 text-sm font-medium">{t("whatYouGet")}</h4>
         <ul className="space-y-2">
@@ -183,94 +303,24 @@ export function PremiumUpgradeForm({ isPremium, currentTier, onSuccess }: Premiu
         </ul>
       </div>
 
-      {/* Change Plan Button (for existing subscribers) */}
-      {isChangingPlan && (
-        <Button
-          onClick={handleChangePlan}
-          disabled={!canChangePlan || isProcessing}
-          className="w-full"
-        >
-          {isProcessing
-            ? t("processing")
-            : canChangePlan
-              ? t("changePlan")
-              : t("currentTier")}
+      {isChangingPlan ? (
+        <Button onClick={() => { void handleChangePlan(); }} disabled={!canChangePlan || isProcessing} className="w-full">
+          {getChangePlanLabel(isProcessing, canChangePlan, t)}
         </Button>
-      )}
-
-      {/* Gumroad overlay buttons (primary) */}
-      {!isChangingPlan && isGumroadConfigured() && (() => {
-        const productUrl = getGumroadProductUrl(selectedTier);
-        if (!productUrl) return null;
-        return (
-          <div className="space-y-3">
-            <a
-              href={`${productUrl}?${userId ? `custom_user_id=${userId}` : ""}`}
-              data-gumroad-single-product="true"
-              data-gumroad-redirect-url={`${window.location.origin}/api/gumroad/activate?user_id=${userId || ""}`}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary px-4 py-2.5 text-sm font-medium text-primary-foreground hover:bg-primary/90 transition-colors"
-            >
-              <CreditCardIcon className="size-4" />
-              {t("subscribe")} ${pricing ? pricing[selectedTier] : "..."}{t("perMonth")}
-            </a>
-            <p className="text-center text-xs text-muted-foreground">
-              {t("payWithCard")}
-            </p>
-          </div>
-        );
-      })()}
-
-      {/* PayPal Button (fallback) */}
-      {!isChangingPlan && paypalClientId && (
-        <PayPalScriptProvider
-          options={{
-            clientId: paypalClientId,
-            vault: true,
-            intent: "subscription",
-          }}
-        >
-          <div className="min-h-[150px]">
-            <PayPalButtons
-              style={{
-                shape: "rect",
-                color: "gold",
-                layout: "vertical",
-                label: "subscribe",
-              }}
-              disabled={isProcessing}
-              createSubscription={(data, actions) => {
-                const planIds: Record<PricingTier, string> = {
-                  monthly: process.env.NEXT_PUBLIC_PAYPAL_PLAN_MONTHLY || "",
-                  quarterly: process.env.NEXT_PUBLIC_PAYPAL_PLAN_QUARTERLY || "",
-                  yearly: process.env.NEXT_PUBLIC_PAYPAL_PLAN_YEARLY || "",
-                };
-
-                return actions.subscription.create({
-                  plan_id: planIds[selectedTier],
-                });
-              }}
-              onApprove={async (data) => {
-                if (data.subscriptionID) {
-                  await handleApprove(data.subscriptionID);
-                }
-              }}
-              onError={(err) => {
-                console.error("PayPal error:", err);
-                toastManager.add({
-                  type: "error",
-                  title: t("paymentError"),
-                  description: t("tryAgain"),
-                });
-              }}
-            />
-          </div>
-        </PayPalScriptProvider>
-      )}
-
-      {!isChangingPlan && !paypalClientId && (
-        <div className="rounded-lg border border-dashed bg-muted/30 p-4 text-center text-sm text-muted-foreground">
-          PayPal not configured. Set NEXT_PUBLIC_PAYPAL_CLIENT_ID in .env.local
-        </div>
+      ) : (
+        <CheckoutOptions
+          selectedTier={selectedTier}
+          pricing={pricing}
+          userId={userProfile?.id}
+          paypalClientId={process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID}
+          isProcessing={isProcessing}
+          onApprove={handleApprove}
+          subscribeLabel={t("subscribe")}
+          perMonthLabel={t("perMonth")}
+          payWithCardLabel={t("payWithCard")}
+          paymentErrorLabel={t("paymentError")}
+          tryAgainLabel={t("tryAgain")}
+        />
       )}
     </div>
   );

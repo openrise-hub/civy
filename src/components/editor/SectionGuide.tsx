@@ -1,5 +1,6 @@
 "use client";
 
+import type * as React from "react";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { FileTextIcon } from "lucide-react";
@@ -14,7 +15,20 @@ import {
   DialogDescription,
 } from "@/components/ui/dialog";
 
-const SECTION_INFO: Record<string, { layout: string; items: string[] }> = {
+interface SectionInfoEntry {
+  layout: string;
+  items: string[];
+}
+
+const DEFAULT_SECTION_INFO: SectionInfoEntry = {
+  layout: "list",
+  items: [
+    "Blank section for any content",
+    "Supports bullet points (- prefix) and numbered lists (1. prefix)",
+  ],
+};
+
+const SECTION_INFO: Record<string, SectionInfoEntry> = {
   experience: {
     layout: "list",
     items: [
@@ -39,16 +53,10 @@ const SECTION_INFO: Record<string, { layout: string; items: string[] }> = {
     layout: "list",
     items: ["Free-text description for your professional background and goals"],
   },
-  custom: {
-    layout: "list",
-    items: [
-      "Blank section for any content",
-      "Supports bullet points (- prefix) and numbered lists (1. prefix)",
-    ],
-  },
+  custom: DEFAULT_SECTION_INFO,
 };
 
-export function SectionGuide({ isCollapsed }: { isCollapsed: boolean }) {
+export function SectionGuide({ isCollapsed }: { isCollapsed: boolean }): React.JSX.Element {
   const t = useTranslations("editor.sidebar");
   const tForm = useTranslations("editor.formEditor");
   const [open, setOpen] = useState(false);
@@ -59,7 +67,9 @@ export function SectionGuide({ isCollapsed }: { isCollapsed: boolean }) {
     <Dialog open={open} onOpenChange={setOpen}>
       <SidebarMenuButton
         tooltip={isCollapsed ? t("sections") : undefined}
-        onClick={() => setOpen(true)}
+        onClick={() => {
+          setOpen(true);
+        }}
       >
         <FileTextIcon />
         <span>{t("sections")}</span>
@@ -74,7 +84,7 @@ export function SectionGuide({ isCollapsed }: { isCollapsed: boolean }) {
         <DialogPanel>
           <div className="flex flex-col gap-4">
             {sectionKeys.map((key) => {
-              const info = SECTION_INFO[key] || SECTION_INFO.custom;
+              const info = SECTION_INFO[key] ?? DEFAULT_SECTION_INFO;
               return (
                 <div key={key} className="rounded-lg border p-3">
                   <div className="flex items-center justify-between mb-2">

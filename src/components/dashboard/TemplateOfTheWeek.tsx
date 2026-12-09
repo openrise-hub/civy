@@ -1,30 +1,32 @@
 "use client";
 
+import type * as React from "react";
+import { useMemo } from "react";
 import { useTranslations } from "next-intl";
+import { LayoutTemplateIcon } from "lucide-react";
 import { templateRegistry } from "@/lib/templates/registry";
 import { Button } from "@/components/ui/button";
-import { LayoutTemplateIcon } from "lucide-react";
-import { useMemo } from "react";
 import { useUser } from "@/contexts/UserContext";
 import { PRO_TEMPLATES } from "@/constants/limits";
 import { tryTemplate } from "@/lib/resumes/actions";
 
-export function TemplateOfTheWeek() {
+export function TemplateOfTheWeek(): React.JSX.Element | null {
   const t = useTranslations("dashboard");
   const { isPremium } = useUser();
 
   const template = useMemo(() => {
     let entries = Object.entries(templateRegistry);
     if (!isPremium) {
-      entries = entries.filter(([key]) => !PRO_TEMPLATES.includes(key as never));
+      entries = entries.filter(([key]) => !(PRO_TEMPLATES as readonly string[]).includes(key));
     }
     if (entries.length === 0) return null;
-    const idx = new Date().getDate() % entries.length;
-    return { key: entries[idx][0], entry: entries[idx][1] };
+    const selected = entries[new Date().getDate() % entries.length];
+    if (!selected) return null;
+    return { key: selected[0], entry: selected[1] };
   }, [isPremium]);
 
   if (!template) return null;
-  const { colors, typography, sectionTitles } = template.entry.config;
+  const { colors, typography } = template.entry.config;
 
   return (
     <div className="rounded-xl border bg-background p-4">
@@ -82,7 +84,7 @@ export function TemplateOfTheWeek() {
         <div style={{ color: colors.body, fontSize: "7pt", fontFamily: typography.fontFamily.body }}>
           <div className="flex justify-between mb-1">
             <span style={{ fontWeight: 600 }}>Company</span>
-            <span style={{ color: colors.connections }}>2020 – Now</span>
+            <span style={{ color: colors.connections }}>2020 - Now</span>
           </div>
           <div style={{ color: colors.body, opacity: 0.6 }}>
             Built scalable microservices...

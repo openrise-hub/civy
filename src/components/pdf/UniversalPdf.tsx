@@ -1,38 +1,45 @@
 "use client";
 
-import React from 'react';
-import type { Resume } from '@/types/resume';
-import type { TemplateConfig } from '@/types/template';
-import { resolvePdfTemplate } from './engine/TemplateResolver';
-import { Text, Document, Page } from '@react-pdf/renderer';
-import { PdfTranslations } from './engine/ItemRenderers';
+import type React from "react";
+import { Document, Page, Text } from "@react-pdf/renderer";
+import type { Resume } from "@/types/resume";
+import type { TemplateConfig } from "@/types/template";
+import { resolveTemplateConfig } from "@/lib/templates/resolver";
+import { PdfRenderer } from "./engine/PdfRenderer";
+import type { PdfTranslations } from "./engine/ItemRenderers";
 import "@/lib/fonts/register";
 
 interface UniversalPdfProps {
   resume: Resume;
   templateName?: string;
-  templateConfig?: Partial<TemplateConfig>;
+  templateConfig?: Partial<TemplateConfig> | undefined;
   translations: PdfTranslations;
 }
 
-export const UniversalPdf = ({
+function tryResolveTemplateConfig(
+  templateName: string,
+  templateConfig?: Partial<TemplateConfig>,
+): TemplateConfig | null {
+  try {
+    return resolveTemplateConfig(templateName, templateConfig);
+  } catch {
+    return null;
+  }
+}
+
+export function UniversalPdf({
   resume,
-  templateName = 'modern',
+  templateName = "modern",
   templateConfig,
   translations,
-}: UniversalPdfProps) => {
-  let TemplateComponent: React.ComponentType<{ resume: Resume; translations: PdfTranslations }>;
+}: UniversalPdfProps): React.JSX.Element {
+  const resolvedConfig = tryResolveTemplateConfig(templateName, templateConfig);
 
-  try {
-    const { Template } = resolvePdfTemplate(templateName, templateConfig);
-    TemplateComponent = Template as React.ComponentType<{ resume: Resume; translations: PdfTranslations }>;
-  } catch (error) {
-    console.error(`Failed to load template "${templateName}":`, error);
-
+  if (!resolvedConfig) {
     return (
       <Document>
         <Page style={{ padding: 40 }}>
-          <Text style={{ color: 'red', fontSize: 16 }}>
+          <Text style={{ color: "red", fontSize: 16 }}>
             Error loading template: {templateName}
           </Text>
         </Page>
@@ -40,5 +47,11 @@ export const UniversalPdf = ({
     );
   }
 
-  return <TemplateComponent resume={resume} translations={translations} />;
-};
+  return (
+    <PdfRenderer
+      resume={resume}
+      templateConfig={resolvedConfig}
+      translations={translations}
+    />
+  );
+}

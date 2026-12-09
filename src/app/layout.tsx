@@ -1,12 +1,13 @@
+import type * as React from "react";
 import type { Metadata } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
+import { cookies } from "next/headers";
+import { Analytics } from "@vercel/analytics/next";
 import { ToastProvider } from "@/components/ui/toast";
 import { ThemeProvider } from "@/components/ThemeProvider";
-import { cookies } from "next/headers";
 import { AriaLiveRegion } from "@/components/AriaLiveRegion";
-import { Analytics } from "@vercel/analytics/next";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -31,28 +32,29 @@ export const metadata: Metadata = {
   },
 };
 
-export default async function RootLayout({
-  children,
-}: Readonly<{
-  children: React.ReactNode;
-}>) {
-  const locale = await getLocale();
-  const messages = await getMessages();
-
-  let initialTheme: "light" | "dark" | "system" = "system";
+async function resolveInitialTheme(): Promise<"light" | "dark" | "system"> {
   try {
     const cookieStore = await cookies();
     const cookieTheme = cookieStore.get("NEXT_THEME")?.value;
     if (cookieTheme === "light" || cookieTheme === "dark" || cookieTheme === "system") {
-      initialTheme = cookieTheme;
+      return cookieTheme;
     }
   } catch {
+    return "system";
   }
+  return "system";
+}
 
-  // Determine text direction based on locale
+export default async function RootLayout({
+  children,
+}: Readonly<{
+  children: React.ReactNode;
+}>): Promise<React.JSX.Element> {
+  const locale = await getLocale();
+  const messages = await getMessages();
+  const initialTheme = await resolveInitialTheme();
   const dir = locale === "ar" ? "rtl" : "ltr";
 
-  // Prevent flash of incorrect theme (FOUC)
   const scriptStr = `
     let theme = '${initialTheme}';
     if (theme === 'system') {

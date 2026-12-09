@@ -1,35 +1,36 @@
 "use client";
 
+import type * as React from "react";
 import { createContext, useContext, useEffect, useState } from "react";
 
 type Theme = "light" | "dark" | "system";
 
-type ThemeProviderProps = {
+interface ThemeProviderProps {
   children: React.ReactNode;
   initialTheme: Theme;
-};
+}
 
-type ThemeContextType = {
+interface ThemeContextType {
   theme: Theme;
   setThemeState: (theme: Theme) => void;
-};
+}
 
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
-export function ThemeProvider({ children, initialTheme }: ThemeProviderProps) {
+export function ThemeProvider({
+  children,
+  initialTheme,
+}: ThemeProviderProps): React.JSX.Element {
   const [theme, setThemeState] = useState<Theme>(initialTheme);
 
   useEffect(() => {
     const root = window.document.documentElement;
-
     root.classList.remove("light", "dark");
 
     if (theme === "system") {
-      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)")
-        .matches
+      const systemTheme = window.matchMedia("(prefers-color-scheme: dark)").matches
         ? "dark"
         : "light";
-
       root.classList.add(systemTheme);
       return;
     }
@@ -37,22 +38,22 @@ export function ThemeProvider({ children, initialTheme }: ThemeProviderProps) {
     root.classList.add(theme);
   }, [theme]);
 
-  // Listen for system theme changes if set to system
   useEffect(() => {
     if (theme !== "system") return;
 
     const mediaQuery = window.matchMedia("(prefers-color-scheme: dark)");
-    const handleChange = (e: MediaQueryListEvent) => {
+    const handleChange = (e: MediaQueryListEvent): void => {
       const root = window.document.documentElement;
       root.classList.remove("light", "dark");
       root.classList.add(e.matches ? "dark" : "light");
     };
 
     mediaQuery.addEventListener("change", handleChange);
-    return () => mediaQuery.removeEventListener("change", handleChange);
+    return () => {
+      mediaQuery.removeEventListener("change", handleChange);
+    };
   }, [theme]);
 
-  // Sync initial theme if it changes from props (e.g. server update)
   useEffect(() => {
     setThemeState(initialTheme);
   }, [initialTheme]);
@@ -64,7 +65,7 @@ export function ThemeProvider({ children, initialTheme }: ThemeProviderProps) {
   );
 }
 
-export function useTheme() {
+export function useTheme(): ThemeContextType {
   const context = useContext(ThemeContext);
   if (context === undefined) {
     throw new Error("useTheme must be used within a ThemeProvider");

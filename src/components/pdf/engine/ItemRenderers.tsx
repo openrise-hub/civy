@@ -1,20 +1,11 @@
-import React from 'react';
-import { Text, View, Link } from '@react-pdf/renderer';
-import { Style } from '@react-pdf/types';
-import type { TemplateConfig } from '@/types/template';
-import {
-  isStringItem,
-  isDateRangeItem,
-  isLinkItem,
-  isRatingItem,
-  isImageItem,
-  isSeparatorItem,
-  isTagsItem,
-  formatDateRange
-} from '@/lib/resume-helpers';
-import type {
-  Item,
-} from '@/types/resume';
+import type React from "react";
+import { Link, Text, View } from "@react-pdf/renderer";
+import type { Style } from "@react-pdf/types";
+import type { TemplateConfig } from "@/types/template";
+import type { Item, RatingItem, StringItem, TagDisplayStyle, TagsItem } from "@/types/resume";
+import { formatDateRange } from "@/lib/resume-helpers";
+import { getSafeHref } from "@/lib/url-safety";
+import type { PdfStyleSheet } from "./pdf-styles";
 
 export interface PdfTranslations {
   present: string;
@@ -26,283 +17,287 @@ export interface PdfTranslations {
   [key: string]: string;
 }
 
-type PdfStyles = Record<string, Style | undefined>;
+type PdfColors = TemplateConfig["colors"];
 
-function getConnectorFontSize(styles: PdfStyles): number | undefined {
-  return (styles as Record<string, unknown>).connectorFontSize as number | undefined;
-}
-
-function getLinkDecoration(styles: PdfStyles): 'underline' | 'none' {
-  const val = (styles as Record<string, unknown>).linkDecoration;
-  return val === 'none' ? 'none' : 'underline';
-}
-type PdfColors = TemplateConfig['colors'];
-
-export type ItemRenderer = (
-  item: Item,
-  styles: PdfStyles,
-  colors: PdfColors,
-  customRenderers?: Record<string, ItemRenderer>,
-  translations?: PdfTranslations
-) => React.ReactNode;
-
-// --- Renderers ---
-
-const stringItemRenderer: ItemRenderer = (item, styles, colors, _customRenderers, translations) => {
-  if (!isStringItem(item)) return null;
-
-  const connFontSize = getConnectorFontSize(styles);
-
-  switch (item.type) {
-    case 'heading':
-      return (
-        <Text style={[styles.entryHeading || {}, { fontWeight: 'bold' }]}>
-          {item.value}
-        </Text>
-      );
-
-    case 'sub-heading':
-      return (
-        <Text style={[styles.headline || {}, { color: colors.headline }]}>
-          {item.value}
-        </Text>
-      );
-
-    case 'description':
-      return (
-        <Text style={{ color: colors.body, fontSize: styles.page?.fontSize || 12 }}>
-          {item.value}
-        </Text>
-      );
-
-    case 'location':
-      return (
-        <Text style={{ color: colors.connections, fontSize: connFontSize }}>
-          {translations?.location || 'Location'}: {item.value}
-        </Text>
-      );
-
-    case 'phone':
-      return (
-        <Text style={{ color: colors.connections, fontSize: connFontSize }}>
-          {translations?.phone || 'Phone'}: {item.value}
-        </Text>
-      );
-
-    case 'email':
-      return (
-        <Text style={{ color: colors.connections, fontSize: connFontSize }}>
-          {translations?.email || 'Email'}: {item.value}
-        </Text>
-      );
-
-    default:
-      return <Text style={{ color: colors.body }}>{(item as { value: string }).value}</Text>;
-  }
+const CONTACT_LABELS: Record<"location" | "phone" | "email", { key: keyof PdfTranslations; fallback: string }> = {
+  location: { key: "location", fallback: "Location" },
+  phone: { key: "phone", fallback: "Phone" },
+  email: { key: "email", fallback: "Email" },
 };
 
-const dateRangeItemRenderer: ItemRenderer = (item, styles, colors, _customRenderers, translations) => {
-  if (!isDateRangeItem(item)) return null;
-
-  const formatted = formatDateRange(item.value, (key) => translations?.[key] || "Present");
-
+function isStringItem(item: Item): item is StringItem {
   return (
-    <Text style={{ fontStyle: 'italic', color: colors.connections, fontSize: getConnectorFontSize(styles) }}>
-      {formatted}
+    item.type === "heading" ||
+    item.type === "sub-heading" ||
+    item.type === "description" ||
+    item.type === "location" ||
+    item.type === "phone" ||
+    item.type === "email"
+  );
+}
+
+function renderStringItem(
+  item: StringItem,
+  styles: PdfStyleSheet,
+  colors: PdfColors,
+  translations?: PdfTranslations,
+): React.ReactNode {
+  if (item.type === "heading") {
+    return <Text style={[styles.entryHeading, { fontWeight: "bold" }]}>{item.value}</Text>;
+  }
+  if (item.type === "sub-heading") {
+    return <Text style={[styles.headline, { color: colors.headline }]}>{item.value}</Text>;
+  }
+  if (item.type === "description") {
+    return <Text style={{ color: colors.body, fontSize: styles.bodyFontSize }}>{item.value}</Text>;
+  }
+
+  const labelConfig = CONTACT_LABELS[item.type];
+  const label = translations?.[labelConfig.key] ?? labelConfig.fallback;
+  return (
+    <Text style={{ color: colors.connections, fontSize: styles.connectorFontSize }}>
+      {label}: {item.value}
     </Text>
   );
-};
+}
 
-const linkItemRenderer: ItemRenderer = (item, styles, colors, _customRenderers, _translations) => {
-  if (!isLinkItem(item)) return null;
-
-  return (
-    <Link
-      src={item.value.url}
-      style={{ color: colors.links, textDecoration: getLinkDecoration(styles) }}
-    >
-      {item.value.label || item.value.url}
-    </Link>
-  );
-};
-
-const ratingItemRenderer: ItemRenderer = (item, styles, colors, _customRenderers, _translations) => {
-  if (!isRatingItem(item)) return null;
-
+function renderRatingItem(
+  item: RatingItem,
+  styles: PdfStyleSheet,
+  colors: PdfColors,
+): React.ReactNode {
   const { label, score, max, display } = item.value;
-  const accent = colors.sectionTitles || colors.name || '#2563eb';
-
-  const Row = ({ children }: { children: React.ReactNode }) => (
-    <View style={[styles.ratingRow as Style]}>{children}</View>
-  );
+  const safeScore = Math.max(0, Math.min(score, max));
+  const accent = colors.sectionTitles || colors.name || "#2563eb";
 
   switch (display) {
-    case 'stars':
+    case "stars":
       return (
-        <Row>
-          <Text style={[styles.ratingLabel as Style]}>{label}</Text>
+        <View style={styles.ratingRow}>
+          <Text style={styles.ratingLabel}>{label}</Text>
           <Text style={{ color: accent, fontSize: 10 }}>
-            {'★'.repeat(score)}{'☆'.repeat(max - score)}
+            {"★".repeat(safeScore)}
+            {"☆".repeat(max - safeScore)}
           </Text>
-        </Row>
+        </View>
       );
-
-    case 'dots':
+    case "dots":
       return (
-        <Row>
-          <Text style={[styles.ratingLabel as Style]}>{label}</Text>
-          <View style={[styles.dotsContainer as Style]}>
-            {Array.from({ length: max }, (_, i) => (
+        <View style={styles.ratingRow}>
+          <Text style={styles.ratingLabel}>{label}</Text>
+          <View style={styles.dotsContainer}>
+            {Array.from({ length: max }, (_, idx) => (
               <View
-                key={i}
-                style={[
-                  styles.dot as Style,
-                  { backgroundColor: i < score ? accent : '#e5e7eb' }
-                ]}
+                key={idx}
+                style={[styles.dot, { backgroundColor: idx < safeScore ? accent : "#e5e7eb" }]}
               />
             ))}
           </View>
-        </Row>
+        </View>
       );
-
-    case 'bar':
+    case "bar":
       return (
-        <Row>
-          <Text style={[styles.ratingLabel as Style]}>{label}</Text>
-          <View style={[styles.barContainer as Style]}>
-            <View style={[
-              styles.barFill as Style,
-              { width: `${(score / max) * 100}%`, backgroundColor: accent }
-            ]} />
+        <View style={styles.ratingRow}>
+          <Text style={styles.ratingLabel}>{label}</Text>
+          <View style={styles.barContainer}>
+            <View
+              style={[
+                styles.barFill,
+                { width: `${String((safeScore / max) * 100)}%`, backgroundColor: accent },
+              ]}
+            />
           </View>
-        </Row>
-      );
-
-    default:
-      return (
-        <Row>
-          <Text style={[styles.ratingLabel as Style]}>{label}</Text>
-          <Text>{score}/{max}</Text>
-        </Row>
+        </View>
       );
   }
-};
+}
 
-const imageItemRenderer: ItemRenderer = (item, _styles, colors, _customRenderers, translations) => {
-  if (!isImageItem(item)) return null;
-
+function renderTagChips(tagItems: string[], chipStyle: Style): React.ReactNode {
   return (
-    <View style={{ alignItems: 'center', marginBottom: 8 }}>
-      <Text style={{ marginBottom: 4, fontSize: 10, color: colors.connections }}>
-        {translations?.image || 'Image'}: {item.value.alt || 'Untitled'}
-      </Text>
-      <Text style={{ color: colors.body, fontStyle: 'italic', fontSize: 8 }}>
-        {item.value.url}
-      </Text>
-    </View>
-  );
-};
-
-const separatorItemRenderer: ItemRenderer = (_item, _styles, _colors) => (
-  <View style={{ height: 1, backgroundColor: '#d1d5db', marginVertical: 8 }} />
-);
-
-const tagsItemRenderer: ItemRenderer = (item, _styles, colors) => {
-  if (!isTagsItem(item)) return null;
-  const { name, items: tagItems, display } = item.value;
-  const bgColor = '#e5e7eb';
-  const accent = colors.sectionTitles || colors.name || '#2563eb';
-
-  const renderChips = (extra: object = {}) => (
-    <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
-      {tagItems.map((tag, i) => (
-        <Text key={i} style={{ ...extra, fontSize: 10 }}>{tag}</Text>
+    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4 }}>
+      {tagItems.map((tag, idx) => (
+        <Text key={`${tag}-${String(idx)}`} style={{ ...chipStyle, fontSize: 10 }}>
+          {tag}
+        </Text>
       ))}
     </View>
   );
+}
 
-  let body: React.ReactNode;
+function getChipStyleForDisplay(
+  display: TagDisplayStyle,
+  accent: string,
+  bodyColor: string,
+): Style | null {
+  const bgColor = "#e5e7eb";
+  const base: Style = { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4 };
   switch (display) {
-    case 'sep':
-      body = <Text style={{ fontSize: 12, color: colors.body }}>{tagItems.join(' \u2022 ')}</Text>;
-      break;
-    case 'dot':
-      body = (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8 }}>
-          {tagItems.map((tag, i) => (
-            <View key={i} style={{ flexDirection: 'row', alignItems: 'center', gap: 4 }}>
-              <View style={{ width: 6, height: 6, borderRadius: 999, backgroundColor: accent }} />
-              <Text style={{ fontSize: 12, color: colors.body }}>{tag}</Text>
-            </View>
-          ))}
-        </View>
-      );
-      break;
-    case 'block':
-      body = (
-        <View style={{ gap: 2 }}>
-          {tagItems.map((tag, i) => (
-            <Text key={i} style={{ backgroundColor: bgColor, color: colors.body, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4, fontSize: 10 }}>{tag}</Text>
-          ))}
-        </View>
-      );
-      break;
-    case 'compact':
-      body = (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 4 }}>
-          {tagItems.map((tag, i) => (
-            <Text key={i} style={{ fontSize: 9, color: colors.body }}>{tag}{i < tagItems.length - 1 ? ',' : ''}</Text>
-          ))}
-        </View>
-      );
-      break;
-    case 'outline':
-      body = renderChips({ border: `1px solid ${accent}`, color: accent, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4 });
-      break;
-    case 'soft':
-      body = renderChips({ backgroundColor: `${accent}18`, color: accent, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4 });
-      break;
-    case 'badge':
-      body = renderChips({ backgroundColor: bgColor, color: colors.body, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4 });
-      break;
-    case 'pill':
-      body = renderChips({ backgroundColor: bgColor, color: colors.body, paddingHorizontal: 8, paddingVertical: 2, borderRadius: 999 });
-      break;
-    default:
-      body = <Text style={{ fontSize: 12, color: colors.body }}>{tagItems.join(', ')}</Text>;
+    case "outline":
+      return { ...base, border: `1px solid ${accent}`, color: accent };
+    case "soft":
+      return { ...base, backgroundColor: `${accent}18`, color: accent };
+    case "badge":
+      return { ...base, backgroundColor: bgColor, color: bodyColor };
+    case "pill":
+      return { ...base, backgroundColor: bgColor, color: bodyColor, borderRadius: 999 };
+    case "block":
+    case "compact":
+    case "dot":
+    case "sep":
+    case "text":
+      return null;
   }
+}
 
+function renderDotTags(tagItems: string[], accent: string, bodyColor: string): React.ReactNode {
   return (
-    <View style={{ marginBottom: 4 }}>
-      {name ? <Text style={{ fontWeight: 'bold', fontSize: 10, marginBottom: 2, color: colors.body }}>{name}</Text> : null}
-      {body}
+    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 8 }}>
+      {tagItems.map((tag, idx) => (
+        <View key={`${tag}-${String(idx)}`} style={{ flexDirection: "row", alignItems: "center", gap: 4 }}>
+          <View style={{ width: 6, height: 6, borderRadius: 999, backgroundColor: accent }} />
+          <Text style={{ fontSize: 12, color: bodyColor }}>{tag}</Text>
+        </View>
+      ))}
     </View>
   );
+}
+
+function renderBlockTags(tagItems: string[], bodyColor: string): React.ReactNode {
+  return (
+    <View style={{ gap: 2 }}>
+      {tagItems.map((tag, idx) => (
+        <Text
+          key={`${tag}-${String(idx)}`}
+          style={{
+            backgroundColor: "#e5e7eb",
+            color: bodyColor,
+            paddingHorizontal: 8,
+            paddingVertical: 2,
+            borderRadius: 4,
+            fontSize: 10,
+          }}
+        >
+          {tag}
+        </Text>
+      ))}
+    </View>
+  );
+}
+
+function renderCompactTags(tagItems: string[], bodyColor: string): React.ReactNode {
+  return (
+    <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 4 }}>
+      {tagItems.map((tag, idx) => (
+        <Text key={`${tag}-${String(idx)}`} style={{ fontSize: 9, color: bodyColor }}>
+          {tag}
+          {idx < tagItems.length - 1 ? "," : ""}
+        </Text>
+      ))}
+    </View>
+  );
+}
+
+const TAGS_RENDERERS: Record<
+  TagDisplayStyle,
+  (tagItems: string[], accent: string, bodyColor: string) => React.ReactNode
+> = {
+  outline: (tags, accent, body) =>
+    renderTagChips(tags, getChipStyleForDisplay("outline", accent, body) ?? {}),
+  soft: (tags, accent, body) =>
+    renderTagChips(tags, getChipStyleForDisplay("soft", accent, body) ?? {}),
+  badge: (tags, accent, body) =>
+    renderTagChips(tags, getChipStyleForDisplay("badge", accent, body) ?? {}),
+  pill: (tags, accent, body) =>
+    renderTagChips(tags, getChipStyleForDisplay("pill", accent, body) ?? {}),
+  sep: (tags, _accent, body) => <Text style={{ fontSize: 12, color: body }}>{tags.join(" \u2022 ")}</Text>,
+  dot: (tags, accent, body) => renderDotTags(tags, accent, body),
+  block: (tags, _accent, body) => renderBlockTags(tags, body),
+  compact: (tags, _accent, body) => renderCompactTags(tags, body),
+  text: (tags, _accent, body) => <Text style={{ fontSize: 12, color: body }}>{tags.join(", ")}</Text>,
 };
 
-export const baseItemRenderers: Record<string, ItemRenderer> = {
-  heading: stringItemRenderer,
-  'sub-heading': stringItemRenderer,
-  description: stringItemRenderer,
-  location: stringItemRenderer,
-  phone: stringItemRenderer,
-  email: stringItemRenderer,
-  'date-range': dateRangeItemRenderer,
-  link: linkItemRenderer,
-  rating: ratingItemRenderer,
-  image: imageItemRenderer,
-  separator: separatorItemRenderer,
-  tags: tagsItemRenderer,
-};
+function renderTagsBody(item: TagsItem, colors: PdfColors): React.ReactNode {
+  const accent = colors.sectionTitles || colors.name || "#2563eb";
+  return TAGS_RENDERERS[item.value.display](item.value.items, accent, colors.body);
+}
 
-export const renderPdfItem = (
-  item: Item,
-  styles: PdfStyles,
+function renderLinkPdfItem(
+  item: Extract<Item, { type: "link" }>,
+  styles: PdfStyleSheet,
   colors: PdfColors,
-  customRenderers?: Record<string, ItemRenderer>,
-  translations?: PdfTranslations
-): React.ReactNode => {
-  const renderer = customRenderers?.[item.type] || baseItemRenderers[item.type];
-  if (!renderer) return null;
-  return renderer(item, styles, colors, customRenderers, translations);
-};
+): React.ReactNode {
+  const safeHref = getSafeHref(item.value.url);
+  const label = item.value.label || item.value.url;
+  if (!safeHref) return <Text style={{ color: colors.links }}>{label}</Text>;
+  return (
+    <Link src={safeHref} style={{ color: colors.links, textDecoration: styles.linkDecoration }}>
+      {label}
+    </Link>
+  );
+}
+
+function renderDateRangePdfItem(
+  item: Extract<Item, { type: "date-range" }>,
+  styles: PdfStyleSheet,
+  colors: PdfColors,
+  translations?: PdfTranslations,
+): React.ReactNode {
+  const formatted = formatDateRange(item.value, (key) => translations?.[key] ?? "Present");
+  return (
+    <Text style={{ fontStyle: "italic", color: colors.connections, fontSize: styles.connectorFontSize }}>
+      {formatted}
+    </Text>
+  );
+}
+
+function renderImagePdfItem(
+  item: Extract<Item, { type: "image" }>,
+  colors: PdfColors,
+  translations?: PdfTranslations,
+): React.ReactNode {
+  return (
+    <View style={{ alignItems: "center", marginBottom: 8 }}>
+      <Text style={{ marginBottom: 4, fontSize: 10, color: colors.connections }}>
+        {translations?.image ?? "Image"}: {item.value.alt ?? "Untitled"}
+      </Text>
+      <Text style={{ color: colors.body, fontStyle: "italic", fontSize: 8 }}>{item.value.url}</Text>
+    </View>
+  );
+}
+
+function renderTagsPdfItem(item: TagsItem, colors: PdfColors): React.ReactNode {
+  return (
+    <View style={{ marginBottom: 4 }}>
+      {item.value.name ? (
+        <Text style={{ fontWeight: "bold", fontSize: 10, marginBottom: 2, color: colors.body }}>
+          {item.value.name}
+        </Text>
+      ) : null}
+      {renderTagsBody(item, colors)}
+    </View>
+  );
+}
+
+export function renderPdfItem(
+  item: Item,
+  styles: PdfStyleSheet,
+  colors: PdfColors,
+  translations?: PdfTranslations,
+): React.ReactNode {
+  if (isStringItem(item)) return renderStringItem(item, styles, colors, translations);
+
+  switch (item.type) {
+    case "date-range":
+      return renderDateRangePdfItem(item, styles, colors, translations);
+    case "link":
+      return renderLinkPdfItem(item, styles, colors);
+    case "rating":
+      return renderRatingItem(item, styles, colors);
+    case "image":
+      return renderImagePdfItem(item, colors, translations);
+    case "separator":
+      return <View style={{ height: 1, backgroundColor: "#d1d5db", marginVertical: 8 }} />;
+    case "tags":
+      return renderTagsPdfItem(item, colors);
+  }
+}

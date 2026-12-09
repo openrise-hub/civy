@@ -1,8 +1,8 @@
 "use client";
 
+import type * as React from "react";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { History, RotateCcw, CrownIcon, X } from "lucide-react";
 import {
@@ -18,58 +18,161 @@ import { Button } from "@/components/ui/button";
 import { toastManager } from "@/components/ui/toast";
 import { useUser } from "@/contexts/UserContext";
 import { useSave } from "@/contexts/SaveContext";
+import { formatRelativeTime } from "@/lib/resume-helpers";
 import {
   getResumeHistory,
   restoreVersion,
   type HistoryEntry,
-} from "@/lib/resumes/actions";
+} from "@/lib/resumes/management-actions";
 
-function formatRelativeTime(dateString: string): string {
-  const date = new Date(dateString);
-  const now = new Date();
-  const diffMs = now.getTime() - date.getTime();
-  const diffMins = Math.floor(diffMs / 60000);
-  const diffHours = Math.floor(diffMins / 60);
-  const diffDays = Math.floor(diffHours / 24);
-
-  if (diffDays > 0) return `${diffDays}d ago`;
-  if (diffHours > 0) return `${diffHours}h ago`;
-  if (diffMins > 0) return `${diffMins}m ago`;
-  return "just now";
-}
-
-type VersionHistoryProps = {
+interface VersionHistoryProps {
   resumeId: string;
   trigger: React.ReactElement;
-};
+}
 
-export function VersionHistory({ resumeId, trigger }: VersionHistoryProps) {
+type HistoryLoadState =
+  | { status: "idle" }
+  | { status: "loading" }
+  | { status: "loaded"; entries: HistoryEntry[] };
+
+function HistoryEntriesList({
+  entries,
+  confirmId,
+  isPending,
+  onRequestConfirm,
+  onCancelConfirm,
+  onRestore,
+}: {
+  entries: HistoryEntry[];
+  confirmId: string | null;
+  isPending: boolean;
+  onRequestConfirm: (id: string) => void;
+  onCancelConfirm: () => void;
+  onRestore: (id: string) => void;
+}): React.JSX.Element {
+  const t = useTranslations("versionHistory");
+
+  if (entries.length === 0) {
+    return <div className="py-8 text-center text-sm text-muted-foreground">{t("empty")}</div>;
+  }
+
+  return (
+    <div className="max-h-80 space-y-2 overflow-y-auto">
+      {entries.map((entry) => (
+        <div key={entry.id} className="flex items-center justify-between rounded-lg border p-3">
+          <div>
+            <div className="text-sm font-medium">{t("versionLabel", { version: entry.version })}</div>
+            <div className="text-xs text-muted-foreground">{formatRelativeTime(entry.created_at)}</div>
+          </div>
+          {confirmId === entry.id ? (
+            <div className="flex items-center gap-1">
+              <Button
+                size="sm"
+                variant="destructive"
+                onClick={() => {
+                  onRestore(entry.id);
+                }}
+                disabled={isPending}
+              >
+                {isPending ? "..." : t("confirm")}
+              </Button>
+              <Button size="sm" variant="ghost" onClick={onCancelConfirm} disabled={isPending}>
+                <X className="size-3" />
+              </Button>
+            </div>
+          ) : (
+            <Button
+              size="sm"
+              variant="outline"
+              onClick={() => {
+                onRequestConfirm(entry.id);
+              }}
+            >
+              <RotateCcw className="size-3" />
+              {t("restore")}
+            </Button>
+          )}
+        </div>
+      ))}
+    </div>
+  );
+}
+
+function HistoryPanelBody({
+  isPremium,
+  loadState,
+  confirmId,
+  isPending,
+  onUpgrade,
+  onRequestConfirm,
+  onCancelConfirm,
+  onRestore,
+}: {
+  isPremium: boolean;
+  loadState: HistoryLoadState;
+  confirmId: string | null;
+  isPending: boolean;
+  onUpgrade: () => void;
+  onRequestConfirm: (id: string) => void;
+  onCancelConfirm: () => void;
+  onRestore: (id: string) => void;
+}): React.JSX.Element {
+  const t = useTranslations("versionHistory");
+
+  if (!isPremium) {
+    return (
+      <div className="flex flex-col items-center gap-3 py-8 text-center">
+        <div className="flex size-12 items-center justify-center rounded-full bg-muted">
+          <CrownIcon className="size-6 text-yellow-500" />
+        </div>
+        <p className="text-sm font-medium">{t("proOnly")}</p>
+        <p className="text-xs text-muted-foreground">{t("proOnlyDescription")}</p>
+        <Button size="sm" className="mt-2" onClick={onUpgrade}>
+          {t("proCta")}
+        </Button>
+      </div>
+    );
+  }
+
+  if (loadState.status !== "loaded") {
+    return <div className="py-8 text-center text-sm text-muted-foreground">{t("loading")}</div>;
+  }
+
+  return (
+    <HistoryEntriesList
+      entries={loadState.entries}
+      confirmId={confirmId}
+      isPending={isPending}
+      onRequestConfirm={onRequestConfirm}
+      onCancelConfirm={onCancelConfirm}
+      onRestore={onRestore}
+    />
+  );
+}
+
+export function VersionHistory({ resumeId, trigger }: VersionHistoryProps): React.JSX.Element {
   const t = useTranslations("versionHistory");
   const { isPremium } = useUser();
   const { saveNow } = useSave();
   const router = useRouter();
-  const [entries, setEntries] = useState<HistoryEntry[]>([]);
-  const [loading, setLoading] = useState(false);
+  const [loadState, setLoadState] = useState<HistoryLoadState>({ status: "idle" });
   const [open, setOpen] = useState(false);
   const [isPending, startTransition] = useTransition();
   const [confirmId, setConfirmId] = useState<string | null>(null);
 
-  const fetchHistory = async () => {
+  const fetchHistory = async (): Promise<void> => {
     if (!isPremium) return;
-    setLoading(true);
+    setLoadState({ status: "loading" });
     const data = await getResumeHistory(resumeId);
-    setEntries(data);
-    setLoading(false);
+    setLoadState({ status: "loaded", entries: data });
   };
 
-  const handleOpenChange = (isOpen: boolean) => {
+  const handleOpenChange = (isOpen: boolean): void => {
     setOpen(isOpen);
-    if (isOpen) {
-      fetchHistory();
-    }
+    if (isOpen) void fetchHistory();
   };
 
-  const handleRestore = (historyId: string) => {
+  const handleRestore = (historyId: string): void => {
     startTransition(async () => {
       const result = await restoreVersion(resumeId, historyId);
       if (result.error) {
@@ -95,79 +198,22 @@ export function VersionHistory({ resumeId, trigger }: VersionHistoryProps) {
           <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
         <DialogPanel>
-          {!isPremium ? (
-            /* Free user lock screen */
-            <div className="flex flex-col items-center gap-3 py-8 text-center">
-              <div className="flex size-12 items-center justify-center rounded-full bg-muted">
-                <CrownIcon className="size-6 text-yellow-500" />
-              </div>
-              <p className="text-sm font-medium">{t("proOnly")}</p>
-              <p className="text-xs text-muted-foreground">
-                {t("proOnlyDescription")}
-              </p>
-              <Button size="sm" className="mt-2" onClick={async () => {
-                  await saveNow();
-                  router.push("/upgrade");
-                }}>
-                  {t("proCta")}
-                </Button>
-            </div>
-          ) : loading ? (
-            <div className="py-8 text-center text-sm text-muted-foreground">
-              {t("loading")}
-            </div>
-          ) : entries.length === 0 ? (
-            <div className="py-8 text-center text-sm text-muted-foreground">
-              {t("empty")}
-            </div>
-          ) : (
-            <div className="max-h-80 space-y-2 overflow-y-auto">
-              {entries.map((entry) => (
-                <div
-                  key={entry.id}
-                  className="flex items-center justify-between rounded-lg border p-3"
-                >
-                  <div>
-                    <div className="text-sm font-medium">
-                      {t("versionLabel", { version: entry.version })}
-                    </div>
-                    <div className="text-xs text-muted-foreground">
-                      {formatRelativeTime(entry.created_at)}
-                    </div>
-                  </div>
-                  {confirmId === entry.id ? (
-                    <div className="flex items-center gap-1">
-                      <Button
-                        size="sm"
-                        variant="destructive"
-                        onClick={() => handleRestore(entry.id)}
-                        disabled={isPending}
-                      >
-                        {isPending ? "..." : t("confirm")}
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        onClick={() => setConfirmId(null)}
-                        disabled={isPending}
-                      >
-                        <X className="size-3" />
-                      </Button>
-                    </div>
-                  ) : (
-                    <Button
-                      size="sm"
-                      variant="outline"
-                      onClick={() => setConfirmId(entry.id)}
-                    >
-                      <RotateCcw className="size-3" />
-                      {t("restore")}
-                    </Button>
-                  )}
-                </div>
-              ))}
-            </div>
-          )}
+          <HistoryPanelBody
+            isPremium={isPremium}
+            loadState={loadState}
+            confirmId={confirmId}
+            isPending={isPending}
+            onUpgrade={() => {
+              void saveNow().then(() => {
+                router.push("/upgrade");
+              });
+            }}
+            onRequestConfirm={setConfirmId}
+            onCancelConfirm={() => {
+              setConfirmId(null);
+            }}
+            onRestore={handleRestore}
+          />
         </DialogPanel>
       </DialogPopup>
     </Dialog>

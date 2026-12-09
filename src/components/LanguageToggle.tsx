@@ -1,5 +1,6 @@
 "use client";
 
+import type * as React from "react";
 import { useUser } from "@/contexts/UserContext";
 import { LOCALE_LABELS, type Locale } from "@/lib/locales";
 import { Languages } from "lucide-react";
@@ -13,14 +14,17 @@ import { Button } from "@/components/ui/button";
 
 const SUPPORTED_LOCALES = Object.keys(LOCALE_LABELS) as Locale[];
 
-export function LanguageToggle() {
+function persistLocaleCookie(locale: Locale): void {
+  document.cookie = `NEXT_LOCALE=${locale}; path=/; max-age=31536000; samesite=lax`;
+}
+
+export function LanguageToggle(): React.JSX.Element {
   const { profile } = useUser();
-  
-  const handleLanguageChange = async (locale: Locale) => {
-    document.cookie = `NEXT_LOCALE=${locale}; path=/; max-age=31536000`;
-    await import("@/lib/profile/actions").then((m) =>
-      m.updatePreferences({ locale })
-    );
+
+  const handleLanguageChange = async (locale: Locale): Promise<void> => {
+    persistLocaleCookie(locale);
+    const actions = await import("@/lib/profile/actions");
+    await actions.updatePreferences({ locale });
     window.location.reload();
   };
 
@@ -31,8 +35,13 @@ export function LanguageToggle() {
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={8}>
         {SUPPORTED_LOCALES.map((locale) => (
-          <DropdownMenuItem key={locale} onClick={() => handleLanguageChange(locale)}>
-            {LOCALE_LABELS[locale]} {profile?.locale === locale && "✓"}
+          <DropdownMenuItem
+            key={locale}
+            onClick={() => {
+              void handleLanguageChange(locale);
+            }}
+          >
+            {LOCALE_LABELS[locale]} {profile?.locale === locale ? "✓" : null}
           </DropdownMenuItem>
         ))}
       </DropdownMenuContent>

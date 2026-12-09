@@ -1,5 +1,7 @@
 "use client";
 
+import type * as React from "react";
+import { useRef } from "react";
 import Link from "next/link";
 import { LogOut, Settings, LayoutDashboard } from "lucide-react";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -16,10 +18,22 @@ import {
 import { signOut } from "@/lib/auth/actions";
 import { useUser } from "@/contexts/UserContext";
 
-export function UserNav() {
+function resolveDisplayName(metadata: unknown, email: string): string {
+  if (typeof metadata === "object" && metadata !== null && "display_name" in metadata) {
+    const raw = (metadata as { display_name?: unknown }).display_name;
+    if (typeof raw === "string" && raw.trim().length > 0) {
+      return raw.trim();
+    }
+  }
+  const localPart = email.split("@")[0];
+  return localPart && localPart.length > 0 ? localPart : "User";
+}
+
+export function UserNav(): React.JSX.Element {
   const { user } = useUser();
-  const email = user?.email || "";
-  const name = user?.user_metadata?.display_name || email.split("@")[0] || "User";
+  const logoutFormRef = useRef<HTMLFormElement>(null);
+  const email = user?.email ?? "";
+  const name = resolveDisplayName(user?.user_metadata, email);
   const initials = name.slice(0, 2).toUpperCase();
 
   return (
@@ -51,12 +65,11 @@ export function UserNav() {
           </DropdownMenuItem>
         </DropdownMenuGroup>
         <DropdownMenuSeparator />
-        <form id="logout-form" action={signOut} className="hidden" />
-        <DropdownMenuItem 
+        <form ref={logoutFormRef} action={signOut} className="hidden" />
+        <DropdownMenuItem
           className="text-left cursor-pointer"
           onClick={() => {
-            const form = document.getElementById("logout-form") as HTMLFormElement;
-            form?.requestSubmit();
+            logoutFormRef.current?.requestSubmit();
           }}
         >
           <LogOut className="size-4" />

@@ -1,24 +1,10 @@
 "use client";
 
-import { Section } from "@/types/resume";
-import type { TemplateConfig } from "@/types/template";
+import type React from "react";
+import type { Section } from "@/types/resume";
+import type { SectionTitleType, TemplateConfig } from "@/types/template";
+import { parseDimensionToPoints, toCssFontSize } from "@/lib/templates/metrics";
 import { PreviewItem } from "./PreviewItem";
-
-function toCssFontSize(value: string): string {
-  const num = parseFloat(value);
-  if (value.endsWith("pt")) return `${num}px`;
-  if (value.endsWith("em")) return value;
-  return value;
-}
-
-function cssToPreviewPx(value: string): number {
-  const num = parseFloat(value);
-  if (value.endsWith("cm")) return num * 28.35;
-  if (value.endsWith("in")) return num * 72;
-  if (value.endsWith("mm")) return num * 2.835;
-  if (value.endsWith("pt")) return num;
-  return num;
-}
 
 interface PreviewSectionProps {
   section: Section;
@@ -27,8 +13,28 @@ interface PreviewSectionProps {
   isFirstOnPage?: boolean;
 }
 
-function renderSectionTitle(type: string, title: string, config: TemplateConfig) {
+const CENTERED_PARTIAL_TYPES = new Set<SectionTitleType>([
+  "centered_with_partial_line",
+  "centered_with_centered_partial_line",
+]);
+
+const CENTERED_TITLE_TYPES = new Set<SectionTitleType>([
+  "centered_without_line",
+  "centered_with_full_line",
+]);
+
+const LINELESS_TITLE_TYPES = new Set<SectionTitleType>([
+  "without_line",
+  "centered_without_line",
+]);
+
+function renderSectionTitle(
+  type: SectionTitleType,
+  title: string,
+  config: TemplateConfig,
+): React.JSX.Element {
   const { colors, typography, sectionTitles: st } = config;
+  const upperTitle = title.toUpperCase();
   const baseTitleStyle: React.CSSProperties = {
     fontSize: toCssFontSize(typography.fontSize.sectionTitles),
     fontWeight: typography.bold.sectionTitles ? 600 : 400,
@@ -38,138 +44,82 @@ function renderSectionTitle(type: string, title: string, config: TemplateConfig)
     color: colors.sectionTitles,
     margin: `0 0 ${st.spaceBelow} 0`,
   };
+  const lineHeight = Number.parseFloat(st.lineThickness) || 1;
 
-  const lineHeight = parseFloat(st.lineThickness) || 1;
-
-  switch (type) {
-    case "without_line":
-      return (
-        <h2 style={{ ...baseTitleStyle, paddingBottom: 0 }}>
-          {title.toUpperCase()}
-        </h2>
-      );
-
-    case "with_full_line":
-      return (
-        <h2 style={{
-          ...baseTitleStyle,
-          borderBottom: `${lineHeight}px solid ${colors.sectionTitles}`,
-          paddingBottom: 4,
-        }}>
-          {title.toUpperCase()}
-        </h2>
-      );
-
-    case "centered_without_line":
-      return (
-        <h2 style={{ ...baseTitleStyle, textAlign: "center", paddingBottom: 0 }}>
-          {title.toUpperCase()}
-        </h2>
-      );
-
-    case "centered_with_full_line":
-      return (
-        <h2 style={{
-          ...baseTitleStyle,
-          textAlign: "center",
-          borderBottom: `${lineHeight}px solid ${colors.sectionTitles}`,
-          paddingBottom: 4,
-        }}>
-          {title.toUpperCase()}
-        </h2>
-      );
-
-    case "centered_with_partial_line":
-    case "centered_with_centered_partial_line":
-      return (
-        <div style={{ textAlign: "center", margin: baseTitleStyle.margin }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
-            <div style={{ flex: 1, height: lineHeight, backgroundColor: colors.sectionTitles }} />
-            <h2 style={{ ...baseTitleStyle, margin: 0, paddingBottom: 0, borderBottom: "none" }}>
-              {title.toUpperCase()}
-            </h2>
-            <div style={{ flex: 1, height: lineHeight, backgroundColor: colors.sectionTitles }} />
-          </div>
+  if (CENTERED_PARTIAL_TYPES.has(type)) {
+    return (
+      <div style={{ textAlign: "center", margin: baseTitleStyle.margin }}>
+        <div style={{ display: "flex", alignItems: "center", gap: 12 }}>
+          <div style={{ flex: 1, height: lineHeight, backgroundColor: colors.sectionTitles }} />
+          <h2 style={{ ...baseTitleStyle, margin: 0, paddingBottom: 0, borderBottom: "none" }}>
+            {upperTitle}
+          </h2>
+          <div style={{ flex: 1, height: lineHeight, backgroundColor: colors.sectionTitles }} />
         </div>
-      );
+      </div>
+    );
+  }
 
-    case "moderncv":
-      return (
-        <h2 style={{
-          ...baseTitleStyle,
-          borderBottom: `${lineHeight}px solid ${colors.sectionTitles}`,
-          paddingBottom: 4,
-        }}>
-          {title.toUpperCase()}
-        </h2>
-      );
+  const hasLine = !LINELESS_TITLE_TYPES.has(type);
+  const style: React.CSSProperties = {
+    ...baseTitleStyle,
+    ...(CENTERED_TITLE_TYPES.has(type) ? { textAlign: "center" } : {}),
+    ...(hasLine
+      ? { borderBottom: `${String(lineHeight)}px solid ${colors.sectionTitles}`, paddingBottom: 4 }
+      : { paddingBottom: 0 }),
+  };
 
-    case "with_partial_line":
-    default:
-      return (
-        <h2 style={{
-          ...baseTitleStyle,
-          borderBottom: `${lineHeight}px solid ${colors.sectionTitles}`,
-          paddingBottom: 4,
-        }}>
-          {title.toUpperCase()}
-        </h2>
-      );
+  return <h2 style={style}>{upperTitle}</h2>;
+}
+
+function getLayoutStyle(
+  layout: Section["content"]["layout"],
+  columns: number,
+  spacing: string,
+): React.CSSProperties {
+  switch (layout) {
+    case "grid":
+      return { display: "grid", gridTemplateColumns: `repeat(${String(columns)}, 1fr)`, gap: spacing };
+    case "inline":
+      return { display: "flex", flexWrap: "wrap", gap: spacing };
+    case "list":
+      return { display: "flex", flexDirection: "column", gap: spacing };
   }
 }
 
-export function PreviewSection({ section, config, isDimmed, isFirstOnPage }: PreviewSectionProps) {
+export function PreviewSection({
+  section,
+  config,
+  isDimmed = false,
+  isFirstOnPage = false,
+}: PreviewSectionProps): React.JSX.Element | null {
   if (!section.visible) return null;
 
   const { layout, columns = 1, items } = section.content;
   const { sections: sects, entries } = config;
-
-  const spacing = layout === "grid" || layout === "inline"
-    ? sects.spaceBetweenTextBasedEntries
-    : entries.spaceBetweenColumns;
-
-  const getContentStyle = (): React.CSSProperties => {
-    if (layout === "grid") {
-      return {
-        display: "grid",
-        gridTemplateColumns: `repeat(${columns}, 1fr)`,
-        gap: spacing,
-      };
-    }
-    if (layout === "inline") {
-      return {
-        display: "flex",
-        flexWrap: "wrap",
-        gap: spacing,
-      };
-    }
-    return {
-      display: "flex",
-      flexDirection: "column",
-      gap: spacing,
-    };
-  };
+  const spacing =
+    layout === "grid" || layout === "inline"
+      ? sects.spaceBetweenTextBasedEntries
+      : entries.spaceBetweenColumns;
 
   return (
-    <section style={{
-      paddingBottom: cssToPreviewPx(config.sectionTitles.spaceAbove) + 4,
-      opacity: isDimmed ? 0.35 : 1,
-      transition: "opacity 0.2s ease",
-      pageBreakInside: sects.allowPageBreak ? "auto" : "avoid",
-    }}>
+    <section
+      style={{
+        paddingBottom: parseDimensionToPoints(config.sectionTitles.spaceAbove) + 4,
+        opacity: isDimmed ? 0.35 : 1,
+        transition: "opacity 0.2s ease",
+        breakInside: sects.allowPageBreak ? "auto" : "avoid",
+      }}
+    >
       <div style={{ marginTop: isFirstOnPage ? 0 : config.sectionTitles.spaceAbove }}>
         {renderSectionTitle(config.sectionTitles.type, section.title, config)}
       </div>
 
-      <div style={getContentStyle()}>
+      <div style={getLayoutStyle(layout, columns, spacing)}>
         {items.map((item) => (
           <div
             key={item.id}
-            style={
-              layout === "grid" && item.type === "tags"
-                ? { gridColumn: "1 / -1" }
-                : undefined
-            }
+            style={layout === "grid" && item.type === "tags" ? { gridColumn: "1 / -1" } : undefined}
           >
             <PreviewItem item={item} config={config} />
           </div>
