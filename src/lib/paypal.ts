@@ -1,27 +1,73 @@
-/**
- * PayPal API Utilities (Server-Only)
- *
- * - OAuth2 access token exchange with caching
- * - Webhook signature verification via PayPal's API
- */
-
-// --- Configuration ---
+import "server-only";
+import { z } from "zod";
+import { fetchWithTimeout } from "@/lib/fetchTimeout";
 
 const PAYPAL_API_URL =
-  process.env.PAYPAL_API_URL || "https://api-m.sandbox.paypal.com";
+  process.env.PAYPAL_API_URL ?? "https://api-m.sandbox.paypal.com";
 
-// --- Token Cache ---
+const PAYPAL_TIMEOUT_MS = 12_000;
 
-let cachedToken: string | null = null;
-let tokenExpiresAt = 0;
+interface TokenCache {
+  token: string;
+  expiresAt: number;
+}
 
-/**
- * Get a PayPal OAuth2 access token.
- * Caches the token until 60s before expiry.
- */
+let tokenCache: TokenCache | null = null;
+
+const oauthTokenSchema = z.object({
+  access_token: z.string().min(1),
+  expires_in: z.number().positive(),
+});
+
+const verifySignatureResponseSchema = z.object({
+  verification_status: z.string(),
+});
+
+const planDetailsSchema = z.object({
+  id: z.string(),
+  name: z.string().optional(),
+  billing_cycles: z
+    .array(
+      z.object({
+        tenure_type: z.enum(["REGULAR", "TRIAL"]),
+        pricing_scheme: z
+          .object({
+            fixed_price: z
+              .object({
+                value: z.string(),
+                currency_code: z.string(),
+              })
+              .optional(),
+          })
+          .optional(),
+      }),
+    )
+    .optional(),
+});
+
+const subscriptionDetailsSchema = z.object({
+  id: z.string(),
+  status: z.string(),
+  plan_id: z.string().optional(),
+  custom_id: z.string().optional(),
+});
+
+export type PayPalSubscriptionDetails = z.infer<typeof subscriptionDetailsSchema>;
+
+const reviseResponseSchema = z.object({
+  links: z
+    .array(
+      z.object({
+        rel: z.string(),
+        href: z.string(),
+      }),
+    )
+    .optional(),
+});
+
 export async function getPayPalAccessToken(): Promise<string> {
-  if (cachedToken && Date.now() < tokenExpiresAt) {
-    return cachedToken;
+  if (tokenCache && Date.now() < tokenCache.expiresAt) {
+    return tokenCache.token;
   }
 
   const clientId = process.env.NEXT_PUBLIC_PAYPAL_CLIENT_ID;
@@ -31,47 +77,44 @@ export async function getPayPalAccessToken(): Promise<string> {
     throw new Error("PayPal credentials not configured");
   }
 
-  const response = await fetch(`${PAYPAL_API_URL}/v1/oauth2/token`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/x-www-form-urlencoded",
-      Authorization: `Basic ${Buffer.from(`${clientId}:${secret}`).toString("base64")}`,
+  const response = await fetchWithTimeout(
+    `${PAYPAL_API_URL}/v1/oauth2/token`,
+    {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/x-www-form-urlencoded",
+        Authorization: `Basic ${Buffer.from(`${clientId}:${secret}`).toString("base64")}`,
+      },
+      body: "grant_type=client_credentials",
     },
-    body: "grant_type=client_credentials",
-  });
+    PAYPAL_TIMEOUT_MS,
+  );
 
   if (!response.ok) {
     const text = await response.text();
     throw new Error(`PayPal OAuth2 token request failed: ${response.status} ${text}`);
   }
 
-  const data = await response.json();
-  cachedToken = data.access_token;
-  // Expire 60s early to avoid edge-case failures
-  tokenExpiresAt = Date.now() + (data.expires_in - 60) * 1000;
-
-  return cachedToken!;
-}
-
-// --- Webhook Verification ---
-
-/**
- * Verify a PayPal webhook signature by calling PayPal's
- * POST /v1/notifications/verify-webhook-signature endpoint.
- *
- * @returns `true` if the signature is valid, `false` otherwise.
- */
-export async function verifyWebhookSignature(
-  headers: Headers,
-  rawBody: string
-): Promise<boolean> {
-  const webhookId = process.env.PAYPAL_WEBHOOK_ID;
-
-  if (!webhookId) {
-    console.error("PAYPAL_WEBHOOK_ID is not configured — rejecting webhook");
-    return false;
+  const parsed = oauthTokenSchema.safeParse(await response.json());
+  if (!parsed.success) {
+    throw new Error("Invalid PayPal OAuth2 token payload");
   }
 
+  tokenCache = {
+    token: parsed.data.access_token,
+    expiresAt: Date.now() + Math.max(0, parsed.data.expires_in - 60) * 1000,
+  };
+
+  return tokenCache.token;
+}
+
+function extractPayPalHeaders(headers: Headers): {
+  transmissionId: string;
+  transmissionTime: string;
+  transmissionSig: string;
+  certUrl: string;
+  authAlgo: string;
+} | null {
   const transmissionId = headers.get("paypal-transmission-id");
   const transmissionTime = headers.get("paypal-transmission-time");
   const transmissionSig = headers.get("paypal-transmission-sig");
@@ -79,14 +122,38 @@ export async function verifyWebhookSignature(
   const authAlgo = headers.get("paypal-auth-algo");
 
   if (!transmissionId || !transmissionTime || !transmissionSig || !certUrl || !authAlgo) {
+    return null;
+  }
+
+  return { transmissionId, transmissionTime, transmissionSig, certUrl, authAlgo };
+}
+
+export async function verifyWebhookSignature(
+  headers: Headers,
+  rawBody: string,
+): Promise<boolean> {
+  const webhookId = process.env.PAYPAL_WEBHOOK_ID;
+  if (!webhookId) {
+    console.error("PAYPAL_WEBHOOK_ID is not configured; rejecting webhook");
+    return false;
+  }
+
+  const parsedHeaders = extractPayPalHeaders(headers);
+  if (!parsedHeaders) {
     console.warn("Missing PayPal verification headers");
+    return false;
+  }
+
+  let webhookEvent: unknown;
+  try {
+    webhookEvent = JSON.parse(rawBody) as unknown;
+  } catch {
     return false;
   }
 
   try {
     const accessToken = await getPayPalAccessToken();
-
-    const verifyResponse = await fetch(
+    const verifyResponse = await fetchWithTimeout(
       `${PAYPAL_API_URL}/v1/notifications/verify-webhook-signature`,
       {
         method: "POST",
@@ -95,15 +162,16 @@ export async function verifyWebhookSignature(
           Authorization: `Bearer ${accessToken}`,
         },
         body: JSON.stringify({
-          auth_algo: authAlgo,
-          cert_url: certUrl,
-          transmission_id: transmissionId,
-          transmission_sig: transmissionSig,
-          transmission_time: transmissionTime,
+          auth_algo: parsedHeaders.authAlgo,
+          cert_url: parsedHeaders.certUrl,
+          transmission_id: parsedHeaders.transmissionId,
+          transmission_sig: parsedHeaders.transmissionSig,
+          transmission_time: parsedHeaders.transmissionTime,
           webhook_id: webhookId,
-          webhook_event: JSON.parse(rawBody),
+          webhook_event: webhookEvent,
         }),
-      }
+      },
+      PAYPAL_TIMEOUT_MS,
     );
 
     if (!verifyResponse.ok) {
@@ -112,45 +180,32 @@ export async function verifyWebhookSignature(
       return false;
     }
 
-    const result = await verifyResponse.json();
-    return result.verification_status === "SUCCESS";
+    const parsed = verifySignatureResponseSchema.safeParse(await verifyResponse.json());
+    return parsed.success && parsed.data.verification_status === "SUCCESS";
   } catch (error) {
     console.error("PayPal webhook verification error:", error);
     return false;
   }
 }
 
-// --- Subscription Management ---
+export async function getPayPalPlanDetails(
+  planId: string,
+): Promise<{ value: string; currency: string } | null> {
+  if (!planId) return null;
 
-interface PayPalPricingScheme {
-  fixed_price?: {
-    value: string;
-    currency_code: string;
-  };
-}
-
-interface PayPalBillingCycle {
-  tenure_type: "REGULAR" | "TRIAL";
-  pricing_scheme?: PayPalPricingScheme;
-}
-
-interface PayPalPlanDetails {
-  id: string;
-  name: string;
-  billing_cycles?: PayPalBillingCycle[];
-}
-
-export async function getPayPalPlanDetails(planId: string) {
   try {
     const accessToken = await getPayPalAccessToken();
-
-    const response = await fetch(`${PAYPAL_API_URL}/v1/billing/plans/${planId}`, {
-      method: "GET",
-      headers: {
-        "Content-Type": "application/json",
-        Authorization: `Bearer ${accessToken}`,
+    const response = await fetchWithTimeout(
+      `${PAYPAL_API_URL}/v1/billing/plans/${encodeURIComponent(planId)}`,
+      {
+        method: "GET",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${accessToken}`,
+        },
       },
-    });
+      PAYPAL_TIMEOUT_MS,
+    );
 
     if (!response.ok) {
       const text = await response.text();
@@ -158,135 +213,126 @@ export async function getPayPalPlanDetails(planId: string) {
       return null;
     }
 
-    const data = (await response.json()) as PayPalPlanDetails;
-    
-    // Extract price from the active billing cycle
-    const regularCycle = data.billing_cycles?.find(
-      (cycle) => cycle.tenure_type === "REGULAR"
+    const parsed = planDetailsSchema.safeParse(await response.json());
+    if (!parsed.success) return null;
+
+    const regularCycle = parsed.data.billing_cycles?.find(
+      (cycle) => cycle.tenure_type === "REGULAR",
     );
-    
-    if (regularCycle?.pricing_scheme?.fixed_price) {
-      return {
-        value: regularCycle.pricing_scheme.fixed_price.value,
-        currency: regularCycle.pricing_scheme.fixed_price.currency_code
-      };
-    }
-    
-    return null;
+    const fixedPrice = regularCycle?.pricing_scheme?.fixed_price;
+    if (!fixedPrice) return null;
+
+    return {
+      value: fixedPrice.value,
+      currency: fixedPrice.currency_code,
+    };
   } catch (error) {
     console.error("PayPal get plan details error:", error);
     return null;
   }
 }
 
-/**
- * Cancel a PayPal subscription via the Billing API.
- */
 export async function cancelPayPalSubscription(
   subscriptionId: string,
-  reason?: string
-): Promise<{ error?: string }> {
+  reason = "User requested cancellation",
+): Promise<{ ok: true } | { ok: false; error: string }> {
   try {
     const accessToken = await getPayPalAccessToken();
-
-    const response = await fetch(
-      `${PAYPAL_API_URL}/v1/billing/subscriptions/${subscriptionId}/cancel`,
+    const response = await fetchWithTimeout(
+      `${PAYPAL_API_URL}/v1/billing/subscriptions/${encodeURIComponent(subscriptionId)}/cancel`,
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${accessToken}`,
         },
-        body: JSON.stringify({
-          reason: reason || "User requested cancellation",
-        }),
-      }
+        body: JSON.stringify({ reason }),
+      },
+      PAYPAL_TIMEOUT_MS,
     );
 
-    // PayPal returns 204 No Content on success
     if (!response.ok && response.status !== 204) {
       const text = await response.text();
       console.error("PayPal cancel subscription error:", response.status, text);
-      return { error: `PayPal API error: ${response.status}` };
+      return { ok: false, error: `PayPal API error: ${response.status}` };
     }
 
-    return {};
+    return { ok: true };
   } catch (error) {
     console.error("PayPal cancel subscription error:", error);
-    return { error: "Failed to cancel subscription with PayPal" };
+    return { ok: false, error: "Failed to cancel subscription with PayPal" };
   }
 }
 
-/**
- * Revise a PayPal subscription to switch to a different plan.
- * Returns an approval URL that the user must visit to confirm the change.
- */
 export async function revisePayPalSubscription(
   subscriptionId: string,
-  newPlanId: string
-): Promise<{ approvalUrl?: string; error?: string }> {
+  newPlanId: string,
+): Promise<{ ok: true; approvalUrl?: string } | { ok: false; error: string }> {
   try {
     const accessToken = await getPayPalAccessToken();
-
-    const response = await fetch(
-      `${PAYPAL_API_URL}/v1/billing/subscriptions/${subscriptionId}/revise`,
+    const response = await fetchWithTimeout(
+      `${PAYPAL_API_URL}/v1/billing/subscriptions/${encodeURIComponent(subscriptionId)}/revise`,
       {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${accessToken}`,
         },
-        body: JSON.stringify({
-          plan_id: newPlanId,
-        }),
-      }
+        body: JSON.stringify({ plan_id: newPlanId }),
+      },
+      PAYPAL_TIMEOUT_MS,
     );
 
     if (!response.ok) {
       const text = await response.text();
       console.error("PayPal revise subscription error:", response.status, text);
-      return { error: `PayPal API error: ${response.status}` };
+      return { ok: false, error: `PayPal API error: ${response.status}` };
     }
 
-    const data = await response.json();
+    const parsed = reviseResponseSchema.safeParse(await response.json());
+    if (!parsed.success) {
+      return { ok: false, error: "Invalid PayPal revise response" };
+    }
 
-    // PayPal returns HATEOAS links — find the approval URL
-    const approvalLink = data.links?.find(
-      (link: { rel: string; href: string }) => link.rel === "approve"
-    );
-
-    return { approvalUrl: approvalLink?.href };
+    const approvalLink = parsed.data.links?.find((link) => link.rel === "approve");
+    return approvalLink?.href
+      ? { ok: true, approvalUrl: approvalLink.href }
+      : { ok: true };
   } catch (error) {
     console.error("PayPal revise subscription error:", error);
-    return { error: "Failed to revise subscription with PayPal" };
+    return { ok: false, error: "Failed to revise subscription with PayPal" };
   }
 }
 
-/**
- * Fetch subscription details from PayPal.
- */
-export async function getPayPalSubscriptionDetails(subscriptionId: string) {
+export async function getPayPalSubscriptionDetails(
+  subscriptionId: string,
+): Promise<PayPalSubscriptionDetails | null> {
   try {
     const accessToken = await getPayPalAccessToken();
-
-    const response = await fetch(
-      `${PAYPAL_API_URL}/v1/billing/subscriptions/${subscriptionId}`,
+    const response = await fetchWithTimeout(
+      `${PAYPAL_API_URL}/v1/billing/subscriptions/${encodeURIComponent(subscriptionId)}`,
       {
         method: "GET",
         headers: {
           "Content-Type": "application/json",
           Authorization: `Bearer ${accessToken}`,
         },
-      }
+      },
+      PAYPAL_TIMEOUT_MS,
     );
 
     if (!response.ok) {
       const text = await response.text();
-      console.error(`PayPal get subscription details error (${subscriptionId}):`, response.status, text);
+      console.error(
+        `PayPal get subscription details error (${subscriptionId}):`,
+        response.status,
+        text,
+      );
       return null;
     }
 
-    return await response.json();
+    const parsed = subscriptionDetailsSchema.safeParse(await response.json());
+    return parsed.success ? parsed.data : null;
   } catch (error) {
     console.error("PayPal get subscription details error:", error);
     return null;

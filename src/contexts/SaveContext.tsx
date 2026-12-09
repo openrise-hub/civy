@@ -1,13 +1,18 @@
 "use client";
 
-import { createContext, useContext } from "react";
+import { createContext, useContext, type ReactNode } from "react";
 
-type SaveContextValue = {
+interface SaveContextValue {
   saveNow: () => Promise<void>;
   isDirty: boolean;
-};
+}
 
 const SaveContext = createContext<SaveContextValue | undefined>(undefined);
+
+const NOOP_SAVE_CONTEXT: SaveContextValue = {
+  saveNow: () => Promise.resolve(),
+  isDirty: false,
+};
 
 export function SaveProvider({
   saveNow,
@@ -16,8 +21,8 @@ export function SaveProvider({
 }: {
   saveNow: () => Promise<void>;
   isDirty: boolean;
-  children: React.ReactNode;
-}) {
+  children: ReactNode;
+}): React.JSX.Element {
   return (
     <SaveContext.Provider value={{ saveNow, isDirty }}>
       {children}
@@ -25,10 +30,7 @@ export function SaveProvider({
   );
 }
 
-export function useSave() {
+export function useSave(): SaveContextValue {
   const context = useContext(SaveContext);
-  if (context === undefined) {
-    return { saveNow: async () => {}, isDirty: false };
-  }
-  return context;
+  return context ?? NOOP_SAVE_CONTEXT;
 }

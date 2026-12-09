@@ -1,111 +1,101 @@
-import { NextRequest, NextResponse } from "next/server";
-import { createAdminClient } from "@/lib/supabase/admin";
-import { updatePremiumStatus, cancelPremium } from "@/lib/profile/actions";
+import { NextResponse, type NextRequest } from "next/server";
+import { z } from "zod";
 import { verifyWebhookSignature } from "@/lib/paypal";
+import { resolveTierFromPayPalPlanId } from "@/lib/billing/plans";
+import {
+  activateUserPremium,
+  claimWebhookEvent,
+  findSubscriptionOwner,
+  revokeUserPremium,
+} from "@/lib/billing/admin";
 
-// PayPal Webhook Event Types
-type PayPalEvent = {
-  event_type: string;
-  resource: {
-    id: string;
-    plan_id?: string;
-    custom_id?: string;
-    subscriber?: {
-      email_address?: string;
-    };
-    billing_info?: {
-      cycle_executions?: Array<{
-        tenure_type: string;
-        sequence: number;
-      }>;
-    };
-  };
-};
+const paypalWebhookSchema = z.object({
+  id: z.string().min(1).optional(),
+  event_type: z.string().min(1),
+  resource: z.object({
+    id: z.string().min(1),
+    plan_id: z.string().optional(),
+    custom_id: z.string().optional(),
+  }),
+});
 
-/**
- * PayPal Webhook Handler
- * 
- * Events handled:
- * - BILLING.SUBSCRIPTION.ACTIVATED: Subscription started
- * - BILLING.SUBSCRIPTION.CANCELLED: User cancelled
- * - BILLING.SUBSCRIPTION.EXPIRED: Subscription ended
- * - BILLING.SUBSCRIPTION.SUSPENDED: Payment failed
- */
-export async function POST(request: NextRequest) {
+type PayPalWebhookEvent = z.infer<typeof paypalWebhookSchema>;
+
+const CANCELLATION_EVENTS = new Set([
+  "BILLING.SUBSCRIPTION.CANCELLED",
+  "BILLING.SUBSCRIPTION.EXPIRED",
+  "BILLING.SUBSCRIPTION.SUSPENDED",
+]);
+
+async function processPayPalEvent(
+  event: PayPalWebhookEvent,
+  userId: string,
+): Promise<NextResponse> {
+  if (event.event_type === "BILLING.SUBSCRIPTION.ACTIVATED") {
+    const tier = resolveTierFromPayPalPlanId(event.resource.plan_id);
+    if (!tier) {
+      console.error("Unrecognized PayPal plan ID in webhook:", event.resource.plan_id);
+      return NextResponse.json({ error: "Unrecognized plan ID" }, { status: 400 });
+    }
+
+    const result = await activateUserPremium(userId, event.resource.id, tier);
+    if (!result.ok) {
+      return NextResponse.json({ error: result.error }, { status: 500 });
+    }
+    console.info(`PayPal subscription activated for user: ${userId} (${tier})`);
+    return NextResponse.json({ received: true });
+  }
+
+  if (CANCELLATION_EVENTS.has(event.event_type)) {
+    const result = await revokeUserPremium(userId);
+    if (!result.ok) {
+      return NextResponse.json({ error: result.error }, { status: 500 });
+    }
+    console.info("PayPal subscription revoked for user:", userId);
+  }
+
+  return NextResponse.json({ received: true });
+}
+
+export async function POST(request: NextRequest): Promise<NextResponse> {
   try {
-    // Read raw body for signature verification
     const rawBody = await request.text();
-
-    // Verify webhook signature against PayPal's API
     const isValid = await verifyWebhookSignature(request.headers, rawBody);
     if (!isValid) {
-      console.warn("PayPal webhook signature verification FAILED");
+      console.warn("PayPal webhook signature verification failed");
       return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
     }
 
-    const body: PayPalEvent = JSON.parse(rawBody);
-    console.debug("PayPal webhook verified:", body.event_type);
-
-    const subscriptionId = body.resource.id;
-    const customId = body.resource.custom_id; // This should be the user ID
-
-    if (!subscriptionId) {
-      return NextResponse.json({ error: "Missing subscription ID" }, { status: 400 });
+    let rawJson: unknown;
+    try {
+      rawJson = JSON.parse(rawBody) as unknown;
+    } catch {
+      return NextResponse.json({ error: "Invalid JSON payload" }, { status: 400 });
     }
 
-    const adminSupabase = createAdminClient();
-    
-    let userId = customId;
-    
-    if (!userId) {
-      // Look up user by subscription ID
-      const { data: profile } = await adminSupabase
-        .from("profiles")
-        .select("id")
-        .eq("paypal_subscription_id", subscriptionId)
-        .single();
-      
-      userId = profile?.id;
+    const parsed = paypalWebhookSchema.safeParse(rawJson);
+    if (!parsed.success) {
+      return NextResponse.json({ error: "Invalid webhook payload" }, { status: 400 });
     }
 
+    const event = parsed.data;
+    const eventKey = event.id
+      ? `paypal:${event.id}`
+      : `paypal:${event.event_type}:${event.resource.id}`;
+
+    if (!claimWebhookEvent(eventKey)) {
+      return NextResponse.json({ received: true, duplicate: true });
+    }
+
+    const userId = event.resource.custom_id ?? (await findSubscriptionOwner(event.resource.id));
     if (!userId) {
-      console.error("Could not find user for subscription:", subscriptionId);
+      console.error("Could not find user for PayPal subscription:", event.resource.id);
       return NextResponse.json({ error: "User not found" }, { status: 404 });
     }
 
-    switch (body.event_type) {
-      case "BILLING.SUBSCRIPTION.ACTIVATED": {
-        const planId = body.resource.plan_id;
-        let tier: "monthly" | "quarterly" | "yearly" = "monthly";
-
-        if (planId === process.env.NEXT_PUBLIC_PAYPAL_PLAN_YEARLY) {
-          tier = "yearly";
-        } else if (planId === process.env.NEXT_PUBLIC_PAYPAL_PLAN_QUARTERLY) {
-          tier = "quarterly";
-        }
-
-        await updatePremiumStatus(userId, subscriptionId, tier);
-        console.info(`Subscription activated for user: ${userId} (${tier})`);
-        break;
-      }
-
-      case "BILLING.SUBSCRIPTION.CANCELLED":
-      case "BILLING.SUBSCRIPTION.EXPIRED":
-      case "BILLING.SUBSCRIPTION.SUSPENDED":
-        await cancelPremium(userId);
-        console.info("Subscription cancelled for user:", userId);
-        break;
-
-      default:
-        console.debug("Unhandled PayPal event:", body.event_type);
-    }
-
-    return NextResponse.json({ received: true });
+    return await processPayPalEvent(event, userId);
   } catch (error) {
     console.error("PayPal webhook error:", error);
-    return NextResponse.json(
-      { error: "Webhook processing failed" },
-      { status: 500 }
-    );
+    return NextResponse.json({ error: "Webhook processing failed" }, { status: 500 });
   }
 }

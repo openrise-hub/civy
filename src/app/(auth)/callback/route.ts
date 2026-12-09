@@ -1,10 +1,11 @@
-import { createClient } from "@/lib/supabase/server";
 import { NextResponse } from "next/server";
+import { createClient } from "@/lib/supabase/server";
+import { sanitizeRedirectPath } from "@/lib/auth/redirect";
 
-export async function GET(request: Request) {
+export async function GET(request: Request): Promise<NextResponse> {
   const { searchParams, origin } = new URL(request.url);
   const code = searchParams.get("code");
-  const next = searchParams.get("next") ?? "/dashboard";
+  const safeNext = sanitizeRedirectPath(searchParams.get("next"));
   const source = searchParams.get("source");
 
   const supabase = await createClient();
@@ -13,32 +14,32 @@ export async function GET(request: Request) {
     const { error } = await supabase.auth.exchangeCodeForSession(code);
 
     if (!error) {
-      const isSignup = source === "signup";
-      const target = new URL(next, origin);
-
-      if (next === "/reset-password") {
+      if (safeNext === "/reset-password") {
         return NextResponse.redirect(`${origin}/reset-password?recovered=true`);
       }
 
-      if (isSignup) {
+      if (source === "signup") {
         return NextResponse.redirect(`${origin}/onboarding`);
       }
 
-      return NextResponse.redirect(target.toString());
+      return NextResponse.redirect(`${origin}${safeNext}`);
     }
 
     return NextResponse.redirect(
-      `${origin}/login?error=${encodeURIComponent(error.message)}`
+      `${origin}/login?error=${encodeURIComponent(error.message)}`,
     );
   }
 
-  const { data: { user } } = await supabase.auth.getUser();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+
   if (user) {
-    if (next === "/reset-password") {
+    if (safeNext === "/reset-password") {
       return NextResponse.redirect(`${origin}/reset-password?recovered=true`);
     }
-    return NextResponse.redirect(`${origin}${next}`);
+    return NextResponse.redirect(`${origin}${safeNext}`);
   }
 
-  return NextResponse.redirect(`${origin}/login?error=Could not authenticate`);
+  return NextResponse.redirect(`${origin}/login?error=Could%20not%20authenticate`);
 }

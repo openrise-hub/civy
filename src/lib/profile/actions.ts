@@ -1,39 +1,46 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { revalidatePath } from "next/cache";
+import { getAuthContext } from "@/lib/auth/session";
+import { getPayPalPlanId, type PricingTier } from "@/lib/billing/plans";
+import { revokeUserPremium } from "@/lib/billing/admin";
+import { isSupportedLocale } from "@/lib/locales";
+import { PRICE_MONTHLY, PRICE_QUARTERLY, PRICE_YEARLY } from "@/constants/pricing";
+import {
+  cancelPayPalSubscription,
+  getPayPalPlanDetails,
+  revisePayPalSubscription,
+} from "@/lib/paypal";
 
-export type Profile = {
+export interface Profile {
   id: string;
   is_premium: boolean;
-  premium_tier: "monthly" | "quarterly" | "yearly" | null;
+  premium_tier: PricingTier | null;
   premium_until: string | null;
   paypal_subscription_id: string | null;
   locale: string;
   theme: string;
-};
+}
 
-/**
- * Get the current user's profile
- */
+const VALID_THEMES = new Set(["light", "dark", "system"]);
+
+const PROFILE_COLUMNS =
+  "id, is_premium, premium_tier, premium_until, paypal_subscription_id, locale, theme";
+
 export async function getProfile(): Promise<Profile | null> {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const auth = await getAuthContext();
+  if (!auth.ok) return null;
 
-  if (!user) return null;
-
-  const { data, error } = await supabase
+  const { data, error } = await auth.supabase
     .from("profiles")
-    .select("*")
-    .eq("id", user.id)
+    .select(PROFILE_COLUMNS)
+    .eq("id", auth.user.id)
     .single();
 
   if (error) {
-    // Profile might not exist yet - return default
     if (error.code === "PGRST116") {
       return {
-        id: user.id,
+        id: auth.user.id,
         is_premium: false,
         premium_tier: null,
         premium_until: null,
@@ -49,93 +56,16 @@ export async function getProfile(): Promise<Profile | null> {
   return data;
 }
 
-/**
- * Update user's premium status (Admin/Server-only)
- * Uses Service Role Key to bypass RLS
- */
-export async function updatePremiumStatus(
-  userId: string,
-  subscriptionId: string,
-  tier: "monthly" | "quarterly" | "yearly"
-): Promise<{ error?: string }> {
-  // Use Admin Client because users should NOT be able to update their own profile's is_premium field
-  const supabase = createAdminClient();
-
-  // Calculate premium_until based on tier
-  const now = new Date();
-  let premiumUntil: Date;
-  
-  switch (tier) {
-    case "monthly":
-      premiumUntil = new Date(now.setMonth(now.getMonth() + 1));
-      break;
-    case "quarterly":
-      premiumUntil = new Date(now.setMonth(now.getMonth() + 3));
-      break;
-    case "yearly":
-      premiumUntil = new Date(now.setFullYear(now.getFullYear() + 1));
-      break;
-  }
-
-  const { error } = await supabase
-    .from("profiles")
-    .upsert({
-      id: userId,
-      is_premium: true,
-      premium_tier: tier,
-      premium_until: premiumUntil.toISOString(),
-      paypal_subscription_id: subscriptionId,
-      updated_at: new Date().toISOString(),
-    });
-
-  if (error) {
-    console.error("Error updating premium status:", error);
-    return { error: error.message };
-  }
-
-  revalidatePath("/", "layout");
-  return {};
-}
-
-/**
- * Cancel premium subscription (Admin/Server-only)
- */
-export async function cancelPremium(userId: string): Promise<{ error?: string }> {
-  const supabase = createAdminClient();
-
-  const { error } = await supabase
-    .from("profiles")
-    .update({
-      is_premium: false,
-      premium_tier: null,
-      paypal_subscription_id: null,
-      updated_at: new Date().toISOString(),
-    })
-    .eq("id", userId);
-
-  if (error) {
-    console.error("Error canceling premium:", error);
-    return { error: error.message };
-  }
-
-  revalidatePath("/", "layout");
-  return {};
-}
-
-/**
- * Update the user's display name in Supabase user metadata.
- */
-export async function updateDisplayName(
-  name: string
-): Promise<{ error?: string }> {
+export async function updateDisplayName(name: string): Promise<{ error?: string }> {
   const trimmed = name.trim();
   if (!trimmed || trimmed.length > 100) {
     return { error: "Display name must be between 1 and 100 characters" };
   }
 
-  const supabase = await createClient();
+  const auth = await getAuthContext();
+  if (!auth.ok) return { error: auth.error };
 
-  const { error } = await supabase.auth.updateUser({
+  const { error } = await auth.supabase.auth.updateUser({
     data: { display_name: trimmed },
   });
 
@@ -147,152 +77,119 @@ export async function updateDisplayName(
   return {};
 }
 
-/**
- * User-initiated subscription cancellation.
- */
 export async function cancelSubscription(): Promise<{ error?: string }> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { error: "Not authenticated" };
-  }
+  const auth = await getAuthContext();
+  if (!auth.ok) return { error: auth.error };
 
   const profile = await getProfile();
   if (!profile?.paypal_subscription_id) {
     return { error: "No active subscription found" };
   }
 
-  // Cancel via PayPal API
-  const { cancelPayPalSubscription } = await import("@/lib/paypal");
-  const paypalResult = await cancelPayPalSubscription(
-    profile.paypal_subscription_id
-  );
-
-  if (paypalResult.error) {
+  const paypalResult = await cancelPayPalSubscription(profile.paypal_subscription_id);
+  if (!paypalResult.ok) {
     return { error: paypalResult.error };
   }
 
-  // Update local DB
-  const dbResult = await cancelPremium(user.id);
-  if (dbResult.error) {
+  const dbResult = await revokeUserPremium(auth.user.id);
+  if (!dbResult.ok) {
     return { error: dbResult.error };
   }
 
-  revalidatePath("/", "layout");
   return {};
 }
 
-type PricingTier = "monthly" | "quarterly" | "yearly";
-
-const PLAN_IDS: Record<PricingTier, string> = {
-  monthly: process.env.NEXT_PUBLIC_PAYPAL_PLAN_MONTHLY || "",
-  quarterly: process.env.NEXT_PUBLIC_PAYPAL_PLAN_QUARTERLY || "",
-  yearly: process.env.NEXT_PUBLIC_PAYPAL_PLAN_YEARLY || "",
-};
-
-/**
- * Change subscription to a different tier.
- * Returns an approval URL the user must visit to confirm.
- */
 export async function changeSubscriptionTier(
-  newTier: PricingTier
+  newTier: PricingTier,
 ): Promise<{ approvalUrl?: string; error?: string }> {
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { error: "Not authenticated" };
-  }
+  const auth = await getAuthContext();
+  if (!auth.ok) return { error: auth.error };
 
   const profile = await getProfile();
   if (!profile?.paypal_subscription_id) {
     return { error: "No active subscription found" };
   }
 
-  const newPlanId = PLAN_IDS[newTier];
+  const newPlanId = getPayPalPlanId(newTier);
   if (!newPlanId) {
     return { error: "Invalid plan tier" };
   }
 
-  const { revisePayPalSubscription } = await import("@/lib/paypal");
-  const result = await revisePayPalSubscription(
-    profile.paypal_subscription_id,
-    newPlanId
-  );
-
-  if (result.error) {
+  const result = await revisePayPalSubscription(profile.paypal_subscription_id, newPlanId);
+  if (!result.ok) {
     return { error: result.error };
   }
 
-  return { approvalUrl: result.approvalUrl };
+  return result.approvalUrl ? { approvalUrl: result.approvalUrl } : {};
 }
 
-/**
- * Update user preferences (locale and theme)
- */
 export async function updatePreferences(updates: {
   locale?: string;
   theme?: string;
 }): Promise<{ error?: string }> {
-  if (!updates.locale && !updates.theme) {
+  const sanitized: { locale?: string; theme?: string } = {};
+
+  if (updates.locale !== undefined) {
+    if (!isSupportedLocale(updates.locale)) {
+      return { error: "Invalid locale" };
+    }
+    sanitized.locale = updates.locale;
+  }
+
+  if (updates.theme !== undefined) {
+    if (!VALID_THEMES.has(updates.theme)) {
+      return { error: "Invalid theme" };
+    }
+    sanitized.theme = updates.theme;
+  }
+
+  if (!sanitized.locale && !sanitized.theme) {
     return {};
   }
 
-  const supabase = await createClient();
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const auth = await getAuthContext();
+  if (!auth.ok) return { error: auth.error };
 
-  if (!user) {
-    return { error: "Not authenticated" };
-  }
-
-  const { error } = await supabase
+  const { error } = await auth.supabase
     .from("profiles")
     .update({
-      ...updates,
+      ...sanitized,
       updated_at: new Date().toISOString(),
     })
-    .eq("id", user.id);
+    .eq("id", auth.user.id);
 
   if (error) {
     console.error("Error updating preferences:", error);
-    return { error: error.message };
+    return { error: "Failed to update preferences" };
   }
 
   revalidatePath("/", "layout");
   return {};
 }
 
-/**
- * Fetch dynamic pricing data for all active plans.
- */
+async function fetchTierPrice(tier: PricingTier, fallback: string): Promise<string> {
+  const planId = getPayPalPlanId(tier);
+  if (!planId) return fallback;
+  const details = await getPayPalPlanDetails(planId);
+  return details?.value ?? fallback;
+}
+
 export async function getPricingPlans(): Promise<Record<PricingTier, string>> {
-  const { getPayPalPlanDetails } = await import("@/lib/paypal");
-  
+  const fallback: Record<PricingTier, string> = {
+    monthly: PRICE_MONTHLY,
+    quarterly: PRICE_QUARTERLY,
+    yearly: PRICE_YEARLY,
+  };
+
   try {
     const [monthly, quarterly, yearly] = await Promise.all([
-      getPayPalPlanDetails(PLAN_IDS.monthly),
-      getPayPalPlanDetails(PLAN_IDS.quarterly),
-      getPayPalPlanDetails(PLAN_IDS.yearly),
+      fetchTierPrice("monthly", fallback.monthly),
+      fetchTierPrice("quarterly", fallback.quarterly),
+      fetchTierPrice("yearly", fallback.yearly),
     ]);
-
-    return {
-      monthly: monthly?.value || "3.99",
-      quarterly: quarterly?.value || "9.99",
-      yearly: yearly?.value || "29.99",
-    };
+    return { monthly, quarterly, yearly };
   } catch (error) {
     console.error("Error fetching pricing plans:", error);
-    return {
-      monthly: "3.99",
-      quarterly: "9.99",
-      yearly: "29.99",
-    };
+    return fallback;
   }
 }

@@ -1,36 +1,43 @@
 import { getRequestConfig } from "next-intl/server";
-import { getProfile } from "@/lib/profile/actions";
 import { cookies, headers } from "next/headers";
+import { getProfile } from "@/lib/profile/actions";
+import { isSupportedLocale, type Locale } from "@/lib/locales";
 
-const SUPPORTED_LOCALES = ["en", "es", "fr", "pt", "ru", "zh", "hi", "ar", "bn"] as const;
-
-export default getRequestConfig(async () => {
-  let locale = "en";
+async function resolveLocale(): Promise<Locale> {
   try {
     const profile = await getProfile();
-    if (profile?.locale && (SUPPORTED_LOCALES as readonly string[]).includes(profile.locale)) {
-      locale = profile.locale;
-    } else {
-      const cookieStore = await cookies();
-      const cookieLocale = cookieStore.get("NEXT_LOCALE")?.value;
-      if (cookieLocale && (SUPPORTED_LOCALES as readonly string[]).includes(cookieLocale)) {
-        locale = cookieLocale;
-      } else {
-        const acceptLanguage = (await headers()).get("accept-language");
-        if (acceptLanguage) {
-          const preferred = acceptLanguage
-            .split(",")
-            .map((l) => l.split(";")[0].trim().split("-")[0])
-            .find((l) => (SUPPORTED_LOCALES as readonly string[]).includes(l));
-          if (preferred) locale = preferred;
-        }
-      }
+    if (isSupportedLocale(profile?.locale)) {
+      return profile.locale;
     }
-  } catch {
+
+    const cookieStore = await cookies();
+    const cookieLocale = cookieStore.get("NEXT_LOCALE")?.value;
+    if (isSupportedLocale(cookieLocale)) {
+      return cookieLocale;
+    }
+
+    const acceptLanguage = (await headers()).get("accept-language");
+    if (acceptLanguage) {
+      const preferred = acceptLanguage
+        .split(",")
+        .map((entry) => entry.split(";")[0]?.trim().split("-")[0])
+        .find((lang): lang is Locale => isSupportedLocale(lang));
+      if (preferred) return preferred;
+    }
+  } catch (error) {
+    console.warn("Falling back to default locale:", error);
   }
+  return "en";
+}
+
+export default getRequestConfig(async () => {
+  const locale = await resolveLocale();
+  const messagesModule = (await import(`./messages/${locale}.json`)) as {
+    default: Record<string, unknown>;
+  };
 
   return {
     locale,
-    messages: (await import(`./messages/${locale}.json`)).default,
+    messages: messagesModule.default,
   };
 });

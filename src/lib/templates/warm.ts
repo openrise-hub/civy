@@ -77,7 +77,7 @@ export const warmTemplate: TemplateConfig = {
       hyperlink: true,
       showIcons: false,
       displayUrlsInsteadOfUsernames: false,
-      separator: "—",
+      separator: "-",
       spaceBetweenConnections: "0.5cm",
     },
   },
@@ -108,7 +108,7 @@ export const warmTemplate: TemplateConfig = {
       spaceLeft: "0cm",
     },
     highlights: {
-      bullet: "—",
+      bullet: "-",
       nestedBullet: "•",
       spaceLeft: "0.2cm",
       spaceAbove: "0cm",
@@ -118,7 +118,7 @@ export const warmTemplate: TemplateConfig = {
   },
 
   templates: {
-    footer: "NAME — PAGE_NUMBER / TOTAL_PAGES",
+    footer: "NAME - PAGE_NUMBER / TOTAL_PAGES",
     topNote: "Last updated CURRENT_DATE",
     singleDate: "MONTH_ABBREVIATION YEAR",
     dateRange: "START_DATE – END_DATE",

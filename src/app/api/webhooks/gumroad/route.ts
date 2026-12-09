@@ -1,65 +1,103 @@
+import crypto from "node:crypto";
 import { NextResponse } from "next/server";
-import { cancelPremium, updatePremiumStatus } from "@/lib/profile/actions";
-import { createAdminClient } from "@/lib/supabase/admin";
-import crypto from "crypto";
+import { z } from "zod";
+import {
+  activateUserPremium,
+  claimWebhookEvent,
+  findProfileIdByEmail,
+  revokeUserPremium,
+} from "@/lib/billing/admin";
+import { resolveTierFromGumroadPermalink } from "@/lib/billing/plans";
 
-async function verifyGumroadSignature(body: string, signature: string | null): Promise<boolean> {
+const gumroadWebhookSchema = z.object({
+  resource_name: z.string().min(1),
+  email: z.email().optional(),
+  product_permalink: z.string().optional(),
+  permalink: z.string().optional(),
+  subscription_id: z.string().optional(),
+  sale_id: z.string().optional(),
+});
+
+type GumroadWebhookEvent = z.infer<typeof gumroadWebhookSchema>;
+
+const REVOKE_EVENTS = new Set(["cancellation", "subscription_ended", "refund"]);
+const ACTIVATE_EVENTS = new Set(["sale", "subscription_restarted"]);
+
+function verifyGumroadSignature(body: string, signature: string | null): boolean {
   if (!signature) return false;
-  const key = process.env.GUMROAD_ACCESS_TOKEN;
+  const key = process.env.GUMROAD_ACCESS_TOKEN?.trim();
   if (!key) return false;
-  const expected = crypto.createHmac("sha256", key).update(body).digest("hex");
-  return expected === signature;
+
+  const expectedHex = crypto.createHmac("sha256", key).update(body).digest("hex");
+  const expectedBuf = Buffer.from(expectedHex, "utf8");
+  const actualBuf = Buffer.from(signature.trim().toLowerCase(), "utf8");
+
+  if (expectedBuf.length !== actualBuf.length) return false;
+  return crypto.timingSafeEqual(expectedBuf, actualBuf);
 }
 
-export async function POST(request: Request) {
+async function handleRevoke(email: string | undefined): Promise<NextResponse> {
+  if (!email) return NextResponse.json({ received: true });
+  const userId = await findProfileIdByEmail(email);
+  if (!userId) return NextResponse.json({ received: true });
+
+  const result = await revokeUserPremium(userId);
+  if (!result.ok) {
+    return NextResponse.json({ error: result.error }, { status: 500 });
+  }
+  return NextResponse.json({ received: true });
+}
+
+async function handleActivate(event: GumroadWebhookEvent): Promise<NextResponse> {
+  const permalink = event.product_permalink ?? event.permalink;
+  if (!event.email || !permalink) {
+    return NextResponse.json({ error: "Missing email or product permalink" }, { status: 400 });
+  }
+
+  const tier = resolveTierFromGumroadPermalink(permalink);
+  if (!tier) {
+    return NextResponse.json({ error: "Unrecognized product permalink" }, { status: 400 });
+  }
+
+  const userId = await findProfileIdByEmail(event.email);
+  if (!userId) return NextResponse.json({ received: true });
+
+  const result = await activateUserPremium(userId, event.subscription_id ?? "", tier);
+  if (!result.ok) {
+    return NextResponse.json({ error: result.error }, { status: 500 });
+  }
+  return NextResponse.json({ received: true });
+}
+
+export async function POST(request: Request): Promise<NextResponse> {
   const rawBody = await request.text();
-  const signature = request.headers.get("X-Gumroad-Signature");
-
-  if (!(await verifyGumroadSignature(rawBody, signature))) {
-    return NextResponse.json({ error: "invalid signature" }, { status: 401 });
+  if (!verifyGumroadSignature(rawBody, request.headers.get("X-Gumroad-Signature"))) {
+    return NextResponse.json({ error: "Invalid signature" }, { status: 401 });
   }
 
-  let body: Record<string, unknown>;
+  let rawJson: unknown;
   try {
-    body = JSON.parse(rawBody);
+    rawJson = JSON.parse(rawBody) as unknown;
   } catch {
-    return NextResponse.json({ error: "invalid json" }, { status: 400 });
+    return NextResponse.json({ error: "Invalid JSON payload" }, { status: 400 });
   }
 
-  const resourceName = body.resource_name as string;
-
-  if (resourceName === "cancellation" || resourceName === "subscription_ended" || resourceName === "refund") {
-    const email = body.email as string;
-    if (email) {
-      const supabase = createAdminClient();
-      const { data: profile } = await supabase
-        .from("profiles")
-        .select("id")
-        .eq("email", email)
-        .single();
-      if (profile) {
-        await cancelPremium(profile.id);
-      }
-    }
+  const parsed = gumroadWebhookSchema.safeParse(rawJson);
+  if (!parsed.success) {
+    return NextResponse.json({ error: "Invalid webhook payload" }, { status: 400 });
   }
 
-  if (resourceName === "sale" || resourceName === "subscription_restarted") {
-    const email = body.email as string;
-    const permalink = (body.product_permalink || body.permalink) as string;
-    if (email && permalink) {
-      const tier = permalink.includes("monthly") ? "monthly" : permalink.includes("quarterly") ? "quarterly" : permalink.includes("yearly") ? "yearly" : null;
-      if (tier) {
-        const supabase = createAdminClient();
-        const { data: profile } = await supabase
-          .from("profiles")
-          .select("id")
-          .eq("email", email)
-          .single();
-        if (profile) {
-          await updatePremiumStatus(profile.id, (body.subscription_id as string) || "", tier);
-        }
-      }
-    }
+  const event = parsed.data;
+  const eventIdentity = event.sale_id ?? event.subscription_id ?? event.email ?? "unknown";
+  if (!claimWebhookEvent(`gumroad:${event.resource_name}:${eventIdentity}`)) {
+    return NextResponse.json({ received: true, duplicate: true });
+  }
+
+  if (REVOKE_EVENTS.has(event.resource_name)) {
+    return handleRevoke(event.email);
+  }
+  if (ACTIVATE_EVENTS.has(event.resource_name)) {
+    return handleActivate(event);
   }
 
   return NextResponse.json({ received: true });

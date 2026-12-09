@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 
-export async function GET(request: Request) {
+export function GET(request: Request): NextResponse {
   const { searchParams } = new URL(request.url);
   const error = searchParams.get("error");
 

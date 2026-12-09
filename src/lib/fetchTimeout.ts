@@ -1,4 +1,8 @@
-export function fetchWithTimeout(url: string, options: RequestInit, timeoutMs = 15000): Promise<Response> {
+export function fetchWithTimeout(
+  url: string,
+  options: RequestInit,
+  timeoutMs = 15_000,
+): Promise<Response> {
   const controller = new AbortController();
   const timeout = setTimeout(() => controller.abort(), timeoutMs);
 
