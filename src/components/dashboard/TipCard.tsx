@@ -1,12 +1,16 @@
 "use client";
 
+import type * as React from "react";
 import { LightbulbIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
-export function TipCard() {
+export function TipCard(): React.JSX.Element | null {
   const t = useTranslations("dashboard");
-  const tips = t.raw("tips") as string[];
-  if (!tips || tips.length === 0) return null;
+  const rawTips: unknown = t.raw("tips");
+  const tips = Array.isArray(rawTips)
+    ? rawTips.filter((entry): entry is string => typeof entry === "string")
+    : [];
+  if (tips.length === 0) return null;
   const tip = tips[new Date().getDate() % tips.length];
 
   return (

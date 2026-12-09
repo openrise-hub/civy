@@ -1,12 +1,13 @@
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
-export function useIsMounted() {
-  const [isMounted, setIsMounted] = useState(false);
+function subscribeNoop(): () => void {
+  return () => undefined;
+}
 
-  useEffect(() => {
-    // eslint-disable-next-line
-    setIsMounted(true);
-  }, []);
-
-  return isMounted;
+export function useIsMounted(): boolean {
+  return useSyncExternalStore(
+    subscribeNoop,
+    () => true,
+    () => false,
+  );
 }

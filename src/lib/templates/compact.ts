@@ -118,7 +118,7 @@ export const compactTemplate: TemplateConfig = {
   },
 
   templates: {
-    footer: "NAME — PAGE_NUMBER / TOTAL_PAGES",
+    footer: "NAME - PAGE_NUMBER / TOTAL_PAGES",
     topNote: "Last updated CURRENT_DATE",
     singleDate: "MON_ABBREVIATION YEAR",
     dateRange: "START_DATE – END_DATE",

@@ -15,7 +15,7 @@ const EditorClient = dynamic(
   }
 );
 
-type EditorClientWrapperProps = {
+interface EditorClientWrapperProps {
   resumeId: string;
   initialData: {
     id: string;
@@ -24,7 +24,7 @@ type EditorClientWrapperProps = {
     is_public: boolean;
     slug: string | null;
   };
-};
+}
 
 export function EditorClientWrapper({ resumeId, initialData }: EditorClientWrapperProps) {
   return <EditorClient resumeId={resumeId} initialData={initialData} />;

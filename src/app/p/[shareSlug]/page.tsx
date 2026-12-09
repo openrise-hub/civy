@@ -3,25 +3,22 @@ import { getPublicResume } from "@/lib/resumes/actions";
 import { PublicResumeViewer } from "./PublicResumeViewer";
 import { trackPublicView, getResumeStats } from "@/lib/analytics/actions";
 
-type PageProps = {
+interface PageProps {
   params: Promise<{ shareSlug: string }>;
-};
+}
 
-export default async function PublicResumePage({ params }: PageProps) {
+export default async function PublicResumePage({ params }: PageProps): Promise<React.JSX.Element> {
   const { shareSlug } = await params;
-  
-  const resume = await getPublicResume(shareSlug);
 
+  const resume = await getPublicResume(shareSlug);
   if (!resume) {
     notFound();
   }
 
-  // Fire-and-forget view tracking
-  trackPublicView(resume.id).catch(() => {});
+  void trackPublicView(resume.id);
 
-  // Fetch view count for display
   const stats = await getResumeStats(resume.id);
-  const viewCount = stats["view"] ?? 0;
+  const viewCount = stats.view ?? 0;
 
   return <PublicResumeViewer resume={resume} viewCount={viewCount} />;
 }

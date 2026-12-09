@@ -84,12 +84,12 @@ function InputGroupText({ className, ...props }: React.ComponentProps<"span">) {
   );
 }
 
-function InputGroupInput({ className, ...props }: InputProps) {
-  return <Input className={className} unstyled {...props} />;
+function InputGroupInput({ className, ...props }: InputProps): React.JSX.Element {
+  return <Input {...(className !== undefined ? { className } : {})} unstyled {...props} />;
 }
 
-function InputGroupTextarea({ className, ...props }: TextareaProps) {
-  return <Textarea className={className} unstyled {...props} />;
+function InputGroupTextarea({ className, ...props }: TextareaProps): React.JSX.Element {
+  return <Textarea {...(className !== undefined ? { className } : {})} unstyled {...props} />;
 }
 
 export {

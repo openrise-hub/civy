@@ -1,34 +1,29 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
+import { getAuthContext } from "@/lib/auth/session";
 import { getProfile } from "@/lib/profile/actions";
+import { isUuid } from "@/lib/resumes/defaults";
 import type { Resume } from "@/types/resume";
 
-export type CustomTemplate = {
+export interface CustomTemplate {
   id: string;
   user_id: string;
   name: string;
   metadata: Resume["metadata"];
   created_at: string;
   updated_at: string;
-};
+}
 
-/**
- * Fetch all custom templates for the authenticated user.
- */
 export async function getCustomTemplates(): Promise<CustomTemplate[]> {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  const auth = await getAuthContext();
+  if (!auth.ok) throw new Error("Unauthorized");
 
-  if (!user) {
-    throw new Error("Unauthorized");
-  }
-
-  const { data, error } = await supabase
+  const { data, error } = await auth.supabase
     .from("custom_templates")
-    .select("*")
-    .eq("user_id", user.id)
+    .select("id, user_id, name, metadata, created_at, updated_at")
+    .eq("user_id", auth.user.id)
     .is("deleted_at", null)
     .order("created_at", { ascending: false });
 
@@ -37,55 +32,53 @@ export async function getCustomTemplates(): Promise<CustomTemplate[]> {
     throw new Error("Failed to fetch custom templates");
   }
 
-  // Double-checking parsing just in case
-  return data as CustomTemplate[];
+  return data;
 }
 
-/**
- * Save a new custom template for the authenticated user.
- */
-export async function saveCustomTemplate(
-  name: string, 
-  metadata: Resume["metadata"]
-): Promise<{ data?: CustomTemplate; error?: string }> {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { error: "Unauthorized" };
-  }
-
-  // Check Limits
+async function checkTemplateQuota(
+  supabase: SupabaseClient,
+  userId: string,
+): Promise<string | null> {
   const profile = await getProfile();
   const isPremium = profile?.is_premium ?? false;
   const limit = isPremium ? 50 : 2;
 
-  const { count, error: countError } = await supabase
+  const { count, error } = await supabase
     .from("custom_templates")
-    .select("*", { count: "exact", head: true })
-    .eq("user_id", user.id);
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", userId)
+    .is("deleted_at", null);
 
-  if (countError) {
-    console.error("Error checking limits:", countError);
-    return { error: "Failed to check template limits." };
+  if (error) {
+    console.error("Error checking template limits:", error);
+    return "Failed to check template limits.";
   }
 
   if (count !== null && count >= limit) {
-    return { 
-      error: isPremium 
-        ? "LIMIT_PRO" 
-        : "LIMIT_FREE" 
-    };
+    return isPremium ? "LIMIT_PRO" : "LIMIT_FREE";
+  }
+  return null;
+}
+
+export async function saveCustomTemplate(
+  name: string,
+  metadata: Resume["metadata"],
+): Promise<{ data?: CustomTemplate; error?: string }> {
+  const trimmed = name.trim();
+  if (!trimmed || trimmed.length > 100) {
+    return { error: "Template name must be between 1 and 100 characters." };
   }
 
-  const { data, error } = await supabase
+  const auth = await getAuthContext();
+  if (!auth.ok) return { error: "Unauthorized" };
+
+  const quotaError = await checkTemplateQuota(auth.supabase, auth.user.id);
+  if (quotaError) return { error: quotaError };
+
+  const { data, error } = await auth.supabase
     .from("custom_templates")
-    .insert({
-      user_id: user.id,
-      name,
-      metadata,
-    })
-    .select()
+    .insert({ user_id: auth.user.id, name: trimmed, metadata })
+    .select("id, user_id, name, metadata, created_at, updated_at")
     .single();
 
   if (error) {
@@ -94,26 +87,20 @@ export async function saveCustomTemplate(
   }
 
   revalidatePath("/");
-
-  return { data: data as CustomTemplate };
+  return { data };
 }
 
-/**
- * Delete a custom template.
- */
 export async function deleteCustomTemplate(id: string): Promise<void> {
-  const supabase = await createClient();
-  const { data: { user } } = await supabase.auth.getUser();
+  if (!isUuid(id)) throw new Error("Invalid template ID");
 
-  if (!user) {
-    throw new Error("Unauthorized");
-  }
+  const auth = await getAuthContext();
+  if (!auth.ok) throw new Error("Unauthorized");
 
-  const { error } = await supabase
+  const { error } = await auth.supabase
     .from("custom_templates")
     .update({ deleted_at: new Date().toISOString() })
     .eq("id", id)
-    .eq("user_id", user.id);
+    .eq("user_id", auth.user.id);
 
   if (error) {
     console.error("Error deleting custom template:", error);

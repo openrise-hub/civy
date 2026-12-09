@@ -1,11 +1,12 @@
 "use client";
 
+import type * as React from "react";
 import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { Copy, Trash2, X } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toastManager } from "@/components/ui/toast";
-import { bulkDuplicateResumes, deleteResume } from "@/lib/resumes/actions";
+import { bulkDeleteResumes, bulkDuplicateResumes } from "@/lib/resumes/management-actions";
 import { useTranslations } from "next-intl";
 
 interface SelectionActionBarProps {
@@ -18,59 +19,39 @@ export function SelectionActionBar({
   selectedResumes,
   setSelectedResumes,
   setIsSelectionMode,
-}: SelectionActionBarProps) {
+}: SelectionActionBarProps): React.JSX.Element | null {
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const t = useTranslations("dashboard");
 
   if (selectedResumes.size === 0) return null;
 
-  const handleClearSelection = () => {
+  const handleClearSelection = (): void => {
     setSelectedResumes(new Set());
     setIsSelectionMode(false);
   };
 
-  const handleBulkDuplicate = () => {
+  const runBulkAction = (
+    action: (ids: string[]) => Promise<{ error?: string; count?: number }>,
+    successKey: "bulkDuplicatedSuccess" | "bulkDeletedSuccess",
+    errorTitle: string,
+  ): void => {
     startTransition(async () => {
       try {
         const ids = Array.from(selectedResumes);
-        await bulkDuplicateResumes(ids);
-        
+        const result = await action(ids);
+        if (result.error) {
+          toastManager.add({ type: "error", title: result.error });
+          return;
+        }
         toastManager.add({
           type: "success",
-          title: t("bulkDuplicatedSuccess", { count: ids.length }),
+          title: t(successKey, { count: result.count ?? ids.length }),
         });
-        
         handleClearSelection();
         router.refresh();
       } catch {
-        toastManager.add({
-          type: "error",
-          title: "Error duplicating resumes",
-        });
-      }
-    });
-  };
-
-  const handleBulkDelete = () => {
-    startTransition(async () => {
-      try {
-        const ids = Array.from(selectedResumes);
-        // Loop through and delete sequentially/parallel
-        await Promise.all(ids.map(id => deleteResume(id)));
-        
-        toastManager.add({
-          type: "success",
-          title: t("bulkDeletedSuccess", { count: ids.length }),
-        });
-        
-        handleClearSelection();
-        router.refresh();
-      } catch {
-        toastManager.add({
-          type: "error",
-          title: "Error deleting resumes",
-        });
+        toastManager.add({ type: "error", title: errorTitle });
       }
     });
   };
@@ -81,23 +62,16 @@ export function SelectionActionBar({
         <span className="text-sm font-medium whitespace-nowrap px-2">
           {t("itemsSelected", { count: selectedResumes.size })}
         </span>
-        <Button
-          variant="ghost"
-          size="icon-sm"
-          onClick={handleClearSelection}
-          className="rounded-full h-6 w-6"
-        >
+        <Button variant="ghost" size="icon-sm" onClick={handleClearSelection} className="rounded-full h-6 w-6">
           <X className="h-4 w-4" />
         </Button>
       </div>
-      
       <div className="h-4 w-px bg-border" />
-      
       <div className="flex items-center gap-2">
         <Button
           variant="secondary"
           size="sm"
-          onClick={handleBulkDuplicate}
+          onClick={() => { runBulkAction(bulkDuplicateResumes, "bulkDuplicatedSuccess", "Error duplicating resumes"); }}
           disabled={isPending}
         >
           <Copy className="h-4 w-4 mr-2" />
@@ -106,7 +80,7 @@ export function SelectionActionBar({
         <Button
           variant="destructive"
           size="sm"
-          onClick={handleBulkDelete}
+          onClick={() => { runBulkAction(bulkDeleteResumes, "bulkDeletedSuccess", "Error deleting resumes"); }}
           disabled={isPending}
         >
           <Trash2 className="h-4 w-4 mr-2" />

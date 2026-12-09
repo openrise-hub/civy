@@ -1,14 +1,19 @@
+import "server-only";
 import { createClient } from "@supabase/supabase-js";
+import { getSupabaseAdminEnv } from "./env";
 
-export function createAdminClient() {
-  return createClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.SUPABASE_SECRET_KEY!,
-    {
-      auth: {
-        autoRefreshToken: false,
-        persistSession: false,
-      },
-    }
-  );
+function buildAdminClient() {
+  const { url, secretKey } = getSupabaseAdminEnv();
+  return createClient(url, secretKey, {
+    auth: {
+      autoRefreshToken: false,
+      persistSession: false,
+    },
+  });
+}
+
+export type AdminSupabaseClient = ReturnType<typeof buildAdminClient>;
+
+export function createAdminClient(): AdminSupabaseClient {
+  return buildAdminClient();
 }

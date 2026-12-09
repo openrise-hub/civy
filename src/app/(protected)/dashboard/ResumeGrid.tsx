@@ -1,18 +1,18 @@
 "use client";
 
-import { type ResumeListItem } from "@/lib/resumes/actions";
+import type { ResumeListItem } from "@/lib/resumes/queries";
 import { ResumeCard } from "./ResumeCard";
 
 import type { Folder } from "@/lib/folders/actions";
 
-type ResumeGridProps = {
+interface ResumeGridProps {
   resumes: ResumeListItem[];
   viewCounts: Record<string, number>;
   folders: Folder[];
   isSelectionMode: boolean;
   selectedResumes: Set<string>;
   setSelectedResumes: (selected: Set<string> | ((prev: Set<string>) => Set<string>)) => void;
-};
+}
 
 export function ResumeGrid({ 
   resumes, 
@@ -36,7 +36,6 @@ export function ResumeGrid({
 
   return (
     <div className="w-full">
-      {/* Resume Grid */}
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {resumes.map((resume) => (
           <div

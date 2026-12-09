@@ -1,70 +1,62 @@
-import React from "react";
+import type * as React from "react";
 
-export function LoginIllustration() {
+const ILLUSTRATION_STYLES = `
+  .paper { animation: drawPaper 8s infinite ease-out; }
+  .step1 { animation: drawStep1 8s infinite ease-out; }
+  .step2 { animation: drawStep2 8s infinite ease-out; }
+  .step3 { animation: drawStep3 8s infinite ease-out; }
+  .step4 { animation: drawStep4 8s infinite ease-out; }
+  .step5 { animation: drawStep5 8s infinite ease-out; }
+  .cursor { animation: moveCursor 8s infinite ease-in-out; }
+
+  @keyframes drawPaper {
+    0%, 5% { opacity: 0; transform: translateY(20px); }
+    10%, 90% { opacity: 1; transform: translateY(0); }
+    95%, 100% { opacity: 0; transform: translateY(-20px); }
+  }
+  @keyframes drawStep1 {
+    0%, 15% { opacity: 0; transform: scale(0.8); transform-origin: 280px 120px; }
+    18%, 90% { opacity: 1; transform: scale(1); }
+    95%, 100% { opacity: 0; }
+  }
+  @keyframes drawStep2 {
+    0%, 25% { opacity: 0; transform: translateX(-10px); }
+    28%, 90% { opacity: 1; transform: translateX(0); }
+    95%, 100% { opacity: 0; }
+  }
+  @keyframes drawStep3 {
+    0%, 35% { opacity: 0; transform: translateX(-10px); }
+    38%, 90% { opacity: 1; transform: translateX(0); }
+    95%, 100% { opacity: 0; }
+  }
+  @keyframes drawStep4 {
+    0%, 45% { opacity: 0; transform: translateX(-10px); }
+    48%, 90% { opacity: 1; transform: translateX(0); }
+    95%, 100% { opacity: 0; }
+  }
+  @keyframes drawStep5 {
+    0%, 55% { opacity: 0; transform: translateX(-10px); }
+    58%, 90% { opacity: 1; transform: translateX(0); }
+    95%, 100% { opacity: 0; }
+  }
+  @keyframes moveCursor {
+    0%, 5% { transform: translate(400px, 300px); opacity: 0; }
+    10% { transform: translate(400px, 300px); opacity: 1; }
+    15% { transform: translate(290px, 130px); }
+    25% { transform: translate(420px, 115px); }
+    35% { transform: translate(350px, 240px); }
+    45% { transform: translate(350px, 350px); }
+    55% { transform: translate(350px, 445px); }
+    75%, 90% { transform: translate(450px, 500px); opacity: 1; }
+    95%, 100% { opacity: 0; }
+  }
+  .svg-text { font-family: Helvetica, Arial, sans-serif; font-weight: bold; }
+`;
+
+export function LoginIllustration(): React.JSX.Element {
   return (
     <svg viewBox="0 0 800 600" xmlns="http://www.w3.org/2000/svg" className="w-full h-full max-h-screen">
-      <style>
-        {`
-          .paper { animation: drawPaper 8s infinite ease-out; }
-          .step1 { animation: drawStep1 8s infinite ease-out; }
-          .step2 { animation: drawStep2 8s infinite ease-out; }
-          .step3 { animation: drawStep3 8s infinite ease-out; }
-          .step4 { animation: drawStep4 8s infinite ease-out; }
-          .step5 { animation: drawStep5 8s infinite ease-out; }
-          .cursor { animation: moveCursor 8s infinite ease-in-out; }
-
-          @keyframes drawPaper {
-            0%, 5% { opacity: 0; transform: translateY(20px); }
-            10%, 90% { opacity: 1; transform: translateY(0); }
-            95%, 100% { opacity: 0; transform: translateY(-20px); }
-          }
-          
-          @keyframes drawStep1 {
-            0%, 15% { opacity: 0; transform: scale(0.8); transform-origin: 280px 120px; }
-            18%, 90% { opacity: 1; transform: scale(1); }
-            95%, 100% { opacity: 0; }
-          }
-          
-          @keyframes drawStep2 {
-            0%, 25% { opacity: 0; transform: translateX(-10px); }
-            28%, 90% { opacity: 1; transform: translateX(0); }
-            95%, 100% { opacity: 0; }
-          }
-          
-          @keyframes drawStep3 {
-            0%, 35% { opacity: 0; transform: translateX(-10px); }
-            38%, 90% { opacity: 1; transform: translateX(0); }
-            95%, 100% { opacity: 0; }
-          }
-          
-          @keyframes drawStep4 {
-            0%, 45% { opacity: 0; transform: translateX(-10px); }
-            48%, 90% { opacity: 1; transform: translateX(0); }
-            95%, 100% { opacity: 0; }
-          }
-          
-          @keyframes drawStep5 {
-            0%, 55% { opacity: 0; transform: translateX(-10px); }
-            58%, 90% { opacity: 1; transform: translateX(0); }
-            95%, 100% { opacity: 0; }
-          }
-          
-          @keyframes moveCursor {
-            0%, 5% { transform: translate(400px, 300px); opacity: 0; }
-            10% { transform: translate(400px, 300px); opacity: 1; }
-            15% { transform: translate(290px, 130px); }
-            25% { transform: translate(420px, 115px); }
-            35% { transform: translate(350px, 240px); }
-            45% { transform: translate(350px, 350px); }
-            55% { transform: translate(350px, 445px); }
-            75%, 90% { transform: translate(450px, 500px); opacity: 1; }
-            95%, 100% { opacity: 0; }
-          }
-          
-          .svg-text { font-family: Helvetica, Arial, sans-serif; font-weight: bold; }
-        `}
-      </style>
-
+      <style>{ILLUSTRATION_STYLES}</style>
       <rect width="100%" height="100%" fill="#F2F3F4" />
 
       <g className="paper">

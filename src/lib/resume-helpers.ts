@@ -1,19 +1,32 @@
+import { isValid, parse } from "date-fns";
 import type {
-  Item,
-  StringItem,
   DateRangeItem,
+  ImageItem,
+  Item,
   LinkItem,
   RatingItem,
   SeparatorItem,
-  ImageItem,
+  StringItem,
   TagsItem,
 } from "@/types/resume";
-import { parse, isValid } from "date-fns";
 
-// --- Type Guards ---
+const MONTHS = [
+  "Jan",
+  "Feb",
+  "Mar",
+  "Apr",
+  "May",
+  "Jun",
+  "Jul",
+  "Aug",
+  "Sep",
+  "Oct",
+  "Nov",
+  "Dec",
+] as const;
 
 export function isStringItem(item: Item): item is StringItem {
-  return "value" in item && typeof item.value === "string";
+  return typeof item.value === "string";
 }
 
 export function isDateRangeItem(item: Item): item is DateRangeItem {
@@ -40,32 +53,49 @@ export function isTagsItem(item: Item): item is TagsItem {
   return item.type === "tags";
 }
 
-// --- Formatters ---
+function lookupMonth(monthStr: string): string | undefined {
+  return MONTHS[Number.parseInt(monthStr, 10) - 1];
+}
+
+function formatSingleDate(value: string | undefined): string {
+  if (!value) return "";
+  const match = /^(\d{4})-(\d{2})(?:-(\d{2}))?$/.exec(value);
+  const year = match?.[1];
+  const monthCode = match?.[2];
+  const month = monthCode ? lookupMonth(monthCode) : undefined;
+  if (!year || !month) return value;
+
+  const day = match[3];
+  return day ? `${month} ${String(Number.parseInt(day, 10))}, ${year}` : `${month} ${year}`;
+}
 
 export function formatDateRange(
   value: DateRangeItem["value"],
-  t: (key: string) => string
+  t: (key: string) => string,
 ): string {
-  const fmt = (d: string | undefined) => {
-    if (!d) return "";
-    const months = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-    const ym = d.match(/^(\d{4})-(\d{2})$/);
-    if (ym) return `${months[parseInt(ym[2], 10) - 1]} ${ym[1]}`;
-    const ymd = d.match(/^(\d{4})-(\d{2})-(\d{2})$/);
-    if (ymd) return `${months[parseInt(ymd[2], 10) - 1]} ${parseInt(ymd[3], 10)}, ${ymd[1]}`;
-    return d;
-  };
-  const start = fmt(value.startDate);
+  const start = formatSingleDate(value.startDate);
   if (!start) return "";
-  const end = value.endDate !== undefined ? fmt(value.endDate) : t("present");
+  const end = value.endDate !== undefined ? formatSingleDate(value.endDate) : t("present");
   return `${start} - ${end}`;
 }
 
-// --- Label Helpers ---
+export function formatRelativeTime(dateString: string): string {
+  const date = new Date(dateString);
+  const diffMs = Date.now() - date.getTime();
+  const diffMins = Math.floor(diffMs / 60_000);
+  const diffHours = Math.floor(diffMins / 60);
+  const diffDays = Math.floor(diffHours / 24);
+
+  if (diffDays > 7) return date.toLocaleDateString();
+  if (diffDays > 0) return `${String(diffDays)}d ago`;
+  if (diffHours > 0) return `${String(diffHours)}h ago`;
+  if (diffMins > 0) return `${String(diffMins)}m ago`;
+  return "just now";
+}
 
 export function getItemTypeLabel(
   type: StringItem["type"],
-  t: (key: string) => string
+  t: (key: string) => string,
 ): string {
   const labels: Record<StringItem["type"], string> = {
     heading: t("types.heading"),
@@ -78,38 +108,35 @@ export function getItemTypeLabel(
   return labels[type] || type;
 }
 
-// --- Date Validation ---
-
 export function parseDateValue(value: string): Date | null {
   if (!value) return null;
-  const d = parse(value, "yyyy-MM-dd", new Date());
-  if (isValid(d)) return d;
-  const m = parse(value, "yyyy-MM", new Date());
-  if (isValid(m)) return m;
-  const y = parse(value, "yyyy", new Date());
-  if (isValid(y)) return y;
+  for (const pattern of ["yyyy-MM-dd", "yyyy-MM", "yyyy"]) {
+    const parsed = parse(value, pattern, new Date());
+    if (isValid(parsed)) return parsed;
+  }
   return null;
 }
 
+function validateSingleBound(dateStr: string, label: "Start" | "End"): { date?: Date; error?: string } {
+  if (!dateStr) return { error: `${label} date is required` };
+  const parsed = parseDateValue(dateStr);
+  if (!parsed) return { error: `Invalid ${label.toLowerCase()} date format` };
+  if (parsed.getFullYear() < 1935) return { error: "Date must be 1935 or later" };
+  if (parsed > new Date()) return { error: `${label} date cannot be in the future` };
+  return { date: parsed };
+}
+
 export function validateDateRange(start: string, end: string | undefined): string | null {
-  if (!start) return "Start date is required";
+  const startCheck = validateSingleBound(start, "Start");
+  if (startCheck.error || !startCheck.date) return startCheck.error ?? "Invalid start date format";
 
-  const startDate = parseDateValue(start);
-  if (!startDate) return "Invalid start date format";
+  if (end === undefined) return null;
 
-  if (startDate.getFullYear() < 1935) return "Date must be 1935 or later";
-  if (startDate > new Date()) return "Start date cannot be in the future";
+  const endCheck = validateSingleBound(end, "End");
+  if (endCheck.error || !endCheck.date) return endCheck.error ?? "Invalid end date format";
 
-  if (end !== undefined) {
-    if (!end) return "End date is required";
-
-    const endDate = parseDateValue(end);
-    if (!endDate) return "Invalid end date format";
-
-    if (endDate.getFullYear() < 1935) return "Date must be 1935 or later";
-    if (endDate > new Date()) return "End date cannot be in the future";
-
-    if (endDate.getTime() <= startDate.getTime()) return "End date must be after start date";
+  if (endCheck.date.getTime() <= startCheck.date.getTime()) {
+    return "End date must be after start date";
   }
 
   return null;

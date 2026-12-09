@@ -1,5 +1,6 @@
 "use client";
 
+import type * as React from "react";
 import { useEffect } from "react";
 import { Group, Panel, Separator } from "react-resizable-panels";
 import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
@@ -10,9 +11,9 @@ import { useResumeStore } from "@/stores/useResumeStore";
 import { useAutoSave } from "@/hooks/useAutoSave";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { SaveProvider } from "@/contexts/SaveContext";
-import type { Resume, Item } from "@/types/resume";
+import { hydrateResumeFromRecord } from "@/lib/resumes/hydrate";
 
-type EditorClientProps = {
+interface EditorClientProps {
   resumeId: string;
   initialData: {
     id: string;
@@ -21,106 +22,23 @@ type EditorClientProps = {
     is_public: boolean;
     slug: string | null;
   };
-};
+}
 
-export function EditorClient({ resumeId, initialData }: EditorClientProps) {
+export function EditorClient({ resumeId, initialData }: EditorClientProps): React.JSX.Element {
   const setResume = useResumeStore((state) => state.setResume);
 
-  // Hydrate store with data from server
   useEffect(() => {
-    const resumeData = initialData.data as {
-      metadata?: Resume["metadata"];
-      personal?: Resume["personal"];
-      sections?: Resume["sections"];
-    };
-
-    const sections = (resumeData.sections ?? []).map((section) => {
-      const mapped = section.content.items.map((item) => {
-        // Map old deprecated item types to new equivalents
-        const oldToNew: Record<string, string> = {
-          text: "description",
-          bullet: "description",
-          number: "description",
-          date: "description",
-          social: "link",
-        };
-        const newType = oldToNew[item.type] || item.type;
-
-        if (item.type === "date-range" && "value" in item && item.value && typeof item.value === "object") {
-          const v = item.value as Record<string, unknown>;
-          return {
-            ...item,
-            type: "date-range" as const,
-            value: {
-              startDate: v.startDate === "Present" ? "" : (v.startDate as string),
-              endDate: v.endDate === "Present" ? undefined : (v.endDate as string | undefined),
-            },
-          } as Item;
-        }
-        return { ...item, type: newType } as Item;
-      });
-
-      // Merge old single-value 'tag' items into a single 'tags' item
-      const results: typeof mapped = [];
-      let pendingTags: string[] = [];
-      for (const item of mapped) {
-        if ((item as { type: string }).type === "tag") {
-          if ("value" in item && typeof item.value === "string") {
-            pendingTags.push(item.value);
-          }
-        } else {
-          if (pendingTags.length > 0) {
-            results.push({
-              id: crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2),
-              visible: true,
-              type: "tags" as const,
-              value: { items: pendingTags, display: "pill" as const },
-            } as Item);
-            pendingTags = [];
-          }
-          results.push(item);
-        }
-      }
-      if (pendingTags.length > 0) {
-        results.push({
-          id: crypto.randomUUID ? crypto.randomUUID() : Math.random().toString(36).slice(2),
-          visible: true,
-          type: "tags" as const,
-          value: { items: pendingTags, display: "pill" as const },
-        } as Item);
-        pendingTags = [];
-      }
-
-      return {
-        ...section,
-        content: { ...section.content, items: results },
-      };
-    });
-
-    const metadata = (resumeData.metadata ?? {}) as Resume["metadata"];
-    const templateName = metadata.template || "modern";
-
-    setResume({
-      id: initialData.id,
-      userId: "",
-      title: initialData.title,
-      isPublic: initialData.is_public,
-      metadata: {
-        template: templateName,
-        templateConfig: metadata.templateConfig,
-        showFooter: metadata.showFooter ?? false,
-        showTopNote: metadata.showTopNote ?? false,
-        typography: metadata.typography ?? { fontFamily: "inter", fontSize: "md" },
-        colors: metadata.colors ?? { background: "#ffffff", text: "#1f2937", accents: [] },
-      },
-      personal: resumeData.personal ?? { fullName: "", details: [] },
-      sections: sections as Resume["sections"],
-      createdAt: new Date().toISOString(),
-      updatedAt: new Date().toISOString(),
-    });
+    setResume(
+      hydrateResumeFromRecord({
+        id: initialData.id,
+        title: initialData.title,
+        isPublic: initialData.is_public,
+        data: initialData.data,
+        migrateLegacy: true,
+      }),
+    );
   }, [initialData, setResume]);
 
-  // Enable auto-save and get manual save function
   const { saveNow, isDirty } = useAutoSave(resumeId);
   const isMobile = useIsMobile();
 
@@ -132,7 +50,7 @@ export function EditorClient({ resumeId, initialData }: EditorClientProps) {
 
           <SidebarInset className="flex-1 overflow-hidden">
             {isMobile ? (
-              <FormEditor 
+              <FormEditor
                 resumeId={resumeId}
                 initialIsPublic={initialData.is_public}
                 initialSlug={initialData.slug}
@@ -140,7 +58,7 @@ export function EditorClient({ resumeId, initialData }: EditorClientProps) {
             ) : (
               <Group orientation="horizontal" style={{ height: "100%" }}>
                 <Panel id="form-editor" defaultSize="33%" minSize="25%" maxSize="50%">
-                  <FormEditor 
+                  <FormEditor
                     resumeId={resumeId}
                     initialIsPublic={initialData.is_public}
                     initialSlug={initialData.slug}

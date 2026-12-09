@@ -1,33 +1,32 @@
 "use server";
 
-import { createClient } from "@/lib/supabase/server";
 import { revalidatePath } from "next/cache";
 import { RESUME_LIMITS } from "@/constants/limits";
+import { getAuthContext } from "@/lib/auth/session";
 import { getProfile } from "@/lib/profile/actions";
+import { isUuid } from "@/lib/resumes/defaults";
 
-export type Folder = {
+export interface Folder {
   id: string;
   name: string;
   color: string | null;
   created_at: string;
   updated_at: string;
-};
+}
+
+function validateFolderName(name: string): string | null {
+  const trimmed = name.trim();
+  return trimmed.length > 0 && trimmed.length <= 100 ? trimmed : null;
+}
 
 export async function getFolders(): Promise<Folder[]> {
-  const supabase = await createClient();
+  const auth = await getAuthContext();
+  if (!auth.ok) return [];
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return [];
-  }
-
-  const { data, error } = await supabase
+  const { data, error } = await auth.supabase
     .from("folders")
-    .select("*")
-    .eq("user_id", user.id)
+    .select("id, name, color, created_at, updated_at")
+    .eq("user_id", auth.user.id)
     .order("name", { ascending: true });
 
   if (error) {
@@ -35,44 +34,40 @@ export async function getFolders(): Promise<Folder[]> {
     return [];
   }
 
-  return data ?? [];
+  return data;
 }
 
-export async function createFolder(name: string, color: string | null = null): Promise<{ error?: string; id?: string }> {
-  const supabase = await createClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { error: "Not authenticated" };
+export async function createFolder(
+  name: string,
+  color: string | null = null,
+): Promise<{ error?: string; id?: string }> {
+  const trimmed = validateFolderName(name);
+  if (!trimmed) {
+    return { error: "Folder name must be between 1 and 100 characters" };
   }
 
-  // Server-side limit check
+  const auth = await getAuthContext();
+  if (!auth.ok) return { error: auth.error };
+
   const [countResult, profile] = await Promise.all([
-    supabase
+    auth.supabase
       .from("folders")
       .select("id", { count: "exact", head: true })
-      .eq("user_id", user.id),
+      .eq("user_id", auth.user.id),
     getProfile(),
   ]);
 
-  const folderCount = countResult.count ?? 0;
-  const isPremium = profile?.is_premium ?? false;
-  const maxFolders = isPremium ? RESUME_LIMITS.PRO_MAX_FOLDERS : RESUME_LIMITS.FREE_MAX_FOLDERS;
+  const maxFolders = profile?.is_premium
+    ? RESUME_LIMITS.PRO_MAX_FOLDERS
+    : RESUME_LIMITS.FREE_MAX_FOLDERS;
 
-  if (folderCount >= maxFolders) {
+  if ((countResult.count ?? 0) >= maxFolders) {
     return { error: `Folder limit reached. Maximum ${maxFolders} allowed for your plan.` };
   }
 
-  const { data, error } = await supabase
+  const { data, error } = await auth.supabase
     .from("folders")
-    .insert({
-      user_id: user.id,
-      name: name.trim(),
-      color,
-    })
+    .insert({ user_id: auth.user.id, name: trimmed, color })
     .select("id")
     .single();
 
@@ -82,30 +77,33 @@ export async function createFolder(name: string, color: string | null = null): P
   }
 
   revalidatePath("/dashboard");
-  return { id: data.id };
+  return { id: String(data.id) };
 }
 
-export async function updateFolder(id: string, name: string, color?: string | null): Promise<{ error?: string }> {
-  const supabase = await createClient();
-
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
-
-  if (!user) {
-    return { error: "Not authenticated" };
+export async function updateFolder(
+  id: string,
+  name: string,
+  color?: string | null,
+): Promise<{ error?: string }> {
+  if (!isUuid(id)) return { error: "Invalid folder ID" };
+  const trimmed = validateFolderName(name);
+  if (!trimmed) {
+    return { error: "Folder name must be between 1 and 100 characters" };
   }
 
-  const updates: { name: string; color?: string | null } = { name: name.trim() };
+  const auth = await getAuthContext();
+  if (!auth.ok) return { error: auth.error };
+
+  const updates: { name: string; color?: string | null } = { name: trimmed };
   if (color !== undefined) {
     updates.color = color;
   }
 
-  const { error } = await supabase
+  const { error } = await auth.supabase
     .from("folders")
     .update(updates)
     .eq("id", id)
-    .eq("user_id", user.id);
+    .eq("user_id", auth.user.id);
 
   if (error) {
     console.error("Failed to update folder:", error.message);
@@ -117,21 +115,16 @@ export async function updateFolder(id: string, name: string, color?: string | nu
 }
 
 export async function deleteFolder(id: string): Promise<{ error?: string }> {
-  const supabase = await createClient();
+  if (!isUuid(id)) return { error: "Invalid folder ID" };
 
-  const {
-    data: { user },
-  } = await supabase.auth.getUser();
+  const auth = await getAuthContext();
+  if (!auth.ok) return { error: auth.error };
 
-  if (!user) {
-    return { error: "Not authenticated" };
-  }
-
-  const { error } = await supabase
+  const { error } = await auth.supabase
     .from("folders")
     .delete()
     .eq("id", id)
-    .eq("user_id", user.id);
+    .eq("user_id", auth.user.id);
 
   if (error) {
     console.error("Failed to delete folder:", error.message);

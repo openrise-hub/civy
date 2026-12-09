@@ -118,7 +118,7 @@ export const modernTemplate: TemplateConfig = {
   },
 
   templates: {
-    footer: "NAME — PAGE_NUMBER / TOTAL_PAGES",
+    footer: "NAME - PAGE_NUMBER / TOTAL_PAGES",
     topNote: "Last updated CURRENT_DATE",
     singleDate: "MONTH_ABBREVIATION YEAR",
     dateRange: "START_DATE – END_DATE",

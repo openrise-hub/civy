@@ -1,22 +1,14 @@
-/**
- * Zod schemas for server-side resume data validation.
- *
- * Mirrors the TypeScript types in @/types/resume.ts
- * The content limits are taken from from @/constants/limits.ts.
- */
-
 import { z } from "zod";
-import { RESUME_LIMITS } from "@/constants/limits";
-import { ALL_TEMPLATES } from "@/constants/limits";
+import { ALL_TEMPLATES, RESUME_LIMITS } from "@/constants/limits";
 import { templateConfigSchema } from "@/lib/templates/schema";
+import { isSafeUrlOrEmpty } from "@/lib/url-safety";
 
-// Cast readonly tuple for z.enum compatibility
-const templateValues = ALL_TEMPLATES as unknown as [string, ...string[]];
-
-// --- Max payload size ---
 const MAX_JSONB_BYTES = 153_600;
 
-// --- Item Schemas (Discriminated Union on 'type') ---
+const safeUrlSchema = z
+  .string()
+  .max(2048)
+  .refine(isSafeUrlOrEmpty, { error: "URL must use a safe protocol (http, https, mailto, or tel)" });
 
 const itemMetadataSchema = z
   .object({
@@ -62,7 +54,7 @@ const linkItemSchema = z.object({
   metadata: itemMetadataSchema,
   value: z.object({
     label: z.string().max(RESUME_LIMITS.MAX_TEXT_FIELD),
-    url: z.string().max(2048),
+    url: safeUrlSchema,
   }),
 });
 
@@ -85,7 +77,7 @@ const imageItemSchema = z.object({
   type: z.literal("image"),
   metadata: itemMetadataSchema,
   value: z.object({
-    url: z.string().max(2048),
+    url: safeUrlSchema,
     alt: z.string().max(200).optional(),
     shape: z.enum(["circle", "square"]).optional(),
   }),
@@ -107,7 +99,17 @@ const tagsItemSchema = z.object({
   value: z.object({
     name: z.string().max(100).optional(),
     items: z.array(z.string().max(100)).max(50),
-    display: z.enum(["text", "badge", "pill", "outline", "soft", "dot", "compact", "block", "sep"]),
+    display: z.enum([
+      "text",
+      "badge",
+      "pill",
+      "outline",
+      "soft",
+      "dot",
+      "compact",
+      "block",
+      "sep",
+    ]),
   }),
 });
 
@@ -120,8 +122,6 @@ const itemSchema = z.discriminatedUnion("type", [
   separatorItemSchema,
   tagsItemSchema,
 ]);
-
-// --- Section Schema ---
 
 const sectionContentSchema = z.object({
   id: z.string().min(1).max(50),
@@ -137,19 +137,15 @@ const sectionSchema = z.object({
   content: sectionContentSchema,
 });
 
-// --- Personal Info Schema ---
-
 const personalInfoSchema = z.object({
   fullName: z.string().max(RESUME_LIMITS.MAX_FULL_NAME),
   jobTitle: z.string().max(RESUME_LIMITS.MAX_JOB_TITLE).optional(),
-  avatar: z.string().max(2048).optional(),
+  avatar: safeUrlSchema.optional(),
   details: z.array(itemSchema).max(RESUME_LIMITS.MAX_PERSONAL_DETAILS),
 });
 
-// --- Metadata Schema ---
-
 const metadataSchema = z.object({
-  template: z.enum(templateValues),
+  template: z.enum(ALL_TEMPLATES),
   templateConfig: templateConfigSchema.partial().optional(),
   showFooter: z.boolean().optional(),
   showTopNote: z.boolean().optional(),
@@ -164,20 +160,15 @@ const metadataSchema = z.object({
   }),
 });
 
-// --- Resume Data Schema (the JSONB column) ---
-
 export const resumeDataSchema = z
   .object({
     metadata: metadataSchema,
     personal: personalInfoSchema,
     sections: z.array(sectionSchema).max(RESUME_LIMITS.MAX_SECTIONS),
   })
-  .refine(
-    (data) => JSON.stringify(data).length <= MAX_JSONB_BYTES,
-    { message: `Resume data exceeds ${MAX_JSONB_BYTES} byte limit` }
-  );
-
-// --- Schema for saveResume updates ---
+  .refine((data) => JSON.stringify(data).length <= MAX_JSONB_BYTES, {
+    error: `Resume data exceeds ${MAX_JSONB_BYTES} byte limit`,
+  });
 
 export const saveResumeUpdatesSchema = z
   .object({
@@ -188,9 +179,8 @@ export const saveResumeUpdatesSchema = z
       .optional(),
     data: resumeDataSchema.optional(),
   })
-  .refine(
-    (u) => u.title !== undefined || u.data !== undefined,
-    { message: "At least one of title or data must be provided" }
-  );
+  .refine((u) => u.title !== undefined || u.data !== undefined, {
+    error: "At least one of title or data must be provided",
+  });
 
 export type SaveResumeUpdates = z.infer<typeof saveResumeUpdatesSchema>;

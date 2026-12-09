@@ -1,74 +1,57 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import { getSupabasePublicEnv } from "@/lib/supabase/env";
+import { sanitizeRedirectPath } from "@/lib/auth/redirect";
 
-// Routes that don't require authentication
-const publicRoutes = ["/", "/login", "/callback", "/reset-password"];
+const PUBLIC_ROUTES = new Set(["/", "/login", "/callback", "/reset-password"]);
+const IGNORED_PREFIXES = ["/_next", "/favicon.ico"];
+const PUBLIC_API_PREFIXES = ["/api/webhooks/paypal", "/api/webhooks/gumroad"];
+const STATIC_ASSET_REGEX = /\.(svg|png|jpg|jpeg|gif|webp|ico)$/;
 
-// Routes that should be ignored by proxy
-const ignoredPrefixes = ["/_next", "/favicon.ico"];
+function isPublicPath(pathname: string): boolean {
+  if (IGNORED_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return true;
+  if (PUBLIC_API_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return true;
+  if (STATIC_ASSET_REGEX.test(pathname)) return true;
+  if (PUBLIC_ROUTES.has(pathname) || pathname.startsWith("/p/")) return true;
+  return false;
+}
 
-// API routes that allow public access (e.g., webhooks)
-const publicApiPrefixes = ["/api/webhooks/paypal", "/api/webhooks/gumroad"];
-
-export async function proxy(request: NextRequest) {
+export async function proxy(request: NextRequest): Promise<NextResponse> {
   const { pathname } = request.nextUrl;
-
-  // Skip ignored routes
-  if (ignoredPrefixes.some((prefix) => pathname.startsWith(prefix))) {
+  if (isPublicPath(pathname)) {
     return NextResponse.next();
   }
 
-  // Allow public API routes
-  if (publicApiPrefixes.some((prefix) => pathname.startsWith(prefix))) {
-    return NextResponse.next();
-  }
+  let response = NextResponse.next({ request });
+  const { url, publishableKey } = getSupabasePublicEnv();
 
-  // Skip static files
-  if (pathname.match(/\.(svg|png|jpg|jpeg|gif|webp|ico)$/)) {
-    return NextResponse.next();
-  }
-
-  // Skip auth check for public routes — no session refresh needed
-  if (publicRoutes.includes(pathname) || pathname.startsWith("/p/")) {
-    return NextResponse.next();
-  }
-
-  let response = NextResponse.next({
-    request,
+  const supabase = createServerClient(url, publishableKey, {
+    cookies: {
+      getAll() {
+        return request.cookies.getAll();
+      },
+      setAll(cookiesToSet) {
+        for (const { name, value } of cookiesToSet) {
+          request.cookies.set(name, value);
+        }
+        response = NextResponse.next({ request });
+        for (const { name, value, options } of cookiesToSet) {
+          response.cookies.set(name, value, options);
+        }
+      },
+    },
   });
 
-  const supabase = createServerClient(
-    process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLISHABLE_SUPABASE_KEY!,
-    {
-      cookies: {
-        getAll() {
-          return request.cookies.getAll();
-        },
-        setAll(cookiesToSet) {
-          cookiesToSet.forEach(({ name, value }) =>
-            request.cookies.set(name, value)
-          );
-          response = NextResponse.next({
-            request,
-          });
-          cookiesToSet.forEach(({ name, value, options }) =>
-            response.cookies.set(name, value, options)
-          );
-        },
-      },
-    }
-  );
-
-  // Refresh session if expired
   const {
     data: { user },
   } = await supabase.auth.getUser();
 
-  // Redirect to login if not authenticated
   if (!user) {
+    if (pathname.startsWith("/api/")) {
+      return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+    }
     const loginUrl = new URL("/login", request.url);
-    loginUrl.searchParams.set("next", pathname);
+    loginUrl.searchParams.set("next", sanitizeRedirectPath(pathname));
     return NextResponse.redirect(loginUrl);
   }
 
@@ -77,13 +60,6 @@ export async function proxy(request: NextRequest) {
 
 export const config = {
   matcher: [
-    /*
-     * Match all request paths except:
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
-     * - public files (public folder)
-     */
     "/((?!_next/static|_next/image|favicon.ico|.*\\.(?:svg|png|jpg|jpeg|gif|webp)$).*)",
   ],
 };

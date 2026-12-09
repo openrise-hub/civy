@@ -75,13 +75,13 @@ export const templateRegistry: Record<string, TemplateEntry> = {
   },
   compact: {
     name: "Compact",
-    description: "Tight margins, small fonts, justified text. Maximum content in minimum space — fits everything on one page.",
+    description: "Tight margins, small fonts, justified text. Maximum content in minimum space, fitting everything on one page.",
     industries: ["Technology", "Engineering", "Finance", "Academia", "Science", "Research", "Consulting"],
     config: compactTemplate,
   },
   warm: {
     name: "Warm",
-    description: "Amber accents, em-dash bullets, centered section titles, and warm stone-gray body text.",
+    description: "Amber accents, hyphen bullets, centered section titles, and warm stone-gray body text.",
     industries: ["Design", "Marketing", "CreativeArts", "Education", "Nonprofit", "HumanResources", "SocialImpact"],
     config: warmTemplate,
   },
@@ -92,7 +92,7 @@ export function getTemplateList(): TemplateEntry[] {
 }
 
 export function getTemplateConfig(name: string): TemplateConfig {
-  const entry = templateRegistry[name];
+  const entry = Object.hasOwn(templateRegistry, name) ? templateRegistry[name] : undefined;
   if (!entry) {
     throw new Error(`Template "${name}" not found in registry`);
   }
@@ -102,8 +102,8 @@ export function getTemplateConfig(name: string): TemplateConfig {
 export function getAllIndustries(): string[] {
   const set = new Set<string>();
   for (const entry of Object.values(templateRegistry)) {
-    for (const ind of entry.industries) {
-      set.add(ind);
+    for (const industry of entry.industries) {
+      set.add(industry);
     }
   }
   return Array.from(set).sort();

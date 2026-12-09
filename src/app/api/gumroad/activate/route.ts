@@ -1,70 +1,92 @@
 import { NextResponse } from "next/server";
-import { createClient } from "@/lib/supabase/server";
-import { verifyLicense, getProductId, type GumroadProduct } from "@/lib/gumroad";
-import { updatePremiumStatus } from "@/lib/profile/actions";
+import { getAuthContext } from "@/lib/auth/session";
+import {
+  getProductId,
+  isActiveGumroadPurchase,
+  verifyLicense,
+} from "@/lib/gumroad";
+import {
+  activateUserPremium,
+  findSubscriptionOwner,
+} from "@/lib/billing/admin";
+import {
+  getGumroadPermalink,
+  resolveTierFromGumroadPermalink,
+  type PricingTier,
+} from "@/lib/billing/plans";
 
-function parseTier(permalink: string): GumroadProduct | null {
-  if (permalink.includes("monthly")) return "monthly";
-  if (permalink.includes("quarterly")) return "quarterly";
-  if (permalink.includes("yearly")) return "yearly";
-  return null;
+function redirectTo(requestUrl: string, path: string): NextResponse {
+  return NextResponse.redirect(new URL(path, requestUrl));
 }
 
-export async function GET(request: Request) {
-  const { searchParams } = new URL(request.url);
-  const licenseKey = searchParams.get("license_key");
-  const permalink = searchParams.get("permalink");
-  const userId = searchParams.get("user_id");
+function parseActivationParams(
+  requestUrl: string,
+  userId: string,
+): { ok: true; licenseKey: string; tier: PricingTier } | { ok: false; errorPath: string } {
+  const { searchParams } = new URL(requestUrl);
+  const licenseKey = searchParams.get("license_key")?.trim();
+  const permalink = searchParams.get("permalink")?.trim();
+  const requestedUserId = searchParams.get("user_id")?.trim();
 
+  if (requestedUserId && requestedUserId !== userId) {
+    return { ok: false, errorPath: "/upgrade?error=unauthorized" };
+  }
   if (!licenseKey || !permalink) {
-    return NextResponse.redirect(
-      new URL("/upgrade?error=missing_params", request.url)
-    );
+    return { ok: false, errorPath: "/upgrade?error=missing_params" };
   }
-
-  const tier = parseTier(permalink);
+  const tier = resolveTierFromGumroadPermalink(permalink);
   if (!tier) {
-    return NextResponse.redirect(
-      new URL("/upgrade?error=invalid_product", request.url)
-    );
+    return { ok: false, errorPath: "/upgrade?error=invalid_product" };
   }
+  return { ok: true, licenseKey, tier };
+}
 
-  const productId = await getProductId(permalink);
+async function verifyAndClaimLicense(
+  userId: string,
+  licenseKey: string,
+  tier: PricingTier,
+): Promise<{ ok: true; subscriptionId: string } | { ok: false; errorPath: string }> {
+  const productId = await getProductId(getGumroadPermalink(tier));
   if (!productId) {
-    return NextResponse.redirect(
-      new URL("/upgrade?error=product_not_found", request.url)
-    );
+    return { ok: false, errorPath: "/upgrade?error=product_not_found" };
   }
 
-  const result = await verifyLicense(productId, licenseKey);
-  if (!result.success || !result.purchase) {
-    return NextResponse.redirect(
-      new URL("/upgrade?error=license_invalid", request.url)
-    );
+  const verification = await verifyLicense(productId, licenseKey);
+  if (!verification.success || !isActiveGumroadPurchase(verification.purchase)) {
+    return { ok: false, errorPath: "/upgrade?error=license_invalid" };
   }
 
-  const purchase = result.purchase;
-  const email = purchase.email as string;
-
-  let targetUserId = userId;
-  if (!targetUserId && email) {
-    const supabase = await createClient();
-    const { data: user } = await supabase
-      .from("profiles")
-      .select("id")
-      .eq("email", email)
-      .single();
-    if (user) targetUserId = user.id;
+  const subscriptionId = verification.purchase.subscription_id ?? "";
+  if (subscriptionId) {
+    const existingOwner = await findSubscriptionOwner(subscriptionId);
+    if (existingOwner && existingOwner !== userId) {
+      return { ok: false, errorPath: "/upgrade?error=license_in_use" };
+    }
   }
 
-  if (!targetUserId) {
-    return NextResponse.redirect(
-      new URL("/login?error=user_not_found", request.url)
-    );
+  return { ok: true, subscriptionId };
+}
+
+export async function GET(request: Request): Promise<NextResponse> {
+  const auth = await getAuthContext();
+  if (!auth.ok) {
+    return redirectTo(request.url, "/login?error=auth_required");
   }
 
-  const subscriptionId = purchase.subscription_id as string | undefined;
-  await updatePremiumStatus(targetUserId, subscriptionId || "", tier);
+  const parsed = parseActivationParams(request.url, auth.user.id);
+  if (!parsed.ok) {
+    return redirectTo(request.url, parsed.errorPath);
+  }
 
-  return NextResponse.redirect(new URL("/dashboard/settings?premium=activated", request.url));
+  const verified = await verifyAndClaimLicense(auth.user.id, parsed.licenseKey, parsed.tier);
+  if (!verified.ok) {
+    return redirectTo(request.url, verified.errorPath);
+  }
+
+  const result = await activateUserPremium(auth.user.id, verified.subscriptionId, parsed.tier);
+  if (!result.ok) {
+    return redirectTo(request.url, "/upgrade?error=activation_failed");
+  }
+
+  return redirectTo(request.url, "/dashboard/settings?premium=activated");
 }

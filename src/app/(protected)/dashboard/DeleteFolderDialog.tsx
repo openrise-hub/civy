@@ -17,12 +17,12 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 
-type DeleteFolderDialogProps = {
+interface DeleteFolderDialogProps {
   folder: Folder | null;
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: () => void;
-};
+}
 
 export function DeleteFolderDialog({ folder, open, onOpenChange, onSuccess }: DeleteFolderDialogProps) {
   const t = useTranslations("dashboard");

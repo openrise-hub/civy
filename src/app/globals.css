@@ -201,7 +201,7 @@
   animation: typing 3s steps(24, end) infinite;
 }
 
-/* transitions.dev — accordion expand */
+/* transitions.dev - accordion expand */
 :root {
   --acc-expand: 250ms;
   --acc-collapse: 250ms;
@@ -250,7 +250,7 @@
   }
 }
 
-/* transitions.dev — checkbox check */
+/* transitions.dev - checkbox check */
 :root {
   --check-box: 250ms;
   --check-draw: 250ms;
@@ -302,7 +302,7 @@
   .t-check, .t-check svg path { transition: none !important; }
 }
 
-/* transitions.dev — tooltip open / close */
+/* transitions.dev - tooltip open / close */
 :root {
   --tt-enter: 250ms;
   --tt-leave: 150ms;
@@ -347,7 +347,7 @@
   .t-tt::after { transition: none !important; }
 }
 
-/* transitions.dev — page side-by-side */
+/* transitions.dev - page side-by-side */
 :root {
   --page-slide-dur: 250ms;
   --page-fade-dur: 250ms;

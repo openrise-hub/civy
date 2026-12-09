@@ -1,7 +1,5 @@
 import { z } from "zod";
 
-// --- Shared literals ---
-
 const pageSizeSchema = z.enum(["a4", "us-letter"]);
 const bodyAlignmentSchema = z.enum(["left", "justified"]);
 const alignmentSchema = z.enum(["left", "center", "right"]);
@@ -16,9 +14,7 @@ const sectionTitleTypeSchema = z.enum([
   "centered_with_full_line",
 ]);
 const phoneNumberFormatSchema = z.enum(["national", "international", "E164"]);
-const bulletCharSchema = z.enum(["●", "•", "◦", "-", "◆", "★", "■", "—", "○"]);
-
-// --- Sub-schemas ---
+const bulletCharSchema = z.enum(["●", "•", "◦", "-", "◆", "★", "■", "○"]);
 
 const pageConfigSchema = z.object({
   size: pageSizeSchema,
@@ -158,17 +154,7 @@ const educationEntryTemplateSchema = z.object({
   dateAndLocationColumn: z.string(),
 });
 
-const normalEntryTemplateSchema = z.object({
-  mainColumn: z.string(),
-  dateAndLocationColumn: z.string(),
-});
-
-const experienceEntryTemplateSchema = z.object({
-  mainColumn: z.string(),
-  dateAndLocationColumn: z.string(),
-});
-
-const publicationEntryTemplateSchema = z.object({
+const twoColumnEntryTemplateSchema = z.object({
   mainColumn: z.string(),
   dateAndLocationColumn: z.string(),
 });
@@ -181,9 +167,9 @@ const templateStringsSchema = z.object({
   timeSpan: z.string(),
   oneLineEntry: oneLineEntryTemplateSchema,
   educationEntry: educationEntryTemplateSchema,
-  normalEntry: normalEntryTemplateSchema,
-  experienceEntry: experienceEntryTemplateSchema,
-  publicationEntry: publicationEntryTemplateSchema,
+  normalEntry: twoColumnEntryTemplateSchema,
+  experienceEntry: twoColumnEntryTemplateSchema,
+  publicationEntry: twoColumnEntryTemplateSchema,
 });
 
 export const templateConfigSchema = z.object({
@@ -199,4 +185,26 @@ export const templateConfigSchema = z.object({
   templates: templateStringsSchema,
 });
 
+export type PageSize = z.infer<typeof pageSizeSchema>;
+export type BodyAlignment = z.infer<typeof bodyAlignmentSchema>;
+export type Alignment = z.infer<typeof alignmentSchema>;
+export type SectionTitleType = z.infer<typeof sectionTitleTypeSchema>;
+export type PhoneNumberFormat = z.infer<typeof phoneNumberFormatSchema>;
+export type BulletChar = z.infer<typeof bulletCharSchema>;
+export type PageConfig = z.infer<typeof pageConfigSchema>;
+export type ColorConfig = z.infer<typeof colorConfigSchema>;
+export type FontFamilyConfig = z.infer<typeof fontFamilyConfigSchema>;
+export type FontSizeConfig = z.infer<typeof fontSizeConfigSchema>;
+export type SmallCapsConfig = z.infer<typeof smallCapsConfigSchema>;
+export type BoldConfig = z.infer<typeof boldConfigSchema>;
+export type TypographyConfig = z.infer<typeof typographyConfigSchema>;
+export type LinksConfig = z.infer<typeof linksConfigSchema>;
+export type ConnectionsConfig = z.infer<typeof connectionsConfigSchema>;
+export type HeaderConfig = z.infer<typeof headerConfigSchema>;
+export type SectionTitleConfig = z.infer<typeof sectionTitleConfigSchema>;
+export type SectionsConfig = z.infer<typeof sectionsConfigSchema>;
+export type SummaryConfig = z.infer<typeof summaryConfigSchema>;
+export type HighlightsConfig = z.infer<typeof highlightsConfigSchema>;
+export type EntriesConfig = z.infer<typeof entriesConfigSchema>;
+export type TemplateStrings = z.infer<typeof templateStringsSchema>;
 export type TemplateConfig = z.infer<typeof templateConfigSchema>;

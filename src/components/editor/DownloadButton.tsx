@@ -1,37 +1,36 @@
 "use client";
 
-import { useState, useCallback } from "react";
+import type * as React from "react";
+import { useCallback, useState } from "react";
 import { pdf } from "@react-pdf/renderer";
 import { useResumeStore } from "@/stores/useResumeStore";
 import { UniversalPdf } from "@/components/pdf/UniversalPdf";
 import { DownloadIcon, LoaderIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
-import { Button, ButtonProps } from "@/components/ui/button";
+import { Button, type ButtonProps } from "@/components/ui/button";
+import { toastManager } from "@/components/ui/toast";
 import { trackEvent } from "@/lib/analytics/actions";
 
 interface DownloadButtonProps extends ButtonProps {
   fileName?: string;
 }
 
-export const DownloadButton = ({ 
-  className, 
-  variant = "default", 
+export function DownloadButton({
+  className,
+  variant = "default",
   size = "sm",
   fileName,
-  ...props 
-}: DownloadButtonProps) => {
+  ...props
+}: DownloadButtonProps): React.JSX.Element {
   const t = useTranslations("editor.preview");
   const tResume = useTranslations("resume");
   const [isGenerating, setIsGenerating] = useState(false);
 
-  // Only access store when clicked, not on every render
-  const handleDownload = useCallback(async () => {
+  const handleDownload = useCallback(async (): Promise<void> => {
     setIsGenerating(true);
-    
+
     try {
-      // Get current resume data at click time
       const resume = useResumeStore.getState().resume;
-      
       const translations = {
         present: tResume("present"),
         phone: tResume("phone"),
@@ -42,44 +41,43 @@ export const DownloadButton = ({
       };
 
       const pdfDocument = (
-        <UniversalPdf 
-          resume={resume} 
-          templateName={resume.metadata.template || "modern"} 
+        <UniversalPdf
+          resume={resume}
+          templateName={resume.metadata.template || "modern"}
           templateConfig={resume.metadata.templateConfig}
-          translations={translations} 
+          translations={translations}
         />
       );
 
       const blob = await pdf(pdfDocument).toBlob();
       const url = URL.createObjectURL(blob);
-      
-      // Create download link
+
       const link = document.createElement("a");
       link.href = url;
-      link.download = fileName || `${resume.personal.fullName || "resume"}.pdf`;
+      const baseName = resume.personal.fullName.trim() || "resume";
+      link.download = fileName ?? `${baseName}.pdf`;
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);
-      
-      // Track download event
-      trackEvent("download", resume.id).catch(() => {});
-      
-      // Cleanup
       URL.revokeObjectURL(url);
-    } catch (error) {
-      console.error("Failed to generate PDF:", error);
+
+      void trackEvent("download", resume.id);
+    } catch {
+      toastManager.add({ type: "error", title: "Failed to generate PDF" });
     } finally {
       setIsGenerating(false);
     }
   }, [fileName, tResume]);
 
   return (
-    <Button 
-      disabled={isGenerating} 
+    <Button
+      disabled={isGenerating}
       variant={variant}
       size={size}
       className={className}
-      onClick={handleDownload}
+      onClick={() => {
+        void handleDownload();
+      }}
       {...props}
     >
       {isGenerating ? (
@@ -90,4 +88,4 @@ export const DownloadButton = ({
       {isGenerating ? "Generating..." : t("download")}
     </Button>
   );
-};
+}

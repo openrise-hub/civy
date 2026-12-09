@@ -1,90 +1,179 @@
-import { create } from 'zustand';
-import { v4 as uuidv4 } from 'uuid'; 
-import { Resume, Section, Item, PersonalInfo, ItemType } from '@/types/resume';
-import { RESUME_LIMITS } from '@/constants/limits';
+import { create, type StateCreator } from "zustand";
+import type {
+  Item,
+  ItemType,
+  PersonalInfo,
+  Resume,
+  Section,
+  SectionLayout,
+} from "@/types/resume";
+import { RESUME_LIMITS } from "@/constants/limits";
+import { createEmptyResume, createResumeId } from "@/lib/resumes/defaults";
 
-// --- Default Templates ---
-// Used when creating new sections.
-// Note: 'content.id' is a placeholder here; it gets replaced with a real UUID on creation.
-export const SECTION_TEMPLATES: Record<string, Partial<Section>> = {
-  experience: { 
-    title: 'Experience', 
-    visible: true,
-    content: { id: '', layout: 'list', items: [] } 
+type SectionPresetKey = "experience" | "education" | "skills" | "summary" | "custom";
+
+interface SectionPreset {
+  title: string;
+  layout: SectionLayout;
+  columns?: number;
+  buildItems: () => Item[];
+}
+
+const ITEM_FACTORIES: Record<ItemType, (id: string) => Item> = {
+  "date-range": (id) => ({ id, visible: true, type: "date-range", value: { startDate: "", endDate: undefined } }),
+  rating: (id) => ({ id, visible: true, type: "rating", value: { label: "Skill", score: 3, max: 5, display: "dots" } }),
+  image: (id) => ({ id, visible: true, type: "image", value: { url: "", shape: "square" } }),
+  link: (id) => ({ id, visible: true, type: "link", value: { label: "", url: "" } }),
+  tags: (id) => ({ id, visible: true, type: "tags", value: { items: [], display: "pill" } }),
+  separator: (id) => ({ id, visible: true, type: "separator", value: null }),
+  heading: (id) => ({ id, visible: true, type: "heading", value: "" }),
+  "sub-heading": (id) => ({ id, visible: true, type: "sub-heading", value: "" }),
+  description: (id) => ({ id, visible: true, type: "description", value: "" }),
+  location: (id) => ({ id, visible: true, type: "location", value: "" }),
+  phone: (id) => ({ id, visible: true, type: "phone", value: "" }),
+  email: (id) => ({ id, visible: true, type: "email", value: "" }),
+};
+
+export function createDefaultItem(type: ItemType): Item {
+  return ITEM_FACTORIES[type](createResumeId());
+}
+
+export const SECTION_TEMPLATES: Record<SectionPresetKey, { title: string; visible: boolean }> = {
+  experience: { title: "Experience", visible: true },
+  education: { title: "Education", visible: true },
+  skills: { title: "Skills", visible: true },
+  summary: { title: "Professional Summary", visible: true },
+  custom: { title: "Custom Section", visible: true },
+};
+
+const SECTION_PRESETS: Record<SectionPresetKey, SectionPreset> = {
+  experience: {
+    title: "Experience",
+    layout: "list",
+    buildItems: () => [
+      { id: createResumeId(), visible: true, type: "heading", value: "Job Title" },
+      { id: createResumeId(), visible: true, type: "date-range", value: { startDate: "", endDate: undefined } },
+      {
+        id: createResumeId(),
+        visible: true,
+        type: "description",
+        value: "- Describe your key responsibilities and achievements\n- Add more bullet points as needed",
+      },
+    ],
   },
-  education: { 
-    title: 'Education', 
-    visible: true,
-    content: { id: '', layout: 'list', items: [] } 
+  education: {
+    title: "Education",
+    layout: "list",
+    buildItems: () => [
+      { id: createResumeId(), visible: true, type: "heading", value: "Degree / Program" },
+      { id: createResumeId(), visible: true, type: "date-range", value: { startDate: "", endDate: undefined } },
+      {
+        id: createResumeId(),
+        visible: true,
+        type: "description",
+        value: "- Add relevant coursework, honors, or activities",
+      },
+    ],
   },
-  skills: { 
-    title: 'Skills', 
-    visible: true,
-    content: { id: '', layout: 'grid', columns: 3, items: [] } 
+  skills: {
+    title: "Skills",
+    layout: "grid",
+    columns: 3,
+    buildItems: () => [
+      {
+        id: createResumeId(),
+        visible: true,
+        type: "tags",
+        value: { items: ["Responsibility", "Teamwork", "Resilience"], display: "pill" },
+      },
+    ],
   },
-  summary: { 
-    title: 'Professional Summary', 
-    visible: true,
-    content: { id: '', layout: 'list', items: [] } 
+  summary: {
+    title: "Professional Summary",
+    layout: "list",
+    buildItems: () => [
+      {
+        id: createResumeId(),
+        visible: true,
+        type: "description",
+        value: "Brief professional summary highlighting your background and goals.",
+      },
+    ],
   },
-  custom: { 
-    title: 'Custom Section', 
-    visible: true,
-    content: { id: '', layout: 'list', items: [] } 
+  custom: {
+    title: "Custom Section",
+    layout: "list",
+    buildItems: () => [
+      {
+        id: createResumeId(),
+        visible: true,
+        type: "description",
+        value: "Add your content here\n\nUse - for bullet points\nUse 1. for numbered lists",
+      },
+    ],
   },
 };
 
-// Default item created alongside each new section so users see a field
-// to edit immediately instead of a blank slate with add-item buttons.
-const SECTION_DEFAULT_ITEMS: Record<string, Partial<Item>[]> = {
-  experience: [
-    { type: 'heading', value: 'Job Title' },
-    { type: 'date-range', value: { startDate: '', endDate: undefined } },
-    { type: 'description', value: '- Describe your key responsibilities and achievements\n- Add more bullet points as needed' },
-  ],
-  education: [
-    { type: 'heading', value: 'Degree / Program' },
-    { type: 'date-range', value: { startDate: '', endDate: undefined } },
-    { type: 'description', value: '- Add relevant coursework, honors, or activities' },
-  ],
-  skills: [
-    { type: 'tags', value: { items: ['Responsibility', 'Teamwork', 'Resilience'], display: 'pill' as const } },
-  ],
-  summary: [
-    { type: 'description', value: 'Brief professional summary highlighting your background and goals.' },
-  ],
-  custom: [
-    { type: 'description', value: 'Add your content here\n\nUse - for bullet points\nUse 1. for numbered lists' },
-  ],
-};
+function resolveSectionPreset(type: string): SectionPreset {
+  const key = type.toLowerCase();
+  if (Object.hasOwn(SECTION_PRESETS, key)) {
+    return SECTION_PRESETS[key as SectionPresetKey];
+  }
+  return SECTION_PRESETS.custom;
+}
 
-function makeDefaultItems(sectionType: string): Item[] {
-  const items = SECTION_DEFAULT_ITEMS[sectionType] || SECTION_DEFAULT_ITEMS.custom;
-  return items.map((item) => ({
-    id: uuidv4(),
-    visible: true,
-    ...item,
-  } as Item));
+function reorderById<T extends { id: string }>(
+  list: T[],
+  activeId: string,
+  overId: string,
+): T[] | null {
+  const oldIndex = list.findIndex((entry) => entry.id === activeId);
+  const newIndex = list.findIndex((entry) => entry.id === overId);
+  if (oldIndex === -1 || newIndex === -1) return null;
+
+  const next = [...list];
+  const moved = next[oldIndex];
+  if (!moved) return null;
+
+  next.splice(oldIndex, 1);
+  next.splice(newIndex, 0, moved);
+  return next;
+}
+
+function mapSectionItems(
+  sections: Section[],
+  sectionId: string,
+  updater: (items: Item[]) => Item[],
+): Section[] {
+  return sections.map((section) => {
+    if (section.id !== sectionId) return section;
+    return {
+      ...section,
+      content: {
+        ...section.content,
+        items: updater(section.content.items),
+      },
+    };
+  });
+}
+
+function mergeItemUpdate(item: Item, data: Partial<Item>): Item {
+  const merged = Object.assign({}, item, data);
+  return merged;
 }
 
 interface ResumeStore {
   resume: Resume;
-  
-  // Track which section the user is currently editing (for preview dimming)
   activeSectionId: string | null;
   setActiveSectionId: (id: string | null) => void;
-  
-  // Actions
   setResume: (resume: Resume) => void;
   updatePersonal: (personal: Partial<PersonalInfo>) => void;
-  updateMetadata: (metadata: Partial<Resume['metadata']>) => void;
+  updateMetadata: (metadata: Partial<Resume["metadata"]>) => void;
   setTemplate: (name: string) => void;
-  
-  addSection: (type?: string, title?: string) => void; 
+  addSection: (type?: string, title?: string) => void;
   removeSection: (sectionId: string) => void;
   reorderSections: (activeId: string, overId: string) => void;
-  updateSection: (sectionId: string, data: Partial<Section>) => void; 
-
+  updateSection: (sectionId: string, data: Partial<Section>) => void;
   addItem: (sectionId: string, type: ItemType) => void;
   removeItem: (sectionId: string, itemId: string) => void;
   updateItem: (sectionId: string, itemId: string, data: Partial<Item>) => void;
@@ -92,355 +181,161 @@ interface ResumeStore {
   duplicateItem: (sectionId: string, itemId: string) => void;
 }
 
-// --- Initial State ---
-const initialResume: Resume = {
-  id: '',
-  userId: '',
-  title: '',
-  isPublic: false,
-  metadata: {
-    template: 'modern',
-    showFooter: false,
-    showTopNote: false,
-    typography: { fontFamily: 'inter', fontSize: 'md' },
-    colors: { 
-      background: '#ffffff',
-      text: '#1f2937',
-      accents: ['#2563eb', '#3b82f6', '#e5e7eb', '#6b7280'] 
-    },
-  },
-  personal: {
-    fullName: '',
-    details: [],
-  },
-  sections: [],
-  createdAt: new Date().toISOString(),
-  updatedAt: new Date().toISOString(),
-};
+type StoreSet = Parameters<StateCreator<ResumeStore>>[0];
 
-export const useResumeStore = create<ResumeStore>((set) => ({
-  resume: initialResume,
-
-  activeSectionId: null,
-  setActiveSectionId: (id) => set({ activeSectionId: id }),
-
-  setResume: (resume) => set({ resume }),
-
-  updatePersonal: (data) =>
-    set((state) => ({
-      resume: {
-        ...state.resume,
-        personal: { ...state.resume.personal, ...data },
-      },
-    })),
-
-  updateMetadata: (data) =>
-    set((state) => ({
-      resume: {
-        ...state.resume,
-        metadata: { ...state.resume.metadata, ...data },
-      },
-    })),
-
-  setTemplate: (name) =>
-    set((state) => ({
-      resume: {
-        ...state.resume,
-        metadata: {
-          ...state.resume.metadata,
-          template: name,
-          templateConfig: undefined,
-        },
-      },
-    })),
-
-
-  addSection: (type = 'custom', title?: string) =>
-    set((state) => {
-      // Check section limit
-      if (state.resume.sections.length >= RESUME_LIMITS.MAX_SECTIONS) {
-        console.warn(`Cannot add section: maximum ${RESUME_LIMITS.MAX_SECTIONS} sections reached`);
-        return {};
-      }
-
-      const templateKey = type.toLowerCase();
-      const template = SECTION_TEMPLATES[templateKey] || SECTION_TEMPLATES.custom;
-
-      // Ensure the template has a title and content, fallback to 'custom' if not found
-      if (!template.title || !template.content) {
-        console.warn(`Invalid section type '${type}'. Falling back to 'custom'.`);
-        const customTemplate = SECTION_TEMPLATES.custom;
-        if (!customTemplate.title || !customTemplate.content) {
-          console.error("Custom template is also invalid. Cannot add section.");
-          return {};
-        }
-        // Use custom template if the requested type is invalid
+function createSectionActions(
+  set: StoreSet,
+): Pick<ResumeStore, "addSection" | "removeSection" | "reorderSections" | "updateSection"> {
+  return {
+    addSection: (type = "custom", title?: string) => {
+      set((state) => {
+        if (state.resume.sections.length >= RESUME_LIMITS.MAX_SECTIONS) return {};
+        const preset = resolveSectionPreset(type);
+        const resolvedTitle = title && title.length > 0 ? title : preset.title;
+        const newSection: Section = {
+          id: createResumeId(),
+          title: resolvedTitle,
+          visible: true,
+          content: {
+            id: createResumeId(),
+            layout: preset.layout,
+            ...(preset.columns !== undefined ? { columns: preset.columns } : {}),
+            items: preset.buildItems(),
+          },
+        };
         return {
           resume: {
             ...state.resume,
-            sections: [
-              ...state.resume.sections,
-              {
-                id: uuidv4(),
-                title: title || customTemplate.title,
-                visible: true,
-                content: {
-                  ...customTemplate.content,
-                  id: uuidv4(),
-                  items: makeDefaultItems('custom'),
-                },
-              },
-            ],
-            metadata: {
-              ...state.resume.metadata,
-              updatedAt: new Date().toISOString(),
-            },
-          },
-        };
-      }
-
-      return {
-        resume: {
-          ...state.resume,
-          sections: [
-            ...state.resume.sections,
-            {
-              id: uuidv4(),
-              title: title || template.title, // Use provided title, fallback to template title
-              visible: true,
-              content: {
-                ...template.content,
-                id: uuidv4(),
-                items: makeDefaultItems(templateKey),
-              },
-            },
-          ],
-          metadata: {
-            ...state.resume.metadata,
+            sections: [...state.resume.sections, newSection],
             updatedAt: new Date().toISOString(),
           },
-        },
-      };
-    }),
-
-  removeSection: (sectionId) =>
-    set((state) => ({
-      resume: {
-        ...state.resume,
-        sections: state.resume.sections.filter((s) => s.id !== sectionId),
-      },
-    })),
-
-  reorderSections: (activeId, overId) =>
-    set((state) => {
-      const sections = [...state.resume.sections];
-      const oldIndex = sections.findIndex((s) => s.id === activeId);
-      const newIndex = sections.findIndex((s) => s.id === overId);
-
-      if (oldIndex === -1 || newIndex === -1) return {};
-
-      const [movedSection] = sections.splice(oldIndex, 1);
-      sections.splice(newIndex, 0, movedSection);
-
-      return { resume: { ...state.resume, sections } };
-    }),
-
-  updateSection: (sectionId, data) =>
-    set((state) => ({
-      resume: {
-        ...state.resume,
-        sections: state.resume.sections.map((section) =>
-          section.id === sectionId ? { ...section, ...data } : section
-        ),
-      },
-    })),
-
-  addItem: (sectionId, type) =>
-    set((state) => {
-      // Check item limit for this section
-      const section = state.resume.sections.find((s) => s.id === sectionId);
-      if (section && section.content.items.length >= RESUME_LIMITS.MAX_ITEMS_PER_SECTION) {
-        console.warn(`Cannot add item: maximum ${RESUME_LIMITS.MAX_ITEMS_PER_SECTION} items per section reached`);
-        return {};
-      }
-
-      let newItem: Partial<Item> = { id: uuidv4(), visible: true, type };
-      
-      // Initialize 'value' based on ItemType interface
-      switch (type) {
-        case 'date-range':
-          newItem = { 
-            ...newItem, 
-            value: { startDate: '', endDate: undefined } 
-          } as Item;
-          break;
-          
-        case 'rating':
-          newItem = { 
-            ...newItem, 
-            value: { label: 'Skill', score: 3, max: 5, display: 'dots' } 
-          } as Item;
-          break;
-          
-        case 'image':
-           newItem = { 
-             ...newItem, 
-             value: { url: '', shape: 'square' } 
-           } as Item;
-           break;
-           
-        case 'link':
-           newItem = { 
-             ...newItem, 
-             value: { label: '', url: '' } 
-           } as Item;
-           break;
-           
-        case 'tags':
-           newItem = {
-             ...newItem,
-             value: { items: [], display: 'pill' as const },
-           } as Item;
-           break;
-
-        case 'separator':
-           newItem = { 
-             ...newItem, 
-             value: null 
-           } as Item;
-           break;
-           
-        default:
-          // Handles: heading, sub-heading, description, location, phone, email.
-          // These are all StringItems.
-          newItem = { 
-            ...newItem, 
-            value: '' 
-          } as Item;
-      }
-
-      return {
+        };
+      });
+    },
+    removeSection: (sectionId) => {
+      set((state) => ({
         resume: {
           ...state.resume,
-          sections: state.resume.sections.map((section) => {
-            if (section.id !== sectionId) return section;
-            return {
-              ...section,
-              content: {
-                ...section.content,
-                items: [...section.content.items, newItem as Item],
-              },
-            };
-          }),
+          sections: state.resume.sections.filter((section) => section.id !== sectionId),
         },
-      };
-    }),
-
-  removeItem: (sectionId, itemId) =>
-    set((state) => ({
-      resume: {
-        ...state.resume,
-        sections: state.resume.sections.map((section) => {
-          if (section.id !== sectionId) return section;
-          return {
-            ...section,
-            content: {
-              ...section.content,
-              items: section.content.items.filter((item) => item.id !== itemId),
-            },
-          };
-        }),
-      },
-    })),
-
-  updateItem: (sectionId, itemId, data) =>
-    set((state) => ({
-      resume: {
-        ...state.resume,
-        sections: state.resume.sections.map((section) => {
-          if (section.id !== sectionId) return section;
-          return {
-            ...section,
-            content: {
-              ...section.content,
-              items: section.content.items.map((item) =>
-                item.id === itemId ? { ...item, ...data } as Item : item
-              ),
-            },
-          };
-        }),
-      },
-    })),
-
-  reorderItems: (sectionId, activeId, overId) =>
-    set((state) => ({
-      resume: {
-        ...state.resume,
-        sections: state.resume.sections.map((section) => {
-          if (section.id !== sectionId) return section;
-          
-          const items = [...section.content.items];
-          const oldIndex = items.findIndex((i) => i.id === activeId);
-          const newIndex = items.findIndex((i) => i.id === overId);
-          
-          if (oldIndex === -1 || newIndex === -1) return section;
-          
-          const [movedItem] = items.splice(oldIndex, 1);
-          items.splice(newIndex, 0, movedItem);
-          
-          return {
-            ...section,
-            content: {
-              ...section.content,
-              items
-            }
-          };
-        }),
-      },
-    })),
-
-  duplicateItem: (sectionId, itemId) =>
-    set((state) => {
-      // Find the store and section
-      const section = state.resume.sections.find((s) => s.id === sectionId);
-      if (!section) return {};
-
-      const itemIndex = section.content.items.findIndex((i) => i.id === itemId);
-      if (itemIndex === -1) return {};
-
-      const sourceItem = section.content.items[itemIndex];
-
-      // Check limits
-      if (section.content.items.length >= RESUME_LIMITS.MAX_ITEMS_PER_SECTION) {
-        console.warn(`Cannot duplicate item: maximum ${RESUME_LIMITS.MAX_ITEMS_PER_SECTION} items per section reached`);
-        return {};
-      }
-
-      // Create a deep copy and assign a new ID
-      const newItem = {
-        ...JSON.parse(JSON.stringify(sourceItem)),
-        id: uuidv4(),
-      };
-
-      return {
+      }));
+    },
+    reorderSections: (activeId, overId) => {
+      set((state) => {
+        const reordered = reorderById(state.resume.sections, activeId, overId);
+        return reordered ? { resume: { ...state.resume, sections: reordered } } : {};
+      });
+    },
+    updateSection: (sectionId, data) => {
+      set((state) => ({
         resume: {
           ...state.resume,
-          sections: state.resume.sections.map((sec) => {
-            if (sec.id !== sectionId) return sec;
-
-            const newItems = [...sec.content.items];
-            // Insert after the source item
-            newItems.splice(itemIndex + 1, 0, newItem);
-
-            return {
-              ...sec,
-              content: {
-                ...sec.content,
-                items: newItems
-              }
-            };
-          }),
+          sections: state.resume.sections.map((section) =>
+            section.id === sectionId ? { ...section, ...data } : section,
+          ),
         },
-      };
-    }),
+      }));
+    },
+  };
+}
+
+function createItemActions(
+  set: StoreSet,
+): Pick<ResumeStore, "addItem" | "removeItem" | "updateItem" | "reorderItems" | "duplicateItem"> {
+  return {
+    addItem: (sectionId, type) => {
+      set((state) => {
+        const target = state.resume.sections.find((s) => s.id === sectionId);
+        if (!target || target.content.items.length >= RESUME_LIMITS.MAX_ITEMS_PER_SECTION) return {};
+        const newItem = createDefaultItem(type);
+        return {
+          resume: {
+            ...state.resume,
+            sections: mapSectionItems(state.resume.sections, sectionId, (items) => [...items, newItem]),
+          },
+        };
+      });
+    },
+    removeItem: (sectionId, itemId) => {
+      set((state) => ({
+        resume: {
+          ...state.resume,
+          sections: mapSectionItems(state.resume.sections, sectionId, (items) =>
+            items.filter((item) => item.id !== itemId),
+          ),
+        },
+      }));
+    },
+    updateItem: (sectionId, itemId, data) => {
+      set((state) => ({
+        resume: {
+          ...state.resume,
+          sections: mapSectionItems(state.resume.sections, sectionId, (items) =>
+            items.map((item) => (item.id === itemId ? mergeItemUpdate(item, data) : item)),
+          ),
+        },
+      }));
+    },
+    reorderItems: (sectionId, activeId, overId) => {
+      set((state) => ({
+        resume: {
+          ...state.resume,
+          sections: mapSectionItems(state.resume.sections, sectionId, (items) =>
+            reorderById(items, activeId, overId) ?? items,
+          ),
+        },
+      }));
+    },
+    duplicateItem: (sectionId, itemId) => {
+      set((state) => {
+        const target = state.resume.sections.find((s) => s.id === sectionId);
+        if (!target || target.content.items.length >= RESUME_LIMITS.MAX_ITEMS_PER_SECTION) return {};
+        const index = target.content.items.findIndex((item) => item.id === itemId);
+        const source = target.content.items[index];
+        if (index === -1 || !source) return {};
+        const cloned: Item = { ...structuredClone(source), id: createResumeId() };
+        return {
+          resume: {
+            ...state.resume,
+            sections: mapSectionItems(state.resume.sections, sectionId, (items) => {
+              const next = [...items];
+              next.splice(index + 1, 0, cloned);
+              return next;
+            }),
+          },
+        };
+      });
+    },
+  };
+}
+
+export const useResumeStore = create<ResumeStore>((set) => ({
+  resume: createEmptyResume(),
+  activeSectionId: null,
+  setActiveSectionId: (id) => {
+    set({ activeSectionId: id });
+  },
+  setResume: (resume) => {
+    set({ resume });
+  },
+  updatePersonal: (data) => {
+    set((state) => ({
+      resume: { ...state.resume, personal: { ...state.resume.personal, ...data } },
+    }));
+  },
+  updateMetadata: (data) => {
+    set((state) => ({
+      resume: { ...state.resume, metadata: { ...state.resume.metadata, ...data } },
+    }));
+  },
+  setTemplate: (name) => {
+    set((state) => ({
+      resume: {
+        ...state.resume,
+        metadata: { ...state.resume.metadata, template: name, templateConfig: undefined },
+      },
+    }));
+  },
+  ...createSectionActions(set),
+  ...createItemActions(set),
 }));

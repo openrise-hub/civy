@@ -1,5 +1,6 @@
 "use client";
 
+import type * as React from "react";
 import { useTranslations } from "next-intl";
 import {
   Dialog,
@@ -12,17 +13,21 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { CrownIcon, SparklesIcon } from "lucide-react";
-import { PremiumUpgradeForm, PricingTier } from "@/components/upgrade/PremiumUpgradeForm";
+import { PremiumUpgradeForm, type PricingTier } from "@/components/upgrade/PremiumUpgradeForm";
 
-type UpgradeModalProps = {
+interface UpgradeModalProps {
   trigger?: React.ReactElement;
   isPremium?: boolean;
   currentTier?: PricingTier | null;
-};
+}
 
-export function UpgradeModal({ trigger, isPremium, currentTier }: UpgradeModalProps) {
+export function UpgradeModal({
+  trigger,
+  isPremium,
+  currentTier,
+}: UpgradeModalProps): React.JSX.Element {
   const t = useTranslations("premium");
-  const isChangingPlan = isPremium && currentTier;
+  const isChangingPlan = Boolean(isPremium && currentTier);
 
   return (
     <Dialog>
@@ -41,10 +46,7 @@ export function UpgradeModal({ trigger, isPremium, currentTier }: UpgradeModalPr
         </DialogHeader>
 
         <DialogPanel>
-          <PremiumUpgradeForm 
-            isPremium={isPremium}
-            currentTier={currentTier}
-          />
+          <PremiumUpgradeForm isPremium={isPremium} currentTier={currentTier} />
         </DialogPanel>
       </DialogPopup>
     </Dialog>

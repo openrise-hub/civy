@@ -1,8 +1,8 @@
 "use client";
 
+import type * as React from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { ArrowLeft, SparklesIcon } from "lucide-react";
 import { useUser } from "@/contexts/UserContext";
 import { Button } from "@/components/ui/button";
@@ -15,22 +15,21 @@ import {
 } from "@/components/ui/card";
 import { PremiumUpgradeForm } from "@/components/upgrade/PremiumUpgradeForm";
 
-export default function UpgradePage() {
+export default function UpgradePage(): React.JSX.Element {
   const { isPremium, profile } = useUser();
   const t = useTranslations("premium");
   const router = useRouter();
 
-  const isChangingPlan = isPremium && profile?.premium_tier;
+  const isChangingPlan = Boolean(isPremium && profile?.premium_tier);
 
   return (
     <div className="min-h-dvh bg-background">
       <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
-        {/* Header */}
         <div className="mb-8 flex items-center gap-3">
           <Button
             variant="ghost"
             size="icon"
-            onClick={() => router.back()}
+            onClick={() => { router.back(); }}
           >
             <ArrowLeft className="size-5" />
           </Button>
@@ -50,10 +49,10 @@ export default function UpgradePage() {
             </CardDescription>
           </CardHeader>
           <CardContent className="pb-8">
-            <PremiumUpgradeForm 
+            <PremiumUpgradeForm
               isPremium={isPremium}
-              currentTier={profile?.premium_tier}
-              onSuccess={() => router.push("/dashboard/settings")}
+              currentTier={profile?.premium_tier ?? null}
+              onSuccess={() => { router.push("/dashboard/settings"); }}
             />
           </CardContent>
         </Card>
