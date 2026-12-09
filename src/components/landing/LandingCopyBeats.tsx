@@ -5,24 +5,27 @@ import { useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ArrowUpRight } from "lucide-react";
+import { LivePreviewSpecimen } from "./LivePreviewSpecimen";
+import { WorkflowShowcase } from "./WorkflowShowcase";
 
 interface LocalePreviewItem {
   code: string;
   label: string;
   sampleRole: string;
+  slug: string;
   dir: "ltr" | "rtl";
 }
 
 const LOCALE_PREVIEWS: readonly LocalePreviewItem[] = [
-  { code: "en", label: "English", sampleRole: "Principal Product Architect", dir: "ltr" },
-  { code: "es", label: "Español", sampleRole: "Arquitecta Principal de Producto", dir: "ltr" },
-  { code: "fr", label: "Français", sampleRole: "Directrice Produit Senior", dir: "ltr" },
-  { code: "de", label: "Deutsch", sampleRole: "Leitende Produktarchitektin", dir: "ltr" },
-  { code: "pt", label: "Português", sampleRole: "Arquiteta Principal de Produto", dir: "ltr" },
-  { code: "it", label: "Italiano", sampleRole: "Direttrice Prodotto Senior", dir: "ltr" },
-  { code: "ja", label: "日本語", sampleRole: "プリンシパルプロダクトデザイナー", dir: "ltr" },
-  { code: "zh", label: "中文", sampleRole: "首席产品架构师", dir: "ltr" },
-  { code: "ar", label: "العربية", sampleRole: "مهندسة منتجات رئيسية", dir: "rtl" },
+  { code: "en", label: "English", sampleRole: "Principal Product Architect", slug: "clara-en", dir: "ltr" },
+  { code: "es", label: "Español", sampleRole: "Arquitecta Principal de Producto", slug: "clara-es", dir: "ltr" },
+  { code: "fr", label: "Français", sampleRole: "Directrice Produit Senior", slug: "clara-fr", dir: "ltr" },
+  { code: "de", label: "Deutsch", sampleRole: "Leitende Produktarchitektin", slug: "clara-de", dir: "ltr" },
+  { code: "pt", label: "Português", sampleRole: "Arquiteta Principal de Produto", slug: "clara-pt", dir: "ltr" },
+  { code: "it", label: "Italiano", sampleRole: "Direttrice Prodotto Senior", slug: "clara-it", dir: "ltr" },
+  { code: "ja", label: "日本語", sampleRole: "プリンシパルプロダクトデザイナー", slug: "clara-ja", dir: "ltr" },
+  { code: "zh", label: "中文", sampleRole: "首席产品架构师", slug: "clara-zh", dir: "ltr" },
+  { code: "ar", label: "العربية", sampleRole: "مهندسة منتجات رئيسية", slug: "clara-ar", dir: "rtl" },
 ];
 
 interface LandingCopyBeatsProps {
@@ -38,7 +41,7 @@ function LocaleInteractivePreview(): React.JSX.Element {
     LOCALE_PREVIEWS.find((item) => item.code === selectedCode) ?? LOCALE_PREVIEWS[0];
 
   return (
-    <div>
+    <div className="space-y-3">
       <div className="civy-locale-strip" role="group" aria-label="Supported resume languages">
         {LOCALE_PREVIEWS.map((item) => (
           <button
@@ -55,9 +58,10 @@ function LocaleInteractivePreview(): React.JSX.Element {
         ))}
       </div>
       {activeLocale ? (
-        <p className="civy-locale-sample" dir={activeLocale.dir}>
-          {activeLocale.sampleRole}
-        </p>
+        <div className="civy-locale-card" dir={activeLocale.dir}>
+          <p className="civy-locale-sample">{activeLocale.sampleRole}</p>
+          <p className="text-xs text-[#d7d2c6] mt-1">civy.live/p/{activeLocale.slug}</p>
+        </div>
       ) : null}
     </div>
   );
@@ -101,55 +105,41 @@ function FinaleFooter({
   );
 }
 
-interface PrimaryBeatsProps {
+interface MiddleBeatsProps {
   bindBeat: (index: number) => (el: HTMLDivElement | null) => void;
+  onOpenPricing: () => void;
   onOpenFaq: () => void;
 }
 
-function PrimaryBeats({ bindBeat, onOpenFaq }: PrimaryBeatsProps): React.JSX.Element {
+function MiddleBeats({ bindBeat, onOpenPricing, onOpenFaq }: MiddleBeatsProps): React.JSX.Element {
   const t = useTranslations("landing");
   return (
     <>
       <section
-        ref={bindBeat(0)}
-        className="civy-beat civy-beat-cover"
-        data-beat="0"
-        data-interactive="true"
-        aria-label="Introduction"
-      >
-        <h1 className="civy-beat-headline">
-          {t("heroTitle")} {t("heroTitleLine2")}
-          {t("heroTitleBreak")}
-        </h1>
-        <p className="civy-beat-body">{t("heroSubtitle")}</p>
-        <div className="civy-beat-actions">
-          <Link href="/dashboard" className="civy-btn-primary">
-            <span>{t("heroCta")}</span>
-            <ArrowUpRight className="size-4" aria-hidden="true" />
-          </Link>
-          <Link href="/login" className="civy-btn-outline">
-            {t("navLogIn")}
-          </Link>
-        </div>
-      </section>
-
-      <section
         ref={bindBeat(1)}
-        className="civy-beat civy-beat-left"
+        className="civy-beat civy-beat-split"
         data-beat="1"
         data-interactive="false"
         style={{ opacity: 0, visibility: "hidden" }}
         aria-label="Live precision"
       >
-        <h2 className="civy-beat-headline">{t("featurePreviewTitle")}</h2>
-        <p className="civy-beat-body">
-          {t("featurePreviewDesc")} {t("featureBlocksDesc")}
-        </p>
-        <div className="civy-beat-actions">
-          <Link href="/dashboard" className="civy-btn-primary">
-            <span>{t("heroCta")}</span>
-            <ArrowUpRight className="size-4" aria-hidden="true" />
-          </Link>
+        <div className="civy-split-copy">
+          <h2 className="civy-beat-headline">{t("featurePreviewTitle")}</h2>
+          <p className="civy-beat-body">
+            {t("featurePreviewDesc")} {t("featureBlocksDesc")}
+          </p>
+          <div className="civy-beat-actions">
+            <Link href="/dashboard" className="civy-btn-primary">
+              <span>{t("heroCta")}</span>
+              <ArrowUpRight className="size-4" aria-hidden="true" />
+            </Link>
+            <button type="button" className="civy-btn-outline" onClick={onOpenPricing}>
+              {t("navPricing")}
+            </button>
+          </div>
+        </div>
+        <div className="civy-split-stage">
+          <LivePreviewSpecimen />
         </div>
       </section>
 
@@ -166,24 +156,42 @@ function PrimaryBeats({ bindBeat, onOpenFaq }: PrimaryBeatsProps): React.JSX.Ele
           {t("featureLanguagesDesc")} {t("featureShareDesc")}
         </p>
         <LocaleInteractivePreview />
+        <div className="civy-beat-actions">
+          <Link href="/dashboard" className="civy-btn-primary">
+            <span>{t("heroCta")}</span>
+            <ArrowUpRight className="size-4" aria-hidden="true" />
+          </Link>
+          <button type="button" className="civy-btn-outline" onClick={onOpenPricing}>
+            {t("navPricing")}
+          </button>
+        </div>
       </section>
 
       <section
         ref={bindBeat(3)}
-        className="civy-beat civy-beat-left"
+        className="civy-beat civy-beat-split"
         data-beat="3"
         data-interactive="false"
         style={{ opacity: 0, visibility: "hidden" }}
         aria-label="ATS clarity and version history"
       >
-        <h2 className="civy-beat-headline">{t("howHeading")}</h2>
-        <p className="civy-beat-body">
-          {t("featureHistoryDesc")} {t("featureTrashDesc")}
-        </p>
-        <div className="civy-beat-actions">
-          <button type="button" className="civy-btn-outline" onClick={onOpenFaq}>
-            {t("navFaq")}
-          </button>
+        <div className="civy-split-copy">
+          <h2 className="civy-beat-headline">{t("howHeading")}</h2>
+          <p className="civy-beat-body">
+            {t("howSubtitle")} {t("featureHistoryDesc")}
+          </p>
+          <div className="civy-beat-actions">
+            <Link href="/dashboard" className="civy-btn-primary">
+              <span>{t("heroCta")}</span>
+              <ArrowUpRight className="size-4" aria-hidden="true" />
+            </Link>
+            <button type="button" className="civy-btn-outline" onClick={onOpenFaq}>
+              {t("navFaq")}
+            </button>
+          </div>
+        </div>
+        <div className="civy-split-stage">
+          <WorkflowShowcase />
         </div>
       </section>
     </>
@@ -204,7 +212,33 @@ export function LandingCopyBeats({
   return (
     <>
       <div className="civy-beat-layer">
-        <PrimaryBeats bindBeat={bindBeat} onOpenFaq={onOpenFaq} />
+        <section
+          ref={bindBeat(0)}
+          className="civy-beat civy-beat-cover"
+          data-beat="0"
+          data-interactive="true"
+          aria-label="Introduction"
+        >
+          <h1 className="civy-beat-headline">
+            {t("heroTitle")} {t("heroTitleLine2")}
+            {t("heroTitleBreak")}
+          </h1>
+          <p className="civy-beat-body">{t("heroSubtitle")}</p>
+          <div className="civy-beat-actions">
+            <Link href="/dashboard" className="civy-btn-primary">
+              <span>{t("heroCta")}</span>
+              <ArrowUpRight className="size-4" aria-hidden="true" />
+            </Link>
+            <button type="button" className="civy-btn-outline" onClick={onOpenPricing}>
+              {t("navPricing")}
+            </button>
+            <Link href="/login" className="civy-btn-ghost">
+              {t("navLogIn")}
+            </Link>
+          </div>
+        </section>
+
+        <MiddleBeats bindBeat={bindBeat} onOpenPricing={onOpenPricing} onOpenFaq={onOpenFaq} />
 
         <section
           ref={bindBeat(4)}
