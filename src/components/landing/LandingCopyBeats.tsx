@@ -202,7 +202,7 @@ function MiddleBeats({ bindBeat, onOpenPricing, onOpenFaq }: MiddleBeatsProps): 
         <div className="civy-split-copy">
           <h2 className="civy-beat-headline">{t("howHeading")}</h2>
           <p className="civy-beat-body">
-            {t("howSubtitle")} {t("featureHistoryDesc")}
+            {t("howStep3Desc")} {t("featureHistoryDesc")}
           </p>
           <div className="civy-beat-actions">
             <Link href="/dashboard" className="civy-btn-primary">
