@@ -22,6 +22,11 @@ export function ThemeProvider({
   initialTheme,
 }: ThemeProviderProps): React.JSX.Element {
   const [theme, setThemeState] = useState<Theme>(initialTheme);
+  const [prevInitialTheme, setPrevInitialTheme] = useState<Theme>(initialTheme);
+  if (prevInitialTheme !== initialTheme) {
+    setPrevInitialTheme(initialTheme);
+    setThemeState(initialTheme);
+  }
 
   useEffect(() => {
     const root = window.document.documentElement;
@@ -53,10 +58,6 @@ export function ThemeProvider({
       mediaQuery.removeEventListener("change", handleChange);
     };
   }, [theme]);
-
-  useEffect(() => {
-    setThemeState(initialTheme);
-  }, [initialTheme]);
 
   return (
     <ThemeContext.Provider value={{ theme, setThemeState }}>
