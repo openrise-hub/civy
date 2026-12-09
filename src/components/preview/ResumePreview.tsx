@@ -271,7 +271,7 @@ function buildPreviewMetrics(config: TemplateConfig): {
     basePageStyle: {
       width: `${String(pageDims.width)}px`,
       margin: "16px auto 0 auto",
-      backgroundColor: "#ffffff",
+      backgroundColor: config.theme === "dark" ? "#0f172a" : "#ffffff",
       boxShadow: "0 2px 12px rgba(0, 0, 0, 0.1)",
       fontFamily: typography.fontFamily.body,
       fontSize: toCssFontSize(typography.fontSize.body),
