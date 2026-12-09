@@ -1,7 +1,7 @@
 "use client";
 
 import type React from "react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ArrowUpRight } from "lucide-react";
@@ -11,21 +11,22 @@ import { WorkflowShowcase } from "./WorkflowShowcase";
 interface LocalePreviewItem {
   code: string;
   label: string;
+  sectionLabel: string;
   sampleRole: string;
   slug: string;
   dir: "ltr" | "rtl";
 }
 
 const LOCALE_PREVIEWS: readonly LocalePreviewItem[] = [
-  { code: "en", label: "English", sampleRole: "Principal Product Architect", slug: "clara-en", dir: "ltr" },
-  { code: "es", label: "Español", sampleRole: "Arquitecta Principal de Producto", slug: "clara-es", dir: "ltr" },
-  { code: "fr", label: "Français", sampleRole: "Directrice Produit Senior", slug: "clara-fr", dir: "ltr" },
-  { code: "de", label: "Deutsch", sampleRole: "Leitende Produktarchitektin", slug: "clara-de", dir: "ltr" },
-  { code: "pt", label: "Português", sampleRole: "Arquiteta Principal de Produto", slug: "clara-pt", dir: "ltr" },
-  { code: "it", label: "Italiano", sampleRole: "Direttrice Prodotto Senior", slug: "clara-it", dir: "ltr" },
-  { code: "ja", label: "日本語", sampleRole: "プリンシパルプロダクトデザイナー", slug: "clara-ja", dir: "ltr" },
-  { code: "zh", label: "中文", sampleRole: "首席产品架构师", slug: "clara-zh", dir: "ltr" },
-  { code: "ar", label: "العربية", sampleRole: "مهندسة منتجات رئيسية", slug: "clara-ar", dir: "rtl" },
+  { code: "en", label: "English", sectionLabel: "Experience", sampleRole: "Principal Product Architect", slug: "clara-en", dir: "ltr" },
+  { code: "es", label: "Español", sectionLabel: "Experiencia", sampleRole: "Arquitecta Principal de Producto", slug: "clara-es", dir: "ltr" },
+  { code: "fr", label: "Français", sectionLabel: "Expérience", sampleRole: "Directrice Produit Senior", slug: "clara-fr", dir: "ltr" },
+  { code: "de", label: "Deutsch", sectionLabel: "Berufserfahrung", sampleRole: "Leitende Produktarchitektin", slug: "clara-de", dir: "ltr" },
+  { code: "pt", label: "Português", sectionLabel: "Experiência", sampleRole: "Arquiteta Principal de Produto", slug: "clara-pt", dir: "ltr" },
+  { code: "it", label: "Italiano", sectionLabel: "Esperienza", sampleRole: "Direttrice Prodotto Senior", slug: "clara-it", dir: "ltr" },
+  { code: "ja", label: "日本語", sectionLabel: "職務経歴", sampleRole: "プリンシパルプロダクトデザイナー", slug: "clara-ja", dir: "ltr" },
+  { code: "zh", label: "中文", sectionLabel: "工作经历", sampleRole: "首席产品架构师", slug: "clara-zh", dir: "ltr" },
+  { code: "ar", label: "العربية", sectionLabel: "الخبرة المهنية", sampleRole: "مهندسة منتجات رئيسية", slug: "clara-ar", dir: "rtl" },
 ];
 
 interface LandingCopyBeatsProps {
@@ -36,21 +37,41 @@ interface LandingCopyBeatsProps {
 }
 
 function LocaleInteractivePreview(): React.JSX.Element {
-  const [selectedCode, setSelectedCode] = useState("en");
-  const activeLocale =
-    LOCALE_PREVIEWS.find((item) => item.code === selectedCode) ?? LOCALE_PREVIEWS[0];
+  const [selectedIdx, setSelectedIdx] = useState(0);
+  const [autoCycle, setAutoCycle] = useState(true);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (
+      params.get("screenshot") === "1" ||
+      params.get("reducedMotion") === "1" ||
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    ) {
+      return;
+    }
+    if (!autoCycle) return;
+    const id = window.setInterval(() => {
+      setSelectedIdx((prev) => (prev + 1) % LOCALE_PREVIEWS.length);
+    }, 3000);
+    return () => {
+      window.clearInterval(id);
+    };
+  }, [autoCycle]);
+
+  const activeLocale = LOCALE_PREVIEWS[selectedIdx] ?? LOCALE_PREVIEWS[0];
 
   return (
     <div className="space-y-3">
       <div className="civy-locale-strip" role="group" aria-label="Supported resume languages">
-        {LOCALE_PREVIEWS.map((item) => (
+        {LOCALE_PREVIEWS.map((item, idx) => (
           <button
             key={item.code}
             type="button"
             className="civy-locale-chip"
-            data-active={item.code === selectedCode}
+            data-active={idx === selectedIdx}
             onClick={() => {
-              setSelectedCode(item.code);
+              setAutoCycle(false);
+              setSelectedIdx(idx);
             }}
           >
             {item.label}
@@ -59,8 +80,11 @@ function LocaleInteractivePreview(): React.JSX.Element {
       </div>
       {activeLocale ? (
         <div className="civy-locale-card" dir={activeLocale.dir}>
-          <p className="civy-locale-sample">{activeLocale.sampleRole}</p>
-          <p className="text-xs text-[#d7d2c6] mt-1">civy.live/p/{activeLocale.slug}</p>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#b89b6a]">
+            {activeLocale.sectionLabel}
+          </p>
+          <p className="civy-locale-sample mt-1">{activeLocale.sampleRole}</p>
+          <p className="text-xs text-[#d7d2c6] mt-1.5 font-mono">civy.live/p/{activeLocale.slug}</p>
         </div>
       ) : null}
     </div>
