@@ -2,6 +2,7 @@
 
 import type * as React from "react";
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { cn } from "@/lib/utils";
 import {
@@ -224,6 +225,7 @@ function UnsavedChangesDialog({
 }
 
 export function EditorSidebar(): React.JSX.Element {
+  const router = useRouter();
   const t = useTranslations("editor.sidebar");
   const { state: sidebarState, toggleSidebar } = useSidebar();
   const isCollapsed = sidebarState === "collapsed";
@@ -255,7 +257,7 @@ export function EditorSidebar(): React.JSX.Element {
           onToggleSidebar={toggleSidebar}
           onNavigateDashboard={() => {
             if (isDirty) setNavTarget("/dashboard");
-            else window.location.assign("/dashboard");
+            else router.push("/dashboard");
           }}
         />
         <SidebarSeparator />

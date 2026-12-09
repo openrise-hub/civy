@@ -1,7 +1,7 @@
 "use client";
 
 import type * as React from "react";
-import { useEffect, useState } from "react";
+import { useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   Dialog,
@@ -113,13 +113,14 @@ export function ShareModal({
   const t = useTranslations("share");
   const [isPublic, setIsPublic] = useState(initialIsPublic);
   const [slug, setSlug] = useState(initialSlug);
-  const [isLoading, setIsLoading] = useState(false);
-  const [copied, setCopied] = useState(false);
-
-  useEffect(() => {
+  const [prevInitial, setPrevInitial] = useState({ initialIsPublic, initialSlug });
+  if (prevInitial.initialIsPublic !== initialIsPublic || prevInitial.initialSlug !== initialSlug) {
+    setPrevInitial({ initialIsPublic, initialSlug });
     setIsPublic(initialIsPublic);
     setSlug(initialSlug);
-  }, [initialIsPublic, initialSlug]);
+  }
+  const [isLoading, setIsLoading] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const shareUrl = slug ? `${typeof window !== "undefined" ? window.location.origin : ""}/p/${slug}` : "";
 
