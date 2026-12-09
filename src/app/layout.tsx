@@ -1,6 +1,6 @@
 import type * as React from "react";
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import { cookies } from "next/headers";
@@ -8,6 +8,7 @@ import { Analytics } from "@vercel/analytics/next";
 import { ToastProvider } from "@/components/ui/toast";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { AriaLiveRegion } from "@/components/AriaLiveRegion";
+import { StudioTransitionProvider } from "@/components/navigation/StudioTransitionProvider";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -18,6 +19,20 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+const instrumentSerif = Instrument_Serif({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-civy-display",
+  display: "swap",
+});
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  weight: ["400", "500", "600", "700"],
+  subsets: ["latin"],
+  variable: "--font-civy-sans",
+  display: "swap",
 });
 
 export const metadata: Metadata = {
@@ -69,13 +84,13 @@ export default async function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: scriptStr }} />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} ${plusJakartaSans.variable} antialiased`}
         suppressHydrationWarning
       >
         <ThemeProvider initialTheme={initialTheme}>
           <NextIntlClientProvider messages={messages}>
             <ToastProvider>
-              {children}
+              <StudioTransitionProvider>{children}</StudioTransitionProvider>
               <AriaLiveRegion />
             </ToastProvider>
           </NextIntlClientProvider>
