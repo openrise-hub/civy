@@ -1,0 +1,97 @@
+.civy-portal-curtain {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  pointer-events: none;
+  overflow: hidden;
+  visibility: hidden;
+}
+
+.civy-portal-curtain[data-phase="closing"],
+.civy-portal-curtain[data-phase="closed"],
+.civy-portal-curtain[data-phase="opening"] {
+  visibility: visible;
+}
+
+.civy-portal-curtain[data-phase="closed"] {
+  background-color: #0d1d1f;
+}
+
+.civy-portal-curtain[data-phase="closing"],
+.civy-portal-curtain[data-phase="closed"] {
+  pointer-events: auto;
+}
+
+.civy-portal-door {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  user-select: none;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.civy-portal-door-left {
+  transform: translate3d(-54%, 0, 0) scale(1.03);
+}
+
+.civy-portal-door-right {
+  transform: translate3d(54%, 0, 0) scale(1.03);
+}
+
+.civy-portal-curtain[data-phase="closing"] .civy-portal-door-left,
+.civy-portal-curtain[data-phase="closed"] .civy-portal-door-left {
+  transform: translate3d(0%, 0, 0) scale(1.03);
+  transition: transform 360ms cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.civy-portal-curtain[data-phase="closing"] .civy-portal-door-right,
+.civy-portal-curtain[data-phase="closed"] .civy-portal-door-right {
+  transform: translate3d(0%, 0, 0) scale(1.03);
+  transition: transform 360ms cubic-bezier(0.77, 0, 0.175, 1);
+}
+
+.civy-portal-curtain[data-phase="opening"] .civy-portal-door-left {
+  transform: translate3d(-54%, 0, 0) scale(1.03);
+  transition: transform 480ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.civy-portal-curtain[data-phase="opening"] .civy-portal-door-right {
+  transform: translate3d(54%, 0, 0) scale(1.03);
+  transition: transform 480ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.civy-portal-mark {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+  transform: scale(0.96);
+  transition: opacity 200ms ease, transform 240ms cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+.civy-portal-curtain[data-phase="closed"] .civy-portal-mark {
+  opacity: 1;
+  transform: scale(1);
+}
+
+.civy-portal-wordmark {
+  font-family: var(--font-civy-display), Georgia, serif;
+  font-size: clamp(3rem, 7vw, 5.5rem);
+  letter-spacing: -0.03em;
+  color: #f4f1ea;
+  padding: 0.25rem 1.75rem;
+  border-radius: 999px;
+  background-color: rgba(13, 29, 31, 0.62);
+  border: 1px solid rgba(184, 155, 106, 0.42);
+  backdrop-filter: blur(10px);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .civy-portal-curtain {
+    display: none;
+  }
+}

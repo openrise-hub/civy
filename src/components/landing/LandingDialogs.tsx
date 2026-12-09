@@ -2,9 +2,9 @@
 
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Check, X } from "lucide-react";
+import { StudioTransitionLink } from "@/components/navigation/StudioTransitionProvider";
 import {
   PRICE_LABEL_MONTHLY,
   PRICE_LABEL_QUARTERLY,
@@ -121,7 +121,7 @@ function ModalShell({
   );
 }
 
-function PricingDialogContent(): React.JSX.Element {
+function PricingDialogContent({ onNavigate }: { onNavigate: () => void }): React.JSX.Element {
   const t = useTranslations("landing");
   const [billing, setBilling] = useState<PricingTier>("yearly");
   const activePricing = BILLING_PRICE_MAP[billing];
@@ -153,9 +153,9 @@ function PricingDialogContent(): React.JSX.Element {
             <span className="text-4xl font-semibold text-[#f4f1ea]">$0</span>
             <span className="text-sm text-[#d7d2c6]">{t("pricingFreeForever")}</span>
           </div>
-          <Link href="/dashboard" className="civy-btn-outline w-full mb-6">
+          <StudioTransitionLink href="/dashboard" onClick={onNavigate} className="civy-btn-outline w-full mb-6">
             {t("pricingFreeCta")}
-          </Link>
+          </StudioTransitionLink>
           <ul className="space-y-2.5 text-sm text-[#d7d2c6]">
             {FREE_FEATURE_KEYS.map((key) => (
               <li key={key} className="flex items-start gap-2.5">
@@ -178,9 +178,9 @@ function PricingDialogContent(): React.JSX.Element {
             <span className="text-4xl font-semibold text-[#d9f7be]">${activePricing.price}</span>
             <span className="text-sm text-[#d7d2c6]">{activePricing.label}</span>
           </div>
-          <Link href="/dashboard" className="civy-btn-primary w-full mb-6">
+          <StudioTransitionLink href="/dashboard" onClick={onNavigate} className="civy-btn-primary w-full mb-6">
             {t("pricingProCta")}
-          </Link>
+          </StudioTransitionLink>
           <ul className="space-y-2.5 text-sm text-[#f4f1ea]">
             {PRO_FEATURE_KEYS.map((key) => (
               <li key={key} className="flex items-start gap-2.5">
@@ -235,7 +235,7 @@ export function LandingDialogs({ activeDialog, onClose }: LandingDialogsProps): 
         subtitle={t("pricingSubtitle")}
         onClose={onClose}
       >
-        <PricingDialogContent />
+        <PricingDialogContent onNavigate={onClose} />
       </ModalShell>
 
       <ModalShell

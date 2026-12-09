@@ -2,7 +2,7 @@
 
 import type React from "react";
 import { useMemo } from "react";
-import Link from "next/link";
+import { StudioTransitionLink } from "@/components/navigation/StudioTransitionProvider";
 import {
   ArrowUpDown,
   Download,
@@ -240,10 +240,10 @@ export function LivePreviewSpecimen(): React.JSX.Element {
             {autoPlay ? <Pause className="size-3" aria-hidden="true" /> : <Play className="size-3" aria-hidden="true" />}
             <span>{autoPlay ? "Pause" : "Auto demo"}</span>
           </button>
-          <Link href="/dashboard" className="civy-mini-primary">
+          <StudioTransitionLink href="/dashboard" className="civy-mini-primary">
             <Download className="size-3" aria-hidden="true" />
             <span className="hidden sm:inline">Export PDF</span>
-          </Link>
+          </StudioTransitionLink>
         </div>
       </div>
 

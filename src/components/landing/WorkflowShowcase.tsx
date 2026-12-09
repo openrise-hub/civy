@@ -2,9 +2,9 @@
 
 import type React from "react";
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ArrowUpRight, Check, Copy, History, Pause, Play, ShieldCheck } from "lucide-react";
+import { StudioTransitionLink } from "@/components/navigation/StudioTransitionProvider";
 import { buildShowcaseResume, SHOWCASE_DEFAULTS } from "./demo-resume-data";
 import { ScaledRealResume } from "./ScaledRealResume";
 
@@ -197,10 +197,10 @@ function ExportStudioPanel({
             {copied ? <Check className="size-3.5" aria-hidden="true" /> : <Copy className="size-3.5" aria-hidden="true" />}
             <span>{copied ? "Copied" : t("howDemoCopyLink")}</span>
           </button>
-          <Link href="/dashboard" className="civy-btn-primary">
+          <StudioTransitionLink href="/dashboard" className="civy-btn-primary">
             <span>{t("howDemoDownload")}</span>
             <ArrowUpRight className="size-4" aria-hidden="true" />
-          </Link>
+          </StudioTransitionLink>
         </div>
       </div>
     </div>

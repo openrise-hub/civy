@@ -1,8 +1,8 @@
 "use client";
 
 import type React from "react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { StudioTransitionLink } from "@/components/navigation/StudioTransitionProvider";
 
 interface LandingCornerChromeProps {
   visible: boolean;
@@ -37,12 +37,12 @@ export function LandingCornerChrome({
         <button type="button" className="civy-btn-ghost" onClick={onOpenPricing}>
           {t("navPricing")}
         </button>
-        <Link href="/login" className="civy-btn-outline">
+        <StudioTransitionLink href="/login" className="civy-btn-outline">
           {t("navLogIn")}
-        </Link>
-        <Link href="/dashboard" className="civy-btn-primary">
+        </StudioTransitionLink>
+        <StudioTransitionLink href="/dashboard" className="civy-btn-primary">
           {t("pricingFreeCta")}
-        </Link>
+        </StudioTransitionLink>
       </nav>
     </header>
   );

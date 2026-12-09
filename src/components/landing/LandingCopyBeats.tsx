@@ -2,9 +2,9 @@
 
 import type React from "react";
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { ArrowUpRight } from "lucide-react";
+import { StudioTransitionLink } from "@/components/navigation/StudioTransitionProvider";
 import { LivePreviewSpecimen } from "./LivePreviewSpecimen";
 import { WorkflowShowcase } from "./WorkflowShowcase";
 
@@ -121,9 +121,9 @@ function FinaleFooter({
         <a href="mailto:hello@civy.live" className="civy-footer-link">
           {t("footerContactEmail")}
         </a>
-        <Link href="/login" className="civy-footer-link">
+        <StudioTransitionLink href="/login" className="civy-footer-link">
           {t("navLogIn")}
-        </Link>
+        </StudioTransitionLink>
       </div>
     </footer>
   );
@@ -153,10 +153,10 @@ function MiddleBeats({ bindBeat, onOpenPricing, onOpenFaq }: MiddleBeatsProps): 
             {t("featurePreviewDesc")} {t("featureBlocksDesc")}
           </p>
           <div className="civy-beat-actions">
-            <Link href="/dashboard" className="civy-btn-primary">
+            <StudioTransitionLink href="/dashboard" className="civy-btn-primary">
               <span>{t("heroCta")}</span>
               <ArrowUpRight className="size-4" aria-hidden="true" />
-            </Link>
+            </StudioTransitionLink>
             <button type="button" className="civy-btn-outline" onClick={onOpenPricing}>
               {t("navPricing")}
             </button>
@@ -181,10 +181,10 @@ function MiddleBeats({ bindBeat, onOpenPricing, onOpenFaq }: MiddleBeatsProps): 
         </p>
         <LocaleInteractivePreview />
         <div className="civy-beat-actions">
-          <Link href="/dashboard" className="civy-btn-primary">
+          <StudioTransitionLink href="/dashboard" className="civy-btn-primary">
             <span>{t("heroCta")}</span>
             <ArrowUpRight className="size-4" aria-hidden="true" />
-          </Link>
+          </StudioTransitionLink>
           <button type="button" className="civy-btn-outline" onClick={onOpenPricing}>
             {t("navPricing")}
           </button>
@@ -205,10 +205,10 @@ function MiddleBeats({ bindBeat, onOpenPricing, onOpenFaq }: MiddleBeatsProps): 
             {t("howStep3Desc")} {t("featureHistoryDesc")}
           </p>
           <div className="civy-beat-actions">
-            <Link href="/dashboard" className="civy-btn-primary">
+            <StudioTransitionLink href="/dashboard" className="civy-btn-primary">
               <span>{t("heroCta")}</span>
               <ArrowUpRight className="size-4" aria-hidden="true" />
-            </Link>
+            </StudioTransitionLink>
             <button type="button" className="civy-btn-outline" onClick={onOpenFaq}>
               {t("navFaq")}
             </button>
@@ -249,16 +249,16 @@ export function LandingCopyBeats({
           </h1>
           <p className="civy-beat-body">{t("heroSubtitle")}</p>
           <div className="civy-beat-actions">
-            <Link href="/dashboard" className="civy-btn-primary">
+            <StudioTransitionLink href="/dashboard" className="civy-btn-primary">
               <span>{t("heroCta")}</span>
               <ArrowUpRight className="size-4" aria-hidden="true" />
-            </Link>
+            </StudioTransitionLink>
             <button type="button" className="civy-btn-outline" onClick={onOpenPricing}>
               {t("navPricing")}
             </button>
-            <Link href="/login" className="civy-btn-ghost">
+            <StudioTransitionLink href="/login" className="civy-btn-ghost">
               {t("navLogIn")}
-            </Link>
+            </StudioTransitionLink>
           </div>
         </section>
 
@@ -275,10 +275,10 @@ export function LandingCopyBeats({
           <h2 className="civy-beat-headline">{t("footerCtaTitle")}</h2>
           <p className="civy-beat-body">{t("footerCtaDesc")}</p>
           <div className="civy-beat-actions">
-            <Link href="/dashboard" className="civy-btn-primary">
+            <StudioTransitionLink href="/dashboard" className="civy-btn-primary">
               <span>{t("footerCtaButton")}</span>
               <ArrowUpRight className="size-4" aria-hidden="true" />
-            </Link>
+            </StudioTransitionLink>
             <button type="button" className="civy-btn-outline" onClick={onOpenPricing}>
               {t("navPricing")}
             </button>
