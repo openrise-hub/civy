@@ -1,21 +1,29 @@
-"use client";
-
 import type React from "react";
-import { Manrope } from "next/font/google";
-import { LandingNavHero } from "@/components/landing/LandingNavHero";
-import { LandingFeaturesAndSteps } from "@/components/landing/LandingFeaturesAndSteps";
-import { LandingPricingAndFooter } from "@/components/landing/LandingPricingAndFooter";
+import { Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
+import { LandingStage } from "@/components/landing/LandingStage";
+import "@/components/landing/landing-stage.css";
 
-const manrope = Manrope({ subsets: ["latin"] });
+const instrumentSerif = Instrument_Serif({
+  weight: "400",
+  subsets: ["latin"],
+  variable: "--font-civy-display",
+  display: "swap",
+});
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  weight: ["400", "500", "600", "700"],
+  subsets: ["latin"],
+  variable: "--font-civy-sans",
+  display: "swap",
+});
 
 export default function Home(): React.JSX.Element {
   return (
     <div
-      className={`min-h-screen bg-[var(--landing-bg)] text-[var(--landing-text)] selection:bg-[var(--landing-accent)] selection:text-[var(--landing-brand)] ${manrope.className}`}
+      className={`${instrumentSerif.variable} ${plusJakartaSans.variable}`}
+      style={{ fontFamily: "var(--font-civy-sans), system-ui, sans-serif" }}
     >
-      <LandingNavHero />
-      <LandingFeaturesAndSteps />
-      <LandingPricingAndFooter />
+      <LandingStage />
     </div>
   );
 }

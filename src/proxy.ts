@@ -4,7 +4,7 @@ import { getSupabasePublicEnv } from "@/lib/supabase/env";
 import { sanitizeRedirectPath } from "@/lib/auth/redirect";
 
 const PUBLIC_ROUTES = new Set(["/", "/login", "/callback", "/reset-password"]);
-const IGNORED_PREFIXES = ["/_next", "/favicon.ico"];
+const IGNORED_PREFIXES = ["/_next", "/_vercel", "/favicon.ico"];
 const PUBLIC_API_PREFIXES = ["/api/webhooks/paypal", "/api/webhooks/gumroad"];
 const STATIC_ASSET_REGEX = /\.(svg|png|jpg|jpeg|gif|webp|ico)$/;
 
