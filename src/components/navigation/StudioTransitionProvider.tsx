@@ -6,7 +6,7 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import "./studio-transition.css";
 
-type CurtainPhase = "idle" | "closing" | "closed" | "opening";
+type CurtainPhase = "idle" | "primed" | "closing" | "closed" | "opening";
 
 interface StudioTransitionContextValue {
   navigateWithDoors: (href: string) => void;
@@ -31,6 +31,38 @@ function prefersReducedMotion(): boolean {
   return window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 }
 
+function PortalCurtain({
+  phase,
+  leftDoorRef,
+  rightDoorRef,
+}: {
+  phase: CurtainPhase;
+  leftDoorRef: React.RefObject<HTMLImageElement | null>;
+  rightDoorRef: React.RefObject<HTMLImageElement | null>;
+}): React.JSX.Element {
+  return (
+    <div className="civy-portal-curtain" data-phase={phase} aria-hidden="true">
+      <img
+        ref={leftDoorRef}
+        src="/landing/layers/w3-door-left.webp"
+        alt=""
+        decoding="async"
+        className="civy-portal-door civy-portal-door-left"
+      />
+      <img
+        ref={rightDoorRef}
+        src="/landing/layers/w3-door-right.webp"
+        alt=""
+        decoding="async"
+        className="civy-portal-door civy-portal-door-right"
+      />
+      <div className="civy-portal-mark">
+        <span className="civy-portal-wordmark">Civy</span>
+      </div>
+    </div>
+  );
+}
+
 export function StudioTransitionProvider({
   children,
 }: {
@@ -42,12 +74,19 @@ export function StudioTransitionProvider({
   const pendingTargetRef = useRef<string | null>(null);
   const originPathRef = useRef<string | null>(null);
   const timersRef = useRef<number[]>([]);
+  const rafRef = useRef<number>(0);
+  const leftDoorRef = useRef<HTMLImageElement | null>(null);
+  const rightDoorRef = useRef<HTMLImageElement | null>(null);
 
   const clearTimers = useCallback(() => {
     for (const id of timersRef.current) {
       window.clearTimeout(id);
     }
     timersRef.current = [];
+    if (rafRef.current !== 0) {
+      window.cancelAnimationFrame(rafRef.current);
+      rafRef.current = 0;
+    }
   }, []);
 
   const schedule = useCallback((fn: () => void, ms: number) => {
@@ -77,18 +116,25 @@ export function StudioTransitionProvider({
       pendingTargetRef.current = targetPath;
       originPathRef.current = pathname;
       router.prefetch(href);
-      setPhase("closing");
+      setPhase("primed");
+
+      rafRef.current = window.requestAnimationFrame(() => {
+        rafRef.current = window.requestAnimationFrame(() => {
+          rafRef.current = 0;
+          setPhase("closing");
+        });
+      });
 
       schedule(() => {
         setPhase("closed");
         router.push(href);
-      }, 370);
+      }, 410);
 
       schedule(() => {
         if (pendingTargetRef.current !== null) {
           openDoors();
         }
-      }, 1700);
+      }, 1750);
     },
     [clearTimers, openDoors, pathname, router, schedule],
   );
@@ -103,26 +149,18 @@ export function StudioTransitionProvider({
     }
   }, [clearTimers, openDoors, pathname, schedule]);
 
+  useEffect(() => {
+    for (const img of [leftDoorRef.current, rightDoorRef.current]) {
+      if (img) void img.decode().catch(() => undefined);
+    }
+  }, []);
+
   useEffect(() => () => clearTimers(), [clearTimers]);
 
   return (
     <StudioTransitionContext.Provider value={{ navigateWithDoors }}>
       {children}
-      <div className="civy-portal-curtain" data-phase={phase} aria-hidden="true">
-        <img
-          src="/landing/layers/w3-door-left.webp"
-          alt=""
-          className="civy-portal-door civy-portal-door-left"
-        />
-        <img
-          src="/landing/layers/w3-door-right.webp"
-          alt=""
-          className="civy-portal-door civy-portal-door-right"
-        />
-        <div className="civy-portal-mark">
-          <span className="civy-portal-wordmark">Civy</span>
-        </div>
-      </div>
+      <PortalCurtain phase={phase} leftDoorRef={leftDoorRef} rightDoorRef={rightDoorRef} />
     </StudioTransitionContext.Provider>
   );
 }

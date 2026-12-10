@@ -21,19 +21,22 @@
 
 .civy-stage-fixed {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
   width: 100vw;
   height: 100dvh;
+  height: 100lvh;
   overflow: hidden;
   background-color: var(--civy-obsidian);
+  contain: layout style paint;
 }
 
 .civy-stage-canvas {
   position: absolute;
   left: 50%;
   top: 50%;
-  width: max(108vw, calc(108dvh * 16 / 9));
-  height: max(108dvh, calc(108vw * 9 / 16));
+  width: max(108vw, calc(108lvh * 16 / 9));
+  height: max(108lvh, calc(108vw * 9 / 16));
   transform: translate(-50%, -50%);
   overflow: hidden;
 }
@@ -870,16 +873,20 @@
     bottom: 6dvh;
     padding: 1.25rem;
     border-radius: 1.25rem;
-    background: rgba(13, 29, 31, 0.82);
-    backdrop-filter: blur(10px);
+    background: rgba(13, 29, 31, 0.92);
+    border: 1px solid rgba(244, 241, 234, 0.14);
+    backdrop-filter: none;
+    contain: layout style;
   }
   .civy-beat-split,
   .civy-beat-right {
     top: 4.5rem;
     padding: 0.95rem;
     border-radius: 1.15rem;
-    background: rgba(13, 29, 31, 0.84);
-    backdrop-filter: blur(10px);
+    background: rgba(13, 29, 31, 0.93);
+    border: 1px solid rgba(244, 241, 234, 0.14);
+    backdrop-filter: none;
+    contain: layout style;
   }
   .civy-beat-split {
     gap: 0.65rem;

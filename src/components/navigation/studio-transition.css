@@ -1,12 +1,18 @@
 .civy-portal-curtain {
   position: fixed;
-  inset: 0;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100dvh;
+  height: 100lvh;
   z-index: 9999;
   pointer-events: none;
   overflow: hidden;
   visibility: hidden;
+  contain: layout style paint;
 }
 
+.civy-portal-curtain[data-phase="primed"],
 .civy-portal-curtain[data-phase="closing"],
 .civy-portal-curtain[data-phase="closed"],
 .civy-portal-curtain[data-phase="opening"] {
@@ -17,9 +23,11 @@
   background-color: #0d1d1f;
 }
 
+.civy-portal-curtain[data-phase="primed"],
 .civy-portal-curtain[data-phase="closing"],
 .civy-portal-curtain[data-phase="closed"] {
   pointer-events: auto;
+  touch-action: none;
 }
 
 .civy-portal-door {
@@ -31,6 +39,7 @@
   user-select: none;
   pointer-events: none;
   will-change: transform;
+  backface-visibility: hidden;
 }
 
 .civy-portal-door-left {
