@@ -3,6 +3,7 @@
 import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
+import { useTranslations } from "next-intl";
 import type { Resume } from "@/types/resume";
 import {
   buildShowcaseResume,
@@ -155,11 +156,10 @@ function ShowcaseControls({
   onSelect: (idx: number) => void;
   onStep: (delta: number) => void;
 }): React.JSX.Element {
+  const t = useTranslations("landing");
   return (
     <div className="civy-auth-showcase-footer">
-      <p className="civy-auth-showcase-quote">
-        One studio for eleven templates, nine languages, and instant PDF export.
-      </p>
+      <p className="civy-auth-showcase-quote">{t("featuresSubtitle")}</p>
       <div
         className="flex flex-wrap items-center justify-center gap-2"
         role="group"
@@ -214,8 +214,8 @@ function ShowcaseHeader({
 }): React.JSX.Element {
   return (
     <div className="relative z-10 flex items-center justify-between gap-4">
-      <span className="text-xs font-medium tracking-[0.14em] uppercase text-[#c8c3b7]">
-        {inferredName ? `Live preview for ${inferredName}` : "Civy Architectural Studio"}
+      <span className="text-sm font-medium text-[#c8c3b7]">
+        {inferredName ? inferredName : ""}
       </span>
       <button
         type="button"
