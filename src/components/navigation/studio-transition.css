@@ -20,7 +20,7 @@
 }
 
 .civy-portal-curtain[data-phase="closed"] {
-  background-color: #0d1d1f;
+  background-color: #0b1215;
 }
 
 .civy-portal-curtain[data-phase="primed"],
@@ -64,12 +64,12 @@
 
 .civy-portal-curtain[data-phase="opening"] .civy-portal-door-left {
   transform: translate3d(-54%, 0, 0) scale(1.03);
-  transition: transform 480ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .civy-portal-curtain[data-phase="opening"] .civy-portal-door-right {
   transform: translate3d(54%, 0, 0) scale(1.03);
-  transition: transform 480ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .civy-portal-mark {
@@ -79,7 +79,7 @@
   place-items: center;
   opacity: 0;
   transform: scale(0.96);
-  transition: opacity 200ms ease, transform 240ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition: opacity 200ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .civy-portal-curtain[data-phase="closed"] .civy-portal-mark {
@@ -87,16 +87,12 @@
   transform: scale(1);
 }
 
-.civy-portal-wordmark {
-  font-family: var(--font-civy-display), Georgia, serif;
-  font-size: clamp(3rem, 7vw, 5.5rem);
-  letter-spacing: -0.03em;
-  color: #f4f1ea;
-  padding: 0.25rem 1.75rem;
-  border-radius: 999px;
-  background-color: rgba(13, 29, 31, 0.62);
-  border: 1px solid rgba(184, 155, 106, 0.42);
-  backdrop-filter: blur(10px);
+.civy-portal-plate {
+  padding: 0.9rem 1.75rem;
+  border-radius: 2px;
+  background-color: #0b1215;
+  border: 1px solid #38474e;
+  border-top: 3px solid #059669;
 }
 
 @media (prefers-reduced-motion: reduce) {

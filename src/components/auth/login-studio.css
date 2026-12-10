@@ -1,18 +1,21 @@
+.civy-auth-shell,
+.civy-reset-shell {
+  --auth-ink: #0b1215;
+  --auth-paper: #f7f6f2;
+  --auth-emerald: #059669;
+  --auth-slate: #38474e;
+  --auth-vellum: #e5e3db;
+  --auth-vermilion: #c24124;
+  --auth-ease: cubic-bezier(0.22, 1, 0.36, 1);
+  background-color: var(--auth-ink);
+  color: var(--auth-paper);
+  font-family: var(--font-civy-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
 .civy-auth-shell {
-  --auth-obsidian: #0d1d1f;
-  --auth-pine: #142f32;
-  --auth-ivory: #f4f1ea;
-  --auth-muted: #c8c3b7;
-  --auth-celadon: #d9f7be;
-  --auth-celadon-hover: #c5ee9f;
-  --auth-brass: #b89b6a;
-  --auth-ease: cubic-bezier(0.23, 1, 0.32, 1);
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   min-height: 100dvh;
-  background-color: var(--auth-obsidian);
-  color: var(--auth-ivory);
-  font-family: var(--font-civy-sans), system-ui, sans-serif;
 }
 
 @media (min-width: 1024px) {
@@ -27,31 +30,24 @@
   flex-direction: column;
   justify-content: space-between;
   padding: clamp(1.5rem, 3.2vw, 2.75rem);
-  background-color: var(--auth-obsidian);
-  border-right: 1px solid rgba(244, 241, 234, 0.1);
+  background-color: var(--auth-ink);
+  border-right: 1px solid var(--auth-slate);
   z-index: 2;
 }
 
 .civy-auth-brand-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.6rem;
+  gap: 0.65rem;
   min-height: 44px;
-  padding: 0.3rem 0.95rem 0.3rem 0.65rem;
-  border-radius: 999px;
-  border: 1px solid rgba(244, 241, 234, 0.16);
-  background-color: rgba(20, 47, 50, 0.45);
-  color: var(--auth-ivory);
+  padding: 0.35rem 0.95rem 0.35rem 0.7rem;
+  border-radius: 2px;
+  border: 1px solid var(--auth-slate);
+  background-color: var(--auth-ink);
+  color: var(--auth-paper);
   text-decoration: none;
   width: fit-content;
-  transition: background-color 180ms ease, border-color 180ms ease, transform 160ms var(--auth-ease);
-}
-
-.civy-auth-brand-wordmark {
-  font-family: var(--font-civy-display), Georgia, serif;
-  font-size: 1.55rem;
-  line-height: 1;
-  letter-spacing: -0.02em;
+  transition: border-color 180ms ease, transform 160ms var(--auth-ease);
 }
 
 .civy-auth-form-wrap {
@@ -73,18 +69,18 @@
 
 .civy-auth-title {
   margin: 0;
-  font-family: var(--font-civy-display), Georgia, serif;
-  font-weight: 400;
-  font-size: clamp(2.5rem, 3.4vw, 3.35rem);
-  line-height: 1.02;
-  letter-spacing: -0.025em;
-  color: var(--auth-ivory);
+  font-family: var(--font-civy-display), "Helvetica Neue", Arial, sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.15rem, 3vw, 2.9rem);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  color: var(--auth-paper);
 }
 
 .civy-auth-subtitle {
   margin: 0.5rem 0 0;
-  font-size: 0.95rem;
-  color: var(--auth-muted);
+  font-size: 0.9375rem;
+  color: var(--auth-vellum);
 }
 
 .civy-oauth-grid {
@@ -98,39 +94,37 @@
   align-items: center;
   justify-content: center;
   height: 46px;
-  border-radius: 0.75rem;
-  border: 1px solid rgba(244, 241, 234, 0.16);
-  background-color: rgba(20, 47, 50, 0.38);
-  color: rgba(244, 241, 234, 0.85);
-  transition:
-    background-color 180ms ease,
-    border-color 180ms ease,
-    transform 160ms var(--auth-ease);
+  border-radius: 2px;
+  border: 1px solid var(--auth-slate);
+  background-color: var(--auth-ink);
+  color: var(--auth-vellum);
+  transition: border-color 180ms ease, color 180ms ease, transform 160ms var(--auth-ease);
 }
 
 .civy-auth-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  padding: 0.25rem;
-  border-radius: 999px;
-  border: 1px solid rgba(244, 241, 234, 0.14);
-  background-color: rgba(20, 47, 50, 0.42);
+  border-radius: 2px;
+  border: 1px solid var(--auth-slate);
+  background-color: var(--auth-ink);
 }
 
 .civy-auth-tab {
-  min-height: 38px;
-  border-radius: 999px;
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--auth-muted);
+  min-height: 40px;
+  border-radius: 0;
+  font-size: 0.8125rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--auth-vellum);
   border: 0;
   background: transparent;
   transition: background-color 180ms ease, color 180ms ease, transform 150ms var(--auth-ease);
 }
 
 .civy-auth-tab[data-active="true"] {
-  background-color: var(--auth-celadon);
-  color: var(--auth-obsidian);
+  background-color: var(--auth-paper);
+  color: var(--auth-ink);
 }
 
 .civy-auth-field {
@@ -140,43 +134,46 @@
 }
 
 .civy-auth-field label {
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--auth-muted);
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--auth-vellum);
 }
 
 .civy-auth-input {
   width: 100%;
   min-height: 44px;
   padding: 0.55rem 0.85rem;
-  border-radius: 0.75rem;
-  border: 1px solid rgba(244, 241, 234, 0.18);
-  background-color: rgba(16, 36, 39, 0.78);
-  color: var(--auth-ivory);
+  border-radius: 2px;
+  border: 1px solid var(--auth-slate);
+  background-color: var(--auth-ink);
+  color: var(--auth-paper);
   font-size: 0.9375rem;
   outline: none;
-  transition: border-color 160ms ease, box-shadow 160ms ease;
+  transition: border-color 160ms ease;
 }
 
 .civy-auth-input::placeholder {
-  color: rgba(200, 195, 183, 0.46);
+  color: rgba(229, 227, 219, 0.42);
 }
 
 .civy-auth-input:focus {
-  border-color: var(--auth-celadon);
-  box-shadow: 0 0 0 3px rgba(217, 247, 190, 0.16);
+  border-color: var(--auth-emerald);
 }
 
 .civy-auth-submit {
   width: 100%;
   min-height: 46px;
-  border-radius: 999px;
-  border: 1px solid var(--auth-celadon);
-  background-color: var(--auth-celadon);
-  color: var(--auth-obsidian);
-  font-size: 0.9375rem;
-  font-weight: 600;
-  transition: background-color 180ms ease, transform 160ms var(--auth-ease);
+  border-radius: 2px;
+  border: 1px solid var(--auth-emerald);
+  background-color: var(--auth-emerald);
+  color: var(--auth-paper);
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  transition: opacity 180ms ease, transform 160ms var(--auth-ease);
 }
 
 .civy-auth-submit:disabled {
@@ -186,19 +183,20 @@
 
 .civy-auth-alert-error {
   padding: 0.7rem 0.9rem;
-  border-radius: 0.75rem;
-  border: 1px solid rgba(248, 113, 113, 0.35);
-  background-color: rgba(127, 29, 29, 0.35);
-  color: #fecaca;
+  border-radius: 2px;
+  border: 1px solid var(--auth-vermilion);
+  background-color: var(--auth-vermilion);
+  color: var(--auth-paper);
   font-size: 0.85rem;
+  font-weight: 600;
 }
 
 .civy-auth-alert-info {
   padding: 0.7rem 0.9rem;
-  border-radius: 0.75rem;
-  border: 1px solid rgba(217, 247, 190, 0.35);
-  background-color: rgba(20, 47, 50, 0.72);
-  color: var(--auth-celadon);
+  border-radius: 2px;
+  border: 1px solid var(--auth-emerald);
+  background-color: var(--auth-ink);
+  color: var(--auth-paper);
   font-size: 0.85rem;
 }
 
@@ -206,10 +204,11 @@
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  font-size: 0.72rem;
+  font-size: 0.7rem;
+  font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: rgba(200, 195, 183, 0.65);
+  color: var(--auth-vellum);
 }
 
 .civy-auth-divider::before,
@@ -217,21 +216,22 @@
   content: "";
   flex: 1;
   height: 1px;
-  background-color: rgba(244, 241, 234, 0.12);
+  background-color: var(--auth-slate);
 }
 
 .civy-auth-text-link {
   background: transparent;
   border: 0;
   padding: 0;
-  color: var(--auth-muted);
+  color: var(--auth-vellum);
   font-size: 0.84rem;
+  font-weight: 500;
   text-decoration: none;
   transition: color 160ms ease;
 }
 
 .civy-auth-text-link:hover {
-  color: var(--auth-celadon);
+  color: var(--auth-emerald);
 }
 
 .civy-auth-showcase {
@@ -241,61 +241,11 @@
   justify-content: space-between;
   overflow: hidden;
   padding: clamp(2rem, 3.6vw, 3.25rem);
-  background-color: #0b181a;
+  background-color: var(--auth-ink);
 }
 
 @media (min-width: 1024px) {
-  .civy-auth-alert-error {
-  padding: 0.7rem 0.9rem;
-  border-radius: 0.75rem;
-  border: 1px solid rgba(248, 113, 113, 0.35);
-  background-color: rgba(127, 29, 29, 0.35);
-  color: #fecaca;
-  font-size: 0.85rem;
-}
-
-.civy-auth-alert-info {
-  padding: 0.7rem 0.9rem;
-  border-radius: 0.75rem;
-  border: 1px solid rgba(217, 247, 190, 0.35);
-  background-color: rgba(20, 47, 50, 0.72);
-  color: var(--auth-celadon);
-  font-size: 0.85rem;
-}
-
-.civy-auth-divider {
-  display: flex;
-  align-items: center;
-  gap: 0.75rem;
-  font-size: 0.72rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: rgba(200, 195, 183, 0.65);
-}
-
-.civy-auth-divider::before,
-.civy-auth-divider::after {
-  content: "";
-  flex: 1;
-  height: 1px;
-  background-color: rgba(244, 241, 234, 0.12);
-}
-
-.civy-auth-text-link {
-  background: transparent;
-  border: 0;
-  padding: 0;
-  color: var(--auth-muted);
-  font-size: 0.84rem;
-  text-decoration: none;
-  transition: color 160ms ease;
-}
-
-.civy-auth-text-link:hover {
-  color: var(--auth-celadon);
-}
-
-.civy-auth-showcase {
+  .civy-auth-showcase {
     display: flex;
   }
 }
@@ -306,8 +256,8 @@
   width: 108%;
   height: 108%;
   object-fit: cover;
-  opacity: 0.72;
-  filter: saturate(0.95) brightness(0.76);
+  opacity: 0.42;
+  filter: grayscale(0.45) contrast(1.06) brightness(0.62);
   pointer-events: none;
   user-select: none;
   will-change: transform;
@@ -316,9 +266,11 @@
 .civy-auth-backdrop-scrim {
   position: absolute;
   inset: 0;
-  background:
-    radial-gradient(circle at 50% 44%, rgba(20, 47, 50, 0.22) 0%, rgba(11, 24, 26, 0.84) 78%),
-    linear-gradient(to top, rgba(11, 24, 26, 0.92) 0%, rgba(11, 24, 26, 0.12) 48%, rgba(11, 24, 26, 0.52) 100%);
+  background-image:
+    linear-gradient(to right, rgba(56, 71, 78, 0.24) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 71, 78, 0.24) 1px, transparent 1px),
+    radial-gradient(circle at 50% 44%, rgba(11, 18, 21, 0.24) 0%, rgba(11, 18, 21, 0.92) 78%);
+  background-size: 24px 24px, 24px 24px, 100% 100%;
   pointer-events: none;
 }
 
@@ -344,14 +296,12 @@
 .civy-deck-card {
   position: absolute;
   width: min(20rem, 62%);
-  border-radius: 0.95rem;
+  border-radius: 2px;
   padding: 0.45rem;
-  border: 1px solid rgba(244, 241, 234, 0.2);
-  background-color: rgba(13, 29, 31, 0.82);
-  backdrop-filter: blur(12px);
-  box-shadow: 0 32px 76px rgba(5, 12, 14, 0.62);
+  border: 1px solid var(--auth-slate);
+  background-color: var(--auth-ink);
   transition:
-    transform 520ms cubic-bezier(0.23, 1, 0.32, 1),
+    transform 520ms var(--auth-ease),
     opacity 420ms ease,
     border-color 240ms ease,
     filter 420ms ease;
@@ -361,9 +311,8 @@
   position: relative;
   width: 100%;
   overflow: hidden;
-  border-radius: 0.55rem;
-  box-shadow: 0 14px 36px rgba(6, 14, 16, 0.45);
-  background-color: #f6f2e9;
+  border-radius: 1px;
+  background-color: var(--auth-paper);
 }
 
 .civy-real-resume-scaler {
@@ -377,14 +326,14 @@
 .civy-deck-card[data-slot="center"] {
   z-index: 3;
   opacity: 1;
-  border-color: rgba(217, 247, 190, 0.58);
+  border-color: var(--auth-emerald);
   transform: translate3d(0, 0, 0) scale(1);
   filter: none;
 }
 
 .civy-deck-card[data-slot="left"] {
   z-index: 2;
-  opacity: 0.74;
+  opacity: 0.72;
   transform: translate3d(-44%, 4%, -120px) scale(0.84) rotateY(8deg);
   filter: brightness(0.76);
   cursor: pointer;
@@ -392,7 +341,7 @@
 
 .civy-deck-card[data-slot="right"] {
   z-index: 2;
-  opacity: 0.74;
+  opacity: 0.72;
   transform: translate3d(44%, 4%, -120px) scale(0.84) rotateY(-8deg);
   filter: brightness(0.76);
   cursor: pointer;
@@ -417,55 +366,54 @@
 
 .civy-auth-showcase-quote {
   margin: 0;
-  font-family: var(--font-civy-display), Georgia, serif;
-  font-size: clamp(1.75rem, 2.5vw, 2.5rem);
-  line-height: 1.08;
-  letter-spacing: -0.02em;
-  color: var(--auth-ivory);
+  font-family: var(--font-civy-display), "Helvetica Neue", Arial, sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.5rem, 2.25vw, 2.15rem);
+  line-height: 1.12;
+  letter-spacing: -0.03em;
+  color: var(--auth-paper);
   max-width: 28rem;
 }
 
 .civy-auth-pill {
-  min-height: 34px;
+  min-height: 36px;
   padding: 0.3rem 0.85rem;
-  border-radius: 999px;
-  font-size: 0.78rem;
-  font-weight: 500;
-  color: var(--auth-muted);
-  border: 1px solid rgba(244, 241, 234, 0.2);
-  background-color: rgba(13, 29, 31, 0.62);
-  backdrop-filter: blur(8px);
+  border-radius: 2px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  letter-spacing: 0.03em;
+  color: var(--auth-vellum);
+  border: 1px solid var(--auth-slate);
+  background-color: var(--auth-ink);
   transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 150ms var(--auth-ease);
 }
 
 .civy-auth-pill[data-active="true"] {
-  background-color: var(--auth-celadon);
-  border-color: var(--auth-celadon);
-  color: var(--auth-obsidian);
-  font-weight: 600;
+  background-color: var(--auth-emerald);
+  border-color: var(--auth-emerald);
+  color: var(--auth-paper);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .civy-auth-brand-link:hover,
   .civy-oauth-btn:hover {
-    background-color: rgba(20, 47, 50, 0.82);
-    border-color: rgba(217, 247, 190, 0.45);
+    border-color: var(--auth-emerald);
+    color: var(--auth-paper);
     transform: translateY(-1px);
   }
   .civy-auth-submit:hover:not(:disabled) {
-    background-color: var(--auth-celadon-hover);
-    border-color: var(--auth-celadon-hover);
+    opacity: 0.9;
     transform: translateY(-1px);
   }
   .civy-deck-card[data-slot="left"]:hover,
   .civy-deck-card[data-slot="right"]:hover {
     opacity: 0.94;
     filter: brightness(0.92);
-    border-color: rgba(217, 247, 190, 0.42);
+    border-color: var(--auth-emerald);
   }
   .civy-auth-pill:not([data-active="true"]):hover {
-    border-color: rgba(217, 247, 190, 0.6);
-    color: var(--auth-ivory);
+    border-color: var(--auth-emerald);
+    color: var(--auth-paper);
   }
 }
 
@@ -482,7 +430,7 @@
 .civy-auth-submit:focus-visible,
 .civy-auth-tab:focus-visible,
 .civy-auth-pill:focus-visible {
-  outline: 2px solid var(--auth-celadon);
+  outline: 2px solid var(--auth-emerald);
   outline-offset: 3px;
 }
 

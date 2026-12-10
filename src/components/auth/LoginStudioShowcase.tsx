@@ -159,6 +159,7 @@ function ShowcaseControls({
   const t = useTranslations("landing");
   return (
     <div className="civy-auth-showcase-footer">
+      <div className="h-1.5 w-14 bg-[#059669] civy-fin-tab" aria-hidden="true" />
       <p className="civy-auth-showcase-quote">{t("featuresSubtitle")}</p>
       <div
         className="flex flex-wrap items-center justify-center gap-2"
@@ -214,7 +215,7 @@ function ShowcaseHeader({
 }): React.JSX.Element {
   return (
     <div className="relative z-10 flex items-center justify-between gap-4">
-      <span className="text-sm font-medium text-[#c8c3b7]">
+      <span className="text-sm font-medium text-[#E5E3DB]">
         {inferredName ? inferredName : ""}
       </span>
       <button

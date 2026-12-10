@@ -6,10 +6,9 @@ import { useSearchParams, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
-import { Button } from "@/components/ui/button";
-import { Input } from "@/components/ui/input";
-import { Field, FieldLabel } from "@/components/ui/field";
 import { resetPassword, updatePassword } from "@/lib/auth/actions";
+import { CivyHorizontalLockup } from "@/components/brand/CivyLogo";
+import "@/components/auth/login-studio.css";
 
 function UpdatePasswordForm({
   newPassword,
@@ -29,31 +28,77 @@ function UpdatePasswordForm({
   const t = useTranslations("auth");
   return (
     <form onSubmit={onSubmit} className="space-y-4">
-      <Field>
-        <FieldLabel>{t("newPassword")}</FieldLabel>
-        <Input
+      <div className="civy-auth-field">
+        <label htmlFor="civy-reset-new">{t("newPassword")}</label>
+        <input
+          id="civy-reset-new"
           type="password"
+          autoComplete="new-password"
+          className="civy-auth-input"
           placeholder={t("passwordPlaceholder")}
           value={newPassword}
-          onChange={(e) => { onNewPasswordChange(e.target.value); }}
+          onChange={(e) => {
+            onNewPasswordChange(e.target.value);
+          }}
           required
           minLength={6}
         />
-      </Field>
-      <Field>
-        <FieldLabel>{t("confirmPassword")}</FieldLabel>
-        <Input
+      </div>
+      <div className="civy-auth-field">
+        <label htmlFor="civy-reset-confirm">{t("confirmPassword")}</label>
+        <input
+          id="civy-reset-confirm"
           type="password"
+          autoComplete="new-password"
+          className="civy-auth-input"
           placeholder={t("passwordPlaceholder")}
           value={confirmPassword}
-          onChange={(e) => { onConfirmPasswordChange(e.target.value); }}
+          onChange={(e) => {
+            onConfirmPasswordChange(e.target.value);
+          }}
           required
           minLength={6}
         />
-      </Field>
-      <Button type="submit" className="w-full" disabled={loading}>
+      </div>
+      <button type="submit" className="civy-auth-submit" disabled={loading}>
         {loading ? t("saving") : t("resetPassword")}
-      </Button>
+      </button>
+    </form>
+  );
+}
+
+function RequestResetForm({
+  email,
+  loading,
+  onEmailChange,
+  onSubmit,
+}: {
+  email: string;
+  loading: boolean;
+  onEmailChange: (value: string) => void;
+  onSubmit: (e: React.SyntheticEvent<HTMLFormElement>) => void;
+}): React.JSX.Element {
+  const t = useTranslations("auth");
+  return (
+    <form onSubmit={onSubmit} className="space-y-4">
+      <div className="civy-auth-field">
+        <label htmlFor="civy-reset-email">{t("email")}</label>
+        <input
+          id="civy-reset-email"
+          type="email"
+          autoComplete="email"
+          className="civy-auth-input"
+          placeholder={t("emailPlaceholder")}
+          value={email}
+          onChange={(e) => {
+            onEmailChange(e.target.value);
+          }}
+          required
+        />
+      </div>
+      <button type="submit" className="civy-auth-submit" disabled={loading}>
+        {loading ? t("sending") : t("sendResetLink")}
+      </button>
     </form>
   );
 }
@@ -100,22 +145,33 @@ function ResetPasswordForm(): React.JSX.Element {
       setError(result.error);
     } else {
       setMessage(t("passwordResetSuccess"));
-      setTimeout(() => { router.push("/login"); }, 2000);
+      setTimeout(() => {
+        router.push("/login");
+      }, 2000);
     }
     setLoading(false);
   };
 
   return (
-    <div className="mx-auto w-full max-w-sm space-y-6">
-      <div className="space-y-2 text-center">
-        <h1 className="text-2xl font-bold">{t("resetPassword")}</h1>
-        <p className="text-muted-foreground">
+    <div className="w-full max-w-md border border-[#38474E] bg-[#0B1215] p-8 space-y-6">
+      <div className="flex items-center justify-between pb-4 border-b border-[#38474E]">
+        <CivyHorizontalLockup mode="ink" markClassName="h-5 w-auto" textClassName="text-lg" />
+        <Link href="/login" className="civy-auth-text-link inline-flex items-center gap-1.5">
+          <ArrowLeft className="size-3.5" aria-hidden="true" />
+          <span>{t("backToLogin")}</span>
+        </Link>
+      </div>
+
+      <div>
+        <div className="h-1.5 w-14 bg-[#059669] civy-fin-tab mb-4" aria-hidden="true" />
+        <h1 className="civy-auth-title text-3xl">{t("resetPassword")}</h1>
+        <p className="civy-auth-subtitle">
           {isRecovered ? t("enterNewPassword") : t("resetPasswordDescription")}
         </p>
       </div>
 
-      {error ? <div className="rounded-lg bg-destructive/10 p-3 text-sm text-destructive">{error}</div> : null}
-      {message ? <div className="rounded-lg bg-primary/10 p-3 text-sm text-primary">{message}</div> : null}
+      {error ? <div className="civy-auth-alert-error" role="alert">{error}</div> : null}
+      {message ? <div className="civy-auth-alert-info" role="status">{message}</div> : null}
 
       {isRecovered ? (
         <UpdatePasswordForm
@@ -124,44 +180,32 @@ function ResetPasswordForm(): React.JSX.Element {
           loading={loading}
           onNewPasswordChange={setNewPassword}
           onConfirmPasswordChange={setConfirmPassword}
-          onSubmit={(e) => { void handleUpdatePassword(e); }}
+          onSubmit={(e) => {
+            void handleUpdatePassword(e);
+          }}
         />
       ) : (
-        <form onSubmit={(e) => { void handleRequestReset(e); }} className="space-y-4">
-          <Field>
-            <FieldLabel>{t("email")}</FieldLabel>
-            <Input
-              type="email"
-              placeholder={t("emailPlaceholder")}
-              value={email}
-              onChange={(e) => { setEmail(e.target.value); }}
-              required
-            />
-          </Field>
-          <Button type="submit" className="w-full" disabled={loading}>
-            {loading ? t("sending") : t("sendResetLink")}
-          </Button>
-        </form>
+        <RequestResetForm
+          email={email}
+          loading={loading}
+          onEmailChange={setEmail}
+          onSubmit={(e) => {
+            void handleRequestReset(e);
+          }}
+        />
       )}
-
-      <div className="text-center">
-        <Button variant="link" render={<Link href="/login" />}>
-          <ArrowLeft className="size-4" />
-          {t("backToLogin")}
-        </Button>
-      </div>
     </div>
   );
 }
 
 function ResetPasswordFallback(): React.JSX.Element {
   const t = useTranslations("common");
-  return <div className="text-center text-muted-foreground">{t("loading")}</div>;
+  return <div className="text-center text-sm text-[#E5E3DB]">{t("loading")}</div>;
 }
 
 export default function ResetPasswordPage(): React.JSX.Element {
   return (
-    <div className="flex min-h-dvh items-center justify-center bg-background p-8">
+    <div className="civy-reset-shell flex min-h-dvh items-center justify-center p-6 civy-drafting-grid">
       <Suspense fallback={<ResetPasswordFallback />}>
         <ResetPasswordForm />
       </Suspense>

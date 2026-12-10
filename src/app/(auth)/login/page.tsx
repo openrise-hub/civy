@@ -14,6 +14,7 @@ import {
 import type { OAuthProvider } from "@/components/auth/OAuthProviderIcons";
 import { OAuthProviderBar, SignInForm, SignUpForm } from "@/components/auth/LoginEmailForms";
 import { LoginStudioShowcase } from "@/components/auth/LoginStudioShowcase";
+import { CivyHorizontalLockup, CivyWordmark } from "@/components/brand/CivyLogo";
 import { StudioTransitionLink } from "@/components/navigation/StudioTransitionProvider";
 import "@/components/auth/login-studio.css";
 
@@ -183,13 +184,14 @@ function LoginWorkspace(): React.JSX.Element {
   return (
     <div className="civy-auth-shell">
       <div className="civy-auth-pane">
-        <StudioTransitionLink href="/" className="civy-auth-brand-link" aria-label="Back to Civy home">
-          <ArrowLeft className="size-4 text-[#c8c3b7]" aria-hidden="true" />
-          <span className="civy-auth-brand-wordmark">Civy</span>
+        <StudioTransitionLink href="/" className="civy-auth-brand-link" aria-label="Back to civy.live home">
+          <ArrowLeft className="size-4 text-[#E5E3DB]" aria-hidden="true" />
+          <CivyHorizontalLockup mode="ink" markClassName="h-5 w-auto" textClassName="text-lg" />
         </StudioTransitionLink>
 
         <div className="civy-auth-form-wrap space-y-6">
           <div>
+            <div className="h-1.5 w-14 bg-[#059669] civy-fin-tab mb-4" aria-hidden="true" />
             <h1 className="civy-auth-title">{t("welcome")}</h1>
             <p className="civy-auth-subtitle">{t("signInToAccount")}</p>
           </div>
@@ -246,7 +248,9 @@ function LoginWorkspace(): React.JSX.Element {
           )}
         </div>
 
-        <p className="text-xs text-[#8f9690]">civy.live</p>
+        <div>
+          <CivyWordmark mode="ink" className="text-xs" />
+        </div>
       </div>
 
       <LoginStudioShowcase liveName={displayName} liveEmail={email} />
@@ -258,7 +262,7 @@ function LoginFormFallback(): React.JSX.Element {
   const t = useTranslations("common");
   return (
     <div className="civy-auth-shell items-center justify-center">
-      <div className="text-center text-sm text-[#c8c3b7]">{t("loading")}</div>
+      <div className="text-center text-sm text-[#E5E3DB]">{t("loading")}</div>
     </div>
   );
 }

@@ -4,6 +4,7 @@ import type React from "react";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { CivyHorizontalLockup } from "@/components/brand/CivyLogo";
 import "./studio-transition.css";
 
 type CurtainPhase = "idle" | "primed" | "closing" | "closed" | "opening";
@@ -57,7 +58,9 @@ function PortalCurtain({
         className="civy-portal-door civy-portal-door-right"
       />
       <div className="civy-portal-mark">
-        <span className="civy-portal-wordmark">Civy</span>
+        <div className="civy-portal-plate">
+          <CivyHorizontalLockup mode="ink" markClassName="h-8 sm:h-10 w-auto" textClassName="text-3xl sm:text-4xl" />
+        </div>
       </div>
     </div>
   );
