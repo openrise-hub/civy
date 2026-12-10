@@ -80,11 +80,11 @@ function LocaleInteractivePreview(): React.JSX.Element {
       </div>
       {activeLocale ? (
         <div className="civy-locale-card" dir={activeLocale.dir}>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#b89b6a]">
+          <p className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#059669]">
             {activeLocale.sectionLabel}
           </p>
           <p className="civy-locale-sample mt-1">{activeLocale.sampleRole}</p>
-          <p className="text-xs text-[#d7d2c6] mt-1.5 font-mono">civy.live/p/{activeLocale.slug}</p>
+          <p className="text-xs text-[#E5E3DB] mt-1.5 font-mono tabular-nums">civy.live/p/{activeLocale.slug}</p>
         </div>
       ) : null}
     </div>
@@ -148,6 +148,7 @@ function MiddleBeats({ bindBeat, onOpenPricing, onOpenFaq }: MiddleBeatsProps): 
         aria-label="Live precision"
       >
         <div className="civy-split-copy">
+          <div className="h-1.5 w-14 bg-[#059669] civy-fin-tab mb-4" aria-hidden="true" />
           <h2 className="civy-beat-headline">{t("featurePreviewTitle")}</h2>
           <p className="civy-beat-body">
             {t("featurePreviewDesc")} {t("featureBlocksDesc")}
@@ -175,6 +176,7 @@ function MiddleBeats({ bindBeat, onOpenPricing, onOpenFaq }: MiddleBeatsProps): 
         style={{ opacity: 0, visibility: "hidden" }}
         aria-label="Global multilingual reach"
       >
+        <div className="h-1.5 w-14 bg-[#059669] civy-fin-tab mb-4" aria-hidden="true" />
         <h2 className="civy-beat-headline">{t("featureLanguagesTitle")}</h2>
         <p className="civy-beat-body">
           {t("featureLanguagesDesc")} {t("featureShareDesc")}
@@ -200,6 +202,7 @@ function MiddleBeats({ bindBeat, onOpenPricing, onOpenFaq }: MiddleBeatsProps): 
         aria-label="ATS clarity and version history"
       >
         <div className="civy-split-copy">
+          <div className="h-1.5 w-14 bg-[#059669] civy-fin-tab mb-4" aria-hidden="true" />
           <h2 className="civy-beat-headline">{t("howHeading")}</h2>
           <p className="civy-beat-body">
             {t("howStep3Desc")} {t("featureHistoryDesc")}
@@ -243,6 +246,7 @@ export function LandingCopyBeats({
           data-interactive="true"
           aria-label="Introduction"
         >
+          <div className="h-1.5 w-14 bg-[#059669] civy-fin-tab mb-4" aria-hidden="true" />
           <h1 className="civy-beat-headline">
             {t("heroTitle")} {t("heroTitleLine2")}
             {t("heroTitleBreak")}
@@ -272,6 +276,7 @@ export function LandingCopyBeats({
           style={{ opacity: 0, visibility: "hidden" }}
           aria-label="Get started"
         >
+          <div className="h-1.5 w-14 bg-[#059669] civy-fin-tab mx-auto mb-5" aria-hidden="true" />
           <h2 className="civy-beat-headline">{t("footerCtaTitle")}</h2>
           <p className="civy-beat-body">{t("footerCtaDesc")}</p>
           <div className="civy-beat-actions">

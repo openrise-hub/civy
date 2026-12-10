@@ -51,7 +51,7 @@ export function ScaledRealResume({
       className="civy-real-resume-viewport"
       style={{
         height: `${String(visibleHeight)}px`,
-        backgroundColor: isDark ? "#0f172a" : "#f6f2e9",
+        backgroundColor: isDark ? "#0B1215" : "#F7F6F2",
       }}
     >
       <div

@@ -1,18 +1,16 @@
 .civy-parallax-root {
-  --civy-pine: #142f32;
-  --civy-obsidian: #0d1d1f;
-  --civy-ivory: #f4f1ea;
-  --civy-ivory-muted: #d7d2c6;
-  --civy-celadon: #d9f7be;
-  --civy-celadon-hover: #c5ee9f;
-  --civy-brass: #b89b6a;
-  --civy-stone: #e8e2d7;
-  --civy-ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --civy-ink: #0b1215;
+  --civy-paper: #f7f6f2;
+  --civy-emerald: #059669;
+  --civy-slate: #38474e;
+  --civy-vellum: #e5e3db;
+  --civy-vermilion: #c24124;
+  --civy-ease-out: cubic-bezier(0.22, 1, 0.36, 1);
   --civy-ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   position: relative;
   min-height: 620vh;
-  background-color: var(--civy-obsidian);
-  color: var(--civy-ivory);
+  background-color: var(--civy-ink);
+  color: var(--civy-paper);
 }
 
 .civy-parallax-root[data-reduced-motion="true"] {
@@ -27,7 +25,7 @@
   height: 100dvh;
   height: 100lvh;
   overflow: hidden;
-  background-color: var(--civy-obsidian);
+  background-color: var(--civy-ink);
   contain: layout style paint;
 }
 
@@ -73,13 +71,10 @@
 
 .civy-cover-wordmark {
   margin: 0;
-  font-family: var(--font-civy-display), Georgia, serif;
-  font-weight: 400;
-  font-size: clamp(7rem, min(26vw, 43dvh), 24.5rem);
-  line-height: 0.84;
+  font-size: clamp(4.5rem, min(14.5vw, 24.5dvh), 13.75rem);
+  line-height: 0.9;
   letter-spacing: -0.04em;
-  color: var(--civy-ivory);
-  transform: translateX(15%);
+  transform: translateX(-3%);
 }
 
 .civy-wipe-layer {
@@ -98,8 +93,8 @@
   top: 0;
   left: 0;
   right: 0;
-  height: 2px;
-  background-color: var(--civy-celadon);
+  height: 3px;
+  background-color: var(--civy-emerald);
   transform-origin: left center;
   z-index: 45;
   pointer-events: none;
@@ -114,7 +109,7 @@
   display: flex;
   align-items: center;
   justify-content: space-between;
-  padding: clamp(1.25rem, 3.2dvh, 2.25rem) clamp(1.5rem, 4.5vw, 3.75rem);
+  padding: clamp(1rem, 2.8dvh, 2rem) clamp(1.25rem, 4.5vw, 3.75rem);
   pointer-events: none;
   transition: opacity 260ms var(--civy-ease-out), visibility 260ms var(--civy-ease-out);
 }
@@ -137,25 +132,20 @@
 .civy-corner-brand {
   display: inline-flex;
   align-items: center;
-  gap: 0.625rem;
   min-height: 44px;
-  padding: 0.25rem 1.05rem;
-  border-radius: 999px;
+  padding: 0.35rem 0.95rem;
+  border-radius: 2px;
   white-space: nowrap;
-  font-family: var(--font-civy-display), Georgia, serif;
-  font-size: clamp(1.45rem, 2vw, 1.9rem);
-  letter-spacing: -0.02em;
-  color: var(--civy-ivory);
-  background-color: rgba(13, 29, 31, 0.62);
-  border: 1px solid rgba(244, 241, 234, 0.22);
-  backdrop-filter: blur(10px);
+  color: var(--civy-paper);
+  background-color: rgba(11, 18, 21, 0.9);
+  border: 1px solid var(--civy-slate);
   transition: background-color 180ms ease, border-color 180ms ease, transform 160ms var(--civy-ease-out);
 }
 
 .civy-corner-actions {
   display: flex;
   align-items: center;
-  gap: clamp(0.5rem, 1.2vw, 0.85rem);
+  gap: clamp(0.45rem, 1vw, 0.75rem);
 }
 
 .civy-btn-primary,
@@ -166,62 +156,58 @@
   justify-content: center;
   gap: 0.5rem;
   min-height: 44px;
-  padding: 0.65rem 1.45rem;
-  border-radius: 999px;
+  padding: 0.6rem 1.35rem;
+  border-radius: 2px;
   white-space: nowrap;
-  font-size: 0.9375rem;
-  font-weight: 600;
-  letter-spacing: -0.01em;
+  font-size: 0.875rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
   text-decoration: none;
   transition:
     transform 160ms var(--civy-ease-out),
     background-color 180ms ease,
     border-color 180ms ease,
-    color 180ms ease;
+    color 180ms ease,
+    opacity 180ms ease;
 }
 
 .civy-btn-primary {
-  background-color: var(--civy-celadon);
-  color: var(--civy-obsidian);
-  border: 1px solid var(--civy-celadon);
+  background-color: var(--civy-emerald);
+  color: var(--civy-paper);
+  border: 1px solid var(--civy-emerald);
 }
 
 .civy-btn-outline {
-  background-color: rgba(13, 29, 31, 0.48);
-  color: var(--civy-ivory);
-  border: 1px solid rgba(244, 241, 234, 0.36);
-  backdrop-filter: blur(8px);
+  background-color: rgba(11, 18, 21, 0.86);
+  color: var(--civy-paper);
+  border: 1px solid var(--civy-slate);
 }
 
 .civy-btn-ghost {
-  background-color: rgba(13, 29, 31, 0.54);
-  color: var(--civy-ivory);
-  border: 1px solid rgba(244, 241, 234, 0.16);
-  backdrop-filter: blur(8px);
+  background-color: rgba(11, 18, 21, 0.72);
+  color: var(--civy-paper);
+  border: 1px solid var(--civy-slate);
   padding-inline: 1.05rem;
 }
 
 @media (hover: hover) and (pointer: fine) {
   .civy-btn-primary:hover {
-    background-color: var(--civy-celadon-hover);
-    border-color: var(--civy-celadon-hover);
+    opacity: 0.9;
     transform: translateY(-1px);
   }
-  .civy-btn-outline:hover {
-    background-color: rgba(20, 47, 50, 0.82);
-    border-color: rgba(244, 241, 234, 0.72);
-    transform: translateY(-1px);
-  }
+  .civy-btn-outline:hover,
   .civy-btn-ghost:hover {
-    background-color: rgba(244, 241, 234, 0.12);
+    background-color: var(--civy-ink);
+    border-color: var(--civy-emerald);
+    transform: translateY(-1px);
   }
   .civy-corner-brand:hover {
-    background-color: rgba(20, 47, 50, 0.85);
-    border-color: rgba(244, 241, 234, 0.45);
+    background-color: var(--civy-ink);
+    border-color: var(--civy-emerald);
   }
-  .civy-locale-chip:hover {
-    border-color: rgba(217, 247, 190, 0.68);
-    color: var(--civy-ivory);
+  .civy-locale-chip:not([data-active="true"]):hover {
+    border-color: var(--civy-emerald);
+    color: var(--civy-paper);
   }
 }
 
@@ -239,7 +225,7 @@
 .civy-corner-brand:focus-visible,
 .civy-locale-chip:focus-visible,
 .civy-dialog-close:focus-visible {
-  outline: 2px solid var(--civy-celadon);
+  outline: 2px solid var(--civy-emerald);
   outline-offset: 3px;
 }
 
@@ -263,17 +249,17 @@
 .civy-beat-cover {
   left: clamp(2rem, 11vw, 9.5rem);
   bottom: clamp(18dvh, 21.5dvh, 24.5dvh);
-  max-width: min(29rem, 32vw);
+  max-width: min(30rem, 34vw);
 }
 
 .civy-beat-cover .civy-beat-headline {
-  font-size: clamp(2.15rem, min(3.25vw, 5.4dvh), 3.35rem);
-  line-height: 1.05;
+  font-size: clamp(2rem, min(3.15vw, 5.1dvh), 3.15rem);
+  line-height: 1.06;
   margin-bottom: 0.85rem;
 }
 
 .civy-beat-cover .civy-beat-body {
-  font-size: clamp(1.02rem, min(1.22vw, 2.15dvh), 1.22rem);
+  font-size: clamp(1rem, min(1.18vw, 2.05dvh), 1.15rem);
   line-height: 1.58;
 }
 
@@ -317,9 +303,9 @@
   inset: -4.5rem -6rem -4rem -6rem;
   background: radial-gradient(
     closest-side,
-    rgba(13, 29, 31, 0.62) 0%,
-    rgba(13, 29, 31, 0.34) 55%,
-    rgba(13, 29, 31, 0) 100%
+    rgba(11, 18, 21, 0.78) 0%,
+    rgba(11, 18, 21, 0.44) 55%,
+    rgba(11, 18, 21, 0) 100%
   );
   z-index: -1;
   pointer-events: none;
@@ -327,20 +313,20 @@
 
 .civy-beat-headline {
   margin: 0 0 clamp(0.95rem, 2dvh, 1.45rem);
-  font-family: var(--font-civy-display), Georgia, serif;
-  font-weight: 400;
-  font-size: clamp(2.85rem, min(4.8vw, 7.6dvh), 4.9rem);
-  line-height: 1.02;
-  letter-spacing: -0.025em;
-  color: var(--civy-ivory);
+  font-family: var(--font-civy-display), "Helvetica Neue", Arial, sans-serif;
+  font-weight: 800;
+  font-size: clamp(2.35rem, min(4.1vw, 6.4dvh), 4rem);
+  line-height: 1.06;
+  letter-spacing: -0.035em;
+  color: var(--civy-paper);
   text-wrap: balance;
 }
 
 .civy-beat-body {
   margin: 0;
-  font-size: clamp(1.05rem, min(1.3vw, 2.25dvh), 1.25rem);
+  font-size: clamp(1rem, min(1.22vw, 2.15dvh), 1.18rem);
   line-height: 1.62;
-  color: var(--civy-ivory-muted);
+  color: var(--civy-vellum);
   text-wrap: pretty;
 }
 
@@ -366,12 +352,12 @@
 .civy-locale-chip {
   min-height: 36px;
   padding: 0.35rem 0.8rem;
-  border-radius: 999px;
+  border-radius: 2px;
   font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--civy-ivory-muted);
-  background-color: rgba(13, 29, 31, 0.45);
-  border: 1px solid rgba(244, 241, 234, 0.22);
+  font-weight: 600;
+  color: var(--civy-vellum);
+  background-color: rgba(11, 18, 21, 0.82);
+  border: 1px solid var(--civy-slate);
   transition:
     background-color 180ms ease,
     border-color 180ms ease,
@@ -380,44 +366,27 @@
 }
 
 .civy-locale-chip[data-active="true"] {
-  background-color: var(--civy-celadon);
-  border-color: var(--civy-celadon);
-  color: var(--civy-obsidian);
-  font-weight: 600;
+  background-color: var(--civy-emerald);
+  border-color: var(--civy-emerald);
+  color: var(--civy-paper);
+  font-weight: 700;
 }
 
 .civy-locale-sample {
   margin: 0;
-  font-family: var(--font-civy-display), Georgia, serif;
-  font-size: clamp(1.35rem, min(2vw, 3.2dvh), 1.85rem);
+  font-family: var(--font-civy-display), "Helvetica Neue", Arial, sans-serif;
+  font-weight: 700;
+  font-size: clamp(1.25rem, min(1.85vw, 3dvh), 1.7rem);
   line-height: 1.2;
-  color: var(--civy-celadon);
+  letter-spacing: -0.02em;
+  color: var(--civy-paper);
 }
 
 .civy-locale-card {
-  padding: 0.9rem 1.15rem;
-  border-radius: 1rem;
-  background-color: rgba(13, 29, 31, 0.56);
-  border: 1px solid rgba(244, 241, 234, 0.16);
-  backdrop-filter: blur(10px);
-}
-
-.civy-specimen-shell {
-  display: flex;
-  flex-direction: column;
-  gap: 0.9rem;
-  padding: clamp(1rem, 2vw, 1.4rem);
-  border-radius: 1.35rem;
-  background-color: rgba(13, 29, 31, 0.72);
-  border: 1px solid rgba(244, 241, 234, 0.16);
-  backdrop-filter: blur(14px);
-  box-shadow: 0 24px 60px rgba(8, 18, 20, 0.42);
-}
-
-.civy-specimen-controls {
-  display: flex;
-  flex-direction: column;
-  gap: 0.65rem;
+  padding: 0.95rem 1.15rem;
+  border-radius: 2px;
+  background-color: rgba(11, 18, 21, 0.9);
+  border: 1px solid var(--civy-slate);
 }
 
 .civy-specimen-field {
@@ -428,44 +397,41 @@
 
 .civy-specimen-field span {
   font-size: 0.7rem;
-  font-weight: 600;
+  font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--civy-ivory-muted);
+  color: var(--civy-vellum);
 }
 
 .civy-specimen-field input {
   width: 100%;
   min-height: 38px;
   padding: 0.4rem 0.75rem;
-  border-radius: 0.65rem;
-  border: 1px solid rgba(244, 241, 234, 0.22);
-  background-color: rgba(13, 29, 31, 0.72);
-  color: var(--civy-ivory);
+  border-radius: 2px;
+  border: 1px solid var(--civy-slate);
+  background-color: var(--civy-ink);
+  color: var(--civy-paper);
   font-size: 0.875rem;
   outline: none;
   transition: border-color 160ms ease;
 }
 
 .civy-specimen-field input:focus {
-  border-color: var(--civy-celadon);
+  border-color: var(--civy-emerald);
 }
 
 .civy-paper-sheet {
   padding: clamp(1rem, 1.8vw, 1.35rem);
-  border-radius: 0.9rem;
-  background-color: #f6f2e9;
-  color: #142f32;
-  border: 1px solid rgba(184, 155, 106, 0.35);
-  box-shadow: 0 12px 28px rgba(8, 18, 20, 0.25);
+  border-radius: 2px;
+  background-color: var(--civy-paper);
+  color: var(--civy-ink);
+  border: 1px solid var(--civy-vellum);
 }
 
 .civy-studio-frame {
-  border-radius: 1.25rem;
-  background-color: rgba(11, 25, 27, 0.84);
-  border: 1px solid rgba(244, 241, 234, 0.18);
-  backdrop-filter: blur(16px);
-  box-shadow: 0 28px 72px rgba(6, 14, 16, 0.56);
+  border-radius: 2px;
+  background-color: rgba(11, 18, 21, 0.94);
+  border: 1px solid var(--civy-slate);
   overflow: hidden;
 }
 
@@ -475,8 +441,8 @@
   justify-content: space-between;
   gap: 0.75rem;
   padding: 0.65rem 0.95rem;
-  border-bottom: 1px solid rgba(244, 241, 234, 0.12);
-  background-color: rgba(9, 20, 22, 0.72);
+  border-bottom: 1px solid var(--civy-slate);
+  background-color: var(--civy-ink);
 }
 
 .civy-studio-grid {
@@ -491,23 +457,25 @@
   align-items: center;
   gap: 0.5rem;
   padding: 0.75rem 0.4rem;
-  border-right: 1px solid rgba(244, 241, 234, 0.1);
-  background-color: rgba(9, 20, 22, 0.55);
+  border-right: 1px solid var(--civy-slate);
+  background-color: var(--civy-ink);
 }
 
 .civy-app-rail-item {
   width: 30px;
   height: 30px;
-  border-radius: 0.55rem;
+  border-radius: 2px;
   display: grid;
   place-items: center;
-  color: rgba(244, 241, 234, 0.55);
-  transition: background-color 180ms ease, color 180ms ease;
+  color: var(--civy-vellum);
+  opacity: 0.6;
+  transition: background-color 180ms ease, color 180ms ease, opacity 180ms ease;
 }
 
 .civy-app-rail-item[data-active="true"] {
-  background-color: rgba(217, 247, 190, 0.18);
-  color: var(--civy-celadon);
+  background-color: var(--civy-emerald);
+  color: var(--civy-paper);
+  opacity: 1;
 }
 
 .civy-app-form-pane {
@@ -515,19 +483,18 @@
   flex-direction: column;
   gap: 0.7rem;
   padding: 0.85rem;
-  border-right: 1px solid rgba(244, 241, 234, 0.1);
+  border-right: 1px solid var(--civy-slate);
 }
 
 .civy-input-wrap {
-  border-radius: 0.6rem;
-  border: 1px solid rgba(244, 241, 234, 0.18);
-  background-color: rgba(13, 29, 31, 0.72);
-  transition: border-color 160ms ease, box-shadow 160ms ease;
+  border-radius: 2px;
+  border: 1px solid var(--civy-slate);
+  background-color: var(--civy-ink);
+  transition: border-color 160ms ease;
 }
 
 .civy-input-wrap[data-focused="true"] {
-  border-color: var(--civy-celadon);
-  box-shadow: 0 0 0 2px rgba(217, 247, 190, 0.18);
+  border-color: var(--civy-emerald);
 }
 
 .civy-input-wrap input {
@@ -539,16 +506,15 @@
 }
 
 .civy-app-block-card {
-  border-radius: 0.75rem;
+  border-radius: 2px;
   padding: 0.65rem;
-  border: 1px solid rgba(244, 241, 234, 0.14);
-  background-color: rgba(13, 29, 31, 0.6);
-  transition: border-color 180ms ease, box-shadow 180ms ease;
+  border: 1px solid var(--civy-slate);
+  background-color: var(--civy-ink);
+  transition: border-color 180ms ease;
 }
 
 .civy-app-block-card[data-focused="true"] {
-  border-color: var(--civy-celadon);
-  box-shadow: 0 0 0 2px rgba(217, 247, 190, 0.14);
+  border-color: var(--civy-emerald);
 }
 
 .civy-app-block-card textarea {
@@ -556,7 +522,7 @@
   resize: none;
   border: 0;
   background: transparent;
-  color: var(--civy-ivory);
+  color: var(--civy-paper);
   font-size: 0.78rem;
   line-height: 1.45;
   outline: none;
@@ -566,37 +532,37 @@
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.22rem 0.6rem;
-  border-radius: 999px;
-  font-size: 0.7rem;
-  font-weight: 600;
-  border: 1px solid rgba(217, 247, 190, 0.35);
-  background-color: rgba(217, 247, 190, 0.12);
-  color: var(--civy-celadon);
+  padding: 0.24rem 0.65rem;
+  border-radius: 2px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border: 1px solid var(--civy-emerald);
+  background-color: var(--civy-ink);
+  color: var(--civy-emerald);
   transition: background-color 180ms ease, color 180ms ease, transform 150ms var(--civy-ease-out);
 }
 
 .civy-ai-chip[data-active="true"] {
-  background-color: var(--civy-celadon);
-  color: var(--civy-obsidian);
+  background-color: var(--civy-emerald);
+  color: var(--civy-paper);
 }
 
 .civy-tpl-chip {
   padding: 0.25rem 0.6rem;
-  border-radius: 999px;
+  border-radius: 2px;
   font-size: 0.72rem;
-  font-weight: 500;
-  color: var(--civy-ivory-muted);
-  background-color: rgba(13, 29, 31, 0.6);
-  border: 1px solid rgba(244, 241, 234, 0.18);
+  font-weight: 600;
+  color: var(--civy-vellum);
+  background-color: var(--civy-ink);
+  border: 1px solid var(--civy-slate);
   transition: background-color 160ms ease, color 160ms ease, border-color 160ms ease;
 }
 
 .civy-tpl-chip[data-active="true"] {
-  background-color: var(--civy-celadon);
-  border-color: var(--civy-celadon);
-  color: var(--civy-obsidian);
-  font-weight: 600;
+  background-color: var(--civy-emerald);
+  border-color: var(--civy-emerald);
+  color: var(--civy-paper);
+  font-weight: 700;
 }
 
 .civy-mini-action {
@@ -604,30 +570,30 @@
   align-items: center;
   gap: 0.3rem;
   padding: 0.25rem 0.6rem;
-  border-radius: 999px;
+  border-radius: 2px;
   font-size: 0.72rem;
-  font-weight: 500;
-  color: var(--civy-ivory);
-  background-color: rgba(244, 241, 234, 0.08);
-  border: 1px solid rgba(244, 241, 234, 0.18);
+  font-weight: 600;
+  color: var(--civy-paper);
+  background-color: var(--civy-ink);
+  border: 1px solid var(--civy-slate);
   transition: background-color 160ms ease, border-color 160ms ease;
 }
 
 .civy-mini-action[data-active="true"] {
-  border-color: var(--civy-celadon);
-  color: var(--civy-celadon);
+  border-color: var(--civy-emerald);
+  color: var(--civy-emerald);
 }
 
 .civy-mini-primary {
   display: inline-flex;
   align-items: center;
   gap: 0.3rem;
-  padding: 0.28rem 0.7rem;
-  border-radius: 999px;
+  padding: 0.28rem 0.75rem;
+  border-radius: 2px;
   font-size: 0.72rem;
-  font-weight: 600;
-  color: var(--civy-obsidian);
-  background-color: var(--civy-celadon);
+  font-weight: 700;
+  color: var(--civy-paper);
+  background-color: var(--civy-emerald);
   text-decoration: none;
 }
 
@@ -636,16 +602,20 @@
   align-items: center;
   gap: 0.2rem;
   padding: 0.2rem 0.5rem;
-  border-radius: 0.45rem;
+  border-radius: 2px;
   font-size: 0.68rem;
-  color: var(--civy-ivory-muted);
-  background-color: rgba(244, 241, 234, 0.07);
-  border: 1px solid rgba(244, 241, 234, 0.12);
+  color: var(--civy-vellum);
+  background-color: var(--civy-ink);
+  border: 1px solid var(--civy-slate);
 }
 
 .civy-studio-canvas-pane {
   padding: 0.85rem;
-  background: radial-gradient(circle at top, rgba(244, 241, 234, 0.08), rgba(9, 20, 22, 0.4));
+  background-color: var(--civy-ink);
+  background-image:
+    linear-gradient(to right, rgba(56, 71, 78, 0.22) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 71, 78, 0.22) 1px, transparent 1px);
+  background-size: 24px 24px;
   display: flex;
   align-items: flex-start;
   justify-content: center;
@@ -655,9 +625,9 @@
   position: relative;
   width: 100%;
   overflow: hidden;
-  border-radius: 0.55rem;
-  box-shadow: 0 14px 36px rgba(6, 14, 16, 0.45);
-  background-color: #f6f2e9;
+  border-radius: 2px;
+  border: 1px solid var(--civy-slate);
+  background-color: var(--civy-paper);
 }
 
 .civy-real-resume-scaler {
@@ -672,21 +642,20 @@
   display: flex;
   flex-direction: column;
   padding: 0.55rem;
-  border-radius: 0.85rem;
-  border: 1px solid rgba(244, 241, 234, 0.16);
-  background-color: rgba(10, 24, 26, 0.65);
+  border-radius: 2px;
+  border: 1px solid var(--civy-slate);
+  background-color: var(--civy-ink);
   transition: border-color 180ms ease, transform 180ms var(--civy-ease-out);
 }
 
 .civy-real-tpl-card[data-active="true"] {
-  border-color: var(--civy-celadon);
-  box-shadow: 0 0 0 1px rgba(217, 247, 190, 0.45);
+  border-color: var(--civy-emerald);
 }
 
 .civy-real-tpl-thumb {
   width: 100%;
   overflow: hidden;
-  border-radius: 0.45rem;
+  border-radius: 2px;
 }
 
 .civy-finale-footer {
@@ -703,12 +672,12 @@
   padding: 2.75rem clamp(1.5rem, 5vw, 4rem) clamp(1.25rem, 2.8dvh, 1.85rem);
   background: linear-gradient(
     to top,
-    rgba(13, 29, 31, 0.94) 0%,
-    rgba(13, 29, 31, 0.72) 58%,
-    rgba(13, 29, 31, 0) 100%
+    rgba(11, 18, 21, 0.96) 0%,
+    rgba(11, 18, 21, 0.78) 58%,
+    rgba(11, 18, 21, 0) 100%
   );
   font-size: 0.8125rem;
-  color: var(--civy-ivory);
+  color: var(--civy-paper);
   pointer-events: none;
   will-change: opacity;
 }
@@ -725,7 +694,7 @@
 }
 
 .civy-footer-link {
-  color: var(--civy-ivory);
+  color: var(--civy-paper);
   text-decoration: none;
   background: transparent;
   border: 0;
@@ -739,7 +708,7 @@
 
 @media (hover: hover) and (pointer: fine) {
   .civy-footer-link:hover {
-    color: var(--civy-celadon);
+    color: var(--civy-emerald);
   }
 }
 
@@ -749,7 +718,7 @@
   z-index: 60;
   display: grid;
   place-items: center;
-  background-color: var(--civy-obsidian);
+  background-color: var(--civy-ink);
   transition: opacity 380ms var(--civy-ease-out), visibility 380ms var(--civy-ease-out);
 }
 
@@ -763,32 +732,23 @@
   display: none;
 }
 
-.civy-loader-wordmark {
-  font-family: var(--font-civy-display), Georgia, serif;
-  font-size: clamp(2.5rem, 6vw, 4.5rem);
-  letter-spacing: -0.03em;
-  color: var(--civy-ivory);
-}
-
 .civy-dialog {
   width: min(56rem, calc(100vw - 2rem));
   max-height: min(86dvh, 48rem);
   margin: auto;
   padding: 0;
-  border: 1px solid rgba(244, 241, 234, 0.16);
-  border-radius: 1.5rem;
-  background-color: #112528;
-  color: var(--civy-ivory);
+  border: 1px solid var(--civy-slate);
+  border-radius: 2px;
+  background-color: var(--civy-ink);
+  color: var(--civy-paper);
   overflow: hidden;
-  box-shadow: 0 32px 80px rgba(7, 16, 17, 0.65);
   transition:
     opacity 240ms var(--civy-ease-out),
     transform 240ms var(--civy-ease-out);
 }
 
 .civy-dialog::backdrop {
-  background: rgba(8, 18, 20, 0.72);
-  backdrop-filter: blur(10px);
+  background: rgba(11, 18, 21, 0.82);
 }
 
 .civy-dialog[open] {
@@ -815,16 +775,16 @@
   justify-content: center;
   width: 44px;
   height: 44px;
-  border-radius: 999px;
-  border: 1px solid rgba(244, 241, 234, 0.2);
-  background: rgba(244, 241, 234, 0.06);
-  color: var(--civy-ivory);
-  transition: background-color 160ms ease, transform 160ms var(--civy-ease-out);
+  border-radius: 2px;
+  border: 1px solid var(--civy-slate);
+  background: var(--civy-ink);
+  color: var(--civy-paper);
+  transition: border-color 160ms ease, transform 160ms var(--civy-ease-out);
 }
 
 @media (hover: hover) and (pointer: fine) {
   .civy-dialog-close:hover {
-    background: rgba(244, 241, 234, 0.14);
+    border-color: var(--civy-emerald);
   }
 }
 
@@ -850,7 +810,7 @@
   }
   .civy-app-form-pane {
     border-right: 0;
-    border-bottom: 1px solid rgba(244, 241, 234, 0.1);
+    border-bottom: 1px solid var(--civy-slate);
   }
 }
 
@@ -859,7 +819,7 @@
     padding-top: clamp(4.5rem, 12dvh, 7.5rem);
   }
   .civy-cover-wordmark {
-    font-size: clamp(5.5rem, 28vw, 9rem);
+    font-size: clamp(3.5rem, 18vw, 6.25rem);
     transform: none;
   }
   .civy-beat-cover,
@@ -872,20 +832,18 @@
   .civy-beat-cover {
     bottom: 6dvh;
     padding: 1.25rem;
-    border-radius: 1.25rem;
-    background: rgba(13, 29, 31, 0.92);
-    border: 1px solid rgba(244, 241, 234, 0.14);
-    backdrop-filter: none;
+    border-radius: 2px;
+    background: rgba(11, 18, 21, 0.94);
+    border: 1px solid var(--civy-slate);
     contain: layout style;
   }
   .civy-beat-split,
   .civy-beat-right {
     top: 4.5rem;
     padding: 0.95rem;
-    border-radius: 1.15rem;
-    background: rgba(13, 29, 31, 0.93);
-    border: 1px solid rgba(244, 241, 234, 0.14);
-    backdrop-filter: none;
+    border-radius: 2px;
+    background: rgba(11, 18, 21, 0.95);
+    border: 1px solid var(--civy-slate);
     contain: layout style;
   }
   .civy-beat-split {
@@ -906,16 +864,12 @@
     max-height: 255px;
     overflow: hidden;
   }
-  .civy-specimen-shell {
-    gap: 0.6rem;
-    padding: 0.75rem;
-  }
   .civy-paper-sheet {
     padding: 0.75rem;
   }
   .civy-beat-cover .civy-beat-headline,
   .civy-beat-headline {
-    font-size: clamp(1.75rem, 7.5vw, 2.35rem);
+    font-size: clamp(1.6rem, 6.8vw, 2.15rem);
     margin-bottom: 0.45rem;
   }
   .civy-beat-cover .civy-beat-body,

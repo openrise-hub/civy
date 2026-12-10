@@ -2,6 +2,7 @@
 
 import type React from "react";
 import { useTranslations } from "next-intl";
+import { CivyHorizontalLockup } from "@/components/brand/CivyLogo";
 import { StudioTransitionLink } from "@/components/navigation/StudioTransitionProvider";
 
 interface LandingCornerChromeProps {
@@ -28,9 +29,9 @@ export function LandingCornerChrome({
         type="button"
         className="civy-corner-brand"
         onClick={onReturnTop}
-        aria-label="Civy home"
+        aria-label="civy.live home"
       >
-        <span>Civy</span>
+        <CivyHorizontalLockup mode="ink" markClassName="h-5 w-auto" textClassName="text-lg" />
       </button>
 
       <nav className="civy-corner-actions" aria-label="Primary actions">

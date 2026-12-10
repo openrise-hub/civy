@@ -67,8 +67,8 @@ function RealTemplateGrid({
               <ScaledRealResume resume={resume} cropRatio={0.62} />
             </div>
             <div className="pt-2 text-left">
-              <p className="text-xs sm:text-sm font-semibold text-[#f4f1ea]">{card.name}</p>
-              <p className="hidden sm:block text-[11px] text-[#d7d2c6]">{card.note}</p>
+              <p className="text-xs sm:text-sm font-bold text-[#F7F6F2]">{card.name}</p>
+              <p className="hidden sm:block text-[11px] text-[#E5E3DB]">{card.note}</p>
             </div>
           </button>
         );
@@ -89,21 +89,21 @@ function AtsAndHistoryPanel({
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-[0.88fr_1.12fr] gap-3">
-      <div className="rounded-xl border border-[rgba(244,241,234,0.14)] bg-[rgba(10,24,26,0.72)] p-4 flex flex-col justify-between gap-3">
+      <div className="border border-[#38474E] bg-[#0B1215] p-4 flex flex-col justify-between gap-3">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#d7d2c6]">
+          <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#E5E3DB]">
             ATS Analysis
           </span>
-          <ShieldCheck className="size-4 text-[#d9f7be]" aria-hidden="true" />
+          <ShieldCheck className="size-4 text-[#059669]" aria-hidden="true" />
         </div>
         <div className="flex items-baseline gap-2 tabular-nums">
           <span
-            className="text-4xl text-[#d9f7be]"
-            style={{ fontFamily: "var(--font-civy-display), Georgia, serif" }}
+            className="text-4xl font-extrabold text-[#059669]"
+            style={{ fontFamily: "var(--font-civy-display), 'Helvetica Neue', Arial, sans-serif" }}
           >
             {score}%
           </span>
-          <span className="text-xs text-[#d7d2c6]">
+          <span className="text-xs text-[#E5E3DB]">
             {restored ? "Interview-ready match" : "Missing impact metrics"}
           </span>
         </div>
@@ -113,10 +113,10 @@ function AtsAndHistoryPanel({
             return (
               <span
                 key={kw}
-                className={`inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-medium ${
+                className={`inline-flex items-center gap-1 px-2 py-0.5 text-[10px] font-bold ${
                   matched
-                    ? "bg-[rgba(217,247,190,0.18)] text-[#d9f7be]"
-                    : "bg-[rgba(244,241,234,0.08)] text-[#d7d2c6]"
+                    ? "bg-[#059669] text-[#F7F6F2]"
+                    : "border border-[#38474E] text-[#E5E3DB]"
                 }`}
               >
                 {matched ? <Check className="size-2.5" aria-hidden="true" /> : null}
@@ -128,22 +128,22 @@ function AtsAndHistoryPanel({
       </div>
 
       <div className="civy-paper-sheet flex flex-col justify-between gap-3">
-        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#142f32]/15">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.12em] text-[#8a6f42]">
+        <div className="flex flex-wrap items-center justify-between gap-2 pb-2 border-b border-[#E5E3DB]">
+          <span className="text-[11px] font-bold uppercase tracking-[0.12em] text-[#38474E] tabular-nums">
             {restored ? "Revision 14:22 (Active)" : "Draft 11:05"}
           </span>
           <button
             type="button"
             onClick={onToggleRestore}
-            className="inline-flex items-center gap-1.5 rounded-full bg-[#142f32] px-3 py-1.5 text-xs font-medium text-[#f4f1ea] transition-transform active:scale-95"
+            className="inline-flex items-center gap-1.5 bg-[#0B1215] px-3 py-1.5 text-xs font-bold text-[#F7F6F2] transition-transform active:scale-95"
           >
-            <History className="size-3.5 text-[#d9f7be]" aria-hidden="true" />
-            <span>{restored ? "View earlier draft" : "Restore AI revision"}</span>
+            <History className="size-3.5 text-[#059669]" aria-hidden="true" />
+            <span>{restored ? "View earlier draft" : "Restore revision"}</span>
           </button>
         </div>
         <div>
-          <p className="text-xs font-semibold text-[#142f32]">Experience Block</p>
-          <p className="mt-1 text-xs sm:text-sm leading-relaxed text-[#2a3c3e]">{bullet}</p>
+          <p className="text-xs font-bold text-[#0B1215]">Experience Block</p>
+          <p className="mt-1 text-xs sm:text-sm leading-relaxed text-[#38474E]">{bullet}</p>
         </div>
       </div>
     </div>
@@ -173,23 +173,23 @@ function ExportStudioPanel({
   );
 
   return (
-    <div className="grid grid-cols-1 sm:grid-cols-[135px_1fr] gap-4 items-center rounded-xl border border-[rgba(244,241,234,0.16)] bg-[rgba(10,24,26,0.72)] p-4">
+    <div className="grid grid-cols-1 sm:grid-cols-[135px_1fr] gap-4 items-center border border-[#38474E] bg-[#0B1215] p-4">
       <div className="hidden sm:block civy-real-tpl-thumb">
         <ScaledRealResume resume={resume} cropRatio={0.72} />
       </div>
       <div className="space-y-3">
         <div>
           <p
-            className="text-2xl sm:text-3xl text-[#f4f1ea]"
-            style={{ fontFamily: "var(--font-civy-display), Georgia, serif" }}
+            className="text-2xl sm:text-3xl font-extrabold tracking-[-0.03em] text-[#F7F6F2]"
+            style={{ fontFamily: "var(--font-civy-display), 'Helvetica Neue', Arial, sans-serif" }}
           >
             {t("howDemoReady")}
           </p>
-          <p className="mt-1 text-xs sm:text-sm text-[#d7d2c6]">
+          <p className="mt-1 text-xs sm:text-sm text-[#E5E3DB]">
             {t("howDemoReadyDesc")} ({selectedTemplate})
           </p>
         </div>
-        <div className="rounded-lg border border-[rgba(244,241,234,0.16)] bg-[rgba(13,29,31,0.75)] px-3 py-2 text-xs text-[#d9f7be] font-mono">
+        <div className="border border-[#38474E] bg-[#0B1215] px-3 py-2 text-xs text-[#059669] font-mono tabular-nums">
           https://civy.live/p/clara-{selectedTemplate}
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -317,7 +317,7 @@ export function WorkflowShowcase(): React.JSX.Element {
         }}
       />
 
-      {activeTab ? <p className="text-xs sm:text-sm text-[#d7d2c6]">{activeTab.desc}</p> : null}
+      {activeTab ? <p className="text-xs sm:text-sm text-[#E5E3DB]">{activeTab.desc}</p> : null}
 
       {stage === "style" ? (
         <RealTemplateGrid

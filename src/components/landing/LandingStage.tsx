@@ -7,6 +7,7 @@ import { useStageController } from "./useStageController";
 import { LandingCornerChrome } from "./LandingCornerChrome";
 import { LandingCopyBeats } from "./LandingCopyBeats";
 import { LandingDialogs, type LandingDialogKind } from "./LandingDialogs";
+import { CivyHorizontalLockup, CivyWordmark } from "@/components/brand/CivyLogo";
 
 interface SceneAssetSpec {
   id: string;
@@ -130,7 +131,7 @@ function StageCanvas({
   };
 
   return (
-    <main className="civy-stage-fixed" aria-label="Civy resume studio showcase">
+    <main className="civy-stage-fixed" aria-label="civy.live showcase">
       <div className="civy-stage-canvas">
         {SCENE_ASSETS.map((asset, index) => (
           <div
@@ -149,7 +150,7 @@ function StageCanvas({
             />
             {index === 0 ? (
               <div ref={coverTitleRef} className="civy-cover-monument" aria-hidden="true">
-                <span className="civy-cover-wordmark">CIVY</span>
+                <CivyWordmark mode="ink" className="civy-cover-wordmark" />
               </div>
             ) : null}
             <img
@@ -231,7 +232,7 @@ export function LandingStage(): React.JSX.Element {
   return (
     <div ref={rootRef} className="civy-parallax-root">
       <div id="stage-loader" ref={loaderRef} className="civy-stage-loader" data-ready="false">
-        <span className="civy-loader-wordmark">Civy</span>
+        <CivyHorizontalLockup mode="ink" markClassName="h-12 w-auto" textClassName="text-4xl sm:text-5xl" />
       </div>
 
       <div
