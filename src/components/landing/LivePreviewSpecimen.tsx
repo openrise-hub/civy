@@ -11,8 +11,8 @@ import {
   LayoutTemplate,
   Layers,
   Pause,
+  PenLine,
   Play,
-  Sparkles,
 } from "lucide-react";
 import { buildShowcaseResume, SHOWCASE_DEFAULTS, SHOWCASE_TEMPLATES } from "./demo-resume-data";
 import { ScaledRealResume } from "./ScaledRealResume";
@@ -22,7 +22,7 @@ function StudioRail({ activeField }: { activeField: DemoFieldFocus }): React.JSX
   const items = [
     { id: "sections", icon: Layers, label: "Sections", active: activeField === "name" || activeField === "role" || activeField === "bullet" || activeField === "reorder" },
     { id: "templates", icon: LayoutTemplate, label: "Templates", active: activeField === "templates" },
-    { id: "ai", icon: Sparkles, label: "AI Polish", active: activeField === "bullet" },
+    { id: "refine", icon: PenLine, label: "Refine", active: activeField === "bullet" },
     { id: "history", icon: History, label: "History", active: false },
   ];
 
@@ -165,8 +165,7 @@ function EditorFormPane({ state, onUpdate }: EditorFormPaneProps): React.JSX.Ele
               });
             }}
           >
-            <Sparkles className="size-3" aria-hidden="true" />
-            <span>{state.aiPolishing ? "Polishing..." : "Improve with AI"}</span>
+            <span>{state.aiPolishing ? "Improving..." : "Improve"}</span>
           </button>
         </div>
         <textarea

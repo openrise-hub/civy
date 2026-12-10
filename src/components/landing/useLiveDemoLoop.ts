@@ -60,7 +60,7 @@ function buildPolishFrame(t: number): LiveDemoState {
     activeSectionId: "sec-experience",
     aiPolishing: !polished,
     aiPolished: polished,
-    statusText: polished ? "AI Polished" : "Polishing with AI...",
+    statusText: polished ? "Improved" : "Improving...",
   };
 }
 
