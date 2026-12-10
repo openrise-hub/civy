@@ -1,6 +1,6 @@
 import type * as React from "react";
 import type { Metadata } from "next";
-import { Geist, Geist_Mono, Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
+import { Bricolage_Grotesque, Geist, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import { cookies } from "next/headers";
@@ -21,8 +21,8 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
-const instrumentSerif = Instrument_Serif({
-  weight: "400",
+const bricolageGrotesque = Bricolage_Grotesque({
+  weight: ["500", "600", "700", "800"],
   subsets: ["latin"],
   variable: "--font-civy-display",
   display: "swap",
@@ -36,8 +36,8 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Civy - Resume Builder",
-  description: "Build your professional resume with ease",
+  title: "civy.live - Resume Builder",
+  description: "Turn static resumes into verifiable web documents and press-grade A4 PDFs from a single source of truth.",
   icons: {
     icon: [
       { url: "/logo.svg", type: "image/svg+xml" },
@@ -84,7 +84,7 @@ export default async function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: scriptStr }} />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} ${instrumentSerif.variable} ${plusJakartaSans.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${bricolageGrotesque.variable} ${plusJakartaSans.variable} antialiased`}
         suppressHydrationWarning
       >
         <ThemeProvider initialTheme={initialTheme}>

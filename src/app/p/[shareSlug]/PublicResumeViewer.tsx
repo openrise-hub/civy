@@ -12,6 +12,7 @@ import { toastManager } from "@/components/ui/toast";
 import type { PublicResumeData } from "@/lib/resumes/actions";
 import { hydrateResumeFromRecord } from "@/lib/resumes/hydrate";
 import { UniversalPdf } from "@/components/pdf/UniversalPdf";
+import { CivyWordmark } from "@/components/brand/CivyLogo";
 import { ResumePreview } from "@/components/preview/ResumePreview";
 
 interface Props {
@@ -175,7 +176,10 @@ export function PublicResumeViewer({ resume, viewCount }: Props): React.JSX.Elem
       <footer className="border-t bg-background py-4 text-center">
         <p className="text-sm text-muted-foreground">
           {tResume("builtWith")}{" "}
-          <Link href="/" className="text-primary hover:underline font-medium">Civy</Link>
+          <Link href="/" className="hover:opacity-85 transition-opacity inline-flex items-baseline">
+            <CivyWordmark mode="paper" className="text-sm dark:hidden" />
+            <CivyWordmark mode="ink" className="text-sm hidden dark:inline-flex" />
+          </Link>
         </p>
       </footer>
     </div>

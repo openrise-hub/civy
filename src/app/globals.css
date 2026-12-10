@@ -104,14 +104,20 @@
   --success-foreground: var(--color-emerald-700);
   --warning: var(--color-amber-500);
   --warning-foreground: var(--color-amber-700);
-  --landing-brand: #142F32;
-  --landing-brand-hover: #1a3d42;
-  --landing-accent: #E3FFCC;
-  --landing-muted: #777C90;
-  --landing-bg: #F8F9FA;
-  --landing-text: #282930;
-  --landing-footer: #0b1b1c;
-  --landing-emphasis: #0f6b3a;
+  --civy-press-ink: #0b1215;
+  --civy-archival-paper: #f7f6f2;
+  --civy-signal-emerald: #059669;
+  --civy-graphite-slate: #38474e;
+  --civy-vellum-hairline: #e5e3db;
+  --civy-proof-vermilion: #c24124;
+  --landing-brand: #0b1215;
+  --landing-brand-hover: #38474e;
+  --landing-accent: #059669;
+  --landing-muted: #38474e;
+  --landing-bg: #f7f6f2;
+  --landing-text: #0b1215;
+  --landing-footer: #0b1215;
+  --landing-emphasis: #059669;
 }
 
 .dark {
@@ -181,6 +187,21 @@
   select {
     cursor: pointer;
   }
+}
+
+.civy-fin-cut-tr {
+  clip-path: polygon(0 0, calc(100% - 22px) 0, 100% 60px, 100% 100%, 0 100%);
+}
+
+.civy-fin-tab {
+  clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
+}
+
+.civy-drafting-grid {
+  background-image:
+    linear-gradient(to right, rgba(56, 71, 78, 0.24) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(56, 71, 78, 0.24) 1px, transparent 1px);
+  background-size: 24px 24px;
 }
 
 @keyframes typing {
