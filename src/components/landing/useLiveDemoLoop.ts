@@ -60,7 +60,7 @@ function buildPolishFrame(t: number): LiveDemoState {
     activeSectionId: "sec-experience",
     aiPolishing: !polished,
     aiPolished: polished,
-    statusText: polished ? "AI Polished" : "Polishing with AI...",
+    statusText: polished ? "Improved" : "Improving...",
   };
 }
 
@@ -130,7 +130,7 @@ export interface LiveDemoController {
   updateField: (patch: Partial<LiveDemoState>) => void;
 }
 
-export function useLiveDemoLoop(): LiveDemoController {
+export function useLiveDemoLoop(active: boolean): LiveDemoController {
   const [autoPlay, setAutoPlay] = useState(true);
   const [tick, setTick] = useState(124);
   const [manual, setManual] = useState<LiveDemoState>(() => computeDemoTick(124));
@@ -144,14 +144,14 @@ export function useLiveDemoLoop(): LiveDemoController {
         window.clearTimeout(id);
       };
     }
-    if (!autoPlay) return;
+    if (!autoPlay || !active) return;
     const id = window.setInterval(() => {
       setTick((prev) => (prev + 1) % LOOP_LENGTH);
     }, 65);
     return () => {
       window.clearInterval(id);
     };
-  }, [autoPlay]);
+  }, [active, autoPlay]);
 
   const activeState = autoPlay ? computeDemoTick(tick) : manual;
 

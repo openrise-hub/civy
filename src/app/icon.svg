@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" role="img" aria-label="civy.live">
+  <rect width="256" height="256" fill="#0B1215" />
+  <g transform="translate(20, 44) scale(0.9)">
+    <path d="M 139 164 L 168 164 L 205.44 60 L 175.44 60 L 156 114 L 135 58 C 122 24, 96 20, 72 20 C 33 20, 14 50, 14 92 C 14 134, 37 164, 74 164 L 130 164 C 120 144, 102 130, 76 130 C 54 130, 44 114, 44 92 C 44 70, 55 54, 75 54 C 93 54, 104 64, 112 86 L 139 164 Z" fill="#F7F6F2" />
+    <path d="M 178.32 52 Q 190 27 218.40 24 L 208.32 52 Z" fill="#059669" />
+  </g>
+</svg>

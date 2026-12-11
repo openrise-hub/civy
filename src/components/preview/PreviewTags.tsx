@@ -8,8 +8,8 @@ function getTagChipStyle(
   display: TagDisplayStyle,
   bodyColor: string,
   accentColor: string,
+  bgColor: string,
 ): React.CSSProperties {
-  const bgColor = "#e5e7eb";
   switch (display) {
     case "badge":
       return { display: "inline-block", padding: "2px 8px", borderRadius: "4px", fontSize: "9pt", backgroundColor: bgColor, color: bodyColor };
@@ -41,7 +41,8 @@ export function PreviewTags({
   const { colors } = config;
   const { name, items: tagItems, display } = item.value;
   const accentColor = colors.sectionTitles || "#2563eb";
-  const chipStyle = getTagChipStyle(display, colors.body, accentColor);
+  const bgColor = config.theme === "dark" ? "#1e293b" : "#e5e7eb";
+  const chipStyle = getTagChipStyle(display, colors.body, accentColor, bgColor);
 
   const nameHeading = name ? (
     <p style={{ fontWeight: 600, fontSize: "10pt", margin: "0 0 4px 0", color: colors.body }}>

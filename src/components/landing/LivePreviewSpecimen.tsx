@@ -2,7 +2,8 @@
 
 import type React from "react";
 import { useMemo } from "react";
-import Link from "next/link";
+import { StudioTransitionLink } from "@/components/navigation/StudioTransitionProvider";
+import { CivyHorizontalLockup } from "@/components/brand/CivyLogo";
 import {
   ArrowUpDown,
   Download,
@@ -11,8 +12,8 @@ import {
   LayoutTemplate,
   Layers,
   Pause,
+  PenLine,
   Play,
-  Sparkles,
 } from "lucide-react";
 import { buildShowcaseResume, SHOWCASE_DEFAULTS, SHOWCASE_TEMPLATES } from "./demo-resume-data";
 import { ScaledRealResume } from "./ScaledRealResume";
@@ -22,7 +23,7 @@ function StudioRail({ activeField }: { activeField: DemoFieldFocus }): React.JSX
   const items = [
     { id: "sections", icon: Layers, label: "Sections", active: activeField === "name" || activeField === "role" || activeField === "bullet" || activeField === "reorder" },
     { id: "templates", icon: LayoutTemplate, label: "Templates", active: activeField === "templates" },
-    { id: "ai", icon: Sparkles, label: "AI Polish", active: activeField === "bullet" },
+    { id: "refine", icon: PenLine, label: "Refine", active: activeField === "bullet" },
     { id: "history", icon: History, label: "History", active: false },
   ];
 
@@ -59,7 +60,7 @@ function TemplateAndSectionControls({ state, onUpdate }: EditorFormPaneProps): R
     <>
       <div className="space-y-1.5">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[10px] font-semibold uppercase tracking-[0.12em] text-[#d7d2c6]">
+          <span className="text-[10px] font-bold uppercase tracking-[0.12em] text-[#E5E3DB]">
             Live templates
           </span>
           <button
@@ -146,7 +147,7 @@ function EditorFormPane({ state, onUpdate }: EditorFormPaneProps): React.JSX.Ele
 
       <div className="civy-app-block-card" data-focused={state.activeField === "bullet"}>
         <div className="flex items-center justify-between gap-2 mb-1.5">
-          <span className="text-[11px] font-semibold uppercase tracking-[0.1em] text-[#d7d2c6]">
+          <span className="text-[11px] font-bold uppercase tracking-[0.1em] text-[#E5E3DB]">
             Experience
           </span>
           <button
@@ -165,8 +166,7 @@ function EditorFormPane({ state, onUpdate }: EditorFormPaneProps): React.JSX.Ele
               });
             }}
           >
-            <Sparkles className="size-3" aria-hidden="true" />
-            <span>{state.aiPolishing ? "Polishing..." : "Improve with AI"}</span>
+            <span>{state.aiPolishing ? "Improving..." : "Improve"}</span>
           </button>
         </div>
         <textarea
@@ -191,8 +191,8 @@ function EditorFormPane({ state, onUpdate }: EditorFormPaneProps): React.JSX.Ele
   );
 }
 
-export function LivePreviewSpecimen(): React.JSX.Element {
-  const { state, autoPlay, setAutoPlay, updateField } = useLiveDemoLoop();
+export function LivePreviewSpecimen({ active }: { active: boolean }): React.JSX.Element {
+  const { state, autoPlay, setAutoPlay, updateField } = useLiveDemoLoop(active);
 
   const liveResume = useMemo(
     () =>
@@ -216,14 +216,9 @@ export function LivePreviewSpecimen(): React.JSX.Element {
     <div className="civy-studio-frame" aria-label="Interactive Civy editor live preview">
       <div className="civy-studio-topbar">
         <div className="flex items-center gap-2.5 min-w-0">
-          <span
-            className="text-base text-[#f4f1ea] shrink-0"
-            style={{ fontFamily: "var(--font-civy-display), Georgia, serif" }}
-          >
-            Civy
-          </span>
-          <span className="text-xs text-[#d7d2c6] truncate">Clara_Lindqvist_CV.pdf</span>
-          <span className="hidden sm:inline-block rounded-full bg-[rgba(217,247,190,0.14)] px-2.5 py-0.5 text-[11px] font-medium text-[#d9f7be]">
+          <CivyHorizontalLockup mode="ink" markClassName="h-4 w-auto" textClassName="text-sm" className="shrink-0" />
+          <span className="text-xs text-[#E5E3DB] truncate tabular-nums">Clara_Lindqvist_CV.pdf</span>
+          <span className="hidden sm:inline-block border border-[#059669] bg-[#0B1215] px-2 py-0.5 text-[11px] font-bold text-[#059669]">
             {state.statusText}
           </span>
         </div>
@@ -240,10 +235,10 @@ export function LivePreviewSpecimen(): React.JSX.Element {
             {autoPlay ? <Pause className="size-3" aria-hidden="true" /> : <Play className="size-3" aria-hidden="true" />}
             <span>{autoPlay ? "Pause" : "Auto demo"}</span>
           </button>
-          <Link href="/dashboard" className="civy-mini-primary">
+          <StudioTransitionLink href="/dashboard" className="civy-mini-primary">
             <Download className="size-3" aria-hidden="true" />
             <span className="hidden sm:inline">Export PDF</span>
-          </Link>
+          </StudioTransitionLink>
         </div>
       </div>
 

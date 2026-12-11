@@ -1,29 +1,19 @@
 import type React from "react";
-import { Instrument_Serif, Plus_Jakarta_Sans } from "next/font/google";
+import { NextIntlClientProvider } from "next-intl";
+import { getLocale, getMessages } from "next-intl/server";
+import { pickMessages } from "@/lib/i18n-messages";
 import { LandingStage } from "@/components/landing/LandingStage";
 import "@/components/landing/landing-stage.css";
 
-const instrumentSerif = Instrument_Serif({
-  weight: "400",
-  subsets: ["latin"],
-  variable: "--font-civy-display",
-  display: "swap",
-});
+export default async function Home(): Promise<React.JSX.Element> {
+  const [locale, messages] = await Promise.all([getLocale(), getMessages()]);
+  const landingMessages = pickMessages(messages, ["common", "landing", "resume"]);
 
-const plusJakartaSans = Plus_Jakarta_Sans({
-  weight: ["400", "500", "600", "700"],
-  subsets: ["latin"],
-  variable: "--font-civy-sans",
-  display: "swap",
-});
-
-export default function Home(): React.JSX.Element {
   return (
-    <div
-      className={`${instrumentSerif.variable} ${plusJakartaSans.variable}`}
-      style={{ fontFamily: "var(--font-civy-sans), system-ui, sans-serif" }}
-    >
-      <LandingStage />
-    </div>
+    <NextIntlClientProvider locale={locale} messages={landingMessages}>
+      <div style={{ fontFamily: "var(--font-civy-sans), system-ui, sans-serif" }}>
+        <LandingStage />
+      </div>
+    </NextIntlClientProvider>
   );
 }

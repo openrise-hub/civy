@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { clamp01, computeStageFrame } from "./stage-math";
+import { clamp01, computeStageFrame, type StageFrame } from "./stage-math";
 import {
   applyStageFrameToDom,
   collectQaTextBoxes,
@@ -66,18 +66,20 @@ function warmDecodeOffscreen(scenes: SceneDomRefs[], wipes: (HTMLImageElement | 
   }
 }
 
-function finalizeBoot(
-  loader: HTMLDivElement | null,
-  dom: StageDomRefs,
-  qa: QaParams,
-  renderNow: () => void,
-): void {
-  if (loader) {
-    loader.dataset.ready = "true";
-    loader.setAttribute("aria-hidden", "true");
+function resolvePrimaryBeat(frame: StageFrame): number {
+  let bestIdx = 0;
+  let bestOpacity = -1;
+  for (let i = 0; i < frame.beats.length; i++) {
+    const beat = frame.beats[i];
+    if (beat && beat.visible && beat.opacity > bestOpacity) {
+      bestOpacity = beat.opacity;
+      bestIdx = i;
+    }
   }
-  warmDecodeOffscreen(dom.scenes, [dom.pier, dom.slab, dom.doorLeft, dom.doorRight]);
-  if (!qa.screenshot) return;
+  return bestOpacity > 0.08 ? bestIdx : 0;
+}
+
+function finalizeScreenshotReady(renderNow: () => void): void {
   void document.fonts.ready.then(() => {
     renderNow();
     window.requestAnimationFrame(() => {
@@ -93,7 +95,10 @@ interface StageControllerOptions {
   rootRef: React.RefObject<HTMLDivElement | null>;
   loaderRef: React.RefObject<HTMLDivElement | null>;
   getDomRefs: () => StageDomRefs;
+  deferredReady: boolean;
   onChromeChange: (visible: boolean) => void;
+  onActiveBeatChange: (beat: number) => void;
+  onDeferredReady: () => void;
 }
 
 function applyQaDomFlags(
@@ -111,81 +116,172 @@ function getBootImages(dom: StageDomRefs): (HTMLImageElement | null)[] {
   return [beat0.scene, beat0.mid, beat0.near];
 }
 
+interface StageLoopCallbacks {
+  getDomRefs: () => StageDomRefs;
+  chromeVisibleRef: React.RefObject<boolean>;
+  activeBeatRef: React.RefObject<number>;
+  onChromeChange: (visible: boolean) => void;
+  onActiveBeatChange: (beat: number) => void;
+}
+
+function attachStageLoop(qa: QaParams, callbacks: StageLoopCallbacks): () => void {
+  let rafId = 0;
+  let currentP = qa.pOverride ?? 0;
+  let targetP = currentP;
+  let currentPx = 0;
+  let currentPy = 0;
+  let targetPx = 0;
+  let targetPy = 0;
+  const isCoarse = window.matchMedia("(pointer: coarse)").matches;
+  const pointerDisabled = isCoarse || qa.reducedMotion || qa.screenshot;
+  const baseSmooth = isCoarse ? 0.24 : 0.12;
+  const smooth = qa.screenshot || qa.reducedMotion ? 1 : baseSmooth;
+  let stableHeight = window.innerHeight;
+  let lastWidth = window.innerWidth;
+
+  const readScrollP = (): number => {
+    if (qa.pOverride !== null) return qa.pOverride;
+    const viewportH = isCoarse ? stableHeight : window.innerHeight;
+    const maxScroll = Math.max(1, document.documentElement.scrollHeight - viewportH);
+    return clamp01(window.scrollY / maxScroll);
+  };
+
+  const renderFrame = (pVal: number, pxVal: number, pyVal: number): void => {
+    const frame = computeStageFrame(pVal, pxVal, pyVal, qa.reducedMotion);
+    applyStageFrameToDom(callbacks.getDomRefs(), frame);
+    if (frame.showChrome !== callbacks.chromeVisibleRef.current) {
+      callbacks.chromeVisibleRef.current = frame.showChrome;
+      callbacks.onChromeChange(frame.showChrome);
+    }
+    const nextBeat = resolvePrimaryBeat(frame);
+    if (nextBeat !== callbacks.activeBeatRef.current) {
+      callbacks.activeBeatRef.current = nextBeat;
+      callbacks.onActiveBeatChange(nextBeat);
+    }
+  };
+
+  const tick = (): void => {
+    rafId = 0;
+    currentP += (targetP - currentP) * smooth;
+    currentPx += (targetPx - currentPx) * 0.08;
+    currentPy += (targetPy - currentPy) * 0.08;
+    const pDone = Math.abs(targetP - currentP) < 0.0002;
+    const ptrDone =
+      Math.abs(targetPx - currentPx) < 0.001 && Math.abs(targetPy - currentPy) < 0.001;
+    if (pDone && ptrDone) {
+      currentP = targetP;
+      currentPx = targetPx;
+      currentPy = targetPy;
+      renderFrame(currentP, currentPx, currentPy);
+      return;
+    }
+    renderFrame(currentP, currentPx, currentPy);
+    rafId = window.requestAnimationFrame(tick);
+  };
+
+  const wakeLoop = (): void => {
+    if (rafId === 0) rafId = window.requestAnimationFrame(tick);
+  };
+
+  const onScroll = (): void => {
+    targetP = readScrollP();
+    wakeLoop();
+  };
+
+  const onResize = (): void => {
+    const nextWidth = window.innerWidth;
+    const nextHeight = window.innerHeight;
+    if (nextWidth !== lastWidth || Math.abs(nextHeight - stableHeight) > 140) {
+      lastWidth = nextWidth;
+      stableHeight = nextHeight;
+    }
+    targetP = readScrollP();
+    wakeLoop();
+  };
+
+  const onPointerMove = (e: PointerEvent): void => {
+    if (pointerDisabled) return;
+    targetPx = (e.clientX / window.innerWidth - 0.5) * 2;
+    targetPy = (e.clientY / window.innerHeight - 0.5) * 2;
+    wakeLoop();
+  };
+
+  targetP = readScrollP();
+  currentP = targetP;
+  renderFrame(currentP, 0, 0);
+
+  window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", onResize, { passive: true });
+  window.addEventListener("pointermove", onPointerMove, { passive: true });
+
+  return () => {
+    if (rafId !== 0) window.cancelAnimationFrame(rafId);
+    window.removeEventListener("scroll", onScroll);
+    window.removeEventListener("resize", onResize);
+    window.removeEventListener("pointermove", onPointerMove);
+  };
+}
+
 export function useStageController({
   rootRef,
   loaderRef,
   getDomRefs,
+  deferredReady,
   onChromeChange,
+  onActiveBeatChange,
+  onDeferredReady,
 }: StageControllerOptions): void {
   const chromeVisibleRef = useRef(false);
+  const activeBeatRef = useRef(0);
+  const deferredCbRef = useRef(onDeferredReady);
+
+  useEffect(() => {
+    deferredCbRef.current = onDeferredReady;
+  }, [onDeferredReady]);
 
   useEffect(() => {
     const qa = readQaParams();
     applyQaDomFlags(rootRef.current, loaderRef.current, qa);
-
-    let rafId = 0;
-    let currentP = qa.pOverride ?? 0;
-    let targetP = currentP;
-    let currentPx = 0;
-    let currentPy = 0;
-    let targetPx = 0;
-    let targetPy = 0;
-    const pointerDisabled =
-      window.matchMedia("(pointer: coarse)").matches || qa.reducedMotion || qa.screenshot;
-    const smooth = qa.screenshot || qa.reducedMotion ? 1 : 0.12;
-
-    const readScrollP = (): number => {
-      if (qa.pOverride !== null) return qa.pOverride;
-      const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
-      return clamp01(window.scrollY / maxScroll);
-    };
-
-    const renderFrame = (pVal: number, pxVal: number, pyVal: number): void => {
-      const frame = computeStageFrame(pVal, pxVal, pyVal, qa.reducedMotion);
-      applyStageFrameToDom(getDomRefs(), frame);
-      if (frame.showChrome !== chromeVisibleRef.current) {
-        chromeVisibleRef.current = frame.showChrome;
-        onChromeChange(frame.showChrome);
-      }
-    };
-
-    const onScroll = (): void => {
-      targetP = readScrollP();
-    };
-
-    const onPointerMove = (e: PointerEvent): void => {
-      if (pointerDisabled) return;
-      targetPx = (e.clientX / window.innerWidth - 0.5) * 2;
-      targetPy = (e.clientY / window.innerHeight - 0.5) * 2;
-    };
-
-    const tick = (): void => {
-      currentP += (targetP - currentP) * smooth;
-      currentPx += (targetPx - currentPx) * 0.08;
-      currentPy += (targetPy - currentPy) * 0.08;
-      renderFrame(currentP, currentPx, currentPy);
-      rafId = window.requestAnimationFrame(tick);
-    };
-
-    targetP = readScrollP();
-    currentP = targetP;
-    renderFrame(currentP, 0, 0);
-
-    const dom = getDomRefs();
-    void waitForImagesReady(getBootImages(dom)).then(() => {
-      finalizeBoot(loaderRef.current, dom, qa, () => {
-        renderFrame(currentP, 0, 0);
-      });
+    const detach = attachStageLoop(qa, {
+      getDomRefs,
+      chromeVisibleRef,
+      activeBeatRef,
+      onChromeChange,
+      onActiveBeatChange,
     });
 
-    window.addEventListener("scroll", onScroll, { passive: true });
-    window.addEventListener("pointermove", onPointerMove, { passive: true });
-    rafId = window.requestAnimationFrame(tick);
+    const dom = getDomRefs();
+    if (qa.screenshot || (qa.pOverride !== null && qa.pOverride > 0.05)) {
+      deferredCbRef.current();
+    }
 
-    return () => {
-      window.cancelAnimationFrame(rafId);
-      window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("pointermove", onPointerMove);
-    };
-  }, [getDomRefs, loaderRef, onChromeChange, rootRef]);
+    void waitForImagesReady(getBootImages(dom)).then(() => {
+      if (loaderRef.current) {
+        loaderRef.current.dataset.ready = "true";
+        loaderRef.current.setAttribute("aria-hidden", "true");
+      }
+      deferredCbRef.current();
+      if (qa.screenshot) {
+        finalizeScreenshotReady(() => {
+          const pNow = qa.pOverride ?? 0;
+          applyStageFrameToDom(getDomRefs(), computeStageFrame(pNow, 0, 0, qa.reducedMotion));
+        });
+      }
+    });
+
+    return detach;
+  }, [getDomRefs, loaderRef, onActiveBeatChange, onChromeChange, rootRef]);
+
+  useEffect(() => {
+    if (!deferredReady) return;
+    const qa = readQaParams();
+    const pNow =
+      qa.pOverride ??
+      clamp01(
+        window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight),
+      );
+    const dom = getDomRefs();
+    applyStageFrameToDom(dom, computeStageFrame(pNow, 0, 0, qa.reducedMotion));
+    warmDecodeOffscreen(dom.scenes, [dom.pier, dom.slab, dom.doorLeft, dom.doorRight]);
+  }, [deferredReady, getDomRefs]);
 }

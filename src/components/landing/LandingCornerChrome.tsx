@@ -1,8 +1,9 @@
 "use client";
 
 import type React from "react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
+import { CivyHorizontalLockup } from "@/components/brand/CivyLogo";
+import { StudioTransitionLink } from "@/components/navigation/StudioTransitionProvider";
 
 interface LandingCornerChromeProps {
   visible: boolean;
@@ -28,21 +29,21 @@ export function LandingCornerChrome({
         type="button"
         className="civy-corner-brand"
         onClick={onReturnTop}
-        aria-label="Civy home"
+        aria-label="civy.live home"
       >
-        <span>Civy</span>
+        <CivyHorizontalLockup mode="ink" markClassName="h-5 w-auto" textClassName="text-lg" />
       </button>
 
       <nav className="civy-corner-actions" aria-label="Primary actions">
         <button type="button" className="civy-btn-ghost" onClick={onOpenPricing}>
           {t("navPricing")}
         </button>
-        <Link href="/login" className="civy-btn-outline">
+        <StudioTransitionLink href="/login" className="civy-btn-outline">
           {t("navLogIn")}
-        </Link>
-        <Link href="/dashboard" className="civy-btn-primary">
+        </StudioTransitionLink>
+        <StudioTransitionLink href="/dashboard" className="civy-btn-primary">
           {t("pricingFreeCta")}
-        </Link>
+        </StudioTransitionLink>
       </nav>
     </header>
   );

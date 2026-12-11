@@ -1,6 +1,6 @@
 import type * as React from "react";
 import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Bricolage_Grotesque, Geist, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import { cookies } from "next/headers";
@@ -8,6 +8,8 @@ import { Analytics } from "@vercel/analytics/next";
 import { ToastProvider } from "@/components/ui/toast";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { AriaLiveRegion } from "@/components/AriaLiveRegion";
+import { StudioTransitionProvider } from "@/components/navigation/StudioTransitionProvider";
+import { pickMessages } from "@/lib/i18n-messages";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -20,16 +22,23 @@ const geistMono = Geist_Mono({
   subsets: ["latin"],
 });
 
+const bricolageGrotesque = Bricolage_Grotesque({
+  weight: ["500", "600", "700", "800"],
+  subsets: ["latin"],
+  variable: "--font-civy-display",
+  display: "swap",
+});
+
+const plusJakartaSans = Plus_Jakarta_Sans({
+  weight: ["400", "500", "600", "700"],
+  subsets: ["latin"],
+  variable: "--font-civy-sans",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "Civy - Resume Builder",
-  description: "Build your professional resume with ease",
-  icons: {
-    icon: [
-      { url: "/logo.svg", type: "image/svg+xml" },
-      { url: "/logo-32.ico", sizes: "32x32" },
-    ],
-    apple: "/logo-64.ico",
-  },
+  title: "civy.live - Resume Builder",
+  description: "Turn static resumes into verifiable web documents and press-grade A4 PDFs from a single source of truth.",
 };
 
 async function resolveInitialTheme(): Promise<"light" | "dark" | "system"> {
@@ -52,6 +61,7 @@ export default async function RootLayout({
 }>): Promise<React.JSX.Element> {
   const locale = await getLocale();
   const messages = await getMessages();
+  const rootMessages = pickMessages(messages, ["common"]);
   const initialTheme = await resolveInitialTheme();
   const dir = locale === "ar" ? "rtl" : "ltr";
 
@@ -69,13 +79,13 @@ export default async function RootLayout({
         <script dangerouslySetInnerHTML={{ __html: scriptStr }} />
       </head>
       <body
-        className={`${geistSans.variable} ${geistMono.variable} antialiased`}
+        className={`${geistSans.variable} ${geistMono.variable} ${bricolageGrotesque.variable} ${plusJakartaSans.variable} antialiased`}
         suppressHydrationWarning
       >
         <ThemeProvider initialTheme={initialTheme}>
-          <NextIntlClientProvider messages={messages}>
+          <NextIntlClientProvider locale={locale} messages={rootMessages}>
             <ToastProvider>
-              {children}
+              <StudioTransitionProvider>{children}</StudioTransitionProvider>
               <AriaLiveRegion />
             </ToastProvider>
           </NextIntlClientProvider>

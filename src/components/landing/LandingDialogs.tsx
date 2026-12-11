@@ -2,9 +2,9 @@
 
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { Check, X } from "lucide-react";
+import { StudioTransitionLink } from "@/components/navigation/StudioTransitionProvider";
 import {
   PRICE_LABEL_MONTHLY,
   PRICE_LABEL_QUARTERLY,
@@ -96,15 +96,16 @@ function ModalShell({
       aria-label={title}
     >
       <div className="civy-dialog-body">
-        <div className="flex items-start justify-between gap-4 pb-6 border-b border-[rgba(244,241,234,0.12)]">
+        <div className="flex items-start justify-between gap-4 pb-6 border-b border-[#38474E]">
           <div>
+            <div className="h-1.5 w-12 bg-[#059669] civy-fin-tab mb-3" aria-hidden="true" />
             <h2
-              className="text-3xl md:text-4xl font-normal tracking-tight text-[#f4f1ea]"
-              style={{ fontFamily: "var(--font-civy-display), Georgia, serif" }}
+              className="text-3xl md:text-4xl font-extrabold tracking-[-0.03em] text-[#F7F6F2]"
+              style={{ fontFamily: "var(--font-civy-display), 'Helvetica Neue', Arial, sans-serif" }}
             >
               {title}
             </h2>
-            <p className="mt-2 text-sm text-[#d7d2c6] max-w-xl">{subtitle}</p>
+            <p className="mt-2 text-sm text-[#E5E3DB] max-w-xl">{subtitle}</p>
           </div>
           <button
             type="button"
@@ -121,7 +122,7 @@ function ModalShell({
   );
 }
 
-function PricingDialogContent(): React.JSX.Element {
+function PricingDialogContent({ onNavigate }: { onNavigate: () => void }): React.JSX.Element {
   const t = useTranslations("landing");
   const [billing, setBilling] = useState<PricingTier>("yearly");
   const activePricing = BILLING_PRICE_MAP[billing];
@@ -146,45 +147,45 @@ function PricingDialogContent(): React.JSX.Element {
       </div>
 
       <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
-        <div className="rounded-2xl border border-[rgba(244,241,234,0.14)] bg-[rgba(13,29,31,0.55)] p-6 flex flex-col">
-          <h3 className="text-xl font-semibold text-[#f4f1ea]">{t("pricingFreeTitle")}</h3>
-          <p className="mt-1.5 text-sm text-[#d7d2c6] min-h-10">{t("pricingFreeDesc")}</p>
+        <div className="border border-[#38474E] bg-[#0B1215] p-6 flex flex-col">
+          <h3 className="text-xl font-bold text-[#F7F6F2]">{t("pricingFreeTitle")}</h3>
+          <p className="mt-1.5 text-sm text-[#E5E3DB] min-h-10">{t("pricingFreeDesc")}</p>
           <div className="mt-5 mb-6 flex items-baseline gap-1.5 tabular-nums">
-            <span className="text-4xl font-semibold text-[#f4f1ea]">$0</span>
-            <span className="text-sm text-[#d7d2c6]">{t("pricingFreeForever")}</span>
+            <span className="text-4xl font-extrabold text-[#F7F6F2]">$0</span>
+            <span className="text-sm text-[#E5E3DB]">{t("pricingFreeForever")}</span>
           </div>
-          <Link href="/dashboard" className="civy-btn-outline w-full mb-6">
+          <StudioTransitionLink href="/dashboard" onClick={onNavigate} className="civy-btn-outline w-full mb-6">
             {t("pricingFreeCta")}
-          </Link>
-          <ul className="space-y-2.5 text-sm text-[#d7d2c6]">
+          </StudioTransitionLink>
+          <ul className="space-y-2.5 text-sm text-[#E5E3DB]">
             {FREE_FEATURE_KEYS.map((key) => (
               <li key={key} className="flex items-start gap-2.5">
-                <Check className="size-4 mt-0.5 shrink-0 text-[#d9f7be]" aria-hidden="true" />
+                <Check className="size-4 mt-0.5 shrink-0 text-[#059669]" aria-hidden="true" />
                 <span>{t(key)}</span>
               </li>
             ))}
           </ul>
         </div>
 
-        <div className="rounded-2xl border border-[rgba(217,247,190,0.42)] bg-[#142f32] p-6 flex flex-col">
+        <div className="border border-[#059669] bg-[#0B1215] p-6 flex flex-col civy-fin-cut-tr">
           <div className="flex items-center justify-between gap-2">
-            <h3 className="text-xl font-semibold text-[#f4f1ea]">{t("pricingProTitle")}</h3>
-            <span className="rounded-full bg-[#d9f7be] px-3 py-0.5 text-xs font-semibold text-[#0d1d1f]">
+            <h3 className="text-xl font-bold text-[#F7F6F2]">{t("pricingProTitle")}</h3>
+            <span className="civy-fin-tab bg-[#059669] px-3.5 py-0.5 text-xs font-bold uppercase tracking-wider text-[#F7F6F2]">
               {t("pricingProBadge")}
             </span>
           </div>
-          <p className="mt-1.5 text-sm text-[#d7d2c6] min-h-10">{t("pricingProDesc")}</p>
+          <p className="mt-1.5 text-sm text-[#E5E3DB] min-h-10">{t("pricingProDesc")}</p>
           <div className="mt-5 mb-6 flex items-baseline gap-1.5 tabular-nums">
-            <span className="text-4xl font-semibold text-[#d9f7be]">${activePricing.price}</span>
-            <span className="text-sm text-[#d7d2c6]">{activePricing.label}</span>
+            <span className="text-4xl font-extrabold text-[#059669]">${activePricing.price}</span>
+            <span className="text-sm text-[#E5E3DB]">{activePricing.label}</span>
           </div>
-          <Link href="/dashboard" className="civy-btn-primary w-full mb-6">
+          <StudioTransitionLink href="/dashboard" onClick={onNavigate} className="civy-btn-primary w-full mb-6">
             {t("pricingProCta")}
-          </Link>
-          <ul className="space-y-2.5 text-sm text-[#f4f1ea]">
+          </StudioTransitionLink>
+          <ul className="space-y-2.5 text-sm text-[#F7F6F2]">
             {PRO_FEATURE_KEYS.map((key) => (
               <li key={key} className="flex items-start gap-2.5">
-                <Check className="size-4 mt-0.5 shrink-0 text-[#d9f7be]" aria-hidden="true" />
+                <Check className="size-4 mt-0.5 shrink-0 text-[#059669]" aria-hidden="true" />
                 <span>{t(key)}</span>
               </li>
             ))}
@@ -203,15 +204,15 @@ function FaqDialogContent(): React.JSX.Element {
       {FAQ_KEYS.map((faq) => (
         <div
           key={faq.q}
-          className="rounded-2xl border border-[rgba(244,241,234,0.12)] bg-[rgba(13,29,31,0.55)] p-5"
+          className="border border-[#38474E] bg-[#0B1215] p-5"
         >
-          <h3 className="text-base font-semibold text-[#f4f1ea]">{t(faq.q)}</h3>
-          <p className="mt-2 text-sm leading-relaxed text-[#d7d2c6]">{t(faq.a)}</p>
+          <h3 className="text-base font-bold text-[#F7F6F2]">{t(faq.q)}</h3>
+          <p className="mt-2 text-sm leading-relaxed text-[#E5E3DB]">{t(faq.a)}</p>
         </div>
       ))}
-      <div className="pt-3 flex flex-wrap items-center justify-between gap-3 text-sm text-[#d7d2c6]">
+      <div className="pt-3 flex flex-wrap items-center justify-between gap-3 text-sm text-[#E5E3DB]">
         <span>{t("footerContactDesc")}</span>
-        <a href="mailto:hello@civy.live" className="text-[#d9f7be] font-medium hover:underline">
+        <a href="mailto:hello@civy.live" className="text-[#059669] font-bold hover:underline">
           {t("footerContactEmail")}
         </a>
       </div>
@@ -235,7 +236,7 @@ export function LandingDialogs({ activeDialog, onClose }: LandingDialogsProps): 
         subtitle={t("pricingSubtitle")}
         onClose={onClose}
       >
-        <PricingDialogContent />
+        <PricingDialogContent onNavigate={onClose} />
       </ModalShell>
 
       <ModalShell
