@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef } from "react";
-import { clamp01, computeStageFrame } from "./stage-math";
+import { clamp01, computeStageFrame, type StageFrame } from "./stage-math";
 import {
   applyStageFrameToDom,
   collectQaTextBoxes,
@@ -66,18 +66,20 @@ function warmDecodeOffscreen(scenes: SceneDomRefs[], wipes: (HTMLImageElement | 
   }
 }
 
-function finalizeBoot(
-  loader: HTMLDivElement | null,
-  dom: StageDomRefs,
-  qa: QaParams,
-  renderNow: () => void,
-): void {
-  if (loader) {
-    loader.dataset.ready = "true";
-    loader.setAttribute("aria-hidden", "true");
+function resolvePrimaryBeat(frame: StageFrame): number {
+  let bestIdx = 0;
+  let bestOpacity = -1;
+  for (let i = 0; i < frame.beats.length; i++) {
+    const beat = frame.beats[i];
+    if (beat && beat.visible && beat.opacity > bestOpacity) {
+      bestOpacity = beat.opacity;
+      bestIdx = i;
+    }
   }
-  warmDecodeOffscreen(dom.scenes, [dom.pier, dom.slab, dom.doorLeft, dom.doorRight]);
-  if (!qa.screenshot) return;
+  return bestOpacity > 0.08 ? bestIdx : 0;
+}
+
+function finalizeScreenshotReady(renderNow: () => void): void {
   void document.fonts.ready.then(() => {
     renderNow();
     window.requestAnimationFrame(() => {
@@ -93,7 +95,10 @@ interface StageControllerOptions {
   rootRef: React.RefObject<HTMLDivElement | null>;
   loaderRef: React.RefObject<HTMLDivElement | null>;
   getDomRefs: () => StageDomRefs;
+  deferredReady: boolean;
   onChromeChange: (visible: boolean) => void;
+  onActiveBeatChange: (beat: number) => void;
+  onDeferredReady: () => void;
 }
 
 function applyQaDomFlags(
@@ -111,12 +116,15 @@ function getBootImages(dom: StageDomRefs): (HTMLImageElement | null)[] {
   return [beat0.scene, beat0.mid, beat0.near];
 }
 
-function attachStageLoop(
-  qa: QaParams,
-  getDomRefs: () => StageDomRefs,
-  chromeVisibleRef: React.RefObject<boolean>,
-  onChromeChange: (visible: boolean) => void,
-): () => void {
+interface StageLoopCallbacks {
+  getDomRefs: () => StageDomRefs;
+  chromeVisibleRef: React.RefObject<boolean>;
+  activeBeatRef: React.RefObject<number>;
+  onChromeChange: (visible: boolean) => void;
+  onActiveBeatChange: (beat: number) => void;
+}
+
+function attachStageLoop(qa: QaParams, callbacks: StageLoopCallbacks): () => void {
   let rafId = 0;
   let currentP = qa.pOverride ?? 0;
   let targetP = currentP;
@@ -140,10 +148,15 @@ function attachStageLoop(
 
   const renderFrame = (pVal: number, pxVal: number, pyVal: number): void => {
     const frame = computeStageFrame(pVal, pxVal, pyVal, qa.reducedMotion);
-    applyStageFrameToDom(getDomRefs(), frame);
-    if (frame.showChrome !== chromeVisibleRef.current) {
-      chromeVisibleRef.current = frame.showChrome;
-      onChromeChange(frame.showChrome);
+    applyStageFrameToDom(callbacks.getDomRefs(), frame);
+    if (frame.showChrome !== callbacks.chromeVisibleRef.current) {
+      callbacks.chromeVisibleRef.current = frame.showChrome;
+      callbacks.onChromeChange(frame.showChrome);
+    }
+    const nextBeat = resolvePrimaryBeat(frame);
+    if (nextBeat !== callbacks.activeBeatRef.current) {
+      callbacks.activeBeatRef.current = nextBeat;
+      callbacks.onActiveBeatChange(nextBeat);
     }
   };
 
@@ -213,26 +226,62 @@ export function useStageController({
   rootRef,
   loaderRef,
   getDomRefs,
+  deferredReady,
   onChromeChange,
+  onActiveBeatChange,
+  onDeferredReady,
 }: StageControllerOptions): void {
   const chromeVisibleRef = useRef(false);
+  const activeBeatRef = useRef(0);
+  const deferredCbRef = useRef(onDeferredReady);
+
+  useEffect(() => {
+    deferredCbRef.current = onDeferredReady;
+  }, [onDeferredReady]);
 
   useEffect(() => {
     const qa = readQaParams();
     applyQaDomFlags(rootRef.current, loaderRef.current, qa);
-    const detach = attachStageLoop(qa, getDomRefs, chromeVisibleRef, onChromeChange);
+    const detach = attachStageLoop(qa, {
+      getDomRefs,
+      chromeVisibleRef,
+      activeBeatRef,
+      onChromeChange,
+      onActiveBeatChange,
+    });
 
     const dom = getDomRefs();
+    if (qa.screenshot || (qa.pOverride !== null && qa.pOverride > 0.05)) {
+      deferredCbRef.current();
+    }
+
     void waitForImagesReady(getBootImages(dom)).then(() => {
-      const pNow = qa.pOverride ?? clamp01(
-        window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight),
-      );
-      finalizeBoot(loaderRef.current, dom, qa, () => {
-        const frame = computeStageFrame(pNow, 0, 0, qa.reducedMotion);
-        applyStageFrameToDom(getDomRefs(), frame);
-      });
+      if (loaderRef.current) {
+        loaderRef.current.dataset.ready = "true";
+        loaderRef.current.setAttribute("aria-hidden", "true");
+      }
+      deferredCbRef.current();
+      if (qa.screenshot) {
+        finalizeScreenshotReady(() => {
+          const pNow = qa.pOverride ?? 0;
+          applyStageFrameToDom(getDomRefs(), computeStageFrame(pNow, 0, 0, qa.reducedMotion));
+        });
+      }
     });
 
     return detach;
-  }, [getDomRefs, loaderRef, onChromeChange, rootRef]);
+  }, [getDomRefs, loaderRef, onActiveBeatChange, onChromeChange, rootRef]);
+
+  useEffect(() => {
+    if (!deferredReady) return;
+    const qa = readQaParams();
+    const pNow =
+      qa.pOverride ??
+      clamp01(
+        window.scrollY / Math.max(1, document.documentElement.scrollHeight - window.innerHeight),
+      );
+    const dom = getDomRefs();
+    applyStageFrameToDom(dom, computeStageFrame(pNow, 0, 0, qa.reducedMotion));
+    warmDecodeOffscreen(dom.scenes, [dom.pier, dom.slab, dom.doorLeft, dom.doorRight]);
+  }, [deferredReady, getDomRefs]);
 }

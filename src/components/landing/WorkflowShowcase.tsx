@@ -253,7 +253,7 @@ function WorkflowTabsHeader({
   );
 }
 
-export function WorkflowShowcase(): React.JSX.Element {
+export function WorkflowShowcase({ active }: { active: boolean }): React.JSX.Element {
   const t = useTranslations("landing");
   const [stage, setStage] = useState<WorkflowStage>("style");
   const [autoCycle, setAutoCycle] = useState(true);
@@ -270,7 +270,7 @@ export function WorkflowShowcase(): React.JSX.Element {
         window.clearTimeout(stopId);
       };
     }
-    if (!autoCycle) return;
+    if (!autoCycle || !active) return;
     const id = window.setInterval(() => {
       setStage((prev) => {
         const nextIdx = (STAGE_ORDER.indexOf(prev) + 1) % STAGE_ORDER.length;
@@ -280,7 +280,7 @@ export function WorkflowShowcase(): React.JSX.Element {
     return () => {
       window.clearInterval(id);
     };
-  }, [autoCycle]);
+  }, [active, autoCycle]);
 
   const tabs: readonly { id: WorkflowStage; label: string; desc: string }[] = [
     { id: "style", label: t("howStep1Title"), desc: t("howStep1Desc") },

@@ -191,8 +191,8 @@ function EditorFormPane({ state, onUpdate }: EditorFormPaneProps): React.JSX.Ele
   );
 }
 
-export function LivePreviewSpecimen(): React.JSX.Element {
-  const { state, autoPlay, setAutoPlay, updateField } = useLiveDemoLoop();
+export function LivePreviewSpecimen({ active }: { active: boolean }): React.JSX.Element {
+  const { state, autoPlay, setAutoPlay, updateField } = useLiveDemoLoop(active);
 
   const liveResume = useMemo(
     () =>

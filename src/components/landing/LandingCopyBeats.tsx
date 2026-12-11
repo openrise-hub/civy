@@ -2,11 +2,20 @@
 
 import type React from "react";
 import { useEffect, useState } from "react";
+import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { ArrowUpRight } from "lucide-react";
 import { StudioTransitionLink } from "@/components/navigation/StudioTransitionProvider";
-import { LivePreviewSpecimen } from "./LivePreviewSpecimen";
-import { WorkflowShowcase } from "./WorkflowShowcase";
+
+const LivePreviewSpecimen = dynamic(
+  () => import("./LivePreviewSpecimen").then((mod) => mod.LivePreviewSpecimen),
+  { ssr: false },
+);
+
+const WorkflowShowcase = dynamic(
+  () => import("./WorkflowShowcase").then((mod) => mod.WorkflowShowcase),
+  { ssr: false },
+);
 
 interface LocalePreviewItem {
   code: string;
@@ -30,13 +39,15 @@ const LOCALE_PREVIEWS: readonly LocalePreviewItem[] = [
 ];
 
 interface LandingCopyBeatsProps {
+  activeBeat: number;
+  deferredReady: boolean;
   onBeatRef: (index: number, el: HTMLDivElement | null) => void;
   onFooterRef: (el: HTMLElement | null) => void;
   onOpenPricing: () => void;
   onOpenFaq: () => void;
 }
 
-function LocaleInteractivePreview(): React.JSX.Element {
+function LocaleInteractivePreview({ active }: { active: boolean }): React.JSX.Element {
   const [selectedIdx, setSelectedIdx] = useState(0);
   const [autoCycle, setAutoCycle] = useState(true);
 
@@ -49,14 +60,14 @@ function LocaleInteractivePreview(): React.JSX.Element {
     ) {
       return;
     }
-    if (!autoCycle) return;
+    if (!autoCycle || !active) return;
     const id = window.setInterval(() => {
       setSelectedIdx((prev) => (prev + 1) % LOCALE_PREVIEWS.length);
     }, 3000);
     return () => {
       window.clearInterval(id);
     };
-  }, [autoCycle]);
+  }, [active, autoCycle]);
 
   const activeLocale = LOCALE_PREVIEWS[selectedIdx] ?? LOCALE_PREVIEWS[0];
 
@@ -130,43 +141,85 @@ function FinaleFooter({
 }
 
 interface MiddleBeatsProps {
+  activeBeat: number;
+  deferredReady: boolean;
   bindBeat: (index: number) => (el: HTMLDivElement | null) => void;
   onOpenPricing: () => void;
   onOpenFaq: () => void;
 }
 
-function MiddleBeats({ bindBeat, onOpenPricing, onOpenFaq }: MiddleBeatsProps): React.JSX.Element {
+function SplitBeatSection({
+  beatIndex,
+  ariaLabel,
+  headline,
+  body,
+  ctaLabel,
+  secondaryLabel,
+  onSecondary,
+  bindBeat,
+  children,
+}: {
+  beatIndex: number;
+  ariaLabel: string;
+  headline: string;
+  body: string;
+  ctaLabel: string;
+  secondaryLabel: string;
+  onSecondary: () => void;
+  bindBeat: (index: number) => (el: HTMLDivElement | null) => void;
+  children: React.ReactNode;
+}): React.JSX.Element {
+  return (
+    <section
+      ref={bindBeat(beatIndex)}
+      className="civy-beat civy-beat-split"
+      data-beat={String(beatIndex)}
+      data-interactive="false"
+      style={{ opacity: 0, visibility: "hidden" }}
+      aria-label={ariaLabel}
+    >
+      <div className="civy-split-copy">
+        <div className="h-1.5 w-14 bg-[#059669] civy-fin-tab mb-4" aria-hidden="true" />
+        <h2 className="civy-beat-headline">{headline}</h2>
+        <p className="civy-beat-body">{body}</p>
+        <div className="civy-beat-actions">
+          <StudioTransitionLink href="/dashboard" className="civy-btn-primary">
+            <span>{ctaLabel}</span>
+            <ArrowUpRight className="size-4" aria-hidden="true" />
+          </StudioTransitionLink>
+          <button type="button" className="civy-btn-outline" onClick={onSecondary}>
+            {secondaryLabel}
+          </button>
+        </div>
+      </div>
+      <div className="civy-split-stage">{children}</div>
+    </section>
+  );
+}
+
+function MiddleBeats({
+  activeBeat,
+  deferredReady,
+  bindBeat,
+  onOpenPricing,
+  onOpenFaq,
+}: MiddleBeatsProps): React.JSX.Element {
   const t = useTranslations("landing");
+  const mountShowcases = deferredReady || activeBeat === 1 || activeBeat === 3;
   return (
     <>
-      <section
-        ref={bindBeat(1)}
-        className="civy-beat civy-beat-split"
-        data-beat="1"
-        data-interactive="false"
-        style={{ opacity: 0, visibility: "hidden" }}
-        aria-label="Live precision"
+      <SplitBeatSection
+        beatIndex={1}
+        ariaLabel="Live precision"
+        headline={t("featurePreviewTitle")}
+        body={`${t("featurePreviewDesc")} ${t("featureBlocksDesc")}`}
+        ctaLabel={t("heroCta")}
+        secondaryLabel={t("navPricing")}
+        onSecondary={onOpenPricing}
+        bindBeat={bindBeat}
       >
-        <div className="civy-split-copy">
-          <div className="h-1.5 w-14 bg-[#059669] civy-fin-tab mb-4" aria-hidden="true" />
-          <h2 className="civy-beat-headline">{t("featurePreviewTitle")}</h2>
-          <p className="civy-beat-body">
-            {t("featurePreviewDesc")} {t("featureBlocksDesc")}
-          </p>
-          <div className="civy-beat-actions">
-            <StudioTransitionLink href="/dashboard" className="civy-btn-primary">
-              <span>{t("heroCta")}</span>
-              <ArrowUpRight className="size-4" aria-hidden="true" />
-            </StudioTransitionLink>
-            <button type="button" className="civy-btn-outline" onClick={onOpenPricing}>
-              {t("navPricing")}
-            </button>
-          </div>
-        </div>
-        <div className="civy-split-stage">
-          <LivePreviewSpecimen />
-        </div>
-      </section>
+        {mountShowcases ? <LivePreviewSpecimen active={activeBeat === 1} /> : null}
+      </SplitBeatSection>
 
       <section
         ref={bindBeat(2)}
@@ -181,7 +234,7 @@ function MiddleBeats({ bindBeat, onOpenPricing, onOpenFaq }: MiddleBeatsProps): 
         <p className="civy-beat-body">
           {t("featureLanguagesDesc")} {t("featureShareDesc")}
         </p>
-        <LocaleInteractivePreview />
+        <LocaleInteractivePreview active={activeBeat === 2} />
         <div className="civy-beat-actions">
           <StudioTransitionLink href="/dashboard" className="civy-btn-primary">
             <span>{t("heroCta")}</span>
@@ -193,39 +246,25 @@ function MiddleBeats({ bindBeat, onOpenPricing, onOpenFaq }: MiddleBeatsProps): 
         </div>
       </section>
 
-      <section
-        ref={bindBeat(3)}
-        className="civy-beat civy-beat-split"
-        data-beat="3"
-        data-interactive="false"
-        style={{ opacity: 0, visibility: "hidden" }}
-        aria-label="ATS clarity and version history"
+      <SplitBeatSection
+        beatIndex={3}
+        ariaLabel="ATS clarity and version history"
+        headline={t("howHeading")}
+        body={`${t("howStep3Desc")} ${t("featureHistoryDesc")}`}
+        ctaLabel={t("heroCta")}
+        secondaryLabel={t("navFaq")}
+        onSecondary={onOpenFaq}
+        bindBeat={bindBeat}
       >
-        <div className="civy-split-copy">
-          <div className="h-1.5 w-14 bg-[#059669] civy-fin-tab mb-4" aria-hidden="true" />
-          <h2 className="civy-beat-headline">{t("howHeading")}</h2>
-          <p className="civy-beat-body">
-            {t("howStep3Desc")} {t("featureHistoryDesc")}
-          </p>
-          <div className="civy-beat-actions">
-            <StudioTransitionLink href="/dashboard" className="civy-btn-primary">
-              <span>{t("heroCta")}</span>
-              <ArrowUpRight className="size-4" aria-hidden="true" />
-            </StudioTransitionLink>
-            <button type="button" className="civy-btn-outline" onClick={onOpenFaq}>
-              {t("navFaq")}
-            </button>
-          </div>
-        </div>
-        <div className="civy-split-stage">
-          <WorkflowShowcase />
-        </div>
-      </section>
+        {mountShowcases ? <WorkflowShowcase active={activeBeat === 3} /> : null}
+      </SplitBeatSection>
     </>
   );
 }
 
 export function LandingCopyBeats({
+  activeBeat,
+  deferredReady,
   onBeatRef,
   onFooterRef,
   onOpenPricing,
@@ -266,7 +305,13 @@ export function LandingCopyBeats({
           </div>
         </section>
 
-        <MiddleBeats bindBeat={bindBeat} onOpenPricing={onOpenPricing} onOpenFaq={onOpenFaq} />
+        <MiddleBeats
+          activeBeat={activeBeat}
+          deferredReady={deferredReady}
+          bindBeat={bindBeat}
+          onOpenPricing={onOpenPricing}
+          onOpenFaq={onOpenFaq}
+        />
 
         <section
           ref={bindBeat(4)}

@@ -11,6 +11,7 @@ import {
   SHOWCASE_TEMPLATES,
 } from "@/components/landing/demo-resume-data";
 import { ScaledRealResume } from "@/components/landing/ScaledRealResume";
+import { layerSrc, layerSrcSet } from "@/components/landing/layer-src";
 
 type ShowcaseTemplateOption = (typeof SHOWCASE_TEMPLATES)[number];
 
@@ -308,9 +309,12 @@ export function LoginStudioShowcase({
     >
       <img
         ref={backdropRef}
-        src="/landing/layers/s1-scene.webp"
+        src={layerSrc("s1-scene.webp")}
+        srcSet={layerSrcSet("s1-scene.webp")}
+        sizes="(min-width: 1024px) 60vw, 1px"
         alt=""
         aria-hidden="true"
+        decoding="async"
         className="civy-auth-backdrop-img"
       />
       <div className="civy-auth-backdrop-scrim" aria-hidden="true" />

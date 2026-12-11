@@ -4,6 +4,7 @@ import type React from "react";
 import { createContext, useCallback, useContext, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { layerSrc, layerSrcSet } from "@/components/landing/layer-src";
 import { CivyHorizontalLockup } from "@/components/brand/CivyLogo";
 import "./studio-transition.css";
 
@@ -45,14 +46,18 @@ function PortalCurtain({
     <div className="civy-portal-curtain" data-phase={phase} aria-hidden="true">
       <img
         ref={leftDoorRef}
-        src="/landing/layers/w3-door-left.webp"
+        src={layerSrc("w3-door-left.webp")}
+        srcSet={layerSrcSet("w3-door-left.webp")}
+        sizes="100vw"
         alt=""
         decoding="async"
         className="civy-portal-door civy-portal-door-left"
       />
       <img
         ref={rightDoorRef}
-        src="/landing/layers/w3-door-right.webp"
+        src={layerSrc("w3-door-right.webp")}
+        srcSet={layerSrcSet("w3-door-right.webp")}
+        sizes="100vw"
         alt=""
         decoding="async"
         className="civy-portal-door civy-portal-door-right"
