@@ -3,17 +3,25 @@ import { cookies, headers } from "next/headers";
 import { getProfile } from "@/lib/profile/actions";
 import { isSupportedLocale, type Locale } from "@/lib/locales";
 
+function hasSupabaseAuthCookie(allCookies: readonly { name: string }[]): boolean {
+  return allCookies.some(
+    (cookie) => cookie.name.startsWith("sb-") && cookie.name.includes("auth-token"),
+  );
+}
+
 async function resolveLocale(): Promise<Locale> {
   try {
-    const profile = await getProfile();
-    if (isSupportedLocale(profile?.locale)) {
-      return profile.locale;
-    }
-
     const cookieStore = await cookies();
     const cookieLocale = cookieStore.get("NEXT_LOCALE")?.value;
     if (isSupportedLocale(cookieLocale)) {
       return cookieLocale;
+    }
+
+    if (hasSupabaseAuthCookie(cookieStore.getAll())) {
+      const profile = await getProfile();
+      if (isSupportedLocale(profile?.locale)) {
+        return profile.locale;
+      }
     }
 
     const acceptLanguage = (await headers()).get("accept-language");

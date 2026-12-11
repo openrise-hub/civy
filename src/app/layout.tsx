@@ -9,6 +9,7 @@ import { ToastProvider } from "@/components/ui/toast";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { AriaLiveRegion } from "@/components/AriaLiveRegion";
 import { StudioTransitionProvider } from "@/components/navigation/StudioTransitionProvider";
+import { pickMessages } from "@/lib/i18n-messages";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -38,13 +39,6 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 export const metadata: Metadata = {
   title: "civy.live - Resume Builder",
   description: "Turn static resumes into verifiable web documents and press-grade A4 PDFs from a single source of truth.",
-  icons: {
-    icon: [
-      { url: "/logo.svg", type: "image/svg+xml" },
-      { url: "/logo-32.ico", sizes: "32x32" },
-    ],
-    apple: "/logo-64.ico",
-  },
 };
 
 async function resolveInitialTheme(): Promise<"light" | "dark" | "system"> {
@@ -67,6 +61,7 @@ export default async function RootLayout({
 }>): Promise<React.JSX.Element> {
   const locale = await getLocale();
   const messages = await getMessages();
+  const rootMessages = pickMessages(messages, ["common"]);
   const initialTheme = await resolveInitialTheme();
   const dir = locale === "ar" ? "rtl" : "ltr";
 
@@ -88,7 +83,7 @@ export default async function RootLayout({
         suppressHydrationWarning
       >
         <ThemeProvider initialTheme={initialTheme}>
-          <NextIntlClientProvider messages={messages}>
+          <NextIntlClientProvider locale={locale} messages={rootMessages}>
             <ToastProvider>
               <StudioTransitionProvider>{children}</StudioTransitionProvider>
               <AriaLiveRegion />
