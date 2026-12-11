@@ -106,7 +106,11 @@ function applyQaDomFlags(
   loader: HTMLDivElement | null,
   qa: QaParams,
 ): void {
-  if (qa.screenshot && loader) loader.dataset.instant = "true";
+  if ((qa.screenshot || window.__CIVY_DOOR_TRANSITION__) && loader) {
+    loader.dataset.instant = "true";
+    loader.dataset.ready = "true";
+    loader.setAttribute("aria-hidden", "true");
+  }
   if (qa.reducedMotion && root) root.dataset.reducedMotion = "true";
 }
 
