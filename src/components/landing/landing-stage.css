@@ -134,12 +134,13 @@
   align-items: center;
   min-height: 44px;
   padding: 0.35rem 0.95rem;
-  border-radius: 2px;
+  border-radius: 999px;
   white-space: nowrap;
   color: var(--civy-paper);
-  background-color: rgba(11, 18, 21, 0.9);
-  border: 1px solid var(--civy-slate);
-  transition: background-color 180ms ease, border-color 180ms ease, transform 160ms var(--civy-ease-out);
+  background-color: rgba(11, 18, 21, 0.54);
+  border: 0;
+  backdrop-filter: blur(10px);
+  transition: background-color 180ms ease, transform 160ms var(--civy-ease-out);
 }
 
 .civy-corner-actions {
@@ -603,10 +604,6 @@
 .civy-studio-canvas-pane {
   padding: 0.85rem;
   background-color: var(--civy-ink);
-  background-image:
-    linear-gradient(to right, rgba(56, 71, 78, 0.22) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(56, 71, 78, 0.22) 1px, transparent 1px);
-  background-size: 24px 24px;
   display: flex;
   align-items: flex-start;
   justify-content: center;

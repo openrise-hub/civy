@@ -31,7 +31,7 @@
   justify-content: space-between;
   padding: clamp(1.5rem, 3.2vw, 2.75rem);
   background-color: var(--auth-ink);
-  border-right: 1px solid var(--auth-slate);
+  border-right: 1px solid rgba(56, 71, 78, 0.55);
   z-index: 2;
 }
 
@@ -40,14 +40,13 @@
   align-items: center;
   gap: 0.65rem;
   min-height: 44px;
-  padding: 0.35rem 0.95rem 0.35rem 0.7rem;
-  border-radius: 2px;
-  border: 1px solid var(--auth-slate);
-  background-color: var(--auth-ink);
+  padding: 0.25rem 0.25rem 0.25rem 0;
+  border: 0;
+  background: transparent;
   color: var(--auth-paper);
   text-decoration: none;
   width: fit-content;
-  transition: border-color 180ms ease, transform 160ms var(--auth-ease);
+  transition: opacity 180ms ease, transform 160ms var(--auth-ease);
 }
 
 .civy-auth-form-wrap {
@@ -84,8 +83,9 @@
 }
 
 .civy-oauth-grid {
-  display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 0.5rem;
 }
 
@@ -93,25 +93,27 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 46px;
   height: 46px;
-  border-radius: 2px;
-  border: 1px solid var(--auth-slate);
-  background-color: var(--auth-ink);
+  border-radius: 999px;
+  border: 0;
+  background-color: rgba(247, 246, 242, 0.06);
   color: var(--auth-vellum);
-  transition: border-color 180ms ease, color 180ms ease, transform 160ms var(--auth-ease);
+  transition: background-color 180ms ease, color 180ms ease, transform 160ms var(--auth-ease);
 }
 
 .civy-auth-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  border-radius: 2px;
-  border: 1px solid var(--auth-slate);
-  background-color: var(--auth-ink);
+  padding: 0.25rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgba(56, 71, 78, 0.7);
+  background-color: rgba(247, 246, 242, 0.03);
 }
 
 .civy-auth-tab {
-  min-height: 40px;
-  border-radius: 0;
+  min-height: 38px;
+  border-radius: 0.35rem;
   font-size: 0.8125rem;
   font-weight: 700;
   letter-spacing: 0.04em;
@@ -145,13 +147,13 @@
   width: 100%;
   min-height: 44px;
   padding: 0.55rem 0.85rem;
-  border-radius: 2px;
-  border: 1px solid var(--auth-slate);
-  background-color: var(--auth-ink);
+  border-radius: 0.5rem;
+  border: 1px solid rgba(56, 71, 78, 0.85);
+  background-color: rgba(247, 246, 242, 0.03);
   color: var(--auth-paper);
   font-size: 0.9375rem;
   outline: none;
-  transition: border-color 160ms ease;
+  transition: border-color 160ms ease, box-shadow 160ms ease;
 }
 
 .civy-auth-input::placeholder {
@@ -160,12 +162,13 @@
 
 .civy-auth-input:focus {
   border-color: var(--auth-emerald);
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.2);
 }
 
 .civy-auth-submit {
   width: 100%;
   min-height: 46px;
-  border-radius: 2px;
+  border-radius: 0.5rem;
   border: 1px solid var(--auth-emerald);
   background-color: var(--auth-emerald);
   color: var(--auth-paper);
@@ -183,7 +186,7 @@
 
 .civy-auth-alert-error {
   padding: 0.7rem 0.9rem;
-  border-radius: 2px;
+  border-radius: 0.5rem;
   border: 1px solid var(--auth-vermilion);
   background-color: var(--auth-vermilion);
   color: var(--auth-paper);
@@ -193,9 +196,9 @@
 
 .civy-auth-alert-info {
   padding: 0.7rem 0.9rem;
-  border-radius: 2px;
+  border-radius: 0.5rem;
   border: 1px solid var(--auth-emerald);
-  background-color: var(--auth-ink);
+  background-color: rgba(5, 150, 105, 0.14);
   color: var(--auth-paper);
   font-size: 0.85rem;
 }
@@ -216,7 +219,7 @@
   content: "";
   flex: 1;
   height: 1px;
-  background-color: var(--auth-slate);
+  background-color: rgba(56, 71, 78, 0.7);
 }
 
 .civy-auth-text-link {
@@ -256,8 +259,8 @@
   width: 108%;
   height: 108%;
   object-fit: cover;
-  opacity: 0.42;
-  filter: grayscale(0.45) contrast(1.06) brightness(0.62);
+  opacity: 0.78;
+  filter: brightness(0.76);
   pointer-events: none;
   user-select: none;
   will-change: transform;
@@ -266,11 +269,9 @@
 .civy-auth-backdrop-scrim {
   position: absolute;
   inset: 0;
-  background-image:
-    linear-gradient(to right, rgba(56, 71, 78, 0.24) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(56, 71, 78, 0.24) 1px, transparent 1px),
-    radial-gradient(circle at 50% 44%, rgba(11, 18, 21, 0.24) 0%, rgba(11, 18, 21, 0.92) 78%);
-  background-size: 24px 24px, 24px 24px, 100% 100%;
+  background:
+    radial-gradient(circle at 50% 42%, rgba(11, 18, 21, 0.14) 0%, rgba(11, 18, 21, 0.84) 80%),
+    linear-gradient(to top, rgba(11, 18, 21, 0.92) 0%, rgba(11, 18, 21, 0.08) 52%, rgba(11, 18, 21, 0.44) 100%);
   pointer-events: none;
 }
 
@@ -296,10 +297,11 @@
 .civy-deck-card {
   position: absolute;
   width: min(20rem, 62%);
-  border-radius: 2px;
+  border-radius: 0.75rem;
   padding: 0.45rem;
-  border: 1px solid var(--auth-slate);
-  background-color: var(--auth-ink);
+  border: 1px solid rgba(247, 246, 242, 0.16);
+  background-color: rgba(11, 18, 21, 0.86);
+  box-shadow: 0 28px 68px rgba(5, 10, 12, 0.56);
   transition:
     transform 520ms var(--auth-ease),
     opacity 420ms ease,
@@ -311,7 +313,7 @@
   position: relative;
   width: 100%;
   overflow: hidden;
-  border-radius: 1px;
+  border-radius: 0.45rem;
   background-color: var(--auth-paper);
 }
 
@@ -377,14 +379,14 @@
 
 .civy-auth-pill {
   min-height: 36px;
-  padding: 0.3rem 0.85rem;
-  border-radius: 2px;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
   font-size: 0.75rem;
   font-weight: 700;
-  letter-spacing: 0.03em;
+  letter-spacing: 0.02em;
   color: var(--auth-vellum);
-  border: 1px solid var(--auth-slate);
-  background-color: var(--auth-ink);
+  border: 1px solid rgba(229, 227, 219, 0.22);
+  background-color: rgba(11, 18, 21, 0.72);
   transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 150ms var(--auth-ease);
 }
 
@@ -395,9 +397,12 @@
 }
 
 @media (hover: hover) and (pointer: fine) {
-  .civy-auth-brand-link:hover,
+  .civy-auth-brand-link:hover {
+    opacity: 0.85;
+    transform: translateX(-2px);
+  }
   .civy-oauth-btn:hover {
-    border-color: var(--auth-emerald);
+    background-color: rgba(247, 246, 242, 0.14);
     color: var(--auth-paper);
     transform: translateY(-1px);
   }

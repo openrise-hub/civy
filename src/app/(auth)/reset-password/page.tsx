@@ -8,6 +8,7 @@ import Link from "next/link";
 import { ArrowLeft } from "lucide-react";
 import { resetPassword, updatePassword } from "@/lib/auth/actions";
 import { CivyHorizontalLockup } from "@/components/brand/CivyLogo";
+import { layerSrc, layerSrcSet } from "@/components/landing/layer-src";
 import "@/components/auth/login-studio.css";
 
 function UpdatePasswordForm({
@@ -153,7 +154,7 @@ function ResetPasswordForm(): React.JSX.Element {
   };
 
   return (
-    <div className="w-full max-w-md border border-[#38474E] bg-[#0B1215] p-8 space-y-6">
+    <div className="relative z-10 w-full max-w-md rounded-xl border border-[#38474E]/70 bg-[#0B1215]/95 p-8 space-y-6">
       <div className="flex items-center justify-between pb-4 border-b border-[#38474E]">
         <CivyHorizontalLockup mode="ink" markClassName="h-5 w-auto" textClassName="text-lg" />
         <Link href="/login" className="civy-auth-text-link inline-flex items-center gap-1.5">
@@ -205,7 +206,17 @@ function ResetPasswordFallback(): React.JSX.Element {
 
 export default function ResetPasswordPage(): React.JSX.Element {
   return (
-    <div className="civy-reset-shell flex min-h-dvh items-center justify-center p-6 civy-drafting-grid">
+    <div className="civy-reset-shell relative flex min-h-dvh items-center justify-center overflow-hidden p-6">
+      <img
+        src={layerSrc("s1-scene.webp")}
+        srcSet={layerSrcSet("s1-scene.webp")}
+        sizes="100vw"
+        alt=""
+        aria-hidden="true"
+        decoding="async"
+        className="civy-auth-backdrop-img"
+      />
+      <div className="civy-auth-backdrop-scrim" aria-hidden="true" />
       <Suspense fallback={<ResetPasswordFallback />}>
         <ResetPasswordForm />
       </Suspense>
