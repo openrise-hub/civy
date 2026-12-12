@@ -19,10 +19,6 @@
   visibility: visible;
 }
 
-.civy-portal-curtain[data-phase="closed"] {
-  background-color: #0b1215;
-}
-
 .civy-portal-curtain[data-phase="primed"],
 .civy-portal-curtain[data-phase="closing"],
 .civy-portal-curtain[data-phase="closed"] {
@@ -43,33 +39,33 @@
 }
 
 .civy-portal-door-left {
-  transform: translate3d(-54%, 0, 0) scale(1.03);
+  transform: translate3d(-55%, 0, 0) scale(1.04);
 }
 
 .civy-portal-door-right {
-  transform: translate3d(54%, 0, 0) scale(1.03);
+  transform: translate3d(55%, 0, 0) scale(1.04);
 }
 
 .civy-portal-curtain[data-phase="closing"] .civy-portal-door-left,
 .civy-portal-curtain[data-phase="closed"] .civy-portal-door-left {
-  transform: translate3d(0%, 0, 0) scale(1.03);
+  transform: translate3d(0.4%, 0, 0) scale(1.04);
   transition: transform 360ms cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 .civy-portal-curtain[data-phase="closing"] .civy-portal-door-right,
 .civy-portal-curtain[data-phase="closed"] .civy-portal-door-right {
-  transform: translate3d(0%, 0, 0) scale(1.03);
+  transform: translate3d(-0.4%, 0, 0) scale(1.04);
   transition: transform 360ms cubic-bezier(0.77, 0, 0.175, 1);
 }
 
 .civy-portal-curtain[data-phase="opening"] .civy-portal-door-left {
-  transform: translate3d(-54%, 0, 0) scale(1.03);
-  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate3d(-55%, 0, 0) scale(1.04);
+  transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .civy-portal-curtain[data-phase="opening"] .civy-portal-door-right {
-  transform: translate3d(54%, 0, 0) scale(1.03);
-  transition: transform 480ms cubic-bezier(0.22, 1, 0.36, 1);
+  transform: translate3d(55%, 0, 0) scale(1.04);
+  transition: transform 460ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .civy-portal-mark {
@@ -79,20 +75,12 @@
   place-items: center;
   opacity: 0;
   transform: scale(0.96);
-  transition: opacity 200ms ease, transform 240ms cubic-bezier(0.22, 1, 0.36, 1);
+  transition: opacity 180ms ease, transform 220ms cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .civy-portal-curtain[data-phase="closed"] .civy-portal-mark {
   opacity: 1;
   transform: scale(1);
-}
-
-.civy-portal-plate {
-  padding: 0.9rem 1.75rem;
-  border-radius: 2px;
-  background-color: #0b1215;
-  border: 1px solid #38474e;
-  border-top: 3px solid #059669;
 }
 
 @media (prefers-reduced-motion: reduce) {

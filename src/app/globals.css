@@ -197,13 +197,6 @@
   clip-path: polygon(10px 0, 100% 0, calc(100% - 10px) 100%, 0 100%);
 }
 
-.civy-drafting-grid {
-  background-image:
-    linear-gradient(to right, rgba(56, 71, 78, 0.24) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(56, 71, 78, 0.24) 1px, transparent 1px);
-  background-size: 24px 24px;
-}
-
 @keyframes typing {
   from { clip-path: inset(0 100% 0 0); }
   40% { clip-path: inset(0 0 0 0); }

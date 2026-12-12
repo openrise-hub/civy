@@ -10,6 +10,12 @@ import "./studio-transition.css";
 
 type CurtainPhase = "idle" | "primed" | "closing" | "closed" | "opening";
 
+declare global {
+  interface Window {
+    __CIVY_DOOR_TRANSITION__?: boolean;
+  }
+}
+
 interface StudioTransitionContextValue {
   navigateWithDoors: (href: string) => void;
 }
@@ -63,12 +69,33 @@ function PortalCurtain({
         className="civy-portal-door civy-portal-door-right"
       />
       <div className="civy-portal-mark">
-        <div className="civy-portal-plate">
-          <CivyHorizontalLockup mode="ink" markClassName="h-8 sm:h-10 w-auto" textClassName="text-3xl sm:text-4xl" />
-        </div>
+        <CivyHorizontalLockup mode="ink" markClassName="h-9 sm:h-11 w-auto" textClassName="text-3xl sm:text-4xl" />
       </div>
     </div>
   );
+}
+
+function resetDoorRefs(
+  timersRef: React.RefObject<number[]>,
+  rafRef: React.RefObject<number>,
+): void {
+  for (const id of timersRef.current) {
+    window.clearTimeout(id);
+  }
+  timersRef.current = [];
+  if (rafRef.current !== 0) {
+    window.cancelAnimationFrame(rafRef.current);
+    rafRef.current = 0;
+  }
+}
+
+function scheduleDoubleRaf(rafRef: React.RefObject<number>, fn: () => void): void {
+  rafRef.current = window.requestAnimationFrame(() => {
+    rafRef.current = window.requestAnimationFrame(() => {
+      rafRef.current = 0;
+      fn();
+    });
+  });
 }
 
 export function StudioTransitionProvider({
@@ -79,91 +106,86 @@ export function StudioTransitionProvider({
   const router = useRouter();
   const pathname = usePathname();
   const [phase, setPhase] = useState<CurtainPhase>("idle");
-  const pendingTargetRef = useRef<string | null>(null);
+  const busyRef = useRef(false);
   const originPathRef = useRef<string | null>(null);
+  const routeArrivedRef = useRef(false);
+  const closedAtLeastOnceRef = useRef(false);
   const timersRef = useRef<number[]>([]);
   const rafRef = useRef<number>(0);
   const leftDoorRef = useRef<HTMLImageElement | null>(null);
   const rightDoorRef = useRef<HTMLImageElement | null>(null);
 
-  const clearTimers = useCallback(() => {
-    for (const id of timersRef.current) {
-      window.clearTimeout(id);
-    }
-    timersRef.current = [];
-    if (rafRef.current !== 0) {
-      window.cancelAnimationFrame(rafRef.current);
-      rafRef.current = 0;
-    }
-  }, []);
-
   const schedule = useCallback((fn: () => void, ms: number) => {
-    const id = window.setTimeout(fn, ms);
-    timersRef.current.push(id);
+    timersRef.current.push(window.setTimeout(fn, ms));
   }, []);
 
   const openDoors = useCallback(() => {
-    pendingTargetRef.current = null;
+    if (!busyRef.current) return;
+    resetDoorRefs(timersRef, rafRef);
     originPathRef.current = null;
-    setPhase("opening");
-    schedule(() => {
-      setPhase("idle");
-    }, 500);
+    routeArrivedRef.current = false;
+    closedAtLeastOnceRef.current = false;
+    scheduleDoubleRaf(rafRef, () => {
+      setPhase("opening");
+      schedule(() => {
+        busyRef.current = false;
+        window.__CIVY_DOOR_TRANSITION__ = false;
+        setPhase("idle");
+      }, 480);
+    });
   }, [schedule]);
 
   const navigateWithDoors = useCallback(
     (href: string) => {
       const targetPath = href.split("?")[0] ?? href;
-      if (targetPath === pathname) return;
+      if (targetPath === pathname || busyRef.current) return;
       if (prefersReducedMotion()) {
         router.push(href);
         return;
       }
 
-      clearTimers();
-      pendingTargetRef.current = targetPath;
+      resetDoorRefs(timersRef, rafRef);
+      busyRef.current = true;
       originPathRef.current = pathname;
+      routeArrivedRef.current = false;
+      closedAtLeastOnceRef.current = false;
+      window.__CIVY_DOOR_TRANSITION__ = true;
       router.prefetch(href);
       setPhase("primed");
 
-      rafRef.current = window.requestAnimationFrame(() => {
-        rafRef.current = window.requestAnimationFrame(() => {
-          rafRef.current = 0;
-          setPhase("closing");
-        });
+      scheduleDoubleRaf(rafRef, () => {
+        setPhase("closing");
       });
-
       schedule(() => {
         setPhase("closed");
         router.push(href);
-      }, 410);
-
+      }, 390);
       schedule(() => {
-        if (pendingTargetRef.current !== null) {
-          openDoors();
-        }
-      }, 1750);
+        closedAtLeastOnceRef.current = true;
+        if (routeArrivedRef.current) openDoors();
+      }, 580);
+      schedule(() => {
+        if (busyRef.current) openDoors();
+      }, 2200);
     },
-    [clearTimers, openDoors, pathname, router, schedule],
+    [openDoors, pathname, router, schedule],
   );
 
   useEffect(() => {
-    const origin = originPathRef.current;
-    if (pendingTargetRef.current !== null && origin !== null && pathname !== origin) {
-      clearTimers();
-      schedule(() => {
-        openDoors();
-      }, 90);
+    if (busyRef.current && originPathRef.current !== null && pathname !== originPathRef.current) {
+      routeArrivedRef.current = true;
+      if (closedAtLeastOnceRef.current) openDoors();
     }
-  }, [clearTimers, openDoors, pathname, schedule]);
+  }, [openDoors, pathname]);
 
   useEffect(() => {
     for (const img of [leftDoorRef.current, rightDoorRef.current]) {
       if (img) void img.decode().catch(() => undefined);
     }
+    return () => {
+      resetDoorRefs(timersRef, rafRef);
+    };
   }, []);
-
-  useEffect(() => () => clearTimers(), [clearTimers]);
 
   return (
     <StudioTransitionContext.Provider value={{ navigateWithDoors }}>
