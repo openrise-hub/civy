@@ -1,0 +1,193 @@
+import type { Resume, Section } from "@/types/resume";
+import type { OnboardingPayload } from "./actions";
+import type { PersonalStepState } from "./PersonalStep";
+import type { ExpEntry } from "./ExperienceStep";
+import type { EduEntry } from "./EducationStep";
+
+export interface OnboardingDraftInput {
+  personal: PersonalStepState;
+  noExperience: boolean;
+  experience: ExpEntry[];
+  projectDescription: string;
+  education: EduEntry[];
+  keySkills: string;
+}
+
+export function resolveOnboardingField(selected: string, searchText: string, typed?: string): string {
+  if (selected) return selected;
+  if (typed) return typed;
+  return searchText;
+}
+
+export function buildGeneratedPayload(
+  input: OnboardingDraftInput & { locale: string },
+): OnboardingPayload {
+  const { personal, locale, noExperience, experience, projectDescription, education, keySkills } = input;
+  return {
+    fullName: personal.fullName,
+    jobTitle: resolveOnboardingField(personal.jobTitleValue, personal.jobTitleSearch, personal.jobTitleTyped),
+    industry: resolveOnboardingField(personal.industryValue, personal.industrySearch),
+    email: personal.email,
+    phone: personal.phone,
+    location: resolveOnboardingField(personal.locationValue, personal.locationSearch, personal.locationTyped),
+    linkedin: personal.linkedin,
+    website: personal.website,
+    locale,
+    experience: noExperience
+      ? []
+      : experience
+          .filter((entry) => entry.company || entry.title)
+          .map((entry) => ({
+            company: entry.company,
+            title: entry.title,
+            startDate: entry.startDate,
+            endDate: entry.currentRole ? "Present" : entry.endDate,
+            description: entry.description,
+          })),
+    noExperience,
+    projectDescription,
+    education: education.filter((entry) => entry.institution || entry.field),
+    keySkills,
+  };
+}
+
+export function buildSkippedPayload(fullName: string): OnboardingPayload {
+  return {
+    fullName: fullName || "Untitled",
+    jobTitle: "",
+    industry: "",
+    email: "",
+    phone: "",
+    location: "",
+    linkedin: "",
+    website: "",
+    experience: [],
+    noExperience: false,
+    projectDescription: "",
+    education: [],
+    keySkills: "",
+    skipAi: true,
+  };
+}
+
+function buildExperienceSection(entries: ExpEntry[], noExperience: boolean): Section | null {
+  const valid = noExperience ? [] : entries.filter((e) => e.company || e.title);
+  if (valid.length === 0) return null;
+  return {
+    id: "sec-exp",
+    title: "Experience",
+    visible: true,
+    content: {
+      id: "sec-exp-content",
+      layout: "list",
+      items: valid.flatMap((entry, idx) => [
+        {
+          id: `e-h-${String(idx)}`,
+          type: "heading" as const,
+          value: `${entry.title || "Role"}${entry.company ? ` - ${entry.company}` : ""}`,
+          visible: true,
+        },
+        {
+          id: `e-d-${String(idx)}`,
+          type: "date-range" as const,
+          value: {
+            startDate: entry.startDate || "2022",
+            endDate: entry.currentRole ? "Present" : (entry.endDate || "Present"),
+          },
+          visible: true,
+        },
+        ...(entry.description
+          ? [{ id: `e-b-${String(idx)}`, type: "description" as const, value: entry.description, visible: true }]
+          : []),
+      ]),
+    },
+  };
+}
+
+function buildEducationSection(entries: EduEntry[]): Section | null {
+  const valid = entries.filter((e) => e.institution || e.field);
+  if (valid.length === 0) return null;
+  return {
+    id: "sec-edu",
+    title: "Education",
+    visible: true,
+    content: {
+      id: "sec-edu-content",
+      layout: "list",
+      items: valid.flatMap((entry, idx) => [
+        {
+          id: `ed-h-${String(idx)}`,
+          type: "heading" as const,
+          value: `${entry.degree}${entry.field ? ` in ${entry.field}` : ""}`,
+          visible: true,
+        },
+        ...(entry.institution
+          ? [{ id: `ed-s-${String(idx)}`, type: "sub-heading" as const, value: entry.institution, visible: true }]
+          : []),
+      ]),
+    },
+  };
+}
+
+function buildSkillsSection(keySkills: string): Section | null {
+  const tags = keySkills.split(",").map((s) => s.trim()).filter(Boolean);
+  if (tags.length === 0) return null;
+  return {
+    id: "sec-skills",
+    title: "Skills",
+    visible: true,
+    content: {
+      id: "sec-skills-content",
+      layout: "grid",
+      items: [{ id: "sk-1", type: "tags", value: { items: tags, display: "pill" }, visible: true }],
+    },
+  };
+}
+
+export function buildLivePreviewResume(input: OnboardingDraftInput): Resume {
+  const details: Resume["personal"]["details"] = [];
+  if (input.personal.email) details.push({ id: "p-email", type: "email", value: input.personal.email, visible: true });
+  if (input.personal.phone) details.push({ id: "p-phone", type: "phone", value: input.personal.phone, visible: true });
+  const loc = resolveOnboardingField(
+    input.personal.locationValue,
+    input.personal.locationSearch,
+    input.personal.locationTyped,
+  );
+  if (loc) details.push({ id: "p-loc", type: "location", value: loc, visible: true });
+
+  const sections = [
+    buildExperienceSection(input.experience, input.noExperience),
+    buildEducationSection(input.education),
+    buildSkillsSection(input.keySkills),
+  ].filter((sec): sec is Section => sec !== null);
+
+  const now = new Date().toISOString();
+  const jobTitle =
+    resolveOnboardingField(
+      input.personal.jobTitleValue,
+      input.personal.jobTitleSearch,
+      input.personal.jobTitleTyped,
+    ) || "Your Target Role";
+
+  return {
+    id: "onboarding-preview",
+    userId: "onboarding",
+    title: input.personal.fullName || "Your Resume",
+    isPublic: false,
+    createdAt: now,
+    updatedAt: now,
+    personal: {
+      fullName: input.personal.fullName || "Your Name",
+      jobTitle,
+      details,
+    },
+    sections,
+    metadata: {
+      template: "modern",
+      colors: { background: "#ffffff", text: "#0b1215", accents: ["#059669"] },
+      typography: { fontFamily: "Inter", fontSize: "md" },
+      showTopNote: false,
+      showFooter: false,
+    },
+  };
+}

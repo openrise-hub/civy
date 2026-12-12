@@ -3,9 +3,8 @@
 import type * as React from "react";
 import { useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, SparklesIcon } from "lucide-react";
 import { useUser } from "@/contexts/UserContext";
-import { Button } from "@/components/ui/button";
+import { AppShell } from "@/components/app/AppShell";
 import {
   Card,
   CardHeader,
@@ -23,32 +22,23 @@ export default function UpgradePage(): React.JSX.Element {
   const isChangingPlan = Boolean(isPremium && profile?.premium_tier);
 
   return (
-    <div className="min-h-dvh bg-background">
-      <div className="mx-auto max-w-4xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mb-8 flex items-center gap-3">
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={() => { router.back(); }}
-          >
-            <ArrowLeft className="size-5" />
-          </Button>
-          <h1 className="text-2xl font-bold flex items-center gap-2">
-            <SparklesIcon className="size-6 text-yellow-500" />
+    <AppShell>
+      <div className="space-y-6">
+        <div className="pb-5 border-b border-border">
+          <h1 className="font-display text-2xl font-bold tracking-tight">
             {isChangingPlan ? t("changePlan") : t("title")}
           </h1>
+          <p className="mt-1 text-sm text-muted-foreground">{t("subtitle")}</p>
         </div>
 
-        <Card className="max-w-3xl mx-auto">
-          <CardHeader className="text-center pb-8 pt-8">
-            <CardTitle className="text-3xl mb-2">
+        <Card className="max-w-3xl">
+          <CardHeader className="pb-4">
+            <CardTitle className="text-xl">
               {isChangingPlan ? t("changePlan") : t("title")}
             </CardTitle>
-            <CardDescription className="text-base max-w-xl mx-auto">
-              {t("subtitle")}
-            </CardDescription>
+            <CardDescription>{t("subtitle")}</CardDescription>
           </CardHeader>
-          <CardContent className="pb-8">
+          <CardContent>
             <PremiumUpgradeForm
               isPremium={isPremium}
               currentTier={profile?.premium_tier ?? null}
@@ -57,6 +47,6 @@ export default function UpgradePage(): React.JSX.Element {
           </CardContent>
         </Card>
       </div>
-    </div>
+    </AppShell>
   );
 }
