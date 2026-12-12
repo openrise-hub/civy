@@ -37,6 +37,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://civy.live"),
   title: "civy.live - Resume Builder",
   description: "Turn static resumes into verifiable web documents and press-grade A4 PDFs from a single source of truth.",
 };
