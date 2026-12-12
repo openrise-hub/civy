@@ -227,7 +227,7 @@ export function PublicResumeViewer({ resume, viewCount }: Props): React.JSX.Elem
         onPrint={() => { window.print(); }}
         onDownload={() => { void handleDownload(); }}
       />
-      <main ref={viewportRef} className="flex-1 overflow-auto px-4 py-8">
+      <main ref={viewportRef} className="flex-1 overflow-auto px-4 py-8 civy-view-enter">
         <div className="flex justify-center" style={{ minWidth: `${String(Math.round(SHEET_WIDTH * effectiveZoom))}px` }}>
           <div
             className="origin-top civy-paper-shadow transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
@@ -241,8 +241,12 @@ export function PublicResumeViewer({ resume, viewCount }: Props): React.JSX.Elem
         <div className="inline-flex items-center gap-2 text-xs text-muted-foreground">
           <span>{tResume("builtWith")}</span>
           <Link href="/" className="hover:opacity-85 transition-opacity inline-flex items-center">
-            <CivyHorizontalLockup mode="paper" markClassName="h-3.5 w-auto" textClassName="text-sm" className="dark:hidden" />
-            <CivyHorizontalLockup mode="ink" markClassName="h-3.5 w-auto" textClassName="text-sm" className="hidden dark:inline-flex" />
+            <span className="inline-flex dark:hidden">
+              <CivyHorizontalLockup mode="paper" markClassName="h-3.5 w-auto" textClassName="text-sm" />
+            </span>
+            <span className="hidden dark:inline-flex">
+              <CivyHorizontalLockup mode="ink" markClassName="h-3.5 w-auto" textClassName="text-sm" />
+            </span>
           </Link>
         </div>
       </footer>

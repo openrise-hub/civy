@@ -16,25 +16,35 @@ import { Button } from "@/components/ui/button";
 import { PremiumUpgradeForm, type PricingTier } from "@/components/upgrade/PremiumUpgradeForm";
 
 interface UpgradeModalProps {
-  trigger?: React.ReactElement;
+  trigger?: React.ReactElement | null;
   isPremium?: boolean;
   currentTier?: PricingTier | null;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
 }
 
 export function UpgradeModal({
   trigger,
   isPremium,
   currentTier,
+  open,
+  onOpenChange,
 }: UpgradeModalProps): React.JSX.Element {
   const t = useTranslations("premium");
   const isChangingPlan = Boolean(isPremium && currentTier);
+  const controlledProps = {
+    ...(open !== undefined ? { open } : {}),
+    ...(onOpenChange ? { onOpenChange } : {}),
+  };
 
   return (
-    <Dialog>
-      <DialogTrigger render={trigger ?? <Button variant="default" />}>
-        {isChangingPlan ? t("changePlan") : t("title")}
-        <ArrowUpRight className="size-4" />
-      </DialogTrigger>
+    <Dialog {...controlledProps}>
+      {trigger !== null ? (
+        <DialogTrigger render={trigger ?? <Button variant="default" />}>
+          {isChangingPlan ? t("changePlan") : t("title")}
+          <ArrowUpRight className="size-4" />
+        </DialogTrigger>
+      ) : null}
 
       <DialogPopup className="max-w-2xl">
         <DialogHeader>

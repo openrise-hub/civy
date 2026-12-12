@@ -1,9 +1,9 @@
 "use client";
 
 import type * as React from "react";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
   ArrowUpRight,
@@ -15,14 +15,17 @@ import {
   Settings,
   Trash2,
 } from "lucide-react";
+import { ThinkingOrb } from "thinking-orbs";
 import { Button } from "@/components/ui/button";
 import { Sheet, SheetPopup } from "@/components/ui/sheet";
+import { toastManager } from "@/components/ui/toast";
 import { CivyHorizontalLockup } from "@/components/brand/CivyLogo";
 import { UserNav } from "@/components/UserNav";
 import { LanguageToggle } from "@/components/LanguageToggle";
 import { ThemeSwitcher } from "@/components/app/ThemeSwitcher";
+import { UpgradeModal } from "@/components/upgrade/UpgradeModal";
 import { useUser } from "@/contexts/UserContext";
-import { createResume } from "@/lib/resumes/actions";
+import { createResumeSafe } from "@/lib/resumes/actions";
 import { cn } from "@/lib/utils";
 
 interface AppShellProps {
@@ -53,8 +56,12 @@ function ShellBrandLink({ onNavigate }: { onNavigate?: () => void }): React.JSX.
       className="inline-flex items-center rounded-md outline-none focus-visible:ring-2 focus-visible:ring-ring transition-opacity hover:opacity-85"
       aria-label="civy.live"
     >
-      <CivyHorizontalLockup mode="paper" markClassName="h-5 w-auto" textClassName="text-lg" className="dark:hidden" />
-      <CivyHorizontalLockup mode="ink" markClassName="h-5 w-auto" textClassName="text-lg" className="hidden dark:inline-flex" />
+      <span className="inline-flex dark:hidden">
+        <CivyHorizontalLockup mode="paper" markClassName="h-5 w-auto" textClassName="text-lg" />
+      </span>
+      <span className="hidden dark:inline-flex">
+        <CivyHorizontalLockup mode="ink" markClassName="h-5 w-auto" textClassName="text-lg" />
+      </span>
     </Link>
   );
 }
@@ -107,50 +114,85 @@ function SidebarUpgradeCard({
   isPremium,
   resumeCount,
   maxResumes,
-  onNavigate,
+  onOpenUpgrade,
 }: {
   isPremium: boolean;
-  resumeCount: number | undefined;
-  maxResumes: number | undefined;
-  onNavigate?: () => void;
+  resumeCount: number;
+  maxResumes: number;
+  onOpenUpgrade: () => void;
 }): React.JSX.Element | null {
   const tSettings = useTranslations("settings");
   if (isPremium) return null;
 
   return (
-    <Link
-      href="/upgrade"
-      {...(onNavigate ? { onClick: onNavigate } : {})}
-      className="flex items-center justify-between rounded-lg border border-border bg-card px-3 py-2 text-xs font-medium text-foreground transition-colors hover:border-primary/60"
+    <button
+      type="button"
+      onClick={onOpenUpgrade}
+      className="flex w-full items-center justify-between rounded-lg border border-border bg-card px-3 py-2 text-left text-xs font-medium text-foreground transition-colors hover:border-primary/60"
     >
       <div className="min-w-0">
         <div className="truncate">{tSettings("upgradeToPro")}</div>
-        {resumeCount !== undefined && maxResumes !== undefined ? (
-          <div className="text-[11px] text-muted-foreground tabular-nums">
-            {resumeCount} / {maxResumes}
-          </div>
-        ) : null}
+        <div className="text-[11px] text-muted-foreground tabular-nums">
+          {resumeCount} / {maxResumes}
+        </div>
       </div>
       <ArrowUpRight className="size-3.5 shrink-0 text-primary" />
-    </Link>
+    </button>
+  );
+}
+
+function renderCreateIcon(isCreating: boolean, isAtLimit: boolean): React.JSX.Element {
+  if (isCreating) return <ThinkingOrb state="solving" size={20} aria-label="Creating resume" />;
+  if (isAtLimit) return <Lock className="size-4" />;
+  return <Plus className="size-4" />;
+}
+
+function CreateResumeButton({
+  isAtLimit,
+  isCreating,
+  onCreate,
+  fullWidth,
+}: {
+  isAtLimit: boolean;
+  isCreating: boolean;
+  onCreate: () => void;
+  fullWidth: boolean;
+}): React.JSX.Element {
+  const t = useTranslations("dashboard");
+  return (
+    <Button
+      size={fullWidth ? "default" : "sm"}
+      disabled={isCreating}
+      onClick={onCreate}
+      className={fullWidth ? "w-full justify-center" : undefined}
+    >
+      {renderCreateIcon(isCreating, isAtLimit)}
+      <span>{isAtLimit ? t("limitReached") : t("createNew")}</span>
+    </Button>
   );
 }
 
 function SidebarBody({
   pathname,
   isAtLimit,
+  isCreating,
   isPremium,
   resumeCount,
   maxResumes,
   sidebarSlot,
+  onCreate,
+  onOpenUpgrade,
   onNavigate,
 }: {
   pathname: string;
   isAtLimit: boolean;
+  isCreating: boolean;
   isPremium: boolean;
-  resumeCount: number | undefined;
-  maxResumes: number | undefined;
+  resumeCount: number;
+  maxResumes: number;
   sidebarSlot: React.ReactNode;
+  onCreate: () => void;
+  onOpenUpgrade: () => void;
   onNavigate?: () => void;
 }): React.JSX.Element {
   const t = useTranslations("dashboard");
@@ -162,12 +204,12 @@ function SidebarBody({
       </div>
 
       <div className="p-3 space-y-2">
-        <form action={createResume}>
-          <Button type="submit" disabled={isAtLimit} className="w-full justify-center">
-            {isAtLimit ? <Lock className="size-4" /> : <Plus className="size-4" />}
-            {isAtLimit ? t("limitReached") : t("createNew")}
-          </Button>
-        </form>
+        <CreateResumeButton
+          isAtLimit={isAtLimit}
+          isCreating={isCreating}
+          onCreate={onCreate}
+          fullWidth
+        />
         {isPremium ? (
           <Button
             variant="outline"
@@ -192,7 +234,7 @@ function SidebarBody({
           isPremium={isPremium}
           resumeCount={resumeCount}
           maxResumes={maxResumes}
-          {...(onNavigate ? { onNavigate } : {})}
+          onOpenUpgrade={onOpenUpgrade}
         />
 
         <div className="flex items-center justify-between gap-1 px-0.5">
@@ -207,17 +249,72 @@ function SidebarBody({
   );
 }
 
+function MobileShellBar({
+  isAtLimit,
+  isCreating,
+  onOpenMenu,
+  onCreate,
+}: {
+  isAtLimit: boolean;
+  isCreating: boolean;
+  onOpenMenu: () => void;
+  onCreate: () => void;
+}): React.JSX.Element {
+  return (
+    <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-background/95 backdrop-blur px-4 md:hidden">
+      <div className="flex items-center gap-2">
+        <Button variant="ghost" size="icon-sm" onClick={onOpenMenu} aria-label="Open navigation">
+          <Menu className="size-4" />
+        </Button>
+        <ShellBrandLink />
+      </div>
+      <div className="flex items-center gap-1.5">
+        <CreateResumeButton isAtLimit={isAtLimit} isCreating={isCreating} onCreate={onCreate} fullWidth={false} />
+        <UserNav />
+      </div>
+    </header>
+  );
+}
+
 export function AppShell({
   children,
   sidebarSlot,
-  isAtLimit = false,
-  resumeCount,
-  maxResumes,
+  isAtLimit: isAtLimitProp,
+  resumeCount: resumeCountProp,
+  maxResumes: maxResumesProp,
 }: AppShellProps): React.JSX.Element {
   const pathname = usePathname();
-  const { isPremium } = useUser();
-  const t = useTranslations("dashboard");
+  const router = useRouter();
+  const userState = useUser();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const [isCreating, startCreateTransition] = useTransition();
+
+  const resumeCount = resumeCountProp ?? userState.resumeCount;
+  const maxResumes = maxResumesProp ?? userState.maxResumes;
+  const isAtLimit = isAtLimitProp ?? userState.isAtLimit;
+
+  const handleCreate = (): void => {
+    if (isAtLimit && !userState.isPremium) {
+      setMobileOpen(false);
+      setUpgradeOpen(true);
+      return;
+    }
+    startCreateTransition(async () => {
+      const result = await createResumeSafe();
+      if (!result.ok) {
+        if (result.code === "LIMIT_REACHED") {
+          setMobileOpen(false);
+          setUpgradeOpen(true);
+        } else {
+          toastManager.add({ type: "error", title: result.error });
+        }
+        return;
+      }
+      setMobileOpen(false);
+      router.push(`/editor/${result.id}`);
+    });
+  };
 
   return (
     <div className="flex min-h-dvh w-full bg-background text-foreground">
@@ -225,55 +322,49 @@ export function AppShell({
         <SidebarBody
           pathname={pathname}
           isAtLimit={isAtLimit}
-          isPremium={isPremium}
+          isCreating={isCreating}
+          isPremium={userState.isPremium}
           resumeCount={resumeCount}
           maxResumes={maxResumes}
           sidebarSlot={sidebarSlot}
+          onCreate={handleCreate}
+          onOpenUpgrade={() => { setUpgradeOpen(true); }}
         />
       </aside>
-
       <div className="flex min-w-0 flex-1 flex-col">
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-background/95 backdrop-blur px-4 md:hidden">
-          <div className="flex items-center gap-2">
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={() => { setMobileOpen(true); }}
-              aria-label="Open navigation"
-            >
-              <Menu className="size-4" />
-            </Button>
-            <ShellBrandLink />
-          </div>
-          <div className="flex items-center gap-1.5">
-            <form action={createResume}>
-              <Button type="submit" size="sm" disabled={isAtLimit}>
-                {isAtLimit ? <Lock className="size-3.5" /> : <Plus className="size-3.5" />}
-                <span>{t("createNew")}</span>
-              </Button>
-            </form>
-            <UserNav />
-          </div>
-        </header>
-
+        <MobileShellBar
+          isAtLimit={isAtLimit}
+          isCreating={isCreating}
+          onOpenMenu={() => { setMobileOpen(true); }}
+          onCreate={handleCreate}
+        />
         <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
           <SheetPopup side="left" className="w-72 p-0 bg-sidebar">
             <SidebarBody
               pathname={pathname}
               isAtLimit={isAtLimit}
-              isPremium={isPremium}
+              isCreating={isCreating}
+              isPremium={userState.isPremium}
               resumeCount={resumeCount}
               maxResumes={maxResumes}
               sidebarSlot={sidebarSlot}
+              onCreate={handleCreate}
+              onOpenUpgrade={() => { setMobileOpen(false); setUpgradeOpen(true); }}
               onNavigate={() => { setMobileOpen(false); }}
             />
           </SheetPopup>
         </Sheet>
-
-        <main className="flex-1 w-full">
+        <main className="flex-1 w-full civy-view-enter">
           <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-8">{children}</div>
         </main>
       </div>
+      <UpgradeModal
+        trigger={null}
+        open={upgradeOpen}
+        onOpenChange={setUpgradeOpen}
+        isPremium={userState.isPremium}
+        currentTier={userState.profile?.premium_tier ?? null}
+      />
     </div>
   );
 }

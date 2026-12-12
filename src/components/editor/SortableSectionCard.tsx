@@ -212,7 +212,10 @@ export function SortableSectionCard({
       }}
       className={cn("relative section-container", isDragging && "shadow-lg")}
     >
-      <Card className={cn(!section.visible && "opacity-60")}>
+      <Card
+        className={cn("t-acc", !section.visible && "opacity-60")}
+        data-open={isExpanded ? "true" : "false"}
+      >
         <CardHeader className="pb-3">
           <div className="flex items-center gap-3">
             <div
@@ -245,13 +248,11 @@ export function SortableSectionCard({
             />
           </div>
         </CardHeader>
-        <div className="t-acc" data-open={isExpanded ? "true" : "false"}>
-          <div className="t-acc-panel">
-            <div className="t-acc-panel-inner">
-              <CardContent className="p-0 border-t">
-                <SectionEditor section={section} />
-              </CardContent>
-            </div>
+        <div className="t-acc-panel">
+          <div className="t-acc-panel-inner">
+            <CardContent className="p-0 border-t">
+              <SectionEditor section={section} />
+            </CardContent>
           </div>
         </div>
       </Card>

@@ -4,6 +4,7 @@ import { NextIntlClientProvider } from "next-intl";
 import { getLocale, getMessages } from "next-intl/server";
 import { getUser } from "@/lib/auth/actions";
 import { getProfile } from "@/lib/profile/actions";
+import { getResumeCount } from "@/lib/resumes/actions";
 import { UserProvider } from "@/contexts/UserContext";
 
 export default async function ProtectedLayout({
@@ -17,15 +18,16 @@ export default async function ProtectedLayout({
     redirect("/login");
   }
 
-  const [profile, locale, messages] = await Promise.all([
+  const [profile, resumeCount, locale, messages] = await Promise.all([
     getProfile(),
+    getResumeCount(),
     getLocale(),
     getMessages(),
   ]);
 
   return (
     <NextIntlClientProvider locale={locale} messages={messages}>
-      <UserProvider user={user} profile={profile}>
+      <UserProvider user={user} profile={profile} resumeCount={resumeCount}>
         {children}
       </UserProvider>
     </NextIntlClientProvider>

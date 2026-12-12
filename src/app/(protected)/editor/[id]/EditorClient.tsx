@@ -79,7 +79,7 @@ export function EditorClient({ resumeId, initialData }: EditorClientProps): Reac
 
   return (
     <SaveProvider saveNow={saveNow} isDirty={isDirty}>
-      <div className="flex h-dvh w-full flex-col overflow-hidden bg-background">
+      <div className="flex h-dvh w-full flex-col overflow-hidden bg-background civy-view-enter">
         <EditorHeader
           resumeId={resumeId}
           initialIsPublic={initialData.is_public}
