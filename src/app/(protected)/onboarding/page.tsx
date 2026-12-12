@@ -161,8 +161,12 @@ function OnboardingTopBar({ step }: { step: number }): React.JSX.Element {
         className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
       >
         <ArrowLeft className="size-4" />
-        <CivyHorizontalLockup mode="paper" markClassName="h-4.5 w-auto" textClassName="text-base" className="dark:hidden" />
-        <CivyHorizontalLockup mode="ink" markClassName="h-4.5 w-auto" textClassName="text-base" className="hidden dark:inline-flex" />
+        <span className="inline-flex dark:hidden">
+          <CivyHorizontalLockup mode="paper" markClassName="h-4.5 w-auto" textClassName="text-base" />
+        </span>
+        <span className="hidden dark:inline-flex">
+          <CivyHorizontalLockup mode="ink" markClassName="h-4.5 w-auto" textClassName="text-base" />
+        </span>
       </Link>
       <span className="text-xs font-medium tabular-nums text-muted-foreground">
         {`${t("step")} ${String(step)} ${t("of")} ${String(TOTAL_STEPS)}`}

@@ -1,4 +1,5 @@
 import type * as React from "react";
+import { cn } from "@/lib/utils";
 
 export type BrandSurfaceMode = "paper" | "ink" | "emerald" | "mono-ink" | "mono-white";
 
@@ -53,7 +54,10 @@ export function CivyWordmark({
   const colors = SURFACE_PALETTE[mode];
   return (
     <span
-      className={`inline-flex items-baseline font-extrabold leading-none tracking-[-0.035em] ${className}`}
+      className={cn(
+        "inline-flex items-baseline font-extrabold leading-none tracking-[-0.035em]",
+        className,
+      )}
       style={{ fontFamily: "var(--font-civy-display), 'Helvetica Neue', Arial, sans-serif" }}
     >
       <span style={{ color: colors.body }}>civy</span>
@@ -84,7 +88,7 @@ export function CivyHorizontalLockup({
   className?: string;
 }): React.JSX.Element {
   return (
-    <span className={`inline-flex items-center gap-2 ${className}`}>
+    <span className={cn("inline-flex items-center gap-2", className)}>
       <CivyMonogram mode={mode} className={markClassName} decorative />
       <CivyWordmark mode={mode} className={textClassName} />
     </span>
