@@ -39,9 +39,9 @@ export function UserNav(): React.JSX.Element {
   return (
     <DropdownMenu>
       <DropdownMenuTrigger className="rounded-full outline-none focus-visible:ring-2 focus-visible:ring-ring cursor-pointer hover:opacity-80 transition-opacity">
-        <Avatar className="size-9 border bg-muted/50">
+        <Avatar className="size-8 border border-border bg-card">
           <AvatarImage src={getGravatarUrl(email)} alt={name} />
-          <AvatarFallback className="bg-transparent">{initials}</AvatarFallback>
+          <AvatarFallback className="bg-transparent text-xs font-medium">{initials}</AvatarFallback>
         </Avatar>
       </DropdownMenuTrigger>
       <DropdownMenuContent className="w-56" align="end" sideOffset={8}>
