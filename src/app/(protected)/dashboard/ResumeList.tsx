@@ -1,13 +1,21 @@
 "use client";
 
 import type * as React from "react";
-import { useTransition } from "react";
+import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
 import { Trash2, Copy, Pencil, MoreHorizontal, Folder as FolderIcon, EyeIcon, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogHeader,
+  DialogPanel,
+  DialogTitle,
+} from "@/components/ui/dialog";
 import { toastManager } from "@/components/ui/toast";
 import { ResumeThumbnail } from "@/components/app/ResumeThumbnail";
 import { formatRelativeTime } from "@/lib/resume-helpers";
@@ -230,6 +238,7 @@ export function ResumeList({
   const t = useTranslations("dashboard");
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
+  const [pendingDelete, setPendingDelete] = useState<ResumeListItem | null>(null);
 
   const runAction = (action: () => Promise<{ error?: string }>, successTitle: string): void => {
     startTransition(async () => {
@@ -250,27 +259,55 @@ export function ResumeList({
   };
 
   return (
-    <div className="flex flex-col rounded-xl border border-border bg-card overflow-hidden">
-      {resumes.map((resume, index) => (
-        <ResumeListRow
-          key={resume.id}
-          resume={resume}
-          isLast={index === resumes.length - 1}
-          viewCount={viewCounts[resume.id] ?? 0}
-          folders={folders}
-          isSelectionMode={isSelectionMode}
-          isSelected={selectedResumes.has(resume.id)}
-          isPending={isPending}
-          onToggleSelect={() => { toggleSelect(resume.id); }}
-          onEdit={() => { router.push(`/editor/${resume.id}`); }}
-          onDuplicate={() => { runAction(() => duplicateResume(resume.id), t("duplicateSuccess") || "Duplicated"); }}
-          onAssignFolder={(folderId) => { runAction(() => assignResumeToFolder(resume.id, folderId), "Moved to folder"); }}
-          onDelete={() => {
-            if (!window.confirm(t("confirmDelete"))) return;
-            runAction(() => deleteResume(resume.id), t("deleteSuccess") || "Deleted");
-          }}
-        />
-      ))}
-    </div>
+    <>
+      <div className="flex flex-col rounded-xl border border-border bg-card overflow-hidden">
+        {resumes.map((resume, index) => (
+          <ResumeListRow
+            key={resume.id}
+            resume={resume}
+            isLast={index === resumes.length - 1}
+            viewCount={viewCounts[resume.id] ?? 0}
+            folders={folders}
+            isSelectionMode={isSelectionMode}
+            isSelected={selectedResumes.has(resume.id)}
+            isPending={isPending}
+            onToggleSelect={() => { toggleSelect(resume.id); }}
+            onEdit={() => { router.push(`/editor/${resume.id}`); }}
+            onDuplicate={() => { runAction(() => duplicateResume(resume.id), t("duplicateSuccess") || "Duplicated"); }}
+            onAssignFolder={(folderId) => { runAction(() => assignResumeToFolder(resume.id, folderId), "Moved to folder"); }}
+            onDelete={() => { setPendingDelete(resume); }}
+          />
+        ))}
+      </div>
+
+      <Dialog open={Boolean(pendingDelete)} onOpenChange={(next) => { if (!next) setPendingDelete(null); }}>
+        <DialogContent className="sm:max-w-[400px]">
+          <DialogHeader>
+            <DialogTitle>{t("delete")}</DialogTitle>
+            <DialogDescription>
+              {t("confirmDelete")}
+              {pendingDelete ? ` (${pendingDelete.title || t("untitled")})` : ""}
+            </DialogDescription>
+          </DialogHeader>
+          <DialogPanel className="flex justify-end gap-2">
+            <Button variant="ghost" onClick={() => { setPendingDelete(null); }}>
+              Cancel
+            </Button>
+            <Button
+              variant="destructive"
+              disabled={isPending}
+              onClick={() => {
+                if (!pendingDelete) return;
+                const id = pendingDelete.id;
+                setPendingDelete(null);
+                runAction(() => deleteResume(id), t("deleteSuccess") || "Deleted");
+              }}
+            >
+              {t("delete")}
+            </Button>
+          </DialogPanel>
+        </DialogContent>
+      </Dialog>
+    </>
   );
 }

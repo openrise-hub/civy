@@ -21,6 +21,8 @@ interface TagsItemEditorProps {
   onRemove: (e: React.MouseEvent) => void;
   onDuplicate: (e: React.MouseEvent) => void;
   onToggleVisibility: (e: React.MouseEvent) => void;
+  onMoveUp?: (() => void) | undefined;
+  onMoveDown?: (() => void) | undefined;
   onAddItem?: ((type: ItemType) => void) | undefined;
 }
 
@@ -145,6 +147,8 @@ export function TagsItemEditor({
   onRemove,
   onDuplicate,
   onToggleVisibility,
+  onMoveUp,
+  onMoveDown,
   onAddItem,
 }: TagsItemEditorProps): React.JSX.Element {
   const [inputValue, setInputValue] = useState("");
@@ -177,7 +181,14 @@ export function TagsItemEditor({
     <div className={cn("space-y-2 p-2.5 rounded-lg border bg-card item-container transition-opacity", !item.visible && "opacity-50")}>
       <div className="flex items-center justify-between">
         <Label className="text-sm font-medium">Tags</Label>
-        <ItemActions visible={item.visible} onRemove={onRemove} onDuplicate={onDuplicate} onToggleVisibility={onToggleVisibility} />
+        <ItemActions
+          visible={item.visible}
+          onRemove={onRemove}
+          onDuplicate={onDuplicate}
+          onToggleVisibility={onToggleVisibility}
+          onMoveUp={onMoveUp}
+          onMoveDown={onMoveDown}
+        />
       </div>
 
       <Input

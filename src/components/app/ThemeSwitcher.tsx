@@ -9,16 +9,16 @@ function persistThemeCookie(theme: "light" | "dark"): void {
   document.cookie = `NEXT_THEME=${theme}; path=/; max-age=31536000; samesite=lax`;
 }
 
-export function ThemeSwitcher(): React.JSX.Element {
+export function useToggleTheme(): { isDark: boolean; toggleTheme: () => void } {
   const { theme, setThemeState } = useTheme();
+  const isDark =
+    theme === "dark" ||
+    (theme === "system" &&
+      typeof document !== "undefined" &&
+      document.documentElement.classList.contains("dark"));
 
-  const handleToggle = (): void => {
-    const isDarkNow =
-      theme === "dark" ||
-      (theme === "system" &&
-        typeof document !== "undefined" &&
-        document.documentElement.classList.contains("dark"));
-    const next: "light" | "dark" = isDarkNow ? "light" : "dark";
+  const toggleTheme = (): void => {
+    const next: "light" | "dark" = isDark ? "light" : "dark";
     setThemeState(next);
     persistThemeCookie(next);
     void import("@/lib/profile/actions")
@@ -26,11 +26,17 @@ export function ThemeSwitcher(): React.JSX.Element {
       .catch(() => undefined);
   };
 
+  return { isDark, toggleTheme };
+}
+
+export function ThemeSwitcher(): React.JSX.Element {
+  const { toggleTheme } = useToggleTheme();
+
   return (
     <Button
       variant="ghost"
       size="icon-sm"
-      onClick={handleToggle}
+      onClick={toggleTheme}
       aria-label="Toggle theme"
       title="Toggle theme"
       className="text-muted-foreground hover:text-foreground"

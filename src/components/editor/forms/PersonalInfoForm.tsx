@@ -1,9 +1,18 @@
 "use client";
 
 import type React from "react";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { ChevronDownIcon, LinkIcon, MailIcon, MapPinIcon, PhoneIcon, TrashIcon } from "lucide-react";
+import {
+  CameraIcon,
+  ChevronDownIcon,
+  LinkIcon,
+  MailIcon,
+  MapPinIcon,
+  PhoneIcon,
+  TrashIcon,
+  XIcon,
+} from "lucide-react";
 import { useResumeStore, createDefaultItem } from "@/stores/useResumeStore";
 import { getItemTypeLabel, isLinkItem, isStringItem } from "@/lib/resume-helpers";
 import { RESUME_LIMITS } from "@/constants/limits";
@@ -11,6 +20,7 @@ import type { Item, ItemType } from "@/types/resume";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { toastManager } from "@/components/ui/toast";
 
 const CONTACT_TYPES: { type: ItemType; label: string; icon: React.ReactNode }[] = [
   { type: "phone", label: "Phone", icon: <PhoneIcon className="size-3.5" /> },
@@ -18,6 +28,95 @@ const CONTACT_TYPES: { type: ItemType; label: string; icon: React.ReactNode }[] 
   { type: "location", label: "Location", icon: <MapPinIcon className="size-3.5" /> },
   { type: "link", label: "Link", icon: <LinkIcon className="size-3.5" /> },
 ];
+
+async function resizeAvatarImage(file: File): Promise<string> {
+  const bitmap = await createImageBitmap(file);
+  const size = 240;
+  const canvas = document.createElement("canvas");
+  canvas.width = size;
+  canvas.height = size;
+  const ctx = canvas.getContext("2d");
+  if (!ctx) throw new Error("Canvas unavailable");
+
+  const minSide = Math.min(bitmap.width, bitmap.height);
+  const sx = (bitmap.width - minSide) / 2;
+  const sy = (bitmap.height - minSide) / 2;
+  ctx.drawImage(bitmap, sx, sy, minSide, minSide, 0, 0, size, size);
+  bitmap.close();
+  return canvas.toDataURL("image/jpeg", 0.85);
+}
+
+function AvatarUploadRow({
+  avatar,
+  onChange,
+}: {
+  avatar: string | undefined;
+  onChange: (nextAvatar: string | undefined) => void;
+}): React.JSX.Element {
+  const fileRef = useRef<HTMLInputElement>(null);
+
+  const handleFile = async (e: React.ChangeEvent<HTMLInputElement>): Promise<void> => {
+    const file = e.target.files?.[0];
+    e.target.value = "";
+    if (!file) return;
+    if (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) {
+      toastManager.add({ type: "error", title: "Please pick an image under 5 MB" });
+      return;
+    }
+    try {
+      const dataUrl = await resizeAvatarImage(file);
+      onChange(dataUrl);
+    } catch {
+      toastManager.add({ type: "error", title: "Could not process image" });
+    }
+  };
+
+  return (
+    <div className="flex items-center gap-3 pb-1">
+      <input
+        ref={fileRef}
+        type="file"
+        accept="image/png,image/jpeg,image/webp"
+        onChange={(e) => { void handleFile(e); }}
+        className="hidden"
+      />
+      <button
+        type="button"
+        onClick={() => { fileRef.current?.click(); }}
+        className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted/50 text-muted-foreground hover:border-primary/60 hover:text-foreground transition-colors"
+        title="Upload profile photo"
+      >
+        {avatar ? (
+          <img src={avatar} alt="Profile photo" className="size-full object-cover" />
+        ) : (
+          <CameraIcon className="size-4" />
+        )}
+      </button>
+      <div className="min-w-0 flex-1 text-xs">
+        <div className="font-medium text-foreground">Photo (optional)</div>
+        <div className="flex items-center gap-2 mt-0.5">
+          <button
+            type="button"
+            onClick={() => { fileRef.current?.click(); }}
+            className="text-primary hover:underline"
+          >
+            {avatar ? "Replace" : "Upload photo"}
+          </button>
+          {avatar ? (
+            <button
+              type="button"
+              onClick={() => { onChange(undefined); }}
+              className="inline-flex items-center gap-0.5 text-muted-foreground hover:text-destructive transition-colors"
+            >
+              <XIcon className="size-3" />
+              Remove
+            </button>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+}
 
 function PersonalDetailRow({
   item,
@@ -36,74 +135,36 @@ function PersonalDetailRow({
 }): React.JSX.Element | null {
   if (isLinkItem(item)) {
     return (
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <div className="flex items-center justify-between">
-          <Label>Link</Label>
-          <button
-            type="button"
-            onClick={() => {
-              onRemove(item.id);
-            }}
-            className="text-muted-foreground hover:text-destructive transition-colors"
-          >
+          <Label className="text-xs text-muted-foreground">Link</Label>
+          <button type="button" onClick={() => { onRemove(item.id); }} className="text-muted-foreground hover:text-destructive transition-colors">
             <TrashIcon className="size-3.5" />
           </button>
         </div>
-        <Input
-          value={item.value.label}
-          onChange={(e) => {
-            onLinkChange(item.id, "label", e.target.value);
-          }}
-          onFocus={onFocus}
-          placeholder="Label"
-          maxLength={RESUME_LIMITS.MAX_TEXT_FIELD}
-        />
-        <Input
-          value={item.value.url}
-          onChange={(e) => {
-            onLinkChange(item.id, "url", e.target.value);
-          }}
-          onFocus={onFocus}
-          placeholder="https://..."
-          maxLength={RESUME_LIMITS.MAX_TEXT_FIELD}
-        />
+        <Input value={item.value.label} onChange={(e) => { onLinkChange(item.id, "label", e.target.value); }} onFocus={onFocus} placeholder="Label" maxLength={RESUME_LIMITS.MAX_TEXT_FIELD} />
+        <Input value={item.value.url} onChange={(e) => { onLinkChange(item.id, "url", e.target.value); }} onFocus={onFocus} placeholder="https://..." maxLength={RESUME_LIMITS.MAX_TEXT_FIELD} />
       </div>
     );
   }
-
   if (!isStringItem(item)) return null;
 
   return (
-    <div className="space-y-2">
+    <div className="space-y-1.5">
       <div className="flex items-center justify-between">
-        <Label htmlFor={item.id}>{getItemTypeLabel(item.type, t)}</Label>
-        <button
-          type="button"
-          onClick={() => {
-            onRemove(item.id);
-          }}
-          className="text-muted-foreground hover:text-destructive transition-colors"
-        >
+        <Label htmlFor={item.id} className="text-xs text-muted-foreground">{getItemTypeLabel(item.type, t)}</Label>
+        <button type="button" onClick={() => { onRemove(item.id); }} className="text-muted-foreground hover:text-destructive transition-colors">
           <TrashIcon className="size-3.5" />
         </button>
       </div>
-      <Input
-        id={item.id}
-        value={item.value}
-        onChange={(e) => {
-          onDetailChange(item.id, e.target.value);
-        }}
-        onFocus={onFocus}
-        placeholder={getItemTypeLabel(item.type, t)}
-        maxLength={RESUME_LIMITS.MAX_TEXT_FIELD}
-      />
+      <Input id={item.id} value={item.value} onChange={(e) => { onDetailChange(item.id, e.target.value); }} onFocus={onFocus} placeholder={getItemTypeLabel(item.type, t)} maxLength={RESUME_LIMITS.MAX_TEXT_FIELD} />
     </div>
   );
 }
 
 function ContactAddBar({ onAdd }: { onAdd: (type: ItemType) => void }): React.JSX.Element {
   return (
-    <div className="flex items-center justify-center gap-1 pt-2">
+    <div className="flex flex-wrap items-center justify-center gap-1 pt-2">
       {CONTACT_TYPES.map((ct) => (
         <button
           key={ct.type}
@@ -119,8 +180,33 @@ function ContactAddBar({ onAdd }: { onAdd: (type: ItemType) => void }): React.JS
   );
 }
 
-export function PersonalInfoForm(): React.JSX.Element {
+function usePersonalFocus(nameRef: React.RefObject<HTMLInputElement | null>): {
+  collapsed: boolean;
+  toggleCollapsed: () => void;
+} {
   const [collapsed, setCollapsed] = useState(false);
+  const focusRequest = useResumeStore((state) => state.focusRequest);
+  const [seenNonce, setSeenNonce] = useState(0);
+
+  if (focusRequest?.target === "personal" && focusRequest.nonce !== seenNonce) {
+    setSeenNonce(focusRequest.nonce);
+    if (collapsed) setCollapsed(false);
+  }
+
+  useEffect(() => {
+    if (focusRequest?.target !== "personal") return;
+    requestAnimationFrame(() => {
+      nameRef.current?.scrollIntoView({ behavior: "smooth", block: "nearest" });
+      nameRef.current?.focus({ preventScroll: true });
+    });
+  }, [focusRequest, nameRef]);
+
+  return { collapsed, toggleCollapsed: () => { setCollapsed((prev) => !prev); } };
+}
+
+export function PersonalInfoForm(): React.JSX.Element {
+  const nameRef = useRef<HTMLInputElement>(null);
+  const { collapsed, toggleCollapsed } = usePersonalFocus(nameRef);
   const t = useTranslations("editor");
   const personal = useResumeStore((state) => state.resume.personal);
   const updatePersonal = useResumeStore((state) => state.updatePersonal);
@@ -149,11 +235,7 @@ export function PersonalInfoForm(): React.JSX.Element {
   return (
     <Card className="t-acc" data-open={!collapsed ? "true" : "false"}>
       <CardHeader className="py-3 px-4">
-        <button
-          type="button"
-          onClick={() => { setCollapsed((prev) => !prev); }}
-          className="flex w-full items-center justify-between text-left"
-        >
+        <button type="button" onClick={toggleCollapsed} className="flex w-full items-center justify-between text-left">
           <CardTitle className="text-sm font-semibold">Personal Information</CardTitle>
           <span className="t-acc-chevron text-muted-foreground"><ChevronDownIcon className="size-4" /></span>
         </button>
@@ -161,9 +243,14 @@ export function PersonalInfoForm(): React.JSX.Element {
       <div className="t-acc-panel">
         <div className="t-acc-panel-inner">
           <CardContent className="space-y-3 p-3 pt-2">
+            <AvatarUploadRow
+              avatar={personal.avatar}
+              onChange={(nextAvatar) => { updatePersonal(nextAvatar ? { avatar: nextAvatar } : { avatar: "" }); }}
+            />
             <div className="space-y-1.5">
               <Label htmlFor="fullName" className="text-xs text-muted-foreground">Full Name</Label>
               <Input
+                ref={nameRef}
                 id="fullName"
                 value={personal.fullName}
                 onChange={(e) => { updatePersonal({ fullName: e.target.value }); }}
@@ -172,7 +259,6 @@ export function PersonalInfoForm(): React.JSX.Element {
                 maxLength={RESUME_LIMITS.MAX_FULL_NAME}
               />
             </div>
-
             <div className="space-y-1.5">
               <Label htmlFor="jobTitle" className="text-xs text-muted-foreground">Job Title</Label>
               <Input
@@ -184,7 +270,6 @@ export function PersonalInfoForm(): React.JSX.Element {
                 maxLength={RESUME_LIMITS.MAX_JOB_TITLE}
               />
             </div>
-
             {personal.details.map((item) => (
               <PersonalDetailRow
                 key={item.id}
@@ -192,17 +277,12 @@ export function PersonalInfoForm(): React.JSX.Element {
                 t={t}
                 onDetailChange={handleDetailChange}
                 onLinkChange={handleLinkDetailChange}
-                onRemove={(itemId) => {
-                  updatePersonal({ details: personal.details.filter((entry) => entry.id !== itemId) });
-                }}
+                onRemove={(itemId) => { updatePersonal({ details: personal.details.filter((entry) => entry.id !== itemId) }); }}
                 onFocus={clearActiveSection}
               />
             ))}
-
             {personal.details.length < RESUME_LIMITS.MAX_PERSONAL_DETAILS ? (
-              <ContactAddBar
-                onAdd={(type) => { updatePersonal({ details: [...personal.details, createDefaultItem(type)] }); }}
-              />
+              <ContactAddBar onAdd={(type) => { updatePersonal({ details: [...personal.details, createDefaultItem(type)] }); }} />
             ) : null}
           </CardContent>
         </div>

@@ -1,7 +1,7 @@
 "use client";
 
 import type React from "react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import {
   DndContext,
@@ -23,6 +23,7 @@ import { useIsMounted } from "@/hooks/useIsMounted";
 import type { Section } from "@/types/resume";
 import { Card, CardContent, CardHeader } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
+import { toastManager } from "@/components/ui/toast";
 import { SectionEditor } from "@/components/editor/SectionEditor";
 import { SortableSectionCard } from "./SortableSectionCard";
 
@@ -59,11 +60,7 @@ function buildDragAnnouncements(
     onDragOver({ active, over }) {
       if (!over) return undefined;
       const overIndex = sections.findIndex((s) => s.id === over.id);
-      return tA11y("dragMove", {
-        title: findTitle(active.id),
-        position: overIndex + 1,
-        total: sections.length,
-      });
+      return tA11y("dragMove", { title: findTitle(active.id), position: overIndex + 1, total: sections.length });
     },
     onDragEnd({ active, over }) {
       if (!over) return tA11y("dragCancel");
@@ -74,6 +71,16 @@ function buildDragAnnouncements(
       return tA11y("dragCancel");
     },
   };
+}
+
+function scrollAndFocusSection(sectionId: string): void {
+  requestAnimationFrame(() => {
+    const el = document.querySelector<HTMLElement>(`[data-editor-section="${sectionId}"]`);
+    if (!el) return;
+    el.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    const firstInput = el.querySelector<HTMLElement>("input, textarea");
+    firstInput?.focus({ preventScroll: true });
+  });
 }
 
 function StaticSectionFallback({ sections }: { sections: Section[] }): React.JSX.Element {
@@ -102,28 +109,35 @@ function StaticSectionFallback({ sections }: { sections: Section[] }): React.JSX
   );
 }
 
-export function SectionManager(): React.JSX.Element {
-  const isMounted = useIsMounted();
-  const sections = useResumeStore((state) => state.resume.sections);
-  const removeSection = useResumeStore((state) => state.removeSection);
-  const updateSection = useResumeStore((state) => state.updateSection);
-  const reorderSections = useResumeStore((state) => state.reorderSections);
-  const setActiveSectionId = useResumeStore((state) => state.setActiveSectionId);
-  const tEditor = useTranslations("editor");
-  const tA11y = useTranslations("editor.a11y");
+function useSectionExpansion() {
+  const lastAddedSectionId = useResumeStore((state) => state.lastAddedSectionId);
+  const clearLastAddedSection = useResumeStore((state) => state.clearLastAddedSection);
+  const focusRequest = useResumeStore((state) => state.focusRequest);
 
   const [expandedIds, setExpandedIds] = useState<Set<string>>(() => new Set());
+  const [seenAddedId, setSeenAddedId] = useState<string | null>(null);
+  const [seenFocusNonce, setSeenFocusNonce] = useState<number>(0);
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
-    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
-  );
+  if (lastAddedSectionId && lastAddedSectionId !== seenAddedId) {
+    setSeenAddedId(lastAddedSectionId);
+    setExpandedIds((prev) => new Set(prev).add(lastAddedSectionId));
+  }
 
-  const untitledLabel = tEditor("dashboard.untitled");
-  const announcements = useMemo(
-    () => buildDragAnnouncements(sections, tA11y, untitledLabel),
-    [sections, tA11y, untitledLabel],
-  );
+  if (focusRequest && focusRequest.target !== "personal" && focusRequest.nonce !== seenFocusNonce) {
+    setSeenFocusNonce(focusRequest.nonce);
+    setExpandedIds((prev) => new Set(prev).add(focusRequest.target));
+  }
+
+  useEffect(() => {
+    if (!lastAddedSectionId) return;
+    scrollAndFocusSection(lastAddedSectionId);
+    clearLastAddedSection();
+  }, [lastAddedSectionId, clearLastAddedSection]);
+
+  useEffect(() => {
+    if (!focusRequest || focusRequest.target === "personal") return;
+    scrollAndFocusSection(focusRequest.target);
+  }, [focusRequest]);
 
   const toggleExpand = (id: string): void => {
     const willExpand = !expandedIds.has(id);
@@ -138,50 +152,68 @@ export function SectionManager(): React.JSX.Element {
     });
   };
 
+  return { expandedIds, toggleExpand };
+}
+
+export function SectionManager(): React.JSX.Element {
+  const isMounted = useIsMounted();
+  const sections = useResumeStore((state) => state.resume.sections);
+  const removeSection = useResumeStore((state) => state.removeSection);
+  const updateSection = useResumeStore((state) => state.updateSection);
+  const reorderSections = useResumeStore((state) => state.reorderSections);
+  const setActiveSectionId = useResumeStore((state) => state.setActiveSectionId);
+  const tEditor = useTranslations("editor");
+  const tA11y = useTranslations("editor.a11y");
+  const { expandedIds, toggleExpand } = useSectionExpansion();
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 8 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  const untitledLabel = tEditor("dashboard.untitled");
+  const announcements = useMemo(
+    () => buildDragAnnouncements(sections, tA11y, untitledLabel),
+    [sections, tA11y, untitledLabel],
+  );
+
   const handleDragEnd = (event: DragEndEvent): void => {
     const { active, over } = event;
-    if (over?.id && active.id !== over.id) {
-      reorderSections(String(active.id), String(over.id));
-    }
-  };
-
-  const handleToggleVisibility = (sectionId: string): void => {
-    const section = sections.find((s) => s.id === sectionId);
-    if (section) updateSection(sectionId, { visible: !section.visible });
+    if (over?.id && active.id !== over.id) reorderSections(String(active.id), String(over.id));
   };
 
   const handleRemoveSection = (sectionId: string, e: React.MouseEvent): void => {
     if (e.currentTarget instanceof HTMLElement) restoreFocusAfterSectionRemoval(e.currentTarget);
     removeSection(sectionId);
+    toastManager.add({
+      type: "info",
+      title: "Section removed",
+      actionProps: { children: "Undo", onClick: () => { useResumeStore.getState().undo(); } },
+    });
   };
 
   if (!isMounted) return <StaticSectionFallback sections={sections} />;
 
   return (
     <DndContext sensors={sensors} onDragEnd={handleDragEnd} accessibility={{ announcements }}>
-      <SortableContext
-        items={sections.map((section) => ({ id: section.id }))}
-        strategy={verticalListSortingStrategy}
-      >
+      <SortableContext items={sections.map((section) => ({ id: section.id }))} strategy={verticalListSortingStrategy}>
         <div className="space-y-3">
           {sections.map((section) => (
-            <SortableSectionCard
-              key={section.id}
-              section={section}
-              t={tEditor}
-              isExpanded={expandedIds.has(section.id)}
-              onToggleExpand={() => {
-                toggleExpand(section.id);
-              }}
-              onUpdateTitle={(id, title) => {
-                updateSection(id, { title });
-              }}
-              onToggleVisibility={handleToggleVisibility}
-              onRemove={handleRemoveSection}
-              onFocus={(id) => {
-                setActiveSectionId(id);
-              }}
-            />
+            <div key={section.id} data-editor-section={section.id}>
+              <SortableSectionCard
+                section={section}
+                t={tEditor}
+                isExpanded={expandedIds.has(section.id)}
+                onToggleExpand={() => { toggleExpand(section.id); }}
+                onUpdateTitle={(id, title) => { updateSection(id, { title }); }}
+                onToggleVisibility={(id) => {
+                  const target = sections.find((s) => s.id === id);
+                  if (target) updateSection(id, { visible: !target.visible });
+                }}
+                onRemove={handleRemoveSection}
+                onFocus={(id) => { setActiveSectionId(id); }}
+              />
+            </div>
           ))}
         </div>
       </SortableContext>

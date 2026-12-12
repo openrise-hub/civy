@@ -1,7 +1,7 @@
 "use client";
 
 import type * as React from "react";
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
 import { SlidersHorizontal, Trash2, Check, Save, TriangleAlert } from "lucide-react";
 import { ThinkingOrb } from "thinking-orbs";
@@ -12,6 +12,14 @@ import {
   deleteCustomTemplate,
   type CustomTemplate,
 } from "@/lib/templates/actions";
+import { resolveTemplateConfig } from "@/lib/templates/resolver";
+import {
+  applyDensityOverride,
+  applyFontOverride,
+  applyPageSizeOverride,
+  detectDensityPreset,
+} from "@/lib/templates/layout-presets";
+import { LayoutTypographyField } from "@/components/editor/LayoutTypographyField";
 import { getContrastRatio } from "@/lib/color-utils";
 import type { Resume } from "@/types/resume";
 import { Input } from "@/components/ui/input";
@@ -49,25 +57,13 @@ function ColorSettingsField({
           <label htmlFor="bg-color" className="text-xs text-muted-foreground font-medium cursor-pointer">
             Background
           </label>
-          <input
-            id="bg-color"
-            type="color"
-            value={colors.background}
-            onChange={(e) => { onUpdateColors({ ...colors, background: e.target.value }); }}
-            className={COLOR_INPUT_CLASS}
-          />
+          <input id="bg-color" type="color" value={colors.background} onChange={(e) => { onUpdateColors({ ...colors, background: e.target.value }); }} className={COLOR_INPUT_CLASS} />
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="text-color" className="text-xs text-muted-foreground font-medium cursor-pointer">
             Text
           </label>
-          <input
-            id="text-color"
-            type="color"
-            value={colors.text}
-            onChange={(e) => { onUpdateColors({ ...colors, text: e.target.value }); }}
-            className={COLOR_INPUT_CLASS}
-          />
+          <input id="text-color" type="color" value={colors.text} onChange={(e) => { onUpdateColors({ ...colors, text: e.target.value }); }} className={COLOR_INPUT_CLASS} />
         </div>
         <div className="flex flex-col gap-1.5">
           <label htmlFor="accent-color" className="text-xs text-muted-foreground font-medium cursor-pointer">
@@ -76,7 +72,7 @@ function ColorSettingsField({
           <input
             id="accent-color"
             type="color"
-            value={colors.accents[0] ?? "#2563eb"}
+            value={colors.accents[0] ?? "#059669"}
             onChange={(e) => {
               const nextAccents = [...colors.accents];
               nextAccents[0] = e.target.value;
@@ -88,61 +84,12 @@ function ColorSettingsField({
       </div>
 
       {contrastRatio < 4.5 ? (
-        <div className="flex items-center gap-2 mt-2 text-amber-500 bg-amber-50 dark:bg-amber-950/30 p-2 rounded border border-amber-200 dark:border-amber-900/50">
+        <div className="flex items-center gap-2 mt-2 text-amber-600 bg-amber-50 dark:bg-amber-950/30 p-2 rounded border border-amber-200 dark:border-amber-900/50">
           <TriangleAlert className="size-4 shrink-0" />
           <p className="text-xs font-medium">{t("lowContrast", { ratio: contrastRatio.toFixed(1) })}</p>
         </div>
       ) : null}
     </Field>
-  );
-}
-
-function SavedTemplatesList({
-  isFetching,
-  templates,
-  isPending,
-  onApply,
-  onDelete,
-}: {
-  isFetching: boolean;
-  templates: CustomTemplate[];
-  isPending: boolean;
-  onApply: (metadata: Resume["metadata"]) => void;
-  onDelete: (id: string) => void;
-}): React.JSX.Element | null {
-  const t = useTranslations("editor.sidebar");
-
-  if (isFetching) {
-    return (
-      <div className="mt-4 flex justify-center py-4 text-muted-foreground">
-        <ThinkingOrb state="solving" size={20} aria-label="Loading templates" />
-      </div>
-    );
-  }
-  if (templates.length === 0) return null;
-
-  return (
-    <div className="mt-4 flex flex-col gap-2">
-      {templates.map((tmpl) => (
-        <div key={tmpl.id} className="flex items-center justify-between rounded-md border p-2 text-sm">
-          <div className="flex items-center gap-3">
-            <div className="flex gap-1">
-              <div className="size-4 rounded-full border border-border" style={{ backgroundColor: tmpl.metadata.colors.background }} />
-              <div className="size-4 rounded-full border border-border" style={{ backgroundColor: tmpl.metadata.colors.accents[0] }} />
-            </div>
-            <span className="font-medium truncate max-w-[150px]">{tmpl.name}</span>
-          </div>
-          <div className="flex items-center gap-1">
-            <Button variant="ghost" size="sm" onClick={() => { onApply(tmpl.metadata); }} title={t("apply")} disabled={isPending}>
-              <Check className="size-4 text-green-600" />
-            </Button>
-            <Button variant="ghost" size="sm" onClick={() => { onDelete(tmpl.id); }} title={t("deleteTemplate")} disabled={isPending}>
-              <Trash2 className="size-4 text-destructive" />
-            </Button>
-          </div>
-        </div>
-      ))}
-    </div>
   );
 }
 
@@ -167,7 +114,7 @@ function PageOptionsField({
   return (
     <Field>
       <FieldLabel>{t("pageOptions")}</FieldLabel>
-      <div className="flex flex-col gap-3">
+      <div className="flex flex-col gap-3 w-full">
         <div className="flex items-center justify-between">
           <label htmlFor="show-topnote" className="text-sm cursor-pointer">{t("showTopNote")}</label>
           <Switch id="show-topnote" checked={showTopNote} onCheckedChange={onToggleTopNote} />
@@ -206,7 +153,7 @@ function SavedTemplatesSection({
   return (
     <Field>
       <FieldLabel>{t("savedTemplates")}</FieldLabel>
-      <div className="flex gap-2">
+      <div className="flex gap-2 w-full">
         <Input
           value={newTemplateName}
           onChange={(e) => { onNameChange(e.target.value); }}
@@ -220,36 +167,47 @@ function SavedTemplatesSection({
         </Button>
       </div>
       {errorMsg ? <p className="mt-2 text-sm font-medium text-destructive">{errorMsg}</p> : null}
-      <SavedTemplatesList
-        isFetching={isFetching}
-        templates={templates}
-        isPending={isPending}
-        onApply={onApply}
-        onDelete={onDelete}
-      />
+      {isFetching ? (
+        <div className="mt-3 flex justify-center py-3 text-muted-foreground">
+          <ThinkingOrb state="solving" size={20} aria-label="Loading templates" />
+        </div>
+      ) : null}
+      {!isFetching && templates.length > 0 ? (
+        <div className="mt-3 flex flex-col gap-2 w-full">
+          {templates.map((tmpl) => (
+            <div key={tmpl.id} className="flex items-center justify-between rounded-md border p-2 text-sm">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="flex gap-1 shrink-0">
+                  <div className="size-3.5 rounded-full border border-border" style={{ backgroundColor: tmpl.metadata.colors.background }} />
+                  <div className="size-3.5 rounded-full border border-border" style={{ backgroundColor: tmpl.metadata.colors.accents[0] }} />
+                </div>
+                <span className="font-medium truncate">{tmpl.name}</span>
+              </div>
+              <div className="flex items-center gap-1 shrink-0">
+                <Button variant="ghost" size="icon-xs" onClick={() => { onApply(tmpl.metadata); }} title={t("apply")} disabled={isPending}>
+                  <Check className="size-3.5 text-primary" />
+                </Button>
+                <Button variant="ghost" size="icon-xs" onClick={() => { onDelete(tmpl.id); }} title={t("deleteTemplate")} disabled={isPending}>
+                  <Trash2 className="size-3.5 text-destructive" />
+                </Button>
+              </div>
+            </div>
+          ))}
+        </div>
+      ) : null}
     </Field>
   );
 }
 
-export function ResumeSettingsDialog({
-  iconOnly = false,
-}: {
-  isCollapsed?: boolean;
-  iconOnly?: boolean;
-}): React.JSX.Element {
+function useCustomTemplatesManager(metadata: Resume["metadata"]) {
   const t = useTranslations("editor.sidebar");
-  const [open, setOpen] = useState(false);
   const [newTemplateName, setNewTemplateName] = useState("");
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [templates, setTemplates] = useState<CustomTemplate[]>([]);
   const [isPending, startTransition] = useTransition();
   const [isFetching, setIsFetching] = useState(false);
-  const metadata = useResumeStore((state) => state.resume.metadata);
-  const updateMetadata = useResumeStore((state) => state.updateMetadata);
 
-  const handleOpenChange = (nextOpen: boolean): void => {
-    setOpen(nextOpen);
-    if (!nextOpen) return;
+  const loadTemplates = (): void => {
     setIsFetching(true);
     void getCustomTemplates()
       .then((data) => { setTemplates(data); })
@@ -280,6 +238,42 @@ export function ResumeSettingsDialog({
     });
   };
 
+  return {
+    newTemplateName,
+    setNewTemplateName,
+    errorMsg,
+    setErrorMsg,
+    templates,
+    isPending,
+    isFetching,
+    loadTemplates,
+    handleSaveTemplate,
+    handleDeleteTemplate,
+  };
+}
+
+export function ResumeSettingsDialog({
+  iconOnly = false,
+}: {
+  isCollapsed?: boolean;
+  iconOnly?: boolean;
+}): React.JSX.Element {
+  const t = useTranslations("editor.sidebar");
+  const [open, setOpen] = useState(false);
+  const metadata = useResumeStore((state) => state.resume.metadata);
+  const updateMetadata = useResumeStore((state) => state.updateMetadata);
+  const tmpl = useCustomTemplatesManager(metadata);
+
+  const resolvedConfig = useMemo(
+    () => resolveTemplateConfig(metadata.template || "modern", metadata.templateConfig),
+    [metadata.template, metadata.templateConfig],
+  );
+
+  const handleOpenChange = (nextOpen: boolean): void => {
+    setOpen(nextOpen);
+    if (nextOpen) tmpl.loadTemplates();
+  };
+
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <Button
@@ -292,13 +286,21 @@ export function ResumeSettingsDialog({
         <SlidersHorizontal className="size-4" />
         {!iconOnly ? <span>{t("settings")}</span> : null}
       </Button>
-      <DialogContent className="sm:max-w-[425px]">
+      <DialogContent className="sm:max-w-[460px] max-h-[88vh]">
         <DialogHeader>
           <DialogTitle>{t("settings")}</DialogTitle>
           <DialogDescription>{t("appearanceDesc")}</DialogDescription>
         </DialogHeader>
         <DialogPanel>
           <div className="flex flex-col gap-6">
+            <LayoutTypographyField
+              fontFamily={resolvedConfig.typography.fontFamily.body}
+              density={detectDensityPreset(resolvedConfig)}
+              pageSize={resolvedConfig.page.size}
+              onFontChange={(font) => { updateMetadata({ templateConfig: applyFontOverride(resolvedConfig, metadata.templateConfig, font) }); }}
+              onDensityChange={(density) => { updateMetadata({ templateConfig: applyDensityOverride(resolvedConfig, metadata.templateConfig, density) }); }}
+              onPageSizeChange={(size) => { updateMetadata({ templateConfig: applyPageSizeOverride(resolvedConfig, metadata.templateConfig, size) }); }}
+            />
             <ColorSettingsField colors={metadata.colors} onUpdateColors={(colors) => { updateMetadata({ colors }); }} />
             <PageOptionsField
               showTopNote={metadata.showTopNote}
@@ -307,15 +309,15 @@ export function ResumeSettingsDialog({
               onToggleFooter={(checked) => { updateMetadata({ showFooter: checked }); }}
             />
             <SavedTemplatesSection
-              newTemplateName={newTemplateName}
-              errorMsg={errorMsg}
-              isPending={isPending}
-              isFetching={isFetching}
-              templates={templates}
-              onNameChange={(value) => { setNewTemplateName(value); if (errorMsg) setErrorMsg(null); }}
-              onSave={handleSaveTemplate}
+              newTemplateName={tmpl.newTemplateName}
+              errorMsg={tmpl.errorMsg}
+              isPending={tmpl.isPending}
+              isFetching={tmpl.isFetching}
+              templates={tmpl.templates}
+              onNameChange={(value) => { tmpl.setNewTemplateName(value); if (tmpl.errorMsg) tmpl.setErrorMsg(null); }}
+              onSave={tmpl.handleSaveTemplate}
               onApply={updateMetadata}
-              onDelete={handleDeleteTemplate}
+              onDelete={tmpl.handleDeleteTemplate}
             />
           </div>
         </DialogPanel>

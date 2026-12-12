@@ -23,6 +23,7 @@ import { hydrateResumeFromRecord } from "@/lib/resumes/hydrate";
 import { UniversalPdf } from "@/components/pdf/UniversalPdf";
 import { CivyHorizontalLockup } from "@/components/brand/CivyLogo";
 import { ResumePreview } from "@/components/preview/ResumePreview";
+import { sanitizePdfFilename } from "@/lib/templates/layout-presets";
 
 const SHEET_WIDTH = 794;
 
@@ -136,7 +137,7 @@ async function downloadPublicResumePdf(
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
   link.href = url;
-  link.download = `${resumeData.personal.fullName || "resume"}.pdf`;
+  link.download = sanitizePdfFilename(resumeData.personal.fullName, resumeData.title);
   document.body.appendChild(link);
   link.click();
   document.body.removeChild(link);
@@ -227,9 +228,10 @@ export function PublicResumeViewer({ resume, viewCount }: Props): React.JSX.Elem
         onPrint={() => { window.print(); }}
         onDownload={() => { void handleDownload(); }}
       />
-      <main ref={viewportRef} className="flex-1 overflow-auto px-4 py-8 civy-view-enter">
-        <div className="flex justify-center" style={{ minWidth: `${String(Math.round(SHEET_WIDTH * effectiveZoom))}px` }}>
+      <main ref={viewportRef} className="flex-1 overflow-auto px-4 py-8 civy-view-enter print:overflow-visible print:p-0">
+        <div className="flex justify-center print:block" style={{ minWidth: `${String(Math.round(SHEET_WIDTH * effectiveZoom))}px` }}>
           <div
+            data-print-sheet="true"
             className="origin-top civy-paper-shadow transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
             style={{ width: `${String(SHEET_WIDTH)}px`, transform: `scale(${String(effectiveZoom)})` }}
           >

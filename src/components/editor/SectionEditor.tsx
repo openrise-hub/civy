@@ -2,11 +2,12 @@
 
 import type React from "react";
 import { useTranslations } from "next-intl";
-import { CalendarIcon, TypeIcon } from "lucide-react";
+import { BriefcaseIcon, CalendarIcon, GraduationCapIcon, TypeIcon } from "lucide-react";
 import { useResumeStore } from "@/stores/useResumeStore";
 import { RESUME_LIMITS } from "@/constants/limits";
 import { isStringItem } from "@/lib/resume-helpers";
 import type { Item, ItemType, Section } from "@/types/resume";
+import { toastManager } from "@/components/ui/toast";
 import {
   DateRangeItemEditor,
   ImageItemEditor,
@@ -29,6 +30,17 @@ const TOOLBAR_ITEMS: { type: ItemType; tooltip: string; label: string; isDate?: 
   { type: "tags", tooltip: "Tags", label: "Tags" },
 ];
 
+function detectEntryPreset(title: string): "experience" | "education" | null {
+  const lower = title.toLowerCase();
+  if (lower.includes("educat") || lower.includes("academic") || lower.includes("school")) {
+    return "education";
+  }
+  if (lower.includes("exper") || lower.includes("work") || lower.includes("employ") || lower.includes("career")) {
+    return "experience";
+  }
+  return null;
+}
+
 function ItemEditor({
   item,
   t,
@@ -36,6 +48,8 @@ function ItemEditor({
   onRemove,
   onDuplicate,
   onToggleVisibility,
+  onMoveUp,
+  onMoveDown,
   onAddItem,
 }: {
   item: Item;
@@ -44,12 +58,12 @@ function ItemEditor({
   onRemove: (e: React.MouseEvent) => void;
   onDuplicate: (e: React.MouseEvent) => void;
   onToggleVisibility: (e: React.MouseEvent) => void;
+  onMoveUp?: (() => void) | undefined;
+  onMoveDown?: (() => void) | undefined;
   onAddItem?: (type: ItemType) => void;
 }): React.JSX.Element {
-  const shared = { t, onUpdate, onRemove, onDuplicate, onToggleVisibility };
-  if (isStringItem(item)) {
-    return <StringItemEditor item={item} {...shared} />;
-  }
+  const shared = { t, onUpdate, onRemove, onDuplicate, onToggleVisibility, onMoveUp, onMoveDown };
+  if (isStringItem(item)) return <StringItemEditor item={item} {...shared} />;
   switch (item.type) {
     case "date-range":
       return <DateRangeItemEditor item={item} {...shared} />;
@@ -67,34 +81,49 @@ function ItemEditor({
 }
 
 function AddItemToolbar({
+  entryPreset,
   onAdd,
+  onAddGrouped,
   disabled,
 }: {
+  entryPreset: "experience" | "education" | null;
   onAdd: (type: ItemType) => void;
+  onAddGrouped: (kind: "experience" | "education") => void;
   disabled?: boolean;
 }): React.JSX.Element {
   if (disabled) {
     return (
-      <div className="p-3 rounded-lg border border-dashed bg-muted/30 text-center text-sm text-muted-foreground">
+      <div className="p-3 rounded-lg border border-dashed border-border bg-muted/30 text-center text-xs text-muted-foreground">
         Maximum {RESUME_LIMITS.MAX_ITEMS_PER_SECTION} items reached
       </div>
     );
   }
 
   return (
-    <div className="flex items-center justify-center gap-1 p-1.5 rounded-lg border border-dashed bg-muted/30 add-item-toolbar">
-      {TOOLBAR_ITEMS.map((entry) => (
+    <div className="space-y-2">
+      {entryPreset ? (
         <button
-          key={entry.type}
           type="button"
-          onClick={() => onAdd(entry.type)}
-          data-tooltip={entry.tooltip}
-          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+          onClick={() => { onAddGrouped(entryPreset); }}
+          className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-primary/35 bg-primary/5 px-3 py-2 text-xs font-medium text-primary hover:bg-primary/10 transition-colors"
         >
-          {entry.isDate ? <CalendarIcon className="size-3.5" /> : <TypeIcon className="size-3.5" />}
-          {entry.label}
+          {entryPreset === "education" ? <GraduationCapIcon className="size-3.5" /> : <BriefcaseIcon className="size-3.5" />}
+          {entryPreset === "education" ? "+ Add degree / school" : "+ Add role / position"}
         </button>
-      ))}
+      ) : null}
+      <div className="flex flex-wrap items-center justify-center gap-1 p-1.5 rounded-lg border border-dashed border-border bg-muted/25 add-item-toolbar">
+        {TOOLBAR_ITEMS.map((entry) => (
+          <button
+            key={entry.type}
+            type="button"
+            onClick={() => { onAdd(entry.type); }}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
+          >
+            {entry.isDate ? <CalendarIcon className="size-3.5" /> : <TypeIcon className="size-3.5" />}
+            {entry.label}
+          </button>
+        ))}
+      </div>
     </div>
   );
 }
@@ -108,48 +137,69 @@ function restoreFocusAfterItemRemoval(target: HTMLElement): void {
     const focusable = nextFocus.querySelector<HTMLElement>(
       'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
     );
-    if (focusable) setTimeout(() => focusable.focus(), 0);
+    if (focusable) setTimeout(() => { focusable.focus(); }, 0);
     return;
   }
 
   const toolbarBtn = container.parentElement?.querySelector<HTMLElement>(".add-item-toolbar button");
-  if (toolbarBtn) setTimeout(() => toolbarBtn.focus(), 0);
+  if (toolbarBtn) setTimeout(() => { toolbarBtn.focus(); }, 0);
 }
 
 export function SectionEditor({ section }: SectionEditorProps): React.JSX.Element {
   const tEditor = useTranslations("editor");
   const addItem = useResumeStore((state) => state.addItem);
+  const addGroupedEntry = useResumeStore((state) => state.addGroupedEntry);
   const updateItem = useResumeStore((state) => state.updateItem);
   const removeItem = useResumeStore((state) => state.removeItem);
+  const reorderItems = useResumeStore((state) => state.reorderItems);
 
-  const canAdd = section.content.items.length < RESUME_LIMITS.MAX_ITEMS_PER_SECTION;
+  const items = section.content.items;
+  const canAdd = items.length < RESUME_LIMITS.MAX_ITEMS_PER_SECTION;
+  const entryPreset = detectEntryPreset(section.title);
 
   const handleRemoveItem = (itemId: string, e: React.MouseEvent): void => {
-    if (e.currentTarget instanceof HTMLElement) {
-      restoreFocusAfterItemRemoval(e.currentTarget);
-    }
+    if (e.currentTarget instanceof HTMLElement) restoreFocusAfterItemRemoval(e.currentTarget);
     removeItem(section.id, itemId);
+    toastManager.add({
+      type: "info",
+      title: "Item removed",
+      actionProps: {
+        children: "Undo",
+        onClick: () => { useResumeStore.getState().undo(); },
+      },
+    });
   };
 
   return (
     <div
-      className="space-y-3 p-3"
-      onFocusCapture={() => useResumeStore.getState().setActiveSectionId(section.id)}
+      className="space-y-2.5 p-3"
+      onFocusCapture={() => { useResumeStore.getState().setActiveSectionId(section.id); }}
     >
-      {section.content.items.map((item) => (
-        <ItemEditor
-          key={item.id}
-          item={item}
-          t={tEditor}
-          onUpdate={(data) => updateItem(section.id, item.id, data)}
-          onRemove={(e) => handleRemoveItem(item.id, e)}
-          onDuplicate={() => useResumeStore.getState().duplicateItem(section.id, item.id)}
-          onToggleVisibility={() => updateItem(section.id, item.id, { visible: !item.visible })}
-          onAddItem={(type) => addItem(section.id, type)}
-        />
-      ))}
+      {items.map((item, idx) => {
+        const prevItem = idx > 0 ? items[idx - 1] : undefined;
+        const nextItem = idx < items.length - 1 ? items[idx + 1] : undefined;
+        return (
+          <ItemEditor
+            key={item.id}
+            item={item}
+            t={tEditor}
+            onUpdate={(data) => { updateItem(section.id, item.id, data); }}
+            onRemove={(e) => { handleRemoveItem(item.id, e); }}
+            onDuplicate={() => { useResumeStore.getState().duplicateItem(section.id, item.id); }}
+            onToggleVisibility={() => { updateItem(section.id, item.id, { visible: !item.visible }); }}
+            onMoveUp={prevItem ? () => { reorderItems(section.id, item.id, prevItem.id); } : undefined}
+            onMoveDown={nextItem ? () => { reorderItems(section.id, item.id, nextItem.id); } : undefined}
+            onAddItem={(type) => { addItem(section.id, type); }}
+          />
+        );
+      })}
 
-      <AddItemToolbar onAdd={(type) => addItem(section.id, type)} disabled={!canAdd} />
+      <AddItemToolbar
+        entryPreset={entryPreset}
+        onAdd={(type) => { addItem(section.id, type); }}
+        onAddGrouped={(kind) => { addGroupedEntry(section.id, kind); }}
+        disabled={!canAdd}
+      />
     </div>
   );
 }

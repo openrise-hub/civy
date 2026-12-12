@@ -25,6 +25,8 @@ export function DateRangeItemEditor({
   onRemove,
   onDuplicate,
   onToggleVisibility,
+  onMoveUp,
+  onMoveDown,
 }: BaseEditorProps<DateRangeItem>): React.JSX.Element {
   return (
     <div
@@ -40,6 +42,8 @@ export function DateRangeItemEditor({
           onRemove={onRemove}
           onDuplicate={onDuplicate}
           onToggleVisibility={onToggleVisibility}
+          onMoveUp={onMoveUp}
+          onMoveDown={onMoveDown}
         />
       </div>
 
@@ -94,6 +98,8 @@ export function LinkItemEditor({
   onRemove,
   onDuplicate,
   onToggleVisibility,
+  onMoveUp,
+  onMoveDown,
 }: BaseEditorProps<LinkItem>): React.JSX.Element {
   return (
     <div
@@ -109,6 +115,8 @@ export function LinkItemEditor({
           onRemove={onRemove}
           onDuplicate={onDuplicate}
           onToggleVisibility={onToggleVisibility}
+          onMoveUp={onMoveUp}
+          onMoveDown={onMoveDown}
         />
       </div>
 
@@ -141,6 +149,8 @@ export function RatingItemEditor({
   onRemove,
   onDuplicate,
   onToggleVisibility,
+  onMoveUp,
+  onMoveDown,
 }: BaseEditorProps<RatingItem>): React.JSX.Element {
   return (
     <div
@@ -156,6 +166,8 @@ export function RatingItemEditor({
           onRemove={onRemove}
           onDuplicate={onDuplicate}
           onToggleVisibility={onToggleVisibility}
+          onMoveUp={onMoveUp}
+          onMoveDown={onMoveDown}
         />
       </div>
 
@@ -231,6 +243,8 @@ export function ImageItemEditor({
   onRemove,
   onDuplicate,
   onToggleVisibility,
+  onMoveUp,
+  onMoveDown,
 }: BaseEditorProps<ImageItem>): React.JSX.Element {
   return (
     <div
@@ -246,6 +260,8 @@ export function ImageItemEditor({
           onRemove={onRemove}
           onDuplicate={onDuplicate}
           onToggleVisibility={onToggleVisibility}
+          onMoveUp={onMoveUp}
+          onMoveDown={onMoveDown}
         />
       </div>
 
@@ -305,6 +321,8 @@ export function SeparatorItemEditor({
   onRemove,
   onDuplicate,
   onToggleVisibility,
+  onMoveUp,
+  onMoveDown,
 }: BaseEditorProps<SeparatorItem>): React.JSX.Element {
   return (
     <div
@@ -321,6 +339,8 @@ export function SeparatorItemEditor({
         onRemove={onRemove}
         onDuplicate={onDuplicate}
         onToggleVisibility={onToggleVisibility}
+        onMoveUp={onMoveUp}
+        onMoveDown={onMoveDown}
         className="ml-3"
       />
     </div>

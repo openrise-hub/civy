@@ -1,0 +1,86 @@
+"use client";
+
+import type * as React from "react";
+import { useEffect, useState } from "react";
+import QRCode from "qrcode";
+import { DownloadIcon, QrCodeIcon } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { downloadTextFile } from "@/lib/resumes/import-export";
+
+export function ShareQrPanel({
+  shareUrl,
+  slug,
+}: {
+  shareUrl: string;
+  slug: string;
+}): React.JSX.Element | null {
+  const [dataUrl, setDataUrl] = useState<string>("");
+  const [showQr, setShowQr] = useState(false);
+
+  useEffect(() => {
+    if (!showQr || !shareUrl) return;
+    let cancelled = false;
+    void QRCode.toDataURL(shareUrl, {
+      width: 168,
+      margin: 1,
+      color: { dark: "#0B1215", light: "#FFFFFF" },
+    }).then((url) => {
+      if (!cancelled) setDataUrl(url);
+    }).catch(() => {
+      if (!cancelled) setDataUrl("");
+    });
+    return () => { cancelled = true; };
+  }, [showQr, shareUrl]);
+
+  const handleDownloadSvg = async (): Promise<void> => {
+    if (!shareUrl) return;
+    const svg = await QRCode.toString(shareUrl, {
+      type: "svg",
+      margin: 1,
+      color: { dark: "#0B1215", light: "#FFFFFF" },
+    });
+    downloadTextFile(svg, `${slug}-qr.svg`, "image/svg+xml");
+  };
+
+  if (!shareUrl) return null;
+
+  return (
+    <div className="rounded-lg border border-border bg-muted/25 p-3 space-y-3">
+      <div className="flex items-center justify-between gap-2">
+        <span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground">
+          <QrCodeIcon className="size-3.5 text-primary" />
+          QR code
+        </span>
+        <Button
+          type="button"
+          size="xs"
+          variant="outline"
+          onClick={() => { setShowQr((prev) => !prev); }}
+        >
+          {showQr ? "Hide QR" : "Show QR"}
+        </Button>
+      </div>
+
+      {showQr ? (
+        <div className="flex items-center gap-4 pt-1">
+          <div className="rounded-lg border border-border bg-white p-2 shrink-0">
+            {dataUrl ? (
+              <img src={dataUrl} alt={`QR code for ${shareUrl}`} className="size-28 block" />
+            ) : (
+              <div className="size-28 bg-muted animate-pulse rounded" />
+            )}
+          </div>
+          <div className="space-y-2 text-xs text-muted-foreground">
+            <p className="leading-relaxed">
+              Scan to open this live resume on any device, or drop the SVG onto a business card.
+            </p>
+            <Button type="button" size="xs" variant="outline" onClick={() => { void handleDownloadSvg(); }}>
+              <DownloadIcon className="size-3" />
+              Download SVG
+            </Button>
+          </div>
+        </div>
+      ) : null}
+    </div>
+  );
+}

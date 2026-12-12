@@ -18,3 +18,13 @@ export function LoadingPage(): React.JSX.Element {
     </div>
   );
 }
+
+export function ContentLoading(): React.JSX.Element {
+  return (
+    <div className="min-h-[60vh] flex items-center justify-center">
+      <div className="civy-loading-enter flex flex-col items-center gap-3">
+        <ThinkingOrb state="solving" size={64} aria-label="Loading view" />
+      </div>
+    </div>
+  );
+}

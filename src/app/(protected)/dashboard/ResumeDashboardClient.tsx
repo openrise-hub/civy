@@ -1,18 +1,15 @@
 "use client";
 
 import type * as React from "react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
-import { Search, LayoutGrid, List as ListIcon, Folder as FolderIcon, CheckSquare, X } from "lucide-react";
-import { InputGroup, InputGroupAddon, InputGroupInput } from "@/components/ui/input-group";
-import { Select, SelectTrigger, SelectValue, SelectContent, SelectItem } from "@/components/ui/select";
-import { ToggleGroup, ToggleGroupItem } from "@/components/ui/toggle-group";
-import { Button } from "@/components/ui/button";
-import { AppShell } from "@/components/app/AppShell";
+import { Search, Folder as FolderIcon } from "lucide-react";
+import { useDashboardShell } from "@/components/app/DashboardShellContext";
 import { TipCard } from "@/components/dashboard/TipCard";
 import { TemplateOfTheWeek } from "@/components/dashboard/TemplateOfTheWeek";
 import type { ResumeListItem } from "@/lib/resumes/queries";
 import type { Folder } from "@/lib/folders/actions";
+import { DashboardControlBar, type SortOption } from "./DashboardControlBar";
 import { FolderSidebar } from "./FolderSidebar";
 import { ResumeGrid } from "./ResumeGrid";
 import { ResumeList } from "./ResumeList";
@@ -22,15 +19,12 @@ import { SelectionActionBar } from "./SelectionActionBar";
 import { UpgradePrompt } from "./UpgradePrompt";
 import { EmailConfirmedBanner } from "./EmailConfirmedBanner";
 
-type SortOption = "updated_desc" | "updated_asc" | "title_asc" | "title_desc";
-
 interface ResumeDashboardClientProps {
   resumes: ResumeListItem[];
   viewCounts: Record<string, number>;
   folders: Folder[];
   isAtLimit: boolean;
   isPremium: boolean;
-  maxResumes: number;
   confirmed: boolean;
 }
 
@@ -49,98 +43,6 @@ function sortResumes(items: ResumeListItem[], sortBy: SortOption): ResumeListIte
     }
   });
   return result;
-}
-
-function DashboardControlBar({
-  heading,
-  count,
-  view,
-  onViewChange,
-  isSelectionMode,
-  onToggleSelection,
-  searchQuery,
-  onSearchChange,
-  sortBy,
-  onSortChange,
-}: {
-  heading: string;
-  count: number;
-  view: "grid" | "list";
-  onViewChange: (view: "grid" | "list") => void;
-  isSelectionMode: boolean;
-  onToggleSelection: () => void;
-  searchQuery: string;
-  onSearchChange: (value: string) => void;
-  sortBy: SortOption;
-  onSortChange: (value: SortOption) => void;
-}): React.JSX.Element {
-  const t = useTranslations("dashboard");
-  const sortLabels: Record<SortOption, string> = {
-    updated_desc: t("sortLastEdited"),
-    updated_asc: t("sortOldest"),
-    title_asc: t("sortTitleAsc"),
-    title_desc: t("sortTitleDesc"),
-  };
-
-  return (
-    <div className="flex flex-col gap-4 pb-5 border-b border-border lg:flex-row lg:items-center lg:justify-between">
-      <div className="flex items-baseline gap-2.5 min-w-0">
-        <h1 className="font-display text-2xl font-bold tracking-tight text-foreground truncate">
-          {heading}
-        </h1>
-        <span className="text-sm font-medium tabular-nums text-muted-foreground">{count}</span>
-      </div>
-
-      <div className="flex flex-wrap items-center gap-2">
-        <InputGroup className="w-full sm:w-56">
-          <InputGroupAddon><Search className="size-4 text-muted-foreground" /></InputGroupAddon>
-          <InputGroupInput
-            type="search"
-            placeholder={t("searchPlaceholder")}
-            value={searchQuery}
-            onChange={(e) => { onSearchChange(e.target.value); }}
-          />
-        </InputGroup>
-
-        <Select
-          value={sortBy}
-          onValueChange={(val: SortOption | null) => { if (val) onSortChange(val); }}
-          modal={false}
-        >
-          <SelectTrigger className="w-40">
-            <SelectValue>{sortLabels[sortBy]}</SelectValue>
-          </SelectTrigger>
-          <SelectContent>
-            <SelectItem value="updated_desc">{t("sortLastEdited")}</SelectItem>
-            <SelectItem value="updated_asc">{t("sortOldest")}</SelectItem>
-            <SelectItem value="title_asc">{t("sortTitleAsc")}</SelectItem>
-            <SelectItem value="title_desc">{t("sortTitleDesc")}</SelectItem>
-          </SelectContent>
-        </Select>
-
-        <Button
-          variant={isSelectionMode ? "secondary" : "outline"}
-          size="icon"
-          onClick={onToggleSelection}
-          aria-label={isSelectionMode ? t("cancelSelection") : t("selectResumes")}
-          title={isSelectionMode ? t("cancelSelection") : t("selectResumes")}
-        >
-          {isSelectionMode ? <X className="size-4" /> : <CheckSquare className="size-4" />}
-        </Button>
-
-        <ToggleGroup
-          value={[view]}
-          onValueChange={(values: unknown[]) => {
-            const first = values[0];
-            if (first === "grid" || first === "list") onViewChange(first);
-          }}
-        >
-          <ToggleGroupItem value="grid" aria-label={t("gridView")}><LayoutGrid className="size-4" /></ToggleGroupItem>
-          <ToggleGroupItem value="list" aria-label={t("listView")}><ListIcon className="size-4" /></ToggleGroupItem>
-        </ToggleGroup>
-      </div>
-    </div>
-  );
 }
 
 function ResumeResultsView({
@@ -211,6 +113,22 @@ function useFilteredResumes(
   return { filteredAndSortedResumes, folderCounts };
 }
 
+function useSlashFocusShortcut(inputRef: React.RefObject<HTMLInputElement | null>): void {
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if (event.key !== "/" || event.metaKey || event.ctrlKey || event.altKey) return;
+      const target = event.target;
+      if (target instanceof HTMLElement && (target.tagName === "INPUT" || target.tagName === "TEXTAREA" || target.isContentEditable)) {
+        return;
+      }
+      event.preventDefault();
+      inputRef.current?.focus();
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => { window.removeEventListener("keydown", onKeyDown); };
+  }, [inputRef]);
+}
+
 function FolderDialogs({
   editingFolder,
   deletingFolder,
@@ -249,10 +167,12 @@ export function ResumeDashboardClient({
   folders,
   isAtLimit,
   isPremium,
-  maxResumes,
   confirmed,
 }: ResumeDashboardClientProps): React.JSX.Element {
   const t = useTranslations("dashboard");
+  const shell = useDashboardShell();
+  const setSidebarSlot = shell?.setSidebarSlot;
+  const searchInputRef = useRef<HTMLInputElement>(null);
   const [searchQuery, setSearchQuery] = useState("");
   const [sortBy, setSortBy] = useState<SortOption>("updated_desc");
   const [view, setView] = useState<"grid" | "list">("grid");
@@ -262,35 +182,31 @@ export function ResumeDashboardClient({
   const [isSelectionMode, setIsSelectionMode] = useState(false);
   const [selectedResumes, setSelectedResumes] = useState<Set<string>>(() => new Set());
 
-  const { filteredAndSortedResumes, folderCounts } = useFilteredResumes(
-    resumes,
-    searchQuery,
-    sortBy,
-    selectedFolder,
-  );
+  const { filteredAndSortedResumes, folderCounts } = useFilteredResumes(resumes, searchQuery, sortBy, selectedFolder);
+  useSlashFocusShortcut(searchInputRef);
+
+  useEffect(() => {
+    if (!setSidebarSlot) return;
+    setSidebarSlot(
+      <FolderSidebar
+        folders={folders}
+        selectedFolder={selectedFolder}
+        folderCounts={folderCounts}
+        onSelectFolder={(folderId) => { setSelectedFolder(folderId); setIsSelectionMode(false); setSelectedResumes(new Set()); }}
+        onEditFolder={setEditingFolder}
+        onDeleteFolder={setDeletingFolder}
+      />,
+    );
+    return () => { setSidebarSlot(null); };
+  }, [setSidebarSlot, folders, selectedFolder, folderCounts]);
 
   const activeHeading =
     selectedFolder === "all"
       ? t("title")
       : (folders.find((f) => f.id === selectedFolder)?.name ?? t("title"));
 
-  const folderSlot = (
-    <FolderSidebar
-      folders={folders}
-      selectedFolder={selectedFolder}
-      folderCounts={folderCounts}
-      onSelectFolder={(folderId) => {
-        setSelectedFolder(folderId);
-        setIsSelectionMode(false);
-        setSelectedResumes(new Set());
-      }}
-      onEditFolder={setEditingFolder}
-      onDeleteFolder={setDeletingFolder}
-    />
-  );
-
   return (
-    <AppShell sidebarSlot={folderSlot} isAtLimit={isAtLimit} resumeCount={resumes.length} maxResumes={maxResumes}>
+    <>
       <div className="space-y-6">
         {confirmed ? <EmailConfirmedBanner /> : null}
         <DashboardControlBar
@@ -302,6 +218,7 @@ export function ResumeDashboardClient({
           onToggleSelection={() => { setIsSelectionMode((prev) => !prev); setSelectedResumes(new Set()); }}
           searchQuery={searchQuery}
           onSearchChange={setSearchQuery}
+          searchInputRef={searchInputRef}
           sortBy={sortBy}
           onSortChange={setSortBy}
         />
@@ -334,6 +251,6 @@ export function ResumeDashboardClient({
         setSelectedResumes={setSelectedResumes}
         setIsSelectionMode={setIsSelectionMode}
       />
-    </AppShell>
+    </>
   );
 }

@@ -4,7 +4,6 @@ import type * as React from "react";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
 import { CreditCard, Shield, SlidersHorizontal, User } from "lucide-react";
-import { AppShell } from "@/components/app/AppShell";
 import { cn } from "@/lib/utils";
 import { EmailChangeCard, PasswordCard, ProfileCard } from "./AccountCards";
 import { PreferencesCard } from "./PreferencesCard";
@@ -63,45 +62,43 @@ export default function SettingsPage(): React.JSX.Element {
   const [activeTab, setActiveTab] = useState<SettingsTab>("profile");
 
   return (
-    <AppShell>
-      <div className="space-y-6">
-        <div className="pb-5 border-b border-border">
-          <h1 className="font-display text-2xl font-bold tracking-tight">{t("title")}</h1>
-        </div>
+    <div className="space-y-6">
+      <div className="pb-5 border-b border-border">
+        <h1 className="font-display text-2xl font-bold tracking-tight">{t("title")}</h1>
+      </div>
 
-        <div className="grid grid-cols-1 gap-6 lg:grid-cols-[200px_minmax(0,1fr)]">
-          <nav
-            className="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible"
-            aria-label={t("title")}
-          >
-            {SETTINGS_TABS.map((tab) => {
-              const Icon = tab.icon;
-              const isActive = activeTab === tab.id;
-              const label = t.has(tab.labelKey) ? t(tab.labelKey) : tab.fallback;
-              return (
-                <button
-                  key={tab.id}
-                  type="button"
-                  onClick={() => { setActiveTab(tab.id); }}
-                  className={cn(
-                    "flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors text-left",
-                    isActive
-                      ? "bg-card border border-border text-foreground font-medium shadow-2xs"
-                      : "border border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground",
-                  )}
-                >
-                  <Icon className={cn("size-4 shrink-0", isActive ? "text-primary" : "opacity-75")} />
-                  <span>{label}</span>
-                </button>
-              );
-            })}
-          </nav>
+      <div className="grid grid-cols-1 gap-6 lg:grid-cols-[200px_minmax(0,1fr)]">
+        <nav
+          className="flex gap-1 overflow-x-auto pb-1 lg:flex-col lg:overflow-visible"
+          aria-label={t("title")}
+        >
+          {SETTINGS_TABS.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeTab === tab.id;
+            const label = t.has(tab.labelKey) ? t(tab.labelKey) : tab.fallback;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => { setActiveTab(tab.id); }}
+                className={cn(
+                  "flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors text-left",
+                  isActive
+                    ? "bg-card border border-border text-foreground font-medium shadow-2xs"
+                    : "border border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground",
+                )}
+              >
+                <Icon className={cn("size-4 shrink-0", isActive ? "text-primary" : "opacity-75")} />
+                <span>{label}</span>
+              </button>
+            );
+          })}
+        </nav>
 
-          <div className="max-w-2xl">
-            <SettingsTabPanel activeTab={activeTab} />
-          </div>
+        <div className="max-w-2xl">
+          <SettingsTabPanel activeTab={activeTab} />
         </div>
       </div>
-    </AppShell>
+    </div>
   );
 }

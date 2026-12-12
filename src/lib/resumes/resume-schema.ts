@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { ALL_TEMPLATES, RESUME_LIMITS } from "@/constants/limits";
 import { templateConfigSchema } from "@/lib/templates/schema";
-import { isSafeUrlOrEmpty } from "@/lib/url-safety";
+import { isSafeAvatarUrlOrEmpty, isSafeUrlOrEmpty } from "@/lib/url-safety";
 
 const MAX_JSONB_BYTES = 153_600;
 
@@ -9,6 +9,11 @@ const safeUrlSchema = z
   .string()
   .max(2048)
   .refine(isSafeUrlOrEmpty, { error: "URL must use a safe protocol (http, https, mailto, or tel)" });
+
+const safeAvatarSchema = z
+  .string()
+  .max(56_000)
+  .refine(isSafeAvatarUrlOrEmpty, { error: "Avatar must be an http/https URL or JPEG/PNG/WebP image" });
 
 const itemMetadataSchema = z
   .object({
@@ -140,7 +145,7 @@ const sectionSchema = z.object({
 const personalInfoSchema = z.object({
   fullName: z.string().max(RESUME_LIMITS.MAX_FULL_NAME),
   jobTitle: z.string().max(RESUME_LIMITS.MAX_JOB_TITLE).optional(),
-  avatar: safeUrlSchema.optional(),
+  avatar: safeAvatarSchema.optional(),
   details: z.array(itemSchema).max(RESUME_LIMITS.MAX_PERSONAL_DETAILS),
 });
 

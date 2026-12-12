@@ -1,4 +1,5 @@
 const SAFE_PROTOCOLS = new Set(["https:", "http:", "mailto:", "tel:"]);
+const SAFE_DATA_IMAGE_REGEX = /^data:image\/(?:jpeg|jpg|png|webp);base64,[A-Za-z0-9+/=]+$/;
 
 export function getSafeHref(rawUrl: string): string | null {
   const trimmed = rawUrl.trim();
@@ -22,4 +23,12 @@ export function isSafeUrlOrEmpty(rawUrl: string): boolean {
   const trimmed = rawUrl.trim();
   if (!trimmed) return true;
   return getSafeHref(trimmed) !== null;
+}
+
+export function isSafeAvatarUrlOrEmpty(rawUrl: string): boolean {
+  const trimmed = rawUrl.trim();
+  if (!trimmed) return true;
+  if (SAFE_DATA_IMAGE_REGEX.test(trimmed)) return true;
+  const href = getSafeHref(trimmed);
+  return href !== null && (href.startsWith("https://") || href.startsWith("http://"));
 }

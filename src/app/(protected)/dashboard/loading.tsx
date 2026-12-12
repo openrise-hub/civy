@@ -1,1 +1,1 @@
-export { LoadingPage as default } from "@/components/ui/loading";
+export { ContentLoading as default } from "@/components/ui/loading";

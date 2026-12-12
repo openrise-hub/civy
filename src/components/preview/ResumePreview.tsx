@@ -14,16 +14,14 @@ import {
 } from "@/lib/templates/metrics";
 import { PreviewHeader } from "./PreviewHeader";
 import { PreviewSection } from "./PreviewSection";
+import { paginateSections, type PaginationState } from "./paginate-sections";
 
 interface ResumePreviewProps {
   resume: Resume;
   activeSectionId?: string | null;
   showGuides?: boolean;
-}
-
-interface PaginationState {
-  pages: Section[][];
-  tallSectionIds: ReadonlySet<string>;
+  onSelectSection?: ((target: string) => void) | undefined;
+  onPageCountChange?: ((count: number) => void) | undefined;
 }
 
 interface PageMargins {
@@ -31,70 +29,6 @@ interface PageMargins {
   bottom: number;
   left: number;
   right: number;
-}
-
-function appendTallSection(
-  pages: Section[][],
-  section: Section,
-  hasMoreSections: boolean,
-): number {
-  const currentPage = pages[pages.length - 1];
-  if (currentPage && currentPage.length > 0) {
-    pages.push([section]);
-  } else {
-    currentPage?.push(section);
-  }
-  if (hasMoreSections) {
-    pages.push([]);
-  }
-  return 0;
-}
-
-function appendNormalSection(
-  pages: Section[][],
-  section: Section,
-  sectionHeight: number,
-  currentHeight: number,
-  contentHeight: number,
-): number {
-  const currentPage = pages[pages.length - 1];
-  if (currentPage && currentPage.length > 0 && currentHeight + sectionHeight > contentHeight) {
-    pages.push([section]);
-    return sectionHeight;
-  }
-  currentPage?.push(section);
-  return currentHeight + sectionHeight;
-}
-
-function paginateSections(
-  sections: Section[],
-  heights: number[],
-  headerHeight: number,
-  contentHeight: number,
-): PaginationState {
-  if (sections.length === 0) {
-    return { pages: [[]], tallSectionIds: new Set<string>() };
-  }
-
-  const pages: Section[][] = [[]];
-  const tallSectionIds = new Set<string>();
-  let currentHeight = headerHeight;
-
-  for (let i = 0; i < sections.length; i++) {
-    const section = sections[i];
-    if (!section) continue;
-    const sectionHeight = heights[i] ?? 0;
-
-    if (sectionHeight > contentHeight) {
-      tallSectionIds.add(section.id);
-      currentHeight = appendTallSection(pages, section, i < sections.length - 1);
-    } else {
-      currentHeight = appendNormalSection(pages, section, sectionHeight, currentHeight, contentHeight);
-    }
-  }
-
-  const nonEmpty = pages.filter((p) => p.length > 0);
-  return { pages: nonEmpty.length > 0 ? nonEmpty : [[]], tallSectionIds };
 }
 
 interface PreviewPageProps {
@@ -114,6 +48,7 @@ interface PreviewPageProps {
   showFooter: boolean;
   showGuides: boolean;
   activeSectionId?: string | null | undefined;
+  onSelectSection?: ((target: string) => void) | undefined;
 }
 
 function PreviewPage({
@@ -132,6 +67,7 @@ function PreviewPage({
   showFooter,
   showGuides,
   activeSectionId,
+  onSelectSection,
 }: PreviewPageProps): React.JSX.Element {
   return (
     <div
@@ -162,7 +98,13 @@ function PreviewPage({
         />
       ) : null}
       {pageIndex === 0 && showTopNote ? <div style={noteStyle}>{topNoteText}</div> : null}
-      {pageIndex === 0 ? <PreviewHeader personal={resume.personal} config={config} /> : null}
+      {pageIndex === 0 ? (
+        <PreviewHeader
+          personal={resume.personal}
+          config={config}
+          onSelect={onSelectSection ? () => { onSelectSection("personal"); } : undefined}
+        />
+      ) : null}
 
       {pageSections.map((section, idx) => (
         <PreviewSection
@@ -171,6 +113,7 @@ function PreviewPage({
           config={config}
           isDimmed={Boolean(activeSectionId) && activeSectionId !== section.id}
           isFirstOnPage={idx === 0}
+          onSelect={onSelectSection ? () => { onSelectSection(section.id); } : undefined}
         />
       ))}
 
@@ -293,6 +236,8 @@ export function ResumePreview({
   resume,
   activeSectionId,
   showGuides = false,
+  onSelectSection,
+  onPageCountChange,
 }: ResumePreviewProps): React.JSX.Element {
   const config = useMemo(
     () => resolveTemplateConfig(resume.metadata.template || "modern", resume.metadata.templateConfig),
@@ -319,8 +264,10 @@ export function ResumePreview({
     const headerHeight =
       (container.querySelector<HTMLElement>("[data-header]")?.offsetHeight ?? 0) +
       (container.querySelector<HTMLElement>("[data-top-note]")?.offsetHeight ?? 0);
-    setPagination(paginateSections(visibleSections, heights, headerHeight, contentHeight));
-  }, [visibleSections, config, contentHeight]);
+    const nextPagination = paginateSections(visibleSections, heights, headerHeight, contentHeight);
+    setPagination(nextPagination);
+    onPageCountChange?.(nextPagination.pages.length);
+  }, [visibleSections, config, contentHeight, onPageCountChange]);
 
   return (
     <div style={{ display: "flex", flexDirection: "column", gap: 16, paddingBottom: 16 }}>
@@ -359,6 +306,7 @@ export function ResumePreview({
           showFooter={resume.metadata.showFooter}
           showGuides={showGuides}
           activeSectionId={activeSectionId}
+          onSelectSection={onSelectSection}
         />
       ))}
     </div>
