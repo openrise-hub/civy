@@ -10,6 +10,8 @@ import {
   FileJson2,
   History,
   MoreHorizontal,
+  PanelLeftClose,
+  PanelLeftOpen,
   Redo2,
   Undo2,
   Wand2,
@@ -27,6 +29,7 @@ import { VersionHistory } from "@/components/editor/VersionHistory";
 import { SectionGuide } from "@/components/editor/SectionGuide";
 import { ShareModal } from "@/components/editor/ShareModal";
 import { DownloadButton } from "@/components/editor/DownloadButton";
+import { ReadinessPill } from "@/components/editor/ReadinessPill";
 import {
   EditableTitle,
   MobilePaneSwitcher,
@@ -52,9 +55,11 @@ interface EditorHeaderProps {
   isMobile: boolean;
   mobilePane: "edit" | "preview";
   onMobilePaneChange: (pane: "edit" | "preview") => void;
+  isFormCollapsed: boolean;
+  onToggleFormCollapsed: () => void;
 }
 
-function EditorCenterTools({
+function EditorCenterTray({
   resumeId,
   onFillSample,
   onExportJson,
@@ -67,13 +72,14 @@ function EditorCenterTools({
 }): React.JSX.Element {
   const tSidebar = useTranslations("editor.sidebar");
   return (
-    <div className="hidden lg:flex items-center gap-0.5">
+    <div className="hidden lg:inline-flex items-center gap-0.5 rounded-xl border border-border/80 bg-muted/55 p-0.5 shadow-2xs">
       <TemplatePicker />
+      <span className="h-4 w-px bg-border/80" />
       <ResumeSettingsDialog />
       <VersionHistory
         resumeId={resumeId}
         trigger={
-          <Button variant="ghost" size="sm" className="text-muted-foreground hover:text-foreground">
+          <Button variant="ghost" size="sm" className="civy-press text-muted-foreground hover:text-foreground hover:bg-card">
             <History className="size-4" />
             <span>{tSidebar("versionHistory")}</span>
           </Button>
@@ -83,7 +89,7 @@ function EditorCenterTools({
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button variant="ghost" size="icon-sm" aria-label="More editor tools" className="text-muted-foreground">
+            <Button variant="ghost" size="icon-sm" aria-label="More editor tools" className="civy-press text-muted-foreground hover:bg-card">
               <MoreHorizontal className="size-4" />
             </Button>
           }
@@ -115,12 +121,53 @@ function UndoRedoButtons(): React.JSX.Element {
 
   return (
     <div className="hidden md:flex items-center gap-0.5 pl-1 border-l border-border">
-      <Button variant="ghost" size="icon-xs" disabled={!canUndo} onClick={undo} aria-label="Undo" title="Undo (Ctrl+Z)" className="text-muted-foreground hover:text-foreground">
+      <Button variant="ghost" size="icon-xs" disabled={!canUndo} onClick={undo} aria-label="Undo" title="Undo (Ctrl+Z)" className="civy-press text-muted-foreground hover:text-foreground">
         <Undo2 className="size-3.5" />
       </Button>
-      <Button variant="ghost" size="icon-xs" disabled={!canRedo} onClick={redo} aria-label="Redo" title="Redo (Ctrl+Shift+Z)" className="text-muted-foreground hover:text-foreground">
+      <Button variant="ghost" size="icon-xs" disabled={!canRedo} onClick={redo} aria-label="Redo" title="Redo (Ctrl+Shift+Z)" className="civy-press text-muted-foreground hover:text-foreground">
         <Redo2 className="size-3.5" />
       </Button>
+    </div>
+  );
+}
+
+function MobileCompactTools({
+  onExportJson,
+  onExportYaml,
+  onFillSample,
+}: {
+  onExportJson: () => void;
+  onExportYaml: () => void;
+  onFillSample: () => void;
+}): React.JSX.Element {
+  const tSidebar = useTranslations("editor.sidebar");
+  return (
+    <div className="flex lg:hidden items-center gap-0.5">
+      <TemplatePicker iconOnly />
+      <ResumeSettingsDialog iconOnly />
+      <DropdownMenu>
+        <DropdownMenuTrigger
+          render={
+            <Button variant="ghost" size="icon-sm" aria-label="More options" className="text-muted-foreground">
+              <MoreHorizontal className="size-4" />
+            </Button>
+          }
+        />
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onClick={onExportJson}>
+            <FileJson2 className="mr-2 size-4" />
+            Export JSON
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={onExportYaml}>
+            <FileCode2 className="mr-2 size-4" />
+            Export YAML
+          </DropdownMenuItem>
+          <DropdownMenuItem onClick={onFillSample}>
+            <Wand2 className="mr-2 size-4" />
+            {tSidebar("autoPopulate")}
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
     </div>
   );
 }
@@ -132,6 +179,8 @@ export function EditorHeader({
   isMobile,
   mobilePane,
   onMobilePaneChange,
+  isFormCollapsed,
+  onToggleFormCollapsed,
 }: EditorHeaderProps): React.JSX.Element {
   const router = useRouter();
   const resume = useResumeStore((s) => s.resume);
@@ -140,14 +189,8 @@ export function EditorHeader({
   const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false);
 
   const exportBaseName = sanitizePdfFilename(resume.personal.fullName, resume.title).replace(/\.pdf$/i, "");
-
-  const handleExportJson = (): void => {
-    downloadTextFile(serializeResumeToJson(resume), `${exportBaseName}.json`, "application/json");
-  };
-
-  const handleExportYaml = (): void => {
-    downloadTextFile(serializeResumeToYaml(resume), `${exportBaseName}.yaml`, "application/yaml");
-  };
+  const handleExportJson = (): void => { downloadTextFile(serializeResumeToJson(resume), `${exportBaseName}.json`, "application/json"); };
+  const handleExportYaml = (): void => { downloadTextFile(serializeResumeToYaml(resume), `${exportBaseName}.yaml`, "application/yaml"); };
 
   const handleFillSample = (): void => {
     const sample = createJohnDoeResume(resume.metadata.template || "modern");
@@ -163,35 +206,48 @@ export function EditorHeader({
 
   return (
     <>
-      <header className="flex h-13 shrink-0 items-center justify-between gap-2 border-b border-border bg-card px-3">
+      <header className="flex h-13 shrink-0 items-center justify-between gap-2 border-b border-border bg-card/95 backdrop-blur-md px-2.5 sm:px-3">
         <div className="flex items-center gap-1.5 min-w-0">
           <Button
             variant="ghost"
             size="icon-sm"
             aria-label="Back to dashboard"
+            className="civy-press shrink-0"
             onClick={() => { if (isDirty) setLeaveConfirmOpen(true); else router.push("/dashboard"); }}
           >
             <ArrowLeft className="size-4" />
           </Button>
-          <span className="h-4 w-px bg-border" />
+          {!isMobile ? (
+            <Button
+              variant="ghost"
+              size="icon-sm"
+              onClick={onToggleFormCollapsed}
+              aria-label={isFormCollapsed ? "Show editor form" : "Focus preview"}
+              title={isFormCollapsed ? "Show form (Ctrl+\\)" : "Focus preview (Ctrl+\\)"}
+              className="hidden md:inline-flex civy-press shrink-0 text-muted-foreground hover:text-foreground"
+            >
+              {isFormCollapsed ? <PanelLeftOpen className="size-4 text-primary" /> : <PanelLeftClose className="size-4" />}
+            </Button>
+          ) : null}
+          <span className="h-4 w-px bg-border shrink-0" />
           <EditableTitle title={resume.title} onSaveTitle={(nextTitle) => { setResume({ ...resume, title: nextTitle }); }} />
           <UndoRedoButtons />
           <SaveStatusButton status={saveStatus} onSave={() => { void saveNow(); }} />
+          <div className="hidden md:flex pl-0.5">
+            <ReadinessPill onSelectTarget={isFormCollapsed ? onToggleFormCollapsed : undefined} />
+          </div>
         </div>
 
-        <EditorCenterTools
+        <EditorCenterTray
           resumeId={resumeId}
           onFillSample={handleFillSample}
           onExportJson={handleExportJson}
           onExportYaml={handleExportYaml}
         />
 
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
           {isMobile ? <MobilePaneSwitcher mobilePane={mobilePane} onChange={onMobilePaneChange} /> : null}
-          <div className="flex lg:hidden items-center gap-0.5">
-            <TemplatePicker iconOnly />
-            <ResumeSettingsDialog iconOnly />
-          </div>
+          <MobileCompactTools onExportJson={handleExportJson} onExportYaml={handleExportYaml} onFillSample={handleFillSample} />
           <ShareModal resumeId={resumeId} initialIsPublic={initialIsPublic} initialSlug={initialSlug} iconOnly={isMobile} />
           <DownloadButton variant="default" size="sm" />
           <div className="hidden sm:flex items-center gap-1 pl-1 border-l border-border">

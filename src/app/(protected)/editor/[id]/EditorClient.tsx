@@ -1,13 +1,15 @@
 "use client";
 
 import type * as React from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   FileCode2,
   FileJson2,
   Moon,
+  PanelLeftClose,
+  PanelLeftOpen,
   Redo2,
   Save,
   Sun,
@@ -48,7 +50,7 @@ function isEditableTarget(target: EventTarget | null): boolean {
   return tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || target.isContentEditable;
 }
 
-function useEditorShortcuts(saveNow: () => Promise<void>): void {
+function useEditorShortcuts(saveNow: () => Promise<void>, onToggleCollapse: () => void): void {
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
       const mod = event.metaKey || event.ctrlKey;
@@ -59,29 +61,43 @@ function useEditorShortcuts(saveNow: () => Promise<void>): void {
         void saveNow();
         return;
       }
+      if (key === "\\") {
+        event.preventDefault();
+        onToggleCollapse();
+        return;
+      }
       if (isEditableTarget(event.target)) return;
-      if (key === "z" && event.shiftKey) {
+      if ((key === "z" && event.shiftKey) || key === "y") {
         event.preventDefault();
         useResumeStore.getState().redo();
       } else if (key === "z") {
         event.preventDefault();
         useResumeStore.getState().undo();
-      } else if (key === "y") {
-        event.preventDefault();
-        useResumeStore.getState().redo();
       }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => { window.removeEventListener("keydown", onKeyDown); };
-  }, [saveNow]);
+  }, [saveNow, onToggleCollapse]);
 }
 
-function useEditorCommands(saveNow: () => Promise<void>): CommandItem[] {
+function useEditorCommands(
+  saveNow: () => Promise<void>,
+  isFormCollapsed: boolean,
+  onToggleCollapse: () => void,
+): CommandItem[] {
   const router = useRouter();
   const { isDark, toggleTheme } = useToggleTheme();
 
   return useMemo<CommandItem[]>(() => [
     { id: "save", label: "Save resume", group: "Document", shortcut: "Ctrl+S", icon: Save, onSelect: () => { void saveNow(); } },
+    {
+      id: "toggle-pane",
+      label: isFormCollapsed ? "Show editor form" : "Focus preview (hide form)",
+      group: "View",
+      shortcut: "Ctrl+\\",
+      icon: isFormCollapsed ? PanelLeftOpen : PanelLeftClose,
+      onSelect: onToggleCollapse,
+    },
     { id: "undo", label: "Undo last edit", group: "Edit", shortcut: "Ctrl+Z", icon: Undo2, onSelect: () => { useResumeStore.getState().undo(); } },
     { id: "redo", label: "Redo edit", group: "Edit", shortcut: "Ctrl+Shift+Z", icon: Redo2, onSelect: () => { useResumeStore.getState().redo(); } },
     {
@@ -116,29 +132,39 @@ function useEditorCommands(saveNow: () => Promise<void>): CommandItem[] {
       icon: isDark ? Sun : Moon,
       onSelect: toggleTheme,
     },
-  ], [isDark, router, saveNow, toggleTheme]);
+  ], [isDark, isFormCollapsed, onToggleCollapse, router, saveNow, toggleTheme]);
 }
 
 function EditorWorkspace({
   isMobile,
   mobilePane,
+  isFormCollapsed,
   onSwitchToEdit,
+  onExpandForm,
 }: {
   isMobile: boolean;
   mobilePane: "edit" | "preview";
+  isFormCollapsed: boolean;
   onSwitchToEdit: () => void;
+  onExpandForm: () => void;
 }): React.JSX.Element {
   if (isMobile) {
     return mobilePane === "edit" ? <FormEditor /> : <PreviewPanel onSwitchToEdit={onSwitchToEdit} />;
   }
 
+  if (isFormCollapsed) {
+    return <PreviewPanel onSwitchToEdit={onExpandForm} />;
+  }
+
   return (
     <Group orientation="horizontal" style={{ height: "100%" }}>
-      <Panel id="form-editor" defaultSize="42%" minSize="28%" maxSize="58%">
+      <Panel id="form-editor" defaultSize="40%" minSize="320px" maxSize="56%" className="min-w-0 overflow-hidden">
         <FormEditor />
       </Panel>
-      <Separator className="w-[3px] bg-border hover:bg-primary/60 active:bg-primary transition-colors cursor-col-resize" />
-      <Panel id="live-preview" defaultSize="58%" minSize="42%" maxSize="72%">
+      <Separator className="group relative flex w-2 items-center justify-center bg-border/60 transition-colors hover:bg-primary/25 active:bg-primary/35 cursor-col-resize">
+        <span className="h-8 w-0.5 rounded-full bg-muted-foreground/40 transition-colors group-hover:bg-primary" />
+      </Separator>
+      <Panel id="live-preview" defaultSize="60%" minSize="44%" className="min-w-0 overflow-hidden">
         <PreviewPanel />
       </Panel>
     </Group>
@@ -148,6 +174,7 @@ function EditorWorkspace({
 export function EditorClient({ resumeId, initialData }: EditorClientProps): React.JSX.Element {
   const hydrateResume = useResumeStore((state) => state.hydrateResume);
   const [mobilePane, setMobilePane] = useState<"edit" | "preview">("edit");
+  const [isFormCollapsed, setIsFormCollapsed] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
 
   useEffect(() => {
@@ -164,8 +191,9 @@ export function EditorClient({ resumeId, initialData }: EditorClientProps): Reac
 
   const { saveNow, isDirty, saveStatus, lastSavedAt } = useAutoSave(resumeId);
   const isMobile = useIsMobile();
-  useEditorShortcuts(saveNow);
-  const commandItems = useEditorCommands(saveNow);
+  const toggleCollapse = useCallback((): void => { setIsFormCollapsed((prev) => !prev); }, []);
+  useEditorShortcuts(saveNow, toggleCollapse);
+  const commandItems = useEditorCommands(saveNow, isFormCollapsed, toggleCollapse);
 
   return (
     <SaveProvider saveNow={saveNow} isDirty={isDirty} saveStatus={saveStatus} lastSavedAt={lastSavedAt}>
@@ -177,13 +205,17 @@ export function EditorClient({ resumeId, initialData }: EditorClientProps): Reac
           isMobile={isMobile}
           mobilePane={mobilePane}
           onMobilePaneChange={setMobilePane}
+          isFormCollapsed={isFormCollapsed}
+          onToggleFormCollapsed={toggleCollapse}
         />
 
         <div className="flex-1 min-h-0 overflow-hidden">
           <EditorWorkspace
             isMobile={isMobile}
             mobilePane={mobilePane}
+            isFormCollapsed={isFormCollapsed}
             onSwitchToEdit={() => { setMobilePane("edit"); }}
+            onExpandForm={() => { setIsFormCollapsed(false); }}
           />
         </div>
       </div>

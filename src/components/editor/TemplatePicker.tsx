@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
 import { Check, LayoutTemplateIcon } from "lucide-react";
 import { templateRegistry, getAllIndustries, type TemplateEntry } from "@/lib/templates/registry";
+import { resolveTemplateConfig } from "@/lib/templates/resolver";
 import { useResumeStore } from "@/stores/useResumeStore";
 import { useUser } from "@/contexts/UserContext";
 import { PRO_TEMPLATES } from "@/constants/limits";
@@ -55,6 +56,7 @@ function TemplateCard({
           templateOverride={key}
           className="h-full w-full"
           insetPadding={14}
+          hoverLift
         />
       </div>
 
@@ -73,6 +75,46 @@ function TemplateCard({
         </div>
       </div>
     </button>
+  );
+}
+
+function IndustryFilterStrip({
+  industries,
+  activeFilter,
+  allLabel,
+  onChange,
+  tInd,
+}: {
+  industries: string[];
+  activeFilter: string | null;
+  allLabel: string;
+  onChange: (next: string | null) => void;
+  tInd: (key: string) => string;
+}): React.JSX.Element {
+  return (
+    <div className="flex gap-1.5 overflow-x-auto pb-3 -mx-1 px-1 mb-4 border-b border-border">
+      <button
+        type="button"
+        onClick={() => { onChange(null); }}
+        className={`shrink-0 text-xs font-medium px-3 py-1.5 rounded-md transition-colors ${
+          !activeFilter ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"
+        }`}
+      >
+        {allLabel}
+      </button>
+      {industries.map((ind) => (
+        <button
+          key={ind}
+          type="button"
+          onClick={() => { onChange(ind); }}
+          className={`shrink-0 text-xs font-medium px-3 py-1.5 rounded-md transition-colors ${
+            activeFilter === ind ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"
+          }`}
+        >
+          {tInd(ind)}
+        </button>
+      ))}
+    </div>
   );
 }
 
@@ -100,13 +142,17 @@ export function TemplatePicker({
     if (!isPremium) {
       all = all.filter((e) => !(PRO_TEMPLATES as readonly string[]).includes(e.name.toLowerCase()));
     }
-    if (!filter) return all;
-    return all.filter((e) => e.industries.includes(filter));
+    return filter ? all.filter((e) => e.industries.includes(filter)) : all;
   }, [filter, isPremium]);
 
   const activeName =
     templateRegistry[currentTemplate]?.name ??
     currentTemplate.charAt(0).toUpperCase() + currentTemplate.slice(1);
+  const accentDotColor = useMemo(() => {
+    const resolved = resolveTemplateConfig(currentTemplate, resume.metadata.templateConfig);
+    if (resolved.colors.sectionTitles.trim()) return resolved.colors.sectionTitles;
+    return resume.metadata.colors.accents[0] ?? "#059669";
+  }, [currentTemplate, resume.metadata.templateConfig, resume.metadata.colors.accents]);
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
@@ -115,10 +161,16 @@ export function TemplatePicker({
         size={iconOnly ? "icon-sm" : "sm"}
         onClick={() => { setOpen(true); }}
         aria-label={t("templates")}
-        className="text-muted-foreground hover:text-foreground"
+        className="civy-press text-foreground/85 hover:text-foreground hover:bg-card"
       >
-        <LayoutTemplateIcon className="size-4" />
-        {!iconOnly ? <span className="truncate max-w-28">{triggerLabel ?? activeName}</span> : null}
+        {iconOnly ? (
+          <LayoutTemplateIcon className="size-4" />
+        ) : (
+          <>
+            <span className="size-2.5 shrink-0 rounded-full ring-1 ring-black/15 dark:ring-white/20" style={{ backgroundColor: accentDotColor }} aria-hidden="true" />
+            <span className="truncate max-w-28 font-medium">{triggerLabel ?? activeName}</span>
+          </>
+        )}
       </Button>
 
       <DialogContent className="sm:max-w-[780px] max-h-[88vh]">
@@ -126,32 +178,8 @@ export function TemplatePicker({
           <DialogTitle>{t("chooseTemplate")}</DialogTitle>
           <DialogDescription>{t("chooseTemplateDesc")}</DialogDescription>
         </DialogHeader>
-
         <DialogPanel>
-          <div className="flex gap-1.5 overflow-x-auto pb-3 -mx-1 px-1 mb-4 border-b border-border">
-            <button
-              type="button"
-              onClick={() => { setFilter(null); }}
-              className={`shrink-0 text-xs font-medium px-3 py-1.5 rounded-md transition-colors ${
-                !filter ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"
-              }`}
-            >
-              {t("all")}
-            </button>
-            {allIndustries.map((ind) => (
-              <button
-                key={ind}
-                type="button"
-                onClick={() => { setFilter(ind); }}
-                className={`shrink-0 text-xs font-medium px-3 py-1.5 rounded-md transition-colors ${
-                  filter === ind ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground hover:text-foreground"
-                }`}
-              >
-                {tInd(ind)}
-              </button>
-            ))}
-          </div>
-
+          <IndustryFilterStrip industries={allIndustries} activeFilter={filter} allLabel={t("all")} onChange={setFilter} tInd={tInd} />
           <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 gap-4">
             {templates.map((entry) => (
               <TemplateCard
@@ -159,10 +187,7 @@ export function TemplatePicker({
                 entry={entry}
                 resume={resume}
                 isActive={currentTemplate === entry.name.toLowerCase()}
-                onSelect={() => {
-                  setTemplate(entry.name.toLowerCase());
-                  setOpen(false);
-                }}
+                onSelect={() => { setTemplate(entry.name.toLowerCase()); setOpen(false); }}
                 tInd={tInd}
               />
             ))}
