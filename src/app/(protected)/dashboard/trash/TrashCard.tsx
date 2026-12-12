@@ -5,13 +5,6 @@ import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import { FileText, RotateCcw, Clock } from "lucide-react";
-import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardFooter,
-} from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { toastManager } from "@/components/ui/toast";
 import { formatRelativeTime } from "@/lib/resume-helpers";
@@ -58,30 +51,31 @@ export function TrashCard({ resume }: TrashCardProps): React.JSX.Element {
   };
 
   return (
-    <Card className="opacity-75 transition-opacity hover:opacity-100">
-      <CardHeader>
-        <div className="flex items-start gap-3 min-w-0">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-            <FileText className="size-5" />
+    <div className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-4 transition-colors hover:border-foreground/20">
+      <div className="flex items-start gap-3 min-w-0">
+        <div className="flex size-10 shrink-0 items-center justify-center rounded-lg border border-border bg-muted text-muted-foreground">
+          <FileText className="size-4" />
+        </div>
+        <div className="min-w-0 flex-1">
+          <div className="truncate font-display text-sm font-semibold text-foreground">
+            {resume.title || t("untitled")}
           </div>
-          <div className="min-w-0 flex-1">
-            <CardTitle className="truncate text-base">{resume.title || t("untitled")}</CardTitle>
-            <CardDescription>
-              {t("deletedAgo", { time: formatRelativeTime(resume.deleted_at) })}
-            </CardDescription>
+          <div className="mt-0.5 text-xs text-muted-foreground">
+            {t("deletedAgo", { time: formatRelativeTime(resume.deleted_at) })}
           </div>
         </div>
-      </CardHeader>
-      <CardFooter className="gap-2">
-        <Button size="sm" variant="outline" onClick={handleRestore} disabled={isPending}>
-          <RotateCcw className="size-4" />
-          {t("restore")}
-        </Button>
-        <span className="flex items-center gap-1 text-xs text-muted-foreground">
-          <Clock className="size-3" />
+      </div>
+
+      <div className="flex items-center justify-between gap-2 pt-3 border-t border-border">
+        <span className="inline-flex items-center gap-1 text-xs tabular-nums text-muted-foreground">
+          <Clock className="size-3.5" />
           {t("autoDeleteWarning", { time: formatTimeRemaining(resume.deleted_at) })}
         </span>
-      </CardFooter>
-    </Card>
+        <Button size="xs" variant="outline" onClick={handleRestore} disabled={isPending}>
+          <RotateCcw className="size-3.5" />
+          {t("restore")}
+        </Button>
+      </div>
+    </div>
   );
 }

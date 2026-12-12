@@ -1,9 +1,10 @@
 "use client";
 
+import type * as React from "react";
 import { useTranslations } from "next-intl";
+import { ArrowUpRight, CheckIcon } from "lucide-react";
 import { UpgradeModal } from "@/components/upgrade/UpgradeModal";
 import { Button } from "@/components/ui/button";
-import { CrownIcon, CheckIcon } from "lucide-react";
 
 const FEATURES = [
   "resumes",
@@ -12,44 +13,47 @@ const FEATURES = [
   "support",
 ] as const;
 
-export function UpgradePrompt() {
+export function UpgradePrompt(): React.JSX.Element {
   const t = useTranslations("dashboard");
   const tP = useTranslations("premium");
   const tC = useTranslations("common");
 
   return (
-    <div className="mt-8 rounded-xl border bg-gradient-to-r from-primary/5 to-primary/10 p-6 text-center">
-      <CrownIcon className="size-10 mx-auto mb-3 text-yellow-500" />
-      <h3 className="text-lg font-semibold">{t("upgradeTitle")}</h3>
-      <p className="text-sm text-muted-foreground mt-1 mb-4">
-        {t("upgradeDescription")}
-      </p>
-
-      <div className="max-w-xs mx-auto space-y-2 mb-5 text-left">
-        {FEATURES.map((key) => (
-          <div key={key} className="flex items-center gap-2 text-sm">
-            <CheckIcon className="size-4 shrink-0 text-green-500" />
-            <span>{tP(`features.${key}`)}</span>
+    <div className="rounded-xl border border-border bg-card p-6">
+      <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-3">
+          <div>
+            <h3 className="font-display text-lg font-semibold tracking-tight">{t("upgradeTitle")}</h3>
+            <p className="text-sm text-muted-foreground mt-0.5">{t("upgradeDescription")}</p>
           </div>
-        ))}
-        <div className="flex items-center gap-2 text-sm text-muted-foreground">
-          <CheckIcon className="size-4 shrink-0 text-green-500" />
-          <span>{tC("andMore")}</span>
+          <div className="flex flex-wrap gap-x-4 gap-y-1.5">
+            {FEATURES.map((key) => (
+              <div key={key} className="inline-flex items-center gap-1.5 text-xs text-foreground">
+                <CheckIcon className="size-3.5 shrink-0 text-primary" />
+                <span>{tP(`features.${key}`)}</span>
+              </div>
+            ))}
+            <div className="inline-flex items-center gap-1.5 text-xs text-muted-foreground">
+              <CheckIcon className="size-3.5 shrink-0 text-primary" />
+              <span>{tC("andMore")}</span>
+            </div>
+          </div>
+        </div>
+
+        <div className="flex flex-col items-start sm:items-end gap-2 shrink-0">
+          <p className="text-xs font-medium tabular-nums text-muted-foreground">
+            {tP("from")} {tP("monthlyPrice")}/{tP("perMonth")}
+          </p>
+          <UpgradeModal
+            trigger={
+              <Button variant="default">
+                {t("upgradeButton")}
+                <ArrowUpRight className="size-4" />
+              </Button>
+            }
+          />
         </div>
       </div>
-
-      <p className="text-xs text-muted-foreground mb-3">
-        {tP("from")} {tP("monthlyPrice")}/{tP("perMonth")}
-      </p>
-
-      <UpgradeModal
-        trigger={
-          <Button variant="default">
-            <CrownIcon className="size-4" />
-            {t("upgradeButton")}
-          </Button>
-        }
-      />
     </div>
   );
 }

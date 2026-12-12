@@ -43,7 +43,7 @@ export async function getResumes(): Promise<ResumeListItem[]> {
 
   const { data, error } = await auth.supabase
     .from("resumes")
-    .select("id, title, updated_at, is_public, slug, folder_id, folders(name)")
+    .select("id, title, updated_at, is_public, slug, folder_id, folders(name), data")
     .eq("user_id", auth.user.id)
     .is("deleted_at", null)
     .order("updated_at", { ascending: false });
@@ -61,6 +61,10 @@ export async function getResumes(): Promise<ResumeListItem[]> {
     slug: typeof row.slug === "string" ? row.slug : null,
     folder_id: typeof row.folder_id === "string" ? row.folder_id : null,
     folders: mapFolderJoin(row.folders),
+    data:
+      typeof row.data === "object" && row.data !== null
+        ? (row.data as Record<string, unknown>)
+        : null,
   }));
 }
 

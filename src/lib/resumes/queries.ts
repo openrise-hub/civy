@@ -18,6 +18,7 @@ export interface ResumeListItem {
   slug: string | null;
   folder_id?: string | null;
   folders?: { name: string } | null;
+  data?: Record<string, unknown> | null;
 }
 
 export async function checkResumeQuota(

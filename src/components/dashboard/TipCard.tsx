@@ -1,7 +1,6 @@
 "use client";
 
 import type * as React from "react";
-import { LightbulbIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 
 export function TipCard(): React.JSX.Element | null {
@@ -14,13 +13,8 @@ export function TipCard(): React.JSX.Element | null {
   const tip = tips[new Date().getDate() % tips.length];
 
   return (
-    <div className="rounded-xl border bg-muted/30 p-4 text-sm">
-      <div className="flex items-center gap-2 mb-2">
-        <LightbulbIcon className="size-4 text-yellow-500" />
-        <span className="font-medium text-xs uppercase tracking-wider text-muted-foreground">
-          {t("tipTitle")}
-        </span>
-      </div>
+    <div className="flex flex-col justify-center rounded-xl border border-border bg-card p-5 text-sm">
+      <div className="mb-1.5 text-xs font-medium text-primary">{t("tipTitle")}</div>
       <p className="text-muted-foreground leading-relaxed">{tip}</p>
     </div>
   );

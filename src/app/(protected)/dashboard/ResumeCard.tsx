@@ -5,27 +5,31 @@ import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
-import { FileText, Pencil, Trash2, Copy, EyeIcon, Folder as FolderIcon } from "lucide-react";
 import {
-  Card,
-  CardHeader,
-  CardTitle,
-  CardDescription,
-  CardFooter,
-  CardAction,
-} from "@/components/ui/card";
+  Copy,
+  EyeIcon,
+  Folder as FolderIcon,
+  Globe,
+  Link2,
+  MoreHorizontal,
+  Pencil,
+  Trash2,
+} from "lucide-react";
 import {
   DropdownMenu,
   DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
   DropdownMenuSeparator,
-  DropdownMenuLabel,
+  DropdownMenuSub,
+  DropdownMenuSubTrigger,
+  DropdownMenuSubContent,
   DropdownMenuGroup,
 } from "@/components/ui/menu";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { toastManager } from "@/components/ui/toast";
+import { ResumeThumbnail } from "@/components/app/ResumeThumbnail";
 import { formatRelativeTime } from "@/lib/resume-helpers";
 import { deleteResume, duplicateResume, saveResume } from "@/lib/resumes/actions";
 import type { ResumeListItem } from "@/lib/resumes/queries";
@@ -39,81 +43,7 @@ interface ResumeCardProps {
   onDeleted?: () => void;
 }
 
-function ResumeCardFooter({
-  resumeId,
-  showConfirm,
-  isPending,
-  folders,
-  onDelete,
-  onCancelDelete,
-  onDuplicate,
-  onAssignFolder,
-}: {
-  resumeId: string;
-  showConfirm: boolean;
-  isPending: boolean;
-  folders: Folder[] | undefined;
-  onDelete: () => void;
-  onCancelDelete: () => void;
-  onDuplicate: () => void;
-  onAssignFolder: (folderId: string | null) => void;
-}): React.JSX.Element {
-  const t = useTranslations("dashboard");
-
-  if (showConfirm) {
-    return (
-      <CardFooter className="gap-2">
-        <span className="text-sm text-destructive">{t("confirmDelete")}</span>
-        <Button size="sm" variant="destructive" onClick={onDelete} disabled={isPending}>
-          {isPending ? t("deleting") : t("delete")}
-        </Button>
-        <Button size="sm" variant="outline" onClick={onCancelDelete} disabled={isPending}>
-          Cancel
-        </Button>
-      </CardFooter>
-    );
-  }
-
-  return (
-    <CardFooter className="gap-2">
-      <Button size="sm" variant="outline" render={<Link href={`/editor/${resumeId}`} />}>
-        <Pencil className="size-4" />
-        {t("edit")}
-      </Button>
-      <Button size="sm" variant="ghost" onClick={onDuplicate} disabled={isPending} aria-label={t("duplicate")}>
-        <Copy className="size-4" />
-      </Button>
-      {folders ? (
-        <DropdownMenu>
-          <DropdownMenuTrigger
-            render={
-              <Button size="sm" variant="ghost" disabled={isPending} aria-label={t("moveToFolder") || "Move to Folder"}>
-                <FolderIcon className="size-4" />
-              </Button>
-            }
-          />
-          <DropdownMenuContent align="end" className="w-48 z-50">
-            <DropdownMenuGroup>
-              <DropdownMenuLabel className="font-medium">{t("moveToFolder") || "Move to Folder"}</DropdownMenuLabel>
-              <DropdownMenuSeparator />
-              <DropdownMenuItem onClick={() => { onAssignFolder(null); }}>
-                {t("noFolder") || "No Folder"}
-              </DropdownMenuItem>
-              {folders.length > 0 ? <DropdownMenuSeparator /> : null}
-              {folders.map((f) => (
-                <DropdownMenuItem key={f.id} onClick={() => { onAssignFolder(f.id); }}>
-                  {f.name}
-                </DropdownMenuItem>
-              ))}
-            </DropdownMenuGroup>
-          </DropdownMenuContent>
-        </DropdownMenu>
-      ) : null}
-    </CardFooter>
-  );
-}
-
-function ResumeTitleDisplay({
+function ResumeTitleSlot({
   title,
   isRenaming,
   editTitle,
@@ -150,61 +80,177 @@ function ResumeTitleDisplay({
             onCancelRename();
           }
         }}
-        className="w-full rounded border border-input bg-background px-1.5 py-0.5 text-base font-semibold outline-none ring-ring/24 focus-visible:ring-2"
+        className="w-full rounded border border-input bg-background px-1.5 py-0.5 text-sm font-semibold outline-none ring-ring/30 focus-visible:ring-2"
         maxLength={100}
       />
     );
   }
 
   return (
-    <CardTitle
-      className="truncate text-base cursor-pointer focus-visible:outline-hidden focus-visible:ring-2 focus-visible:ring-ring rounded px-1 -ml-1 transition-shadow"
+    <button
+      type="button"
       onDoubleClick={onStartRename}
-      role="button"
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === "Enter" || e.key === " ") {
-          e.preventDefault();
-          onStartRename();
-        }
-      }}
+      onClick={onStartRename}
+      className="block w-full truncate text-left font-display text-sm font-semibold tracking-tight text-foreground hover:text-primary transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring rounded"
       title={t("rename")}
-      aria-label={`${displayTitle}. ${t("rename")}`}
     >
       {displayTitle}
-    </CardTitle>
+    </button>
   );
 }
 
-function ResumeCardMetadata({
-  updatedAt,
-  isPublic,
-  viewCount,
-  folderName,
+function ResumeCardMenu({
+  resume,
+  folders,
+  isPending,
+  onEdit,
+  onRename,
+  onCopyLink,
+  onDuplicate,
+  onAssignFolder,
+  onRequestDelete,
 }: {
-  updatedAt: string;
-  isPublic: boolean;
+  resume: ResumeListItem;
+  folders: Folder[] | undefined;
+  isPending: boolean;
+  onEdit: () => void;
+  onRename: () => void;
+  onCopyLink: () => void;
+  onDuplicate: () => void;
+  onAssignFolder: (folderId: string | null) => void;
+  onRequestDelete: () => void;
+}): React.JSX.Element {
+  const t = useTranslations("dashboard");
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            size="icon-xs"
+            variant="ghost"
+            disabled={isPending}
+            aria-label="Resume actions"
+            className="text-muted-foreground hover:text-foreground"
+          >
+            <MoreHorizontal className="size-4" />
+          </Button>
+        }
+      />
+      <DropdownMenuContent align="end" className="w-48">
+        <DropdownMenuItem onClick={onEdit}>
+          <Pencil className="mr-2 size-4" />
+          {t("edit")}
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={onRename}>
+          <Pencil className="mr-2 size-4 opacity-70" />
+          {t("rename")}
+        </DropdownMenuItem>
+        {resume.is_public && resume.slug ? (
+          <DropdownMenuItem onClick={onCopyLink}>
+            <Link2 className="mr-2 size-4" />
+            Copy link
+          </DropdownMenuItem>
+        ) : null}
+        <DropdownMenuItem onClick={onDuplicate}>
+          <Copy className="mr-2 size-4" />
+          {t("duplicate")}
+        </DropdownMenuItem>
+        {folders ? (
+          <DropdownMenuSub>
+            <DropdownMenuSubTrigger>
+              <FolderIcon className="mr-2 size-4" />
+              {t("moveToFolder") || "Move to Folder"}
+            </DropdownMenuSubTrigger>
+            <DropdownMenuSubContent>
+              <DropdownMenuGroup>
+                <DropdownMenuItem onClick={() => { onAssignFolder(null); }}>
+                  {t("noFolder") || "No Folder"}
+                </DropdownMenuItem>
+                {folders.length > 0 ? <DropdownMenuSeparator /> : null}
+                {folders.map((folder) => (
+                  <DropdownMenuItem key={folder.id} onClick={() => { onAssignFolder(folder.id); }}>
+                    {folder.name}
+                  </DropdownMenuItem>
+                ))}
+              </DropdownMenuGroup>
+            </DropdownMenuSubContent>
+          </DropdownMenuSub>
+        ) : null}
+        <DropdownMenuSeparator />
+        <DropdownMenuItem variant="destructive" onClick={onRequestDelete}>
+          <Trash2 className="mr-2 size-4" />
+          {t("delete")}
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+}
+
+function ResumeCardThumbnailLink({
+  resume,
+  viewCount,
+}: {
+  resume: ResumeListItem;
   viewCount: number | undefined;
-  folderName: string | undefined;
+}): React.JSX.Element {
+  return (
+    <Link
+      href={`/editor/${resume.id}`}
+      className="relative block h-52 w-full overflow-hidden border-b border-border/70 bg-[var(--civy-desk)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+    >
+      <div className="h-full w-full transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] group-hover:-translate-y-1 motion-reduce:group-hover:translate-y-0">
+        <ResumeThumbnail
+          record={{
+            id: resume.id,
+            title: resume.title,
+            isPublic: resume.is_public,
+            data: resume.data,
+          }}
+          className="h-full w-full"
+          insetPadding={22}
+        />
+      </div>
+
+      {resume.is_public ? (
+        <div className="absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-md border border-border/80 bg-card/92 px-2 py-0.5 text-[11px] font-medium text-foreground backdrop-blur-sm">
+          <Globe className="size-3 text-primary" />
+          {viewCount !== undefined && viewCount > 0 ? (
+            <span className="inline-flex items-center gap-1 tabular-nums">
+              <EyeIcon className="size-3 opacity-70" />
+              {viewCount.toLocaleString()}
+            </span>
+          ) : (
+            <span>Live</span>
+          )}
+        </div>
+      ) : null}
+    </Link>
+  );
+}
+
+function ResumeCardDeleteRow({
+  isPending,
+  onConfirm,
+  onCancel,
+}: {
+  isPending: boolean;
+  onConfirm: () => void;
+  onCancel: () => void;
 }): React.JSX.Element {
   const t = useTranslations("dashboard");
   return (
-    <CardDescription>
-      {t("editedAgo", { time: formatRelativeTime(updatedAt) })}
-      {isPublic && viewCount !== undefined && viewCount > 0 ? (
-        <span className="ml-2 inline-flex items-center gap-1">
-          <EyeIcon className="size-3" />
-          {viewCount.toLocaleString()}
-        </span>
-      ) : null}
-      {folderName ? (
-        <span className="ml-2 inline-flex">
-          <Badge variant="secondary" className="px-1.5 py-0 min-h-4 h-4 text-[10px] font-normal" size="sm">
-            {folderName}
-          </Badge>
-        </span>
-      ) : null}
-    </CardDescription>
+    <div className="flex items-center justify-between gap-2">
+      <span className="text-xs font-medium text-destructive truncate">{t("confirmDelete")}</span>
+      <div className="flex items-center gap-1.5 shrink-0">
+        <Button size="xs" variant="destructive" disabled={isPending} onClick={onConfirm}>
+          {isPending ? t("deleting") : t("delete")}
+        </Button>
+        <Button size="xs" variant="outline" disabled={isPending} onClick={onCancel}>
+          Cancel
+        </Button>
+      </div>
+    </div>
   );
 }
 
@@ -227,6 +273,12 @@ export function ResumeCard({ resume, viewCount, folders, onDeleted }: ResumeCard
     });
   };
 
+  const startRename = (): void => {
+    setEditTitle(resume.title);
+    setIsRenaming(true);
+    setTimeout(() => { inputRef.current?.select(); }, 0);
+  };
+
   const handleRenameSubmit = (): void => {
     const trimmed = editTitle.trim();
     setIsRenaming(false);
@@ -234,68 +286,66 @@ export function ResumeCard({ resume, viewCount, folders, onDeleted }: ResumeCard
     runAction(() => saveResume(resume.id, { title: trimmed }), t("renameSuccess") || "Renamed");
   };
 
-  const handleDelete = (): void => {
-    if (!showConfirm) { setShowConfirm(true); return; }
-    runAction(() => deleteResume(resume.id), t("deleteSuccess") || "Resume deleted", () => {
-      onDeleted?.();
-      setShowConfirm(false);
+  const handleCopyShareLink = (): void => {
+    if (!resume.slug) return;
+    void navigator.clipboard.writeText(`${window.location.origin}/p/${resume.slug}`).then(() => {
+      toastManager.add({ type: "success", title: "Link copied" });
     });
   };
 
   return (
-    <Card className="group transition-shadow hover:shadow-md">
-      <CardHeader>
-        <div className="flex items-start gap-3 min-w-0">
-          <div className="flex size-10 shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-            <FileText className="size-5" />
-          </div>
-          <div className="min-w-0 flex-1">
-            <ResumeTitleDisplay
-              title={resume.title}
-              isRenaming={isRenaming}
-              editTitle={editTitle}
-              inputRef={inputRef}
-              onStartRename={() => {
-                setEditTitle(resume.title);
-                setIsRenaming(true);
-                setTimeout(() => { inputRef.current?.select(); }, 0);
-              }}
-              onChangeTitle={setEditTitle}
-              onSubmitRename={handleRenameSubmit}
-              onCancelRename={() => { setIsRenaming(false); setEditTitle(resume.title); }}
-            />
-            <ResumeCardMetadata
-              updatedAt={resume.updated_at}
-              isPublic={resume.is_public}
-              viewCount={viewCount}
-              folderName={resume.folders?.name}
-            />
-          </div>
-        </div>
-        <CardAction>
-          <Button
-            variant="ghost"
-            size="icon"
-            onClick={handleDelete}
-            disabled={isPending}
-            className={showConfirm ? "text-destructive" : ""}
-            aria-label={t("delete")}
-          >
-            <Trash2 className="size-4" />
-          </Button>
-        </CardAction>
-      </CardHeader>
-
-      <ResumeCardFooter
-        resumeId={resume.id}
-        showConfirm={showConfirm}
-        isPending={isPending}
-        folders={folders}
-        onDelete={handleDelete}
-        onCancelDelete={() => { setShowConfirm(false); }}
-        onDuplicate={() => { runAction(() => duplicateResume(resume.id), t("duplicateSuccess") || "Resume duplicated"); }}
-        onAssignFolder={(folderId) => { runAction(() => assignResumeToFolder(resume.id, folderId), "Moved to folder"); }}
-      />
-    </Card>
+    <article className="group flex flex-col overflow-hidden rounded-xl border border-border bg-card transition-[border-color,box-shadow] duration-200 hover:border-foreground/20 hover:shadow-md">
+      <ResumeCardThumbnailLink resume={resume} viewCount={viewCount} />
+      <div className="flex flex-col gap-2 p-3.5">
+        {showConfirm ? (
+          <ResumeCardDeleteRow
+            isPending={isPending}
+            onConfirm={() => {
+              runAction(() => deleteResume(resume.id), t("deleteSuccess") || "Resume deleted", () => {
+                onDeleted?.();
+                setShowConfirm(false);
+              });
+            }}
+            onCancel={() => { setShowConfirm(false); }}
+          />
+        ) : (
+          <>
+            <div className="flex items-center justify-between gap-2">
+              <div className="min-w-0 flex-1">
+                <ResumeTitleSlot
+                  title={resume.title}
+                  isRenaming={isRenaming}
+                  editTitle={editTitle}
+                  inputRef={inputRef}
+                  onStartRename={startRename}
+                  onChangeTitle={setEditTitle}
+                  onSubmitRename={handleRenameSubmit}
+                  onCancelRename={() => { setIsRenaming(false); setEditTitle(resume.title); }}
+                />
+              </div>
+              <ResumeCardMenu
+                resume={resume}
+                folders={folders}
+                isPending={isPending}
+                onEdit={() => { router.push(`/editor/${resume.id}`); }}
+                onRename={startRename}
+                onCopyLink={handleCopyShareLink}
+                onDuplicate={() => { runAction(() => duplicateResume(resume.id), t("duplicateSuccess") || "Resume duplicated"); }}
+                onAssignFolder={(folderId) => { runAction(() => assignResumeToFolder(resume.id, folderId), "Moved to folder"); }}
+                onRequestDelete={() => { setShowConfirm(true); }}
+              />
+            </div>
+            <div className="flex items-center justify-between gap-2 text-xs text-muted-foreground">
+              <span className="truncate">{t("editedAgo", { time: formatRelativeTime(resume.updated_at) })}</span>
+              {resume.folders?.name ? (
+                <Badge variant="secondary" className="px-1.5 py-0 text-[10px] font-medium shrink-0">
+                  {resume.folders.name}
+                </Badge>
+              ) : null}
+            </div>
+          </>
+        )}
+      </div>
+    </article>
   );
 }

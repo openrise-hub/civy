@@ -4,6 +4,7 @@ import { getTranslations } from "next-intl/server";
 import { ArrowLeft, Trash2 } from "lucide-react";
 import { getDeletedResumes } from "@/lib/resumes/management-actions";
 import { Button } from "@/components/ui/button";
+import { AppShell } from "@/components/app/AppShell";
 import { TrashCard } from "./TrashCard";
 
 export default async function TrashPage(): Promise<React.JSX.Element> {
@@ -11,33 +12,28 @@ export default async function TrashPage(): Promise<React.JSX.Element> {
   const deletedResumes = await getDeletedResumes();
 
   return (
-    <div className="min-h-dvh bg-background">
-      <div className="mx-auto max-w-6xl px-4 py-8 sm:px-6 lg:px-8">
-        <div className="mb-8 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <Button
-              variant="ghost"
-              size="icon"
-              render={<Link href="/dashboard" />}
-              aria-label={t("backToDashboard")}
-            >
-              <ArrowLeft className="size-5" />
-            </Button>
-            <h1 className="text-2xl font-bold">{t("trash")}</h1>
-          </div>
+    <AppShell>
+      <div className="space-y-6">
+        <div className="flex items-baseline gap-2.5 pb-5 border-b border-border">
+          <h1 className="font-display text-2xl font-bold tracking-tight">{t("trash")}</h1>
+          <span className="text-sm font-medium tabular-nums text-muted-foreground">
+            {deletedResumes.length}
+          </span>
         </div>
 
         {deletedResumes.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-3xl border-2 border-dashed bg-muted/10 py-24 px-6 text-center">
-            <div className="mb-6 flex size-20 items-center justify-center rounded-full bg-muted/50">
-              <Trash2 className="size-10 text-muted-foreground/50" />
+          <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card py-20 px-6 text-center">
+            <div className="mb-4 flex size-12 items-center justify-center rounded-xl border border-border bg-muted text-muted-foreground">
+              <Trash2 className="size-5" />
             </div>
-            <h2 className="mb-2 text-2xl font-bold tracking-tight">{t("trashEmpty")}</h2>
-            <p className="mb-8 max-w-sm text-center text-muted-foreground">
+            <h2 className="font-display mb-1.5 text-lg font-semibold tracking-tight">
+              {t("trashEmpty")}
+            </h2>
+            <p className="mb-6 max-w-sm text-sm text-muted-foreground">
               {t("trashEmptyDescription")}
             </p>
-            <Button variant="outline" size="lg" className="rounded-full px-8" render={<Link href="/dashboard" />}>
-              <ArrowLeft className="mr-2 size-4" />
+            <Button variant="outline" render={<Link href="/dashboard" />}>
+              <ArrowLeft className="size-4" />
               {t("backToDashboard")}
             </Button>
           </div>
@@ -49,6 +45,6 @@ export default async function TrashPage(): Promise<React.JSX.Element> {
           </div>
         )}
       </div>
-    </div>
+    </AppShell>
   );
 }

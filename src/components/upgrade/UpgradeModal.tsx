@@ -2,6 +2,7 @@
 
 import type * as React from "react";
 import { useTranslations } from "next-intl";
+import { ArrowUpRight } from "lucide-react";
 import {
   Dialog,
   DialogTrigger,
@@ -12,7 +13,6 @@ import {
   DialogPanel,
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
-import { CrownIcon, SparklesIcon } from "lucide-react";
 import { PremiumUpgradeForm, type PricingTier } from "@/components/upgrade/PremiumUpgradeForm";
 
 interface UpgradeModalProps {
@@ -32,16 +32,13 @@ export function UpgradeModal({
   return (
     <Dialog>
       <DialogTrigger render={trigger ?? <Button variant="default" />}>
-        <CrownIcon className="size-4" />
         {isChangingPlan ? t("changePlan") : t("title")}
+        <ArrowUpRight className="size-4" />
       </DialogTrigger>
 
       <DialogPopup className="max-w-2xl">
         <DialogHeader>
-          <DialogTitle className="flex items-center gap-2">
-            <SparklesIcon className="size-5 text-yellow-500" />
-            {isChangingPlan ? t("changePlan") : t("title")}
-          </DialogTitle>
+          <DialogTitle>{isChangingPlan ? t("changePlan") : t("title")}</DialogTitle>
           <DialogDescription>{t("subtitle")}</DialogDescription>
         </DialogHeader>
 
