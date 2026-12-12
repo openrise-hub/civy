@@ -7,9 +7,10 @@ import { saveResume } from "@/lib/resumes/actions";
 import { validateDateRange } from "@/lib/resume-helpers";
 import { toastManager } from "@/components/ui/toast";
 import { useAriaLive } from "@/components/AriaLiveRegion";
+import type { SaveStatus } from "@/contexts/SaveContext";
 import type { Resume, Section } from "@/types/resume";
 
-const DEBOUNCE_MS = 300_000;
+const DEBOUNCE_MS = 2_500;
 
 type SaveMode = "auto" | "manual" | "silent";
 
@@ -48,26 +49,12 @@ function findDateRangeError(sections: Section[]): string | null {
   return null;
 }
 
-function notifyToast(
-  mode: SaveMode,
-  type: "error" | "success" | "info",
-  title: string,
-  description?: string,
-): void {
-  if (mode === "silent") return;
-  toastManager.add(description ? { type, title, description } : { type, title });
-}
-
 function usePersistOnLifecycle(persist: (mode: SaveMode) => Promise<void>): void {
   useEffect(() => {
     const handleVisibilityChange = (): void => {
-      if (document.visibilityState === "hidden") {
-        void persist("silent");
-      }
+      if (document.visibilityState === "hidden") void persist("silent");
     };
-    const handleBeforeUnload = (): void => {
-      void persist("silent");
-    };
+    const handleBeforeUnload = (): void => { void persist("silent"); };
 
     document.addEventListener("visibilitychange", handleVisibilityChange);
     window.addEventListener("beforeunload", handleBeforeUnload);
@@ -78,9 +65,39 @@ function usePersistOnLifecycle(persist: (mode: SaveMode) => Promise<void>): void
   }, [persist]);
 }
 
+function resolveSaveStatus(isSaving: boolean, hasError: boolean, isDirty: boolean): SaveStatus {
+  if (isSaving) return "saving";
+  if (hasError) return "error";
+  return isDirty ? "dirty" : "saved";
+}
+
+function notifySaveError(mode: SaveMode, title: string, description?: string): void {
+  if (mode === "silent") return;
+  toastManager.add({ type: "error", title, ...(description ? { description } : {}) });
+}
+
+function prepareSaveCandidate(
+  resumeId: string,
+  lastSaved: string,
+  mode: SaveMode,
+): { status: "skip" } | { status: "error"; message: string } | { status: "ready"; data: SerializedPayload } {
+  const latest = useResumeStore.getState().resume;
+  if (latest.id !== resumeId) return { status: "skip" };
+  const dateError = findDateRangeError(latest.sections);
+  if (dateError) return { status: "error", message: dateError };
+  const candidate = serializeResumePayload(latest);
+  if (candidate.serialized === lastSaved) {
+    if (mode === "manual") toastManager.add({ type: "info", title: "Already saved" });
+    return { status: "skip" };
+  }
+  return { status: "ready", data: candidate };
+}
+
 export function useAutoSave(resumeId: string): {
   saveNow: () => Promise<void>;
   isDirty: boolean;
+  saveStatus: SaveStatus;
+  lastSavedAt: Date | null;
 } {
   const t = useTranslations("editor.a11y");
   const resume = useResumeStore((state) => state.resume);
@@ -89,43 +106,54 @@ export function useAutoSave(resumeId: string): {
   const lastSavedRef = useRef<string>("");
   const isSavingRef = useRef(false);
   const [lastSavedSnapshot, setLastSavedSnapshot] = useState<string>("");
+  const [isSaving, setIsSaving] = useState(false);
+  const [hasError, setHasError] = useState(false);
+  const [lastSavedAt, setLastSavedAt] = useState<Date | null>(null);
 
   const currentSerialized = useMemo(() => serializeResumePayload(resume).serialized, [resume]);
-  const isDirty = currentSerialized !== lastSavedSnapshot;
+
+  useEffect(() => {
+    if (resume.id === resumeId && lastSavedRef.current === "") {
+      lastSavedRef.current = currentSerialized;
+      setLastSavedSnapshot(currentSerialized);
+    }
+  }, [resume.id, resumeId, currentSerialized]);
+
+  const isDirty = lastSavedSnapshot !== "" && currentSerialized !== lastSavedSnapshot;
 
   const persist = useCallback(
     async (mode: SaveMode) => {
       if (mode !== "manual" && isSavingRef.current) return;
-
-      const latest = useResumeStore.getState().resume;
-      const dateError = findDateRangeError(latest.sections);
-      if (dateError) {
-        notifyToast(mode, "error", "Cannot save", dateError);
-        return;
-      }
-
-      const { payload, serialized } = serializeResumePayload(latest);
-      if (serialized === lastSavedRef.current) {
-        if (mode === "manual") notifyToast(mode, "info", "Already saved");
+      const prep = prepareSaveCandidate(resumeId, lastSavedRef.current, mode);
+      if (prep.status === "skip") return;
+      if (prep.status === "error") {
+        setHasError(true);
+        notifySaveError(mode, "Cannot save", prep.message);
         return;
       }
 
       isSavingRef.current = true;
+      setIsSaving(true);
+      setHasError(false);
       try {
-        const result = await saveResume(resumeId, payload);
+        const result = await saveResume(resumeId, prep.data.payload);
         if (result.error) {
-          notifyToast(mode, "error", "Failed to save", result.error);
+          setHasError(true);
+          notifySaveError(mode, "Failed to save", result.error);
           return;
         }
-        lastSavedRef.current = serialized;
-        setLastSavedSnapshot(serialized);
+        lastSavedRef.current = prep.data.serialized;
+        setLastSavedSnapshot(prep.data.serialized);
+        setLastSavedAt(new Date());
         const label = mode === "manual" ? t("saved") : t("autosaved");
         announce(label);
-        notifyToast(mode, "success", label);
+        if (mode === "manual") toastManager.add({ type: "success", title: label });
       } catch {
-        notifyToast(mode, "error", "Failed to save");
+        setHasError(true);
+        notifySaveError(mode, "Failed to save");
       } finally {
         isSavingRef.current = false;
+        setIsSaving(false);
       }
     },
     [resumeId, announce, t],
@@ -137,12 +165,11 @@ export function useAutoSave(resumeId: string): {
   }, [persist]);
 
   useEffect(() => {
+    if (!isDirty) return;
     if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    timeoutRef.current = setTimeout(() => void persist("auto"), DEBOUNCE_MS);
-    return () => {
-      if (timeoutRef.current) clearTimeout(timeoutRef.current);
-    };
-  }, [resume, persist]);
+    timeoutRef.current = setTimeout(() => { void persist("auto"); }, DEBOUNCE_MS);
+    return () => { if (timeoutRef.current) clearTimeout(timeoutRef.current); };
+  }, [isDirty, currentSerialized, persist]);
 
   usePersistOnLifecycle(persist);
 
@@ -153,5 +180,5 @@ export function useAutoSave(resumeId: string): {
     };
   }, [persist]);
 
-  return { saveNow, isDirty };
+  return { saveNow, isDirty, saveStatus: resolveSaveStatus(isSaving, hasError, isDirty), lastSavedAt };
 }

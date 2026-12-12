@@ -3,13 +3,14 @@
 import type React from "react";
 import { useState } from "react";
 import { useLocale, useTranslations } from "next-intl";
-import { WandIcon } from "lucide-react";
+import { CheckIcon, ListIcon, RotateCcwIcon, WandIcon } from "lucide-react";
 import { ThinkingOrb } from "thinking-orbs";
 import { useResumeStore } from "@/stores/useResumeStore";
 import { RESUME_LIMITS } from "@/constants/limits";
 import type { Item, StringItem } from "@/types/resume";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
+import { Button } from "@/components/ui/button";
 import { toastManager } from "@/components/ui/toast";
 import { cn } from "@/lib/utils";
 import { ItemActions } from "./ItemActions";
@@ -21,36 +22,101 @@ export interface BaseEditorProps<TItem extends Item> {
   onRemove: (e: React.MouseEvent) => void;
   onDuplicate: (e: React.MouseEvent) => void;
   onToggleVisibility: (e: React.MouseEvent) => void;
+  onMoveUp?: (() => void) | undefined;
+  onMoveDown?: (() => void) | undefined;
 }
 
-function ImproveTextButton({
-  text,
-  onImproved,
+function handleBulletEnter(
+  event: React.KeyboardEvent<HTMLTextAreaElement>,
+  value: string,
+  onChange: (next: string) => void,
+): void {
+  if (event.key !== "Enter" || event.shiftKey) return;
+  const el = event.currentTarget;
+  const pos = el.selectionStart;
+  const end = el.selectionEnd;
+  if (pos !== end) return;
+
+  const lineStart = value.lastIndexOf("\n", pos - 1) + 1;
+  const currentLine = value.slice(lineStart, pos);
+  if (/^\s*-\s*$/.test(currentLine)) {
+    event.preventDefault();
+    const next = value.slice(0, lineStart) + value.slice(pos);
+    onChange(next);
+    requestAnimationFrame(() => { el.setSelectionRange(lineStart, lineStart); });
+    return;
+  }
+  if (/^\s*-\s+\S/.test(currentLine)) {
+    event.preventDefault();
+    const insert = "\n- ";
+    const next = value.slice(0, pos) + insert + value.slice(pos);
+    onChange(next);
+    requestAnimationFrame(() => { el.setSelectionRange(pos + insert.length, pos + insert.length); });
+  }
+}
+
+function SuggestionDiffBox({
+  suggestion,
+  onAccept,
+  onDiscard,
 }: {
-  text: string;
-  onImproved: (nextText: string) => void;
+  suggestion: string;
+  onAccept: () => void;
+  onDiscard: () => void;
+}): React.JSX.Element {
+  return (
+    <div className="mt-2 rounded-lg border border-primary/35 bg-primary/5 p-3 space-y-2.5">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-medium text-primary">Suggested rewrite</span>
+        <div className="flex items-center gap-1.5">
+          <Button size="xs" variant="outline" onClick={onDiscard}>
+            <RotateCcwIcon className="size-3" />
+            Keep original
+          </Button>
+          <Button size="xs" onClick={onAccept}>
+            <CheckIcon className="size-3" />
+            Apply
+          </Button>
+        </div>
+      </div>
+      <p className="text-xs whitespace-pre-wrap text-foreground leading-relaxed">{suggestion}</p>
+    </div>
+  );
+}
+
+function DescriptionField({
+  value,
+  maxChars,
+  onChange,
+}: {
+  value: string;
+  maxChars: number;
+  onChange: (next: string) => void;
 }): React.JSX.Element {
   const [improving, setImproving] = useState(false);
+  const [suggestion, setSuggestion] = useState<string | null>(null);
   const locale = useLocale();
   const ta = useTranslations("ai");
   const jobTitle = useResumeStore((state) => state.resume.personal.jobTitle);
 
   const handleImprove = async (): Promise<void> => {
-    if (!text.trim()) return;
+    if (!value.trim()) return;
     setImproving(true);
     try {
       const res = await fetch("/api/ai/improve-text", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ text, locale, jobTitle }),
+        body: JSON.stringify({ text: value, locale, jobTitle }),
       });
       const data = (await res.json()) as { error?: string; text?: string };
-      if (!res.ok || data.error) {
-        const message = data.error ? ta(data.error) || data.error : ta("aiErrorImproveText");
-        toastManager.add({ type: "error", title: message });
+      if (!res.ok || data.error || !data.text) {
+        toastManager.add({
+          type: "error",
+          title: data.error ? ta(data.error) || data.error : ta("aiErrorImproveText"),
+        });
         return;
       }
-      if (data.text) onImproved(data.text);
+      setSuggestion(data.text);
     } catch {
       toastManager.add({ type: "error", title: ta("aiErrorImproveText") });
     } finally {
@@ -58,22 +124,51 @@ function ImproveTextButton({
     }
   };
 
+  const handleAddBullet = (): void => {
+    const trimmed = value.trimEnd();
+    onChange(trimmed ? `${trimmed}\n- ` : "- ");
+  };
+
   return (
-    <button
-      type="button"
-      onClick={() => {
-        void handleImprove();
-      }}
-      disabled={improving || !text.trim()}
-      className="mt-1 flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors disabled:opacity-50"
-    >
-      {improving ? (
-        <ThinkingOrb state="solving" size={20} aria-label="Improving text" />
-      ) : (
-        <WandIcon className="size-3" />
-      )}
-      Improve
-    </button>
+    <div>
+      <Textarea
+        value={value}
+        onChange={(e) => { onChange(e.target.value); }}
+        onKeyDown={(e) => { handleBulletEnter(e, value, onChange); }}
+        placeholder={"Write your achievements here.\n\n- Start a line with - for bullet points"}
+        maxLength={maxChars}
+        className="resize-y min-h-[108px] font-sans text-sm leading-relaxed"
+      />
+      <div className="mt-1.5 flex items-center gap-3">
+        <button
+          type="button"
+          onClick={() => { void handleImprove(); }}
+          disabled={improving || !value.trim()}
+          className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-primary transition-colors disabled:opacity-45"
+        >
+          {improving ? <ThinkingOrb state="solving" size={20} aria-label="Improving text" /> : <WandIcon className="size-3" />}
+          Improve
+        </button>
+        <button
+          type="button"
+          onClick={handleAddBullet}
+          className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
+        >
+          <ListIcon className="size-3" />
+          Bullet
+        </button>
+      </div>
+      {suggestion ? (
+        <SuggestionDiffBox
+          suggestion={suggestion}
+          onAccept={() => {
+            onChange(suggestion);
+            setSuggestion(null);
+          }}
+          onDiscard={() => { setSuggestion(null); }}
+        />
+      ) : null}
+    </div>
   );
 }
 
@@ -83,67 +178,53 @@ export function StringItemEditor({
   onRemove,
   onDuplicate,
   onToggleVisibility,
+  onMoveUp,
+  onMoveDown,
 }: BaseEditorProps<StringItem>): React.JSX.Element {
   const isDescription = item.type === "description";
   const isLarge = item.type === "heading" || item.type === "sub-heading";
   const charCount = item.value.length;
   const maxChars = RESUME_LIMITS.MAX_TEXT_FIELD;
-  const isNearLimit = charCount >= maxChars * 0.9;
+  const showCounter = charCount >= maxChars * 0.8;
+  const isNearLimit = charCount >= maxChars * 0.92;
 
   return (
     <div
       className={cn(
-        "flex items-start gap-2 p-3 rounded-lg border bg-card item-container transition-opacity",
+        "flex items-start gap-2 p-3 rounded-lg border border-border bg-card item-container transition-opacity",
         !item.visible && "opacity-50",
       )}
     >
       <div className="flex-1 space-y-1">
         {isDescription ? (
-          <div>
-            <Textarea
-              value={item.value}
-              onChange={(e) => {
-                onUpdate({ value: e.target.value });
-              }}
-              placeholder={
-                "Write your content here.\n\n- Start a line with a dash for bullet points\n1. Start with a number for ordered lists\n[Click here](https://example.com) to add a link\n\nLeave a blank line between paragraphs."
-              }
-              maxLength={maxChars}
-              className="resize-y min-h-[120px] font-mono text-sm"
-            />
-            <ImproveTextButton
-              text={item.value}
-              onImproved={(newText) => {
-                onUpdate({ value: newText });
-              }}
-            />
-          </div>
+          <DescriptionField
+            value={item.value}
+            maxChars={maxChars}
+            onChange={(next) => { onUpdate({ value: next }); }}
+          />
         ) : (
           <Input
             value={item.value}
-            onChange={(e) => {
-              onUpdate({ value: e.target.value });
-            }}
-            placeholder={`Enter ${item.type}...`}
+            onChange={(e) => { onUpdate({ value: e.target.value }); }}
+            placeholder={item.type === "sub-heading" ? "Company, school, or subtitle" : `Enter ${item.type}...`}
             maxLength={maxChars}
             size={isLarge ? "default" : "sm"}
           />
         )}
-        <div
-          className={cn(
-            "text-xs text-right",
-            isNearLimit ? "text-amber-500" : "text-muted-foreground",
-          )}
-        >
-          {charCount.toLocaleString()} / {maxChars.toLocaleString()}
-        </div>
+        {showCounter ? (
+          <div className={cn("text-xs text-right tabular-nums", isNearLimit ? "text-destructive" : "text-muted-foreground")}>
+            {charCount.toLocaleString()} / {maxChars.toLocaleString()}
+          </div>
+        ) : null}
       </div>
       <ItemActions
         visible={item.visible}
         onRemove={onRemove}
         onDuplicate={onDuplicate}
         onToggleVisibility={onToggleVisibility}
-        className="flex-shrink-0"
+        onMoveUp={onMoveUp}
+        onMoveDown={onMoveDown}
+        className="shrink-0"
       />
     </div>
   );
