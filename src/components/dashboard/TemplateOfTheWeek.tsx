@@ -3,9 +3,12 @@
 import type * as React from "react";
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
-import { LayoutTemplateIcon } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { templateRegistry } from "@/lib/templates/registry";
+import { createJohnDoeResume } from "@/lib/sample-data";
+import { hydrateResumeFromRecord } from "@/lib/resumes/hydrate";
 import { Button } from "@/components/ui/button";
+import { ResumeThumbnail } from "@/components/app/ResumeThumbnail";
 import { useUser } from "@/contexts/UserContext";
 import { PRO_TEMPLATES } from "@/constants/limits";
 import { tryTemplate } from "@/lib/resumes/actions";
@@ -25,79 +28,38 @@ export function TemplateOfTheWeek(): React.JSX.Element | null {
     return { key: selected[0], entry: selected[1] };
   }, [isPremium]);
 
-  if (!template) return null;
-  const { colors, typography } = template.entry.config;
+  const sampleResume = useMemo(() => {
+    if (!template) return null;
+    const raw = createJohnDoeResume(template.key);
+    return hydrateResumeFromRecord({
+      id: `totw-${template.key}`,
+      title: template.entry.name,
+      isPublic: false,
+      data: { ...raw },
+    });
+  }, [template]);
+
+  if (!template || !sampleResume) return null;
 
   return (
-    <div className="rounded-xl border bg-background p-4">
-      <h3 className="text-xs uppercase tracking-wider font-medium text-muted-foreground mb-3">
-        {t("templateOfTheWeek")}
-      </h3>
-      <div
-        className="rounded-lg p-3 mb-3"
-        style={{ backgroundColor: "#ffffff", border: "1px solid #e5e7eb" }}
-      >
-        <div
-          style={{
-            fontFamily: typography.fontFamily.name,
-            fontSize: typography.fontSize.name,
-            fontWeight: typography.bold.name ? 700 : 400,
-            color: colors.name,
-            marginBottom: 2,
-          }}
-          className="truncate text-base"
-        >
-          John Smith
-        </div>
-        <div
-          style={{
-            fontFamily: typography.fontFamily.headline,
-            fontSize: typography.fontSize.headline,
-            color: colors.headline,
-            marginBottom: 6,
-          }}
-          className="text-xs truncate"
-        >
-          Software Engineer
-        </div>
-        <div
-          style={{
-            height: 1,
-            backgroundColor: colors.sectionTitles,
-            opacity: 0.3,
-            marginBottom: 4,
-          }}
-        />
-        <div
-          style={{
-            fontFamily: typography.fontFamily.sectionTitles,
-            fontSize: typography.fontSize.sectionTitles,
-            fontWeight: typography.bold.sectionTitles ? 600 : 400,
-            color: colors.sectionTitles,
-            textTransform: "uppercase",
-            letterSpacing: "0.05em",
-          }}
-          className="text-[10px] mb-1"
-        >
-          Experience
-        </div>
-        <div style={{ color: colors.body, fontSize: "7pt", fontFamily: typography.fontFamily.body }}>
-          <div className="flex justify-between mb-1">
-            <span style={{ fontWeight: 600 }}>Company</span>
-            <span style={{ color: colors.connections }}>2020 - Now</span>
-          </div>
-          <div style={{ color: colors.body, opacity: 0.6 }}>
-            Built scalable microservices...
-          </div>
-        </div>
+    <div className="flex items-center gap-4 rounded-xl border border-border bg-card p-4">
+      <div className="h-28 w-22 shrink-0 overflow-hidden rounded-lg border border-border bg-[var(--civy-desk)]">
+        <ResumeThumbnail resume={sampleResume} className="h-full w-full" insetPadding={4} />
       </div>
-      <form action={tryTemplate}>
-        <input type="hidden" name="template" value={template.key} />
-        <Button type="submit" size="sm" variant="outline" className="w-full">
-          <LayoutTemplateIcon className="size-3 mr-1" />
-          {t("tryTemplate")}
-        </Button>
-      </form>
+      <div className="min-w-0 flex-1 space-y-2">
+        <div className="text-xs font-medium text-muted-foreground">{t("templateOfTheWeek")}</div>
+        <div className="font-display text-base font-semibold tracking-tight text-foreground truncate">
+          {template.entry.name}
+        </div>
+        <p className="text-xs text-muted-foreground line-clamp-2">{template.entry.description}</p>
+        <form action={tryTemplate} className="pt-0.5">
+          <input type="hidden" name="template" value={template.key} />
+          <Button type="submit" size="xs" variant="outline">
+            {t("tryTemplate")}
+            <ArrowUpRight className="size-3.5 text-primary" />
+          </Button>
+        </form>
+      </div>
     </div>
   );
 }

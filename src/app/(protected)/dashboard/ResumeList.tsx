@@ -5,10 +5,11 @@ import { useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import Link from "next/link";
-import { Trash2, FileText, Copy, Pencil, MoreVertical, Folder as FolderIcon, EyeIcon } from "lucide-react";
+import { Trash2, Copy, Pencil, MoreHorizontal, Folder as FolderIcon, EyeIcon, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { toastManager } from "@/components/ui/toast";
+import { ResumeThumbnail } from "@/components/app/ResumeThumbnail";
 import { formatRelativeTime } from "@/lib/resume-helpers";
 import { deleteResume, duplicateResume } from "@/lib/resumes/actions";
 import type { ResumeListItem } from "@/lib/resumes/queries";
@@ -54,18 +55,15 @@ function ResumeRowMenu({
 }): React.JSX.Element {
   const t = useTranslations("dashboard");
   return (
-    <>
-      <Button size="icon-sm" variant="ghost" className="hidden sm:inline-flex" onClick={onEdit}>
-        <Pencil className="size-4" />
-      </Button>
-      <Button size="icon-sm" variant="ghost" onClick={onDuplicate} disabled={isPending} className="hidden sm:inline-flex">
-        <Copy className="size-4" />
+    <div className="flex items-center gap-1">
+      <Button size="xs" variant="outline" className="hidden sm:inline-flex" onClick={onEdit}>
+        {t("edit")}
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button size="icon-sm" variant="ghost" aria-label="More options">
-              <MoreVertical className="size-4" />
+            <Button size="icon-xs" variant="ghost" disabled={isPending} aria-label="More options">
+              <MoreHorizontal className="size-4" />
             </Button>
           }
         />
@@ -98,7 +96,7 @@ function ResumeRowMenu({
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
-    </>
+    </div>
   );
 }
 
@@ -106,7 +104,7 @@ function SelectionCheckbox({ isSelected }: { isSelected: boolean }): React.JSX.E
   return (
     <div
       className={`flex size-5 shrink-0 items-center justify-center rounded border-2 transition-colors cursor-pointer ${
-        isSelected ? "border-primary bg-primary text-primary-foreground" : "border-muted-foreground/40 bg-background"
+        isSelected ? "border-primary bg-primary text-primary-foreground" : "border-input bg-background"
       }`}
     >
       {isSelected ? (
@@ -118,7 +116,7 @@ function SelectionCheckbox({ isSelected }: { isSelected: boolean }): React.JSX.E
   );
 }
 
-function ResumeRowInfo({
+function ResumeRowMeta({
   resume,
   viewCount,
   isSelectionMode,
@@ -130,24 +128,35 @@ function ResumeRowInfo({
   const t = useTranslations("dashboard");
   return (
     <div className="flex min-w-0 flex-1 flex-col">
-      <div className="flex items-center gap-2">
+      <div className="flex items-center gap-2 min-w-0">
         <Link
           href={isSelectionMode ? "#" : `/editor/${resume.id}`}
-          className={`truncate text-base font-semibold hover:underline outline-none focus-visible:ring-2 focus-visible:ring-ring rounded px-1 -ml-1 ${isSelectionMode ? "pointer-events-none" : ""}`}
+          className={`truncate font-display text-sm font-semibold text-foreground hover:text-primary transition-colors ${
+            isSelectionMode ? "pointer-events-none" : ""
+          }`}
         >
           {resume.title || t("untitled")}
         </Link>
-        {resume.folders ? <Badge variant="secondary" className="font-normal">{resume.folders.name}</Badge> : null}
-      </div>
-      <div className="text-sm text-muted-foreground mt-0.5">
-        {t("editedAgo", { time: formatRelativeTime(resume.updated_at) })}
-        {resume.is_public && viewCount > 0 ? (
-          <span className="ml-2 inline-flex items-center gap-1">
-            <EyeIcon className="size-3" />
-            {viewCount.toLocaleString()}
+        {resume.folders ? (
+          <Badge variant="secondary" className="text-[10px] font-medium">
+            {resume.folders.name}
+          </Badge>
+        ) : null}
+        {resume.is_public ? (
+          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-primary">
+            <Globe className="size-3" />
+            {viewCount > 0 ? (
+              <span className="inline-flex items-center gap-0.5 tabular-nums text-muted-foreground">
+                <EyeIcon className="size-3" />
+                {viewCount.toLocaleString()}
+              </span>
+            ) : null}
           </span>
         ) : null}
       </div>
+      <span className="text-xs text-muted-foreground mt-0.5">
+        {t("editedAgo", { time: formatRelativeTime(resume.updated_at) })}
+      </span>
     </div>
   );
 }
@@ -179,31 +188,33 @@ function ResumeListRow({
   onAssignFolder: (folderId: string | null) => void;
   onDelete: () => void;
 }): React.JSX.Element {
-  const rowHighlight = isSelectionMode && isSelected ? "bg-primary/5 hover:bg-primary/10" : "";
-
   return (
     <div
-      className={`group relative flex items-center gap-4 p-4 transition-colors hover:bg-muted/50 ${isLast ? "" : "border-b"} ${rowHighlight}`}
+      className={`group flex items-center gap-3.5 px-4 py-3 transition-colors hover:bg-muted/50 ${
+        isLast ? "" : "border-b border-border"
+      } ${isSelectionMode && isSelected ? "bg-primary/5" : ""}`}
       onClick={isSelectionMode ? onToggleSelect : undefined}
     >
       {isSelectionMode ? <SelectionCheckbox isSelected={isSelected} /> : null}
-      <div className="hidden sm:flex size-10 flex-shrink-0 items-center justify-center rounded-lg bg-muted text-muted-foreground">
-        <FileText className="size-5" />
+      <div className="hidden sm:block h-12 w-9 shrink-0 overflow-hidden rounded border border-border bg-[var(--civy-desk)]">
+        <ResumeThumbnail
+          record={{ id: resume.id, title: resume.title, isPublic: resume.is_public, data: resume.data }}
+          className="h-full w-full"
+          insetPadding={2}
+        />
       </div>
-      <ResumeRowInfo resume={resume} viewCount={viewCount} isSelectionMode={isSelectionMode} />
-      <div className="flex shrink-0 items-center gap-2">
-        {!isSelectionMode ? (
-          <ResumeRowMenu
-            resumeId={resume.id}
-            folders={folders}
-            isPending={isPending}
-            onEdit={onEdit}
-            onDuplicate={onDuplicate}
-            onAssignFolder={onAssignFolder}
-            onDelete={onDelete}
-          />
-        ) : null}
-      </div>
+      <ResumeRowMeta resume={resume} viewCount={viewCount} isSelectionMode={isSelectionMode} />
+      {!isSelectionMode ? (
+        <ResumeRowMenu
+          resumeId={resume.id}
+          folders={folders}
+          isPending={isPending}
+          onEdit={onEdit}
+          onDuplicate={onDuplicate}
+          onAssignFolder={onAssignFolder}
+          onDelete={onDelete}
+        />
+      ) : null}
     </div>
   );
 }
@@ -223,10 +234,7 @@ export function ResumeList({
   const runAction = (action: () => Promise<{ error?: string }>, successTitle: string): void => {
     startTransition(async () => {
       const result = await action();
-      if (result.error) {
-        toastManager.add({ type: "error", title: result.error });
-        return;
-      }
+      if (result.error) { toastManager.add({ type: "error", title: result.error }); return; }
       toastManager.add({ type: "success", title: successTitle });
       router.refresh();
     });
@@ -242,7 +250,7 @@ export function ResumeList({
   };
 
   return (
-    <div className="flex flex-col rounded-xl border bg-card text-card-foreground shadow-sm overflow-hidden">
+    <div className="flex flex-col rounded-xl border border-border bg-card overflow-hidden">
       {resumes.map((resume, index) => (
         <ResumeListRow
           key={resume.id}

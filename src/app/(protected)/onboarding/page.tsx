@@ -2,16 +2,25 @@
 
 import type React from "react";
 import { useEffect, useMemo, useState } from "react";
+import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
-import { ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
+import { ArrowLeft, ChevronLeftIcon, ChevronRightIcon } from "lucide-react";
 import { ThinkingOrb } from "thinking-orbs";
 import { getAllIndustries } from "@/lib/templates/registry";
 import { toastManager } from "@/components/ui/toast";
+import { Button } from "@/components/ui/button";
+import { CivyHorizontalLockup } from "@/components/brand/CivyLogo";
+import { ResumeThumbnail } from "@/components/app/ResumeThumbnail";
 import { createOnboardingResume, type OnboardingPayload } from "./actions";
 import { PersonalStep, type PersonalStepState } from "./PersonalStep";
 import { ExperienceStep, type ExpEntry } from "./ExperienceStep";
 import { EducationStep, SkillsStep, type EduEntry } from "./EducationStep";
+import {
+  buildGeneratedPayload,
+  buildLivePreviewResume,
+  buildSkippedPayload,
+} from "./preview-builder";
 
 const CURRENT_MONTH = new Date().toISOString().slice(0, 7);
 const TOTAL_STEPS = 4;
@@ -45,97 +54,21 @@ async function fetchStringList(url: string): Promise<string[]> {
   }
 }
 
-function resolveField(selected: string, searchText: string, typed?: string): string {
-  if (selected) return selected;
-  if (typed) return typed;
-  return searchText;
-}
-
-function getProgressClass(index: number, step: number): string {
-  if (index + 1 === step) return "w-8 bg-primary";
-  if (index + 1 < step) return "w-2 bg-primary/50";
-  return "w-2 bg-muted";
-}
-
-interface GeneratedPayloadInput {
-  personal: PersonalStepState;
-  locale: string;
-  noExperience: boolean;
-  experience: ExpEntry[];
-  projectDescription: string;
-  education: EduEntry[];
-  keySkills: string;
-}
-
-function buildGeneratedPayload({
-  personal,
-  locale,
-  noExperience,
-  experience,
-  projectDescription,
-  education,
-  keySkills,
-}: GeneratedPayloadInput): OnboardingPayload {
-  return {
-    fullName: personal.fullName,
-    jobTitle: resolveField(personal.jobTitleValue, personal.jobTitleSearch, personal.jobTitleTyped),
-    industry: resolveField(personal.industryValue, personal.industrySearch),
-    email: personal.email,
-    phone: personal.phone,
-    location: resolveField(personal.locationValue, personal.locationSearch, personal.locationTyped),
-    linkedin: personal.linkedin,
-    website: personal.website,
-    locale,
-    experience: noExperience
-      ? []
-      : experience
-          .filter((entry) => entry.company || entry.title)
-          .map((entry) => ({
-            company: entry.company,
-            title: entry.title,
-            startDate: entry.startDate,
-            endDate: entry.currentRole ? "Present" : entry.endDate,
-            description: entry.description,
-          })),
-    noExperience,
-    projectDescription,
-    education: education.filter((entry) => entry.institution || entry.field),
-    keySkills,
-  };
-}
-
-function buildSkippedPayload(fullName: string): OnboardingPayload {
-  return {
-    fullName: fullName || "Untitled",
-    jobTitle: "",
-    industry: "",
-    email: "",
-    phone: "",
-    location: "",
-    linkedin: "",
-    website: "",
-    experience: [],
-    noExperience: false,
-    projectDescription: "",
-    education: [],
-    keySkills: "",
-    skipAi: true,
-  };
-}
-
 function GeneratingScreen({ currentTip }: { currentTip: string | undefined }): React.JSX.Element {
   const t = useTranslations("onboarding");
   return (
-    <div className="min-h-screen flex items-center justify-center bg-muted/50 p-4">
-      <div className="w-full max-w-md text-center">
-        <ThinkingOrb state="composing" size={64} aria-label="Generating CV" />
-        <h2 className="text-xl font-bold mb-4">{t("generating")}</h2>
+    <div className="min-h-dvh flex items-center justify-center bg-background p-6">
+      <div className="w-full max-w-md text-center space-y-5">
+        <div className="flex justify-center">
+          <ThinkingOrb state="composing" size={64} aria-label="Generating CV" />
+        </div>
+        <h2 className="font-display text-xl font-bold tracking-tight">{t("generating")}</h2>
         {currentTip ? (
-          <div className="bg-white rounded-xl shadow-sm border p-5">
+          <div className="rounded-xl border border-border bg-card p-5 text-left">
             <p className="text-sm text-muted-foreground leading-relaxed">{currentTip}</p>
           </div>
         ) : null}
-        <p className="text-xs text-muted-foreground mt-4">{t("generatingHint")}</p>
+        <p className="text-xs text-muted-foreground">{t("generatingHint")}</p>
       </div>
     </div>
   );
@@ -156,7 +89,7 @@ function OnboardingFooterNav({
 }): React.JSX.Element {
   const t = useTranslations("onboarding");
   return (
-    <div className="flex items-center justify-between mt-6 pt-4 border-t">
+    <div className="flex items-center justify-between mt-6 pt-4 border-t border-border">
       <button
         type="button"
         onClick={onSkip}
@@ -166,25 +99,16 @@ function OnboardingFooterNav({
       </button>
       <div className="flex gap-2">
         {step > 1 ? (
-          <button
-            type="button"
-            onClick={onBack}
-            className="flex items-center gap-1 rounded-lg border px-4 py-2 text-sm font-medium hover:bg-muted transition-colors"
-          >
-            <ChevronLeftIcon size={16} />
+          <Button variant="outline" size="sm" onClick={onBack}>
+            <ChevronLeftIcon className="size-4" />
             {t("back")}
-          </button>
+          </Button>
         ) : null}
         {step < TOTAL_STEPS ? (
-          <button
-            type="button"
-            onClick={onNext}
-            disabled={!canProceed}
-            className="flex items-center gap-1 rounded-lg bg-primary text-primary-foreground px-4 py-2 text-sm font-medium hover:bg-primary/90 transition-colors disabled:opacity-50"
-          >
+          <Button size="sm" onClick={onNext} disabled={!canProceed}>
             {t("next")}
-            <ChevronRightIcon size={16} />
-          </button>
+            <ChevronRightIcon className="size-4" />
+          </Button>
         ) : null}
       </div>
     </div>
@@ -218,23 +142,6 @@ function useOnboardingLookups() {
   return { cities, citiesLoaded, jobTitles, titlesLoaded };
 }
 
-function OnboardingHeader({ step }: { step: number }): React.JSX.Element {
-  const t = useTranslations("onboarding");
-  return (
-    <>
-      <div className="text-center mb-8">
-        <h1 className="text-2xl font-bold mb-2">{t("title")}</h1>
-        <p className="text-muted-foreground">{t("subtitle")}</p>
-      </div>
-      <div className="flex justify-center gap-2 mb-6">
-        {Array.from({ length: TOTAL_STEPS }).map((_, idx) => (
-          <div key={idx} className={`h-2 rounded-full transition-all ${getProgressClass(idx, step)}`} />
-        ))}
-      </div>
-    </>
-  );
-}
-
 function useRotatingTip(active: boolean, tips: string[]): string | undefined {
   const [index, setIndex] = useState(0);
   useEffect(() => {
@@ -245,13 +152,48 @@ function useRotatingTip(active: boolean, tips: string[]): string | undefined {
   return tips.length > 0 ? tips[index % tips.length] : undefined;
 }
 
-export default function OnboardingPage(): React.JSX.Element {
+function OnboardingTopBar({ step }: { step: number }): React.JSX.Element {
   const t = useTranslations("onboarding");
+  return (
+    <div className="flex items-center justify-between mb-8">
+      <Link
+        href="/dashboard"
+        className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
+      >
+        <ArrowLeft className="size-4" />
+        <CivyHorizontalLockup mode="paper" markClassName="h-4.5 w-auto" textClassName="text-base" className="dark:hidden" />
+        <CivyHorizontalLockup mode="ink" markClassName="h-4.5 w-auto" textClassName="text-base" className="hidden dark:inline-flex" />
+      </Link>
+      <span className="text-xs font-medium tabular-nums text-muted-foreground">
+        {`${t("step")} ${String(step)} ${t("of")} ${String(TOTAL_STEPS)}`}
+      </span>
+    </div>
+  );
+}
+
+function OnboardingHeading({ step }: { step: number }): React.JSX.Element {
+  const t = useTranslations("onboarding");
+  return (
+    <div className="mb-6">
+      <h1 className="font-display text-2xl font-bold tracking-tight mb-1.5">{t("title")}</h1>
+      <p className="text-sm text-muted-foreground">{t("subtitle")}</p>
+      <div className="mt-4 flex gap-1.5">
+        {Array.from({ length: TOTAL_STEPS }).map((_, idx) => (
+          <div
+            key={idx}
+            className={`h-1 flex-1 rounded-full transition-colors ${idx + 1 <= step ? "bg-primary" : "bg-border"}`}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}
+
+export default function OnboardingPage(): React.JSX.Element {
   const td = useTranslations("dashboard");
   const ta = useTranslations("ai");
   const locale = useLocale();
   const router = useRouter();
-
   const [step, setStep] = useState(1);
   const [personal, setPersonal] = useState<PersonalStepState>(INITIAL_PERSONAL);
   const lookups = useOnboardingLookups();
@@ -273,6 +215,11 @@ export default function OnboardingPage(): React.JSX.Element {
   }, [td]);
   const currentTip = useRotatingTip(generating, tips);
 
+  const previewResume = useMemo(
+    () => buildLivePreviewResume({ personal, noExperience, experience, projectDescription, education, keySkills }),
+    [personal, noExperience, experience, projectDescription, education, keySkills],
+  );
+
   const submitOnboarding = async (payload: OnboardingPayload): Promise<void> => {
     setGenerating(true);
     const result = await createOnboardingResume(payload);
@@ -284,53 +231,53 @@ export default function OnboardingPage(): React.JSX.Element {
   if (generating) return <GeneratingScreen currentTip={currentTip} />;
 
   return (
-    <div className="min-h-screen flex items-center justify-center bg-muted/50 p-4">
-      <div className="w-full max-w-lg">
-        <OnboardingHeader step={step} />
-        <div className="bg-white rounded-xl shadow-sm border p-6">
-          <p className="text-xs uppercase tracking-wider font-semibold text-muted-foreground mb-4">
-            {`${t("step")} ${String(step)} ${t("of")} ${String(TOTAL_STEPS)}`}
-          </p>
-          <div className="t-page-slide" data-page={step}>
-            {step === 1 ? (
-              <PersonalStep
-                state={personal}
-                onPatch={(patch) => { setPersonal((prev) => ({ ...prev, ...patch })); }}
-                industries={industries}
-                {...lookups}
-              />
-            ) : null}
-            {step === 2 ? (
-              <ExperienceStep
-                experience={experience}
-                setExperience={setExperience}
-                noExperience={noExperience}
-                setNoExperience={setNoExperience}
-                projectDescription={projectDescription}
-                setProjectDescription={setProjectDescription}
-                currentMonth={CURRENT_MONTH}
-              />
-            ) : null}
-            {step === 3 ? <EducationStep education={education} setEducation={setEducation} /> : null}
-            {step === 4 ? (
-              <SkillsStep
-                keySkills={keySkills}
-                setKeySkills={setKeySkills}
-                onGenerate={() => {
-                  void submitOnboarding(
-                    buildGeneratedPayload({ personal, locale, noExperience, experience, projectDescription, education, keySkills }),
-                  );
-                }}
-              />
-            ) : null}
+    <div className="grid min-h-dvh grid-cols-1 bg-background text-foreground lg:grid-cols-[minmax(440px,46%)_1fr]">
+      <div className="flex flex-col px-5 py-6 sm:px-8 lg:px-10">
+        <OnboardingTopBar step={step} />
+        <div className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center">
+          <OnboardingHeading step={step} />
+          <div className="rounded-xl border border-border bg-card p-6">
+            <div className="t-page-slide" data-page={step}>
+              {step === 1 ? (
+                <PersonalStep state={personal} onPatch={(patch) => { setPersonal((prev) => ({ ...prev, ...patch })); }} industries={industries} {...lookups} />
+              ) : null}
+              {step === 2 ? (
+                <ExperienceStep
+                  experience={experience}
+                  setExperience={setExperience}
+                  noExperience={noExperience}
+                  setNoExperience={setNoExperience}
+                  projectDescription={projectDescription}
+                  setProjectDescription={setProjectDescription}
+                  currentMonth={CURRENT_MONTH}
+                />
+              ) : null}
+              {step === 3 ? <EducationStep education={education} setEducation={setEducation} /> : null}
+              {step === 4 ? (
+                <SkillsStep
+                  keySkills={keySkills}
+                  setKeySkills={setKeySkills}
+                  onGenerate={() => {
+                    void submitOnboarding(
+                      buildGeneratedPayload({ personal, locale, noExperience, experience, projectDescription, education, keySkills }),
+                    );
+                  }}
+                />
+              ) : null}
+            </div>
+            <OnboardingFooterNav
+              step={step}
+              canProceed={isStepReady(step, personal.fullName, noExperience, experience)}
+              onSkip={() => { void submitOnboarding(buildSkippedPayload(personal.fullName)); }}
+              onBack={() => { setStep((s) => s - 1); }}
+              onNext={() => { setStep((s) => s + 1); }}
+            />
           </div>
-          <OnboardingFooterNav
-            step={step}
-            canProceed={isStepReady(step, personal.fullName, noExperience, experience)}
-            onSkip={() => { void submitOnboarding(buildSkippedPayload(personal.fullName)); }}
-            onBack={() => { setStep((s) => s - 1); }}
-            onNext={() => { setStep((s) => s + 1); }}
-          />
+        </div>
+      </div>
+      <div className="hidden lg:flex flex-col border-s border-border bg-[var(--civy-desk)] p-8">
+        <div className="h-full min-h-[640px] w-full">
+          <ResumeThumbnail resume={previewResume} className="h-full w-full" insetPadding={32} />
         </div>
       </div>
     </div>

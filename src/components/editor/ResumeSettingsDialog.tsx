@@ -3,7 +3,7 @@
 import type * as React from "react";
 import { useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { SettingsIcon, Trash2, Check, Save, TriangleAlert } from "lucide-react";
+import { SlidersHorizontal, Trash2, Check, Save, TriangleAlert } from "lucide-react";
 import { ThinkingOrb } from "thinking-orbs";
 import { useResumeStore } from "@/stores/useResumeStore";
 import {
@@ -25,7 +25,6 @@ import {
   DialogTitle,
   DialogPanel,
 } from "@/components/ui/dialog";
-import { SidebarMenuButton } from "@/components/ui/sidebar";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
 
@@ -232,7 +231,12 @@ function SavedTemplatesSection({
   );
 }
 
-export function ResumeSettingsDialog({ isCollapsed }: { isCollapsed: boolean }): React.JSX.Element {
+export function ResumeSettingsDialog({
+  iconOnly = false,
+}: {
+  isCollapsed?: boolean;
+  iconOnly?: boolean;
+}): React.JSX.Element {
   const t = useTranslations("editor.sidebar");
   const [open, setOpen] = useState(false);
   const [newTemplateName, setNewTemplateName] = useState("");
@@ -240,7 +244,6 @@ export function ResumeSettingsDialog({ isCollapsed }: { isCollapsed: boolean }):
   const [templates, setTemplates] = useState<CustomTemplate[]>([]);
   const [isPending, startTransition] = useTransition();
   const [isFetching, setIsFetching] = useState(false);
-
   const metadata = useResumeStore((state) => state.resume.metadata);
   const updateMetadata = useResumeStore((state) => state.updateMetadata);
 
@@ -263,9 +266,7 @@ export function ResumeSettingsDialog({ isCollapsed }: { isCollapsed: boolean }):
         if (res.error) { setErrorMsg(mapSaveError(res.error, t)); return; }
         const saved = res.data;
         if (saved) { setTemplates((prev) => [saved, ...prev]); setNewTemplateName(""); }
-      } catch {
-        setErrorMsg(t("saveError"));
-      }
+      } catch { setErrorMsg(t("saveError")); }
     });
   };
 
@@ -275,18 +276,22 @@ export function ResumeSettingsDialog({ isCollapsed }: { isCollapsed: boolean }):
       try {
         await deleteCustomTemplate(id);
         setTemplates((prev) => prev.filter((item) => item.id !== id));
-      } catch {
-        toastManager.add({ type: "error", title: t("saveError") });
-      }
+      } catch { toastManager.add({ type: "error", title: t("saveError") }); }
     });
   };
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <SidebarMenuButton tooltip={isCollapsed ? t("settings") : undefined} onClick={() => { handleOpenChange(true); }}>
-        <SettingsIcon />
-        <span>{t("settings")}</span>
-      </SidebarMenuButton>
+      <Button
+        variant="ghost"
+        size={iconOnly ? "icon-sm" : "sm"}
+        onClick={() => { handleOpenChange(true); }}
+        aria-label={t("settings")}
+        className="text-muted-foreground hover:text-foreground"
+      >
+        <SlidersHorizontal className="size-4" />
+        {!iconOnly ? <span>{t("settings")}</span> : null}
+      </Button>
       <DialogContent className="sm:max-w-[425px]">
         <DialogHeader>
           <DialogTitle>{t("settings")}</DialogTitle>

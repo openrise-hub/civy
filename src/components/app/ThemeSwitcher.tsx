@@ -1,0 +1,42 @@
+"use client";
+
+import type * as React from "react";
+import { Moon, Sun } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { useTheme } from "@/components/ThemeProvider";
+
+function persistThemeCookie(theme: "light" | "dark"): void {
+  document.cookie = `NEXT_THEME=${theme}; path=/; max-age=31536000; samesite=lax`;
+}
+
+export function ThemeSwitcher(): React.JSX.Element {
+  const { theme, setThemeState } = useTheme();
+
+  const handleToggle = (): void => {
+    const isDarkNow =
+      theme === "dark" ||
+      (theme === "system" &&
+        typeof document !== "undefined" &&
+        document.documentElement.classList.contains("dark"));
+    const next: "light" | "dark" = isDarkNow ? "light" : "dark";
+    setThemeState(next);
+    persistThemeCookie(next);
+    void import("@/lib/profile/actions")
+      .then((actions) => actions.updatePreferences({ theme: next }))
+      .catch(() => undefined);
+  };
+
+  return (
+    <Button
+      variant="ghost"
+      size="icon-sm"
+      onClick={handleToggle}
+      aria-label="Toggle theme"
+      title="Toggle theme"
+      className="text-muted-foreground hover:text-foreground"
+    >
+      <Sun className="size-4 hidden dark:block" />
+      <Moon className="size-4 block dark:hidden" />
+    </Button>
+  );
+}

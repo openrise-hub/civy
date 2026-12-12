@@ -4,7 +4,7 @@ import type * as React from "react";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { History, RotateCcw, CrownIcon, X } from "lucide-react";
+import { History, RotateCcw, Lock, X } from "lucide-react";
 import {
   Dialog,
   DialogTrigger,
@@ -122,8 +122,8 @@ function HistoryPanelBody({
   if (!isPremium) {
     return (
       <div className="flex flex-col items-center gap-3 py-8 text-center">
-        <div className="flex size-12 items-center justify-center rounded-full bg-muted">
-          <CrownIcon className="size-6 text-yellow-500" />
+        <div className="flex size-12 items-center justify-center rounded-xl border border-border bg-muted text-primary">
+          <Lock className="size-5" />
         </div>
         <p className="text-sm font-medium">{t("proOnly")}</p>
         <p className="text-xs text-muted-foreground">{t("proOnlyDescription")}</p>
