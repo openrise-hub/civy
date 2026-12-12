@@ -16,8 +16,8 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { toastManager } from "@/components/ui/toast";
+import { UpgradeModal } from "@/components/upgrade/UpgradeModal";
 import { useUser } from "@/contexts/UserContext";
-import { useSave } from "@/contexts/SaveContext";
 import { formatRelativeTime } from "@/lib/resume-helpers";
 import {
   getResumeHistory,
@@ -103,7 +103,6 @@ function HistoryPanelBody({
   loadState,
   confirmId,
   isPending,
-  onUpgrade,
   onRequestConfirm,
   onCancelConfirm,
   onRestore,
@@ -112,7 +111,6 @@ function HistoryPanelBody({
   loadState: HistoryLoadState;
   confirmId: string | null;
   isPending: boolean;
-  onUpgrade: () => void;
   onRequestConfirm: (id: string) => void;
   onCancelConfirm: () => void;
   onRestore: (id: string) => void;
@@ -127,9 +125,9 @@ function HistoryPanelBody({
         </div>
         <p className="text-sm font-medium">{t("proOnly")}</p>
         <p className="text-xs text-muted-foreground">{t("proOnlyDescription")}</p>
-        <Button size="sm" className="mt-2" onClick={onUpgrade}>
-          {t("proCta")}
-        </Button>
+        <div className="mt-2">
+          <UpgradeModal trigger={<Button size="sm">{t("proCta")}</Button>} />
+        </div>
       </div>
     );
   }
@@ -153,7 +151,6 @@ function HistoryPanelBody({
 export function VersionHistory({ resumeId, trigger }: VersionHistoryProps): React.JSX.Element {
   const t = useTranslations("versionHistory");
   const { isPremium } = useUser();
-  const { saveNow } = useSave();
   const router = useRouter();
   const [loadState, setLoadState] = useState<HistoryLoadState>({ status: "idle" });
   const [open, setOpen] = useState(false);
@@ -203,11 +200,6 @@ export function VersionHistory({ resumeId, trigger }: VersionHistoryProps): Reac
             loadState={loadState}
             confirmId={confirmId}
             isPending={isPending}
-            onUpgrade={() => {
-              void saveNow().then(() => {
-                router.push("/upgrade");
-              });
-            }}
             onRequestConfirm={setConfirmId}
             onCancelConfirm={() => {
               setConfirmId(null);

@@ -3,7 +3,6 @@
 import type React from "react";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import Link from "next/link";
 import { useTranslations } from "next-intl";
 import { AlertTriangle, CreditCard, Download } from "lucide-react";
 import {
@@ -18,6 +17,7 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { toastManager } from "@/components/ui/toast";
+import { UpgradeModal } from "@/components/upgrade/UpgradeModal";
 import { useUser } from "@/contexts/UserContext";
 import { deleteAccount } from "@/lib/auth/actions";
 import { cancelSubscription } from "@/lib/profile/actions";
@@ -54,7 +54,7 @@ export function SubscriptionCard(): React.JSX.Element {
 
   const renderFooter = (): React.JSX.Element => {
     if (!isPremium) {
-      return <Button render={<Link href="/upgrade" />}>{t("upgradeToPro")}</Button>;
+      return <UpgradeModal trigger={<Button>{t("upgradeToPro")}</Button>} />;
     }
     if (showCancelConfirm) {
       return (

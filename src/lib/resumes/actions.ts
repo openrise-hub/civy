@@ -68,12 +68,32 @@ export async function getResumes(): Promise<ResumeListItem[]> {
   }));
 }
 
-export async function createResume(): Promise<void> {
+export async function getResumeCount(): Promise<number> {
   const auth = await getAuthContext();
-  if (!auth.ok) redirect("/login");
+  if (!auth.ok) return 0;
+
+  const { count, error } = await auth.supabase
+    .from("resumes")
+    .select("id", { count: "exact", head: true })
+    .eq("user_id", auth.user.id)
+    .is("deleted_at", null);
+
+  if (error) return 0;
+  return count ?? 0;
+}
+
+export type CreateResumeOutcome =
+  | { ok: true; id: string }
+  | { ok: false; code: "AUTH_REQUIRED" | "LIMIT_REACHED" | "ERROR"; error: string };
+
+export async function createResumeSafe(): Promise<CreateResumeOutcome> {
+  const auth = await getAuthContext();
+  if (!auth.ok) return { ok: false, code: "AUTH_REQUIRED", error: "Unauthorized" };
 
   const quota = await checkResumeQuota(auth.supabase, auth.user.id, 1);
-  if (!quota.allowed) throw new Error(quota.error);
+  if (!quota.allowed) {
+    return { ok: false, code: "LIMIT_REACHED", error: quota.error };
+  }
 
   const { data, error } = await auth.supabase
     .from("resumes")
@@ -83,12 +103,22 @@ export async function createResume(): Promise<void> {
 
   if (error) {
     console.error("Failed to create resume:", error.message);
-    throw new Error(error.message);
+    return { ok: false, code: "ERROR", error: "Failed to create resume" };
   }
 
   const newId = String(data.id);
   void trackEvent("create", newId);
-  redirect(`/editor/${newId}`);
+  revalidatePath("/dashboard");
+  return { ok: true, id: newId };
+}
+
+export async function createResume(): Promise<void> {
+  const result = await createResumeSafe();
+  if (!result.ok) {
+    if (result.code === "AUTH_REQUIRED") redirect("/login");
+    redirect("/dashboard");
+  }
+  redirect(`/editor/${result.id}`);
 }
 
 export async function tryTemplate(formData: FormData): Promise<void> {
