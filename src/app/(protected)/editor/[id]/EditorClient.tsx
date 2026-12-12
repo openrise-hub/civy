@@ -1,10 +1,9 @@
 "use client";
 
 import type * as React from "react";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { Group, Panel, Separator } from "react-resizable-panels";
-import { SidebarProvider, SidebarInset } from "@/components/ui/sidebar";
-import { EditorSidebar } from "@/components/editor/EditorSidebar";
+import { EditorHeader } from "@/components/editor/EditorHeader";
 import { FormEditor } from "@/components/editor/FormEditor";
 import { PreviewPanel } from "@/components/editor/PreviewPanel";
 import { useResumeStore } from "@/stores/useResumeStore";
@@ -24,8 +23,33 @@ interface EditorClientProps {
   };
 }
 
+function EditorWorkspace({
+  isMobile,
+  mobilePane,
+}: {
+  isMobile: boolean;
+  mobilePane: "edit" | "preview";
+}): React.JSX.Element {
+  if (isMobile) {
+    return mobilePane === "edit" ? <FormEditor /> : <PreviewPanel />;
+  }
+
+  return (
+    <Group orientation="horizontal" style={{ height: "100%" }}>
+      <Panel id="form-editor" defaultSize="42%" minSize="28%" maxSize="58%">
+        <FormEditor />
+      </Panel>
+      <Separator className="w-[3px] bg-border hover:bg-primary/60 active:bg-primary transition-colors cursor-col-resize" />
+      <Panel id="live-preview" defaultSize="58%" minSize="42%" maxSize="72%">
+        <PreviewPanel />
+      </Panel>
+    </Group>
+  );
+}
+
 export function EditorClient({ resumeId, initialData }: EditorClientProps): React.JSX.Element {
   const setResume = useResumeStore((state) => state.setResume);
+  const [mobilePane, setMobilePane] = useState<"edit" | "preview">("edit");
 
   useEffect(() => {
     setResume(
@@ -42,45 +66,33 @@ export function EditorClient({ resumeId, initialData }: EditorClientProps): Reac
   const { saveNow, isDirty } = useAutoSave(resumeId);
   const isMobile = useIsMobile();
 
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent): void => {
+      if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "s") {
+        event.preventDefault();
+        void saveNow();
+      }
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => { window.removeEventListener("keydown", onKeyDown); };
+  }, [saveNow]);
+
   return (
     <SaveProvider saveNow={saveNow} isDirty={isDirty}>
-      <SidebarProvider>
-        <div className="flex h-dvh w-full overflow-hidden">
-          <EditorSidebar />
+      <div className="flex h-dvh w-full flex-col overflow-hidden bg-background">
+        <EditorHeader
+          resumeId={resumeId}
+          initialIsPublic={initialData.is_public}
+          initialSlug={initialData.slug}
+          isMobile={isMobile}
+          mobilePane={mobilePane}
+          onMobilePaneChange={setMobilePane}
+        />
 
-          <SidebarInset className="flex-1 overflow-hidden">
-            {isMobile ? (
-              <FormEditor
-                resumeId={resumeId}
-                initialIsPublic={initialData.is_public}
-                initialSlug={initialData.slug}
-              />
-            ) : (
-              <Group orientation="horizontal" style={{ height: "100%" }}>
-                <Panel id="form-editor" defaultSize="33%" minSize="25%" maxSize="50%">
-                  <FormEditor
-                    resumeId={resumeId}
-                    initialIsPublic={initialData.is_public}
-                    initialSlug={initialData.slug}
-                  />
-                </Panel>
-
-                <Separator
-                  style={{
-                    width: "8px",
-                    background: "var(--border)",
-                    cursor: "col-resize",
-                  }}
-                />
-
-                <Panel id="live-preview" defaultSize="67%" minSize="50%" maxSize="75%">
-                  <PreviewPanel />
-                </Panel>
-              </Group>
-            )}
-          </SidebarInset>
+        <div className="flex-1 min-h-0 overflow-hidden">
+          <EditorWorkspace isMobile={isMobile} mobilePane={mobilePane} />
         </div>
-      </SidebarProvider>
+      </div>
     </SaveProvider>
   );
 }

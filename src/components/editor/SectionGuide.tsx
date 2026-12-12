@@ -3,9 +3,9 @@
 import type * as React from "react";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { FileTextIcon } from "lucide-react";
+import { BookOpenIcon } from "lucide-react";
 import { SECTION_TEMPLATES } from "@/stores/useResumeStore";
-import { SidebarMenuButton } from "@/components/ui/sidebar";
+import { Button } from "@/components/ui/button";
 import {
   Dialog,
   DialogContent,
@@ -56,7 +56,12 @@ const SECTION_INFO: Record<string, SectionInfoEntry> = {
   custom: DEFAULT_SECTION_INFO,
 };
 
-export function SectionGuide({ isCollapsed }: { isCollapsed: boolean }): React.JSX.Element {
+export function SectionGuide({
+  iconOnly = false,
+}: {
+  isCollapsed?: boolean;
+  iconOnly?: boolean;
+}): React.JSX.Element {
   const t = useTranslations("editor.sidebar");
   const tForm = useTranslations("editor.formEditor");
   const [open, setOpen] = useState(false);
@@ -65,15 +70,16 @@ export function SectionGuide({ isCollapsed }: { isCollapsed: boolean }): React.J
 
   return (
     <Dialog open={open} onOpenChange={setOpen}>
-      <SidebarMenuButton
-        tooltip={isCollapsed ? t("sections") : undefined}
-        onClick={() => {
-          setOpen(true);
-        }}
+      <Button
+        variant="ghost"
+        size={iconOnly ? "icon-sm" : "sm"}
+        onClick={() => { setOpen(true); }}
+        aria-label={t("sections")}
+        className="text-muted-foreground hover:text-foreground"
       >
-        <FileTextIcon />
-        <span>{t("sections")}</span>
-      </SidebarMenuButton>
+        <BookOpenIcon className="size-4" />
+        {!iconOnly ? <span>{t("sections")}</span> : null}
+      </Button>
 
       <DialogContent className="sm:max-w-[500px]">
         <DialogHeader>

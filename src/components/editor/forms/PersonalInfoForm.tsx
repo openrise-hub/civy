@@ -11,7 +11,6 @@ import type { Item, ItemType } from "@/types/resume";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { Button } from "@/components/ui/button";
 
 const CONTACT_TYPES: { type: ItemType; label: string; icon: React.ReactNode }[] = [
   { type: "phone", label: "Phone", icon: <PhoneIcon className="size-3.5" /> },
@@ -121,7 +120,7 @@ function ContactAddBar({ onAdd }: { onAdd: (type: ItemType) => void }): React.JS
 }
 
 export function PersonalInfoForm(): React.JSX.Element {
-  const [collapsed, setCollapsed] = useState(true);
+  const [collapsed, setCollapsed] = useState(false);
   const t = useTranslations("editor");
   const personal = useResumeStore((state) => state.resume.personal);
   const updatePersonal = useResumeStore((state) => state.updatePersonal);
@@ -150,12 +149,14 @@ export function PersonalInfoForm(): React.JSX.Element {
   return (
     <Card className="t-acc" data-open={!collapsed ? "true" : "false"}>
       <CardHeader className="py-3 px-4">
-        <div className="flex items-center justify-between">
+        <button
+          type="button"
+          onClick={() => { setCollapsed((prev) => !prev); }}
+          className="flex w-full items-center justify-between text-left"
+        >
           <CardTitle className="text-sm font-semibold">Personal Information</CardTitle>
-          <Button variant="ghost" size="icon-sm" onClick={() => { setCollapsed((prev) => !prev); }}>
-            <span className="t-acc-chevron"><ChevronDownIcon className="size-4" /></span>
-          </Button>
-        </div>
+          <span className="t-acc-chevron text-muted-foreground"><ChevronDownIcon className="size-4" /></span>
+        </button>
       </CardHeader>
       <div className="t-acc-panel">
         <div className="t-acc-panel-inner">
