@@ -5,27 +5,24 @@ import Link from "next/link";
 import { getProfile } from "@/lib/profile/actions";
 import { getResumes } from "@/lib/resumes/actions";
 import { getAnalyticsSummary } from "@/lib/analytics/actions";
-import { AppShell } from "@/components/app/AppShell";
 import { UpgradeModal } from "@/components/upgrade/UpgradeModal";
 
 async function AnalyticsLockedView(): Promise<React.JSX.Element> {
   const t = await getTranslations("analytics");
   return (
-    <AppShell>
-      <div className="space-y-6">
-        <div className="pb-5 border-b border-border">
-          <h1 className="font-display text-2xl font-bold tracking-tight">{t("title")}</h1>
-        </div>
-        <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card py-20 px-6 text-center">
-          <div className="mb-4 flex size-12 items-center justify-center rounded-xl border border-border bg-muted text-primary">
-            <Lock className="size-5" />
-          </div>
-          <h2 className="font-display text-lg font-semibold">{t("proOnly")}</h2>
-          <p className="mt-1 mb-6 max-w-md text-sm text-muted-foreground">{t("proOnlyDescription")}</p>
-          <UpgradeModal />
-        </div>
+    <div className="space-y-6">
+      <div className="pb-5 border-b border-border">
+        <h1 className="font-display text-2xl font-bold tracking-tight">{t("title")}</h1>
       </div>
-    </AppShell>
+      <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card py-20 px-6 text-center">
+        <div className="mb-4 flex size-12 items-center justify-center rounded-xl border border-border bg-muted text-primary">
+          <Lock className="size-5" />
+        </div>
+        <h2 className="font-display text-lg font-semibold">{t("proOnly")}</h2>
+        <p className="mt-1 mb-6 max-w-md text-sm text-muted-foreground">{t("proOnlyDescription")}</p>
+        <UpgradeModal />
+      </div>
+    </div>
   );
 }
 
@@ -114,51 +111,49 @@ export default async function AnalyticsPage(): Promise<React.JSX.Element> {
       : "0%";
 
   return (
-    <AppShell>
-      <div className="space-y-6">
-        <div className="pb-5 border-b border-border">
-          <h1 className="font-display text-2xl font-bold tracking-tight">{t("title")}</h1>
-        </div>
+    <div className="space-y-6">
+      <div className="pb-5 border-b border-border">
+        <h1 className="font-display text-2xl font-bold tracking-tight">{t("title")}</h1>
+      </div>
 
-        <div className="grid grid-cols-1 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-          <div className="p-5">
-            <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-              <EyeIcon className="size-3.5 text-primary" />
-              <span>{t("totalViews")}</span>
-            </div>
-            <div className="mt-2 font-display text-3xl font-bold tracking-tight tabular-nums">
-              {analytics.totalViews.toLocaleString()}
-            </div>
+      <div className="grid grid-cols-1 divide-y divide-border overflow-hidden rounded-xl border border-border bg-card sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+        <div className="p-5">
+          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+            <EyeIcon className="size-3.5 text-primary" />
+            <span>{t("totalViews")}</span>
           </div>
-
-          <div className="p-5">
-            <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-              <DownloadIcon className="size-3.5 text-primary" />
-              <span>{t("totalDownloads")}</span>
-            </div>
-            <div className="mt-2 font-display text-3xl font-bold tracking-tight tabular-nums">
-              {analytics.totalDownloads.toLocaleString()}
-            </div>
-          </div>
-
-          <div className="p-5">
-            <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
-              <BarChart3 className="size-3.5 text-primary" />
-              <span>Download rate</span>
-            </div>
-            <div className="mt-2 font-display text-3xl font-bold tracking-tight tabular-nums">
-              {downloadRate}
-            </div>
+          <div className="mt-2 font-display text-3xl font-bold tracking-tight tabular-nums">
+            {analytics.totalViews.toLocaleString()}
           </div>
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-border bg-card">
-          <div className="border-b border-border px-5 py-4">
-            <h2 className="font-display text-base font-semibold tracking-tight">{t("perResume")}</h2>
+        <div className="p-5">
+          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+            <DownloadIcon className="size-3.5 text-primary" />
+            <span>{t("totalDownloads")}</span>
           </div>
-          <AnalyticsBreakdownTable rows={analytics.resumes} resumeTitles={resumeTitles} />
+          <div className="mt-2 font-display text-3xl font-bold tracking-tight tabular-nums">
+            {analytics.totalDownloads.toLocaleString()}
+          </div>
+        </div>
+
+        <div className="p-5">
+          <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
+            <BarChart3 className="size-3.5 text-primary" />
+            <span>Download rate</span>
+          </div>
+          <div className="mt-2 font-display text-3xl font-bold tracking-tight tabular-nums">
+            {downloadRate}
+          </div>
         </div>
       </div>
-    </AppShell>
+
+      <div className="overflow-hidden rounded-xl border border-border bg-card">
+        <div className="border-b border-border px-5 py-4">
+          <h2 className="font-display text-base font-semibold tracking-tight">{t("perResume")}</h2>
+        </div>
+        <AnalyticsBreakdownTable rows={analytics.resumes} resumeTitles={resumeTitles} />
+      </div>
+    </div>
   );
 }
