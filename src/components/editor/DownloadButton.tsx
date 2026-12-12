@@ -9,6 +9,7 @@ import { DownloadIcon, LoaderIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { toastManager } from "@/components/ui/toast";
+import { sanitizePdfFilename } from "@/lib/templates/layout-presets";
 import { trackEvent } from "@/lib/analytics/actions";
 
 interface DownloadButtonProps extends ButtonProps {
@@ -54,8 +55,7 @@ export function DownloadButton({
 
       const link = document.createElement("a");
       link.href = url;
-      const baseName = resume.personal.fullName.trim() || "resume";
-      link.download = fileName ?? `${baseName}.pdf`;
+      link.download = fileName ?? sanitizePdfFilename(resume.personal.fullName, resume.title);
       document.body.appendChild(link);
       link.click();
       document.body.removeChild(link);

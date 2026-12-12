@@ -11,6 +11,7 @@ interface PreviewSectionProps {
   config: TemplateConfig;
   isDimmed?: boolean;
   isFirstOnPage?: boolean;
+  onSelect?: (() => void) | undefined;
 }
 
 const CENTERED_PARTIAL_TYPES = new Set<SectionTitleType>([
@@ -87,28 +88,36 @@ function getLayoutStyle(
   }
 }
 
+const INTERACTIVE_SECTION_CLASS =
+  "cursor-pointer rounded-sm outline outline-1 outline-transparent transition-[opacity,outline-color,background-color] hover:outline-emerald-600/45 hover:bg-emerald-600/[0.03]";
+
+function resolveSectionSpacing(layout: Section["content"]["layout"], config: TemplateConfig): string {
+  return layout === "grid" || layout === "inline"
+    ? config.sections.spaceBetweenTextBasedEntries
+    : config.entries.spaceBetweenColumns;
+}
+
 export function PreviewSection({
   section,
   config,
   isDimmed = false,
   isFirstOnPage = false,
+  onSelect,
 }: PreviewSectionProps): React.JSX.Element | null {
   if (!section.visible) return null;
 
   const { layout, columns = 1, items } = section.content;
-  const { sections: sects, entries } = config;
-  const spacing =
-    layout === "grid" || layout === "inline"
-      ? sects.spaceBetweenTextBasedEntries
-      : entries.spaceBetweenColumns;
+  const spacing = resolveSectionSpacing(layout, config);
 
   return (
     <section
+      onClick={onSelect}
+      className={onSelect ? INTERACTIVE_SECTION_CLASS : undefined}
       style={{
         paddingBottom: parseDimensionToPoints(config.sectionTitles.spaceAbove) + 4,
         opacity: isDimmed ? 0.35 : 1,
         transition: "opacity 0.2s ease",
-        breakInside: sects.allowPageBreak ? "auto" : "avoid",
+        breakInside: config.sections.allowPageBreak ? "auto" : "avoid",
       }}
     >
       <div style={{ marginTop: isFirstOnPage ? 0 : config.sectionTitles.spaceAbove }}>
