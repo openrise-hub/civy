@@ -18,13 +18,16 @@ export function UpgradePrompt(): React.JSX.Element {
   const tP = useTranslations("premium");
   const tC = useTranslations("common");
 
+  const perMonthRaw = tP("perMonth");
+  const perMonth = perMonthRaw.startsWith("/") ? perMonthRaw : `/${perMonthRaw}`;
+
   return (
-    <div className="rounded-xl border border-border bg-card p-6">
-      <div className="flex flex-col gap-5 sm:flex-row sm:items-center sm:justify-between">
-        <div className="space-y-3">
+    <div className="rounded-xl border border-primary/25 bg-card p-5 sm:p-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        <div className="space-y-2.5 min-w-0">
           <div>
-            <h3 className="font-display text-lg font-semibold tracking-tight">{t("upgradeTitle")}</h3>
-            <p className="text-sm text-muted-foreground mt-0.5">{t("upgradeDescription")}</p>
+            <h3 className="font-display text-base sm:text-lg font-semibold tracking-tight">{t("upgradeTitle")}</h3>
+            <p className="text-xs sm:text-sm text-muted-foreground mt-0.5">{t("upgradeDescription")}</p>
           </div>
           <div className="flex flex-wrap gap-x-4 gap-y-1.5">
             {FEATURES.map((key) => (
@@ -40,13 +43,14 @@ export function UpgradePrompt(): React.JSX.Element {
           </div>
         </div>
 
-        <div className="flex flex-col items-start sm:items-end gap-2 shrink-0">
+        <div className="flex items-center justify-between sm:flex-col sm:items-end gap-2 shrink-0 border-t border-border pt-3 sm:border-t-0 sm:pt-0">
           <p className="text-xs font-medium tabular-nums text-muted-foreground">
-            {tP("from")} {tP("monthlyPrice")}/{tP("perMonth")}
+            {tP("from")} <span className="font-semibold text-foreground">{tP("monthlyPrice")}</span>
+            {perMonth}
           </p>
           <UpgradeModal
             trigger={
-              <Button variant="default">
+              <Button variant="default" size="sm" className="civy-press">
                 {t("upgradeButton")}
                 <ArrowUpRight className="size-4" />
               </Button>
