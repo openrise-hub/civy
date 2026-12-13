@@ -3,10 +3,8 @@
 import type React from "react";
 import { LandingNav } from "./LandingNav";
 import { HeroWorkbench } from "./HeroWorkbench";
-import { EditorialThesis } from "./EditorialThesis";
 import { TemplateCompareShowcase } from "./TemplateCompareShowcase";
-import { CapabilitiesConsole } from "./CapabilitiesConsole";
-import { WorkflowComparison } from "./WorkflowComparison";
+import { EditorialCapabilities } from "./EditorialCapabilities";
 import { LandingPricing } from "./LandingPricing";
 import { LandingFaqAndFooter } from "./LandingFaqAndFooter";
 
@@ -16,10 +14,8 @@ export function LandingPage(): React.JSX.Element {
       <LandingNav />
       <main>
         <HeroWorkbench />
-        <EditorialThesis />
         <TemplateCompareShowcase />
-        <CapabilitiesConsole />
-        <WorkflowComparison />
+        <EditorialCapabilities />
         <LandingPricing />
       </main>
       <LandingFaqAndFooter />
