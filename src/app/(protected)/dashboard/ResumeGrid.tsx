@@ -1,9 +1,19 @@
 "use client";
 
+import type * as React from "react";
+import { useState, useTransition } from "react";
+import { useRouter } from "next/navigation";
+import { Lock, Plus, Upload } from "lucide-react";
+import { ThinkingOrb } from "thinking-orbs";
+import { Button } from "@/components/ui/button";
+import { toastManager } from "@/components/ui/toast";
+import { UpgradeModal } from "@/components/upgrade/UpgradeModal";
+import { useDashboardShell } from "@/components/app/DashboardShellContext";
+import { useUser } from "@/contexts/UserContext";
+import { createResumeSafe } from "@/lib/resumes/actions";
 import type { ResumeListItem } from "@/lib/resumes/queries";
-import { ResumeCard } from "./ResumeCard";
-
 import type { Folder } from "@/lib/folders/actions";
+import { ResumeCard } from "./ResumeCard";
 
 interface ResumeGridProps {
   resumes: ResumeListItem[];
@@ -14,22 +24,87 @@ interface ResumeGridProps {
   setSelectedResumes: (selected: Set<string> | ((prev: Set<string>) => Set<string>)) => void;
 }
 
-export function ResumeGrid({ 
-  resumes, 
-  viewCounts, 
+function GridQuickActionTile(): React.JSX.Element {
+  const router = useRouter();
+  const shell = useDashboardShell();
+  const userState = useUser();
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const [isCreating, startTransition] = useTransition();
+
+  const handleCreate = (): void => {
+    if (userState.isAtLimit && !userState.isPremium) {
+      setUpgradeOpen(true);
+      return;
+    }
+    startTransition(async () => {
+      const result = await createResumeSafe();
+      if (!result.ok) {
+        if (result.code === "LIMIT_REACHED") setUpgradeOpen(true);
+        else toastManager.add({ type: "error", title: result.error });
+        return;
+      }
+      router.push(`/editor/${result.id}`);
+    });
+  };
+
+  return (
+    <>
+      <div className="flex flex-row sm:flex-col items-center justify-between sm:justify-center gap-3 rounded-xl border border-dashed border-border bg-card/45 p-4 sm:p-6 text-left sm:text-center min-h-0 sm:min-h-[304px] transition-colors hover:border-primary/45 hover:bg-card/80">
+        <div className="flex items-center sm:flex-col gap-3 min-w-0">
+          <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-primary shadow-2xs">
+            {userState.isAtLimit && !userState.isPremium ? <Lock className="size-4" /> : <Plus className="size-4" />}
+          </div>
+          <div className="min-w-0">
+            <p className="font-display text-sm font-semibold text-foreground truncate">
+              {userState.isAtLimit && !userState.isPremium ? "Unlock more resumes" : "Add another resume"}
+            </p>
+            <p className="hidden sm:block mt-1 text-xs text-muted-foreground max-w-[200px] leading-relaxed">
+              Start blank or import PDF, YAML, JSON, or CSV.
+            </p>
+          </div>
+        </div>
+
+        <div className="flex items-center sm:flex-col gap-2 shrink-0 sm:w-full sm:max-w-[196px] sm:pt-2">
+          <Button size="xs" onClick={handleCreate} disabled={isCreating} className="civy-press sm:w-full justify-center">
+            {isCreating ? <ThinkingOrb state="solving" size={20} aria-label="Creating resume" /> : <Plus className="size-3.5" />}
+            <span>{userState.isAtLimit && !userState.isPremium ? "Go Pro" : "New"}</span>
+          </Button>
+          <Button
+            size="xs"
+            variant="outline"
+            onClick={() => { shell?.setImportOpen(true); }}
+            className="civy-press sm:w-full justify-center"
+          >
+            <Upload className="size-3.5" />
+            <span>Import</span>
+          </Button>
+        </div>
+      </div>
+
+      <UpgradeModal
+        trigger={null}
+        open={upgradeOpen}
+        onOpenChange={setUpgradeOpen}
+        isPremium={userState.isPremium}
+        currentTier={userState.profile?.premium_tier ?? null}
+      />
+    </>
+  );
+}
+
+export function ResumeGrid({
+  resumes,
+  viewCounts,
   folders,
   isSelectionMode,
   selectedResumes,
-  setSelectedResumes
-}: ResumeGridProps) {
-  const toggleSelect = (id: string) => {
+  setSelectedResumes,
+}: ResumeGridProps): React.JSX.Element {
+  const toggleSelect = (id: string): void => {
     setSelectedResumes((prev: Set<string>) => {
       const next = new Set(prev);
-      if (next.has(id)) {
-        next.delete(id);
-      } else {
-        next.add(id);
-      }
+      if (next.has(id)) next.delete(id);
+      else next.add(id);
       return next;
     });
   };
@@ -41,9 +116,9 @@ export function ResumeGrid({
           <div
             key={resume.id}
             className={`relative ${isSelectionMode ? "cursor-pointer" : ""}`}
-            onClick={isSelectionMode ? () => toggleSelect(resume.id) : undefined}
+            onClick={isSelectionMode ? () => { toggleSelect(resume.id); } : undefined}
           >
-            {isSelectionMode && (
+            {isSelectionMode ? (
               <div
                 className={`absolute inset-0 z-10 rounded-xl border-2 transition-colors pointer-events-none ${
                   selectedResumes.has(resume.id)
@@ -59,32 +134,19 @@ export function ResumeGrid({
                         : "border-muted-foreground/40 bg-background"
                     }`}
                   >
-                    {selectedResumes.has(resume.id) && (
-                      <svg
-                        className="size-3"
-                        fill="none"
-                        viewBox="0 0 24 24"
-                        stroke="currentColor"
-                        strokeWidth={3}
-                      >
-                        <path
-                          strokeLinecap="round"
-                          strokeLinejoin="round"
-                          d="M5 13l4 4L19 7"
-                        />
+                    {selectedResumes.has(resume.id) ? (
+                      <svg className="size-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
+                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
                       </svg>
-                    )}
+                    ) : null}
                   </div>
                 </div>
               </div>
-            )}
-            <ResumeCard
-              resume={resume}
-              viewCount={viewCounts[resume.id] ?? 0}
-              folders={folders}
-            />
+            ) : null}
+            <ResumeCard resume={resume} viewCount={viewCounts[resume.id] ?? 0} folders={folders} />
           </div>
         ))}
+        {!isSelectionMode && resumes.length < 3 ? <GridQuickActionTile /> : null}
       </div>
     </div>
   );

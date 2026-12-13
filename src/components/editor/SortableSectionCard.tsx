@@ -213,15 +213,15 @@ export function SortableSectionCard({
       className={cn("relative section-container", isDragging && "shadow-lg")}
     >
       <Card
-        className={cn("t-acc", !section.visible && "opacity-60")}
+        className={cn("t-acc min-w-0 overflow-hidden", !section.visible && "opacity-60")}
         data-open={isExpanded ? "true" : "false"}
       >
-        <CardHeader className="pb-3">
-          <div className="flex items-center gap-3">
+        <CardHeader className="pb-3 px-3 sm:px-4">
+          <div className="flex min-w-0 items-center gap-2">
             <div
               {...attributes}
               {...listeners}
-              className="cursor-grab active:cursor-grabbing text-muted-foreground hover:text-foreground transition-colors p-1 rounded hover:bg-muted"
+              className="cursor-grab active:cursor-grabbing shrink-0 text-muted-foreground hover:text-foreground transition-colors p-1 rounded hover:bg-muted"
               role="button"
               tabIndex={0}
               aria-label="Drag to reorder section"
@@ -232,10 +232,9 @@ export function SortableSectionCard({
               value={section.title}
               onChange={(e) => { onUpdateTitle(section.id, e.target.value); }}
               onFocus={() => { onFocus(section.id); }}
-              className="text-base font-semibold border-none bg-transparent px-0 focus-visible:ring-0"
+              className="min-w-0 flex-1 text-sm sm:text-base font-semibold border-none bg-transparent px-0 focus-visible:ring-0"
               placeholder={t("placeholders.untitledSection")}
             />
-            <div className="flex-1" />
             <SectionCardActions
               visible={section.visible}
               isExpanded={isExpanded}
