@@ -2,6 +2,7 @@
 
 import type React from "react";
 import { useEffect, useState } from "react";
+import Link from "next/link";
 import dynamic from "next/dynamic";
 import { useTranslations } from "next-intl";
 import { ArrowUpRight } from "lucide-react";
@@ -132,6 +133,15 @@ function FinaleFooter({
         <a href="mailto:hello@civy.live" className="civy-footer-link">
           {t("footerContactEmail")}
         </a>
+        <Link href="/privacy" className="civy-footer-link">
+          Privacy
+        </Link>
+        <Link href="/terms" className="civy-footer-link">
+          Terms
+        </Link>
+        <Link href="/refunds" className="civy-footer-link">
+          Refunds
+        </Link>
         <StudioTransitionLink href="/login" className="civy-footer-link">
           {t("navLogIn")}
         </StudioTransitionLink>
