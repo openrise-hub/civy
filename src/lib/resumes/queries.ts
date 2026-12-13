@@ -2,6 +2,7 @@ import "server-only";
 import crypto from "node:crypto";
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { RESUME_LIMITS } from "@/constants/limits";
+import { isCommunityEdition } from "@/lib/edition";
 import { getProfile } from "@/lib/profile/actions";
 
 const SLUG_ALPHABET = "abcdefghijklmnopqrstuvwxyz0123456789";
@@ -21,11 +22,26 @@ export interface ResumeListItem {
   data?: Record<string, unknown> | null;
 }
 
+function getQuotaExceededMessage(additionalCount: number): string {
+  return additionalCount > 1
+    ? `Resume limit reached. Cannot create ${additionalCount} copies.`
+    : "Resume limit reached. Please upgrade to Pro.";
+}
+
 export async function checkResumeQuota(
   supabase: SupabaseClient,
   userId: string,
   additionalCount = 1,
 ): Promise<QuotaCheckResult> {
+  if (isCommunityEdition()) {
+    return {
+      allowed: true,
+      isPremium: true,
+      currentCount: 0,
+      maxResumes: RESUME_LIMITS.PRO_MAX_RESUMES,
+    };
+  }
+
   const [countResult, profile] = await Promise.all([
     supabase
       .from("resumes")
@@ -46,11 +62,7 @@ export async function checkResumeQuota(
     : RESUME_LIMITS.FREE_MAX_RESUMES;
 
   if (currentCount + additionalCount > maxResumes) {
-    const message =
-      additionalCount > 1
-        ? `Resume limit reached. Cannot create ${additionalCount} copies.`
-        : "Resume limit reached. Please upgrade to Pro.";
-    return { allowed: false, isPremium, error: message };
+    return { allowed: false, isPremium, error: getQuotaExceededMessage(additionalCount) };
   }
 
   return { allowed: true, isPremium, currentCount, maxResumes };

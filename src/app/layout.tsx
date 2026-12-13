@@ -9,6 +9,7 @@ import { ToastProvider } from "@/components/ui/toast";
 import { ThemeProvider } from "@/components/ThemeProvider";
 import { AriaLiveRegion } from "@/components/AriaLiveRegion";
 import { StudioTransitionProvider } from "@/components/navigation/StudioTransitionProvider";
+import { getAppUrl } from "@/lib/edition";
 import { pickMessages } from "@/lib/i18n-messages";
 import "./globals.css";
 
@@ -37,7 +38,7 @@ const plusJakartaSans = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "https://civy.live"),
+  metadataBase: new URL(getAppUrl()),
   title: "civy.live - Resume Builder",
   description: "Turn static resumes into verifiable web documents and press-grade A4 PDFs from a single source of truth.",
 };

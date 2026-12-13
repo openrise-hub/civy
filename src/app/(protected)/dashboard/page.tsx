@@ -9,6 +9,7 @@ import { getFolders } from "@/lib/folders/actions";
 import { Button } from "@/components/ui/button";
 import { ImportTriggerButton } from "@/components/dashboard/ImportTriggerButton";
 import { RESUME_LIMITS } from "@/constants/limits";
+import { isCommunityEdition } from "@/lib/edition";
 import { ResumeDashboardClient } from "./ResumeDashboardClient";
 import { EmailConfirmedBanner } from "./EmailConfirmedBanner";
 
@@ -61,9 +62,9 @@ export default async function DashboardPage({
     getFolders(),
   ]);
 
-  const isPremium = profile?.is_premium ?? false;
+  const isPremium = isCommunityEdition() || (profile?.is_premium ?? false);
   const maxResumes = isPremium ? RESUME_LIMITS.PRO_MAX_RESUMES : RESUME_LIMITS.FREE_MAX_RESUMES;
-  const isAtLimit = resumes.length >= maxResumes;
+  const isAtLimit = !isCommunityEdition() && resumes.length >= maxResumes;
 
   if (resumes.length === 0) {
     return <DashboardEmptyState confirmed={confirmed} />;

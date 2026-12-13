@@ -19,6 +19,7 @@ import { Field, FieldLabel } from "@/components/ui/field";
 import { toastManager } from "@/components/ui/toast";
 import { UpgradeModal } from "@/components/upgrade/UpgradeModal";
 import { useUser } from "@/contexts/UserContext";
+import { isCommunityEdition } from "@/lib/edition";
 import { deleteAccount } from "@/lib/auth/actions";
 import { cancelSubscription } from "@/lib/profile/actions";
 
@@ -31,13 +32,15 @@ function formatRenewalDate(dateString: string | null): string {
   });
 }
 
-export function SubscriptionCard(): React.JSX.Element {
+export function SubscriptionCard(): React.JSX.Element | null {
   const { profile, isPremium } = useUser();
   const t = useTranslations("settings");
   const tCommon = useTranslations("common");
   const router = useRouter();
   const [showCancelConfirm, setShowCancelConfirm] = useState(false);
   const [pending, startTransition] = useTransition();
+
+  if (isCommunityEdition()) return null;
 
   const handleCancel = (): void => {
     startTransition(async () => {
