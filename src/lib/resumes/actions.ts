@@ -6,7 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getAuthContext } from "@/lib/auth/session";
 import { trackEvent } from "@/lib/analytics/actions";
-import { ALL_TEMPLATES, PRO_TEMPLATES } from "@/constants/limits";
+import { ALL_TEMPLATES, isProTemplate } from "@/constants/limits";
 import { createDefaultResumeData, isShareSlug, isUuid } from "./defaults";
 import { sanitizePublicResumeData } from "./public-sanitizer";
 import {
@@ -130,7 +130,7 @@ export async function tryTemplate(formData: FormData): Promise<void> {
     typeof rawTemplate === "string" && isValidTemplate(rawTemplate) ? rawTemplate : "modern";
 
   const quota = await checkResumeQuota(auth.supabase, auth.user.id, 1);
-  if (!quota.isPremium && (PRO_TEMPLATES as readonly string[]).includes(template)) {
+  if (!quota.isPremium && isProTemplate(template)) {
     redirect("/upgrade?reason=pro_template");
   }
 
