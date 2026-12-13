@@ -17,33 +17,69 @@
 .civy-hero-scrim {
   background: linear-gradient(
     to bottom,
-    rgba(11, 18, 21, 0.56) 0%,
-    rgba(11, 18, 21, 0.42) 52%,
-    rgba(11, 18, 21, 0.68) 84%,
+    rgba(11, 18, 21, 0.58) 0%,
+    rgba(11, 18, 21, 0.34) 44%,
+    rgba(11, 18, 21, 0.72) 78%,
     #f7f6f2 100%
   );
 }
 
-.civy-compare-scrim {
+.civy-gallery-scrim {
+  background:
+    radial-gradient(ellipse at 70% 35%, rgba(16, 28, 31, 0.42) 0%, rgba(11, 18, 21, 0.88) 74%),
+    linear-gradient(to bottom, rgba(11, 18, 21, 0.78) 0%, rgba(11, 18, 21, 0.62) 50%, rgba(11, 18, 21, 0.94) 100%);
+}
+
+.civy-window-scrim {
   background: linear-gradient(
     to right,
-    rgba(11, 18, 21, 0.62) 0%,
-    rgba(11, 18, 21, 0.34) 55%,
-    rgba(11, 18, 21, 0.22) 100%
+    rgba(11, 18, 21, 0.08) 0%,
+    rgba(11, 18, 21, 0.32) 38%,
+    rgba(11, 18, 21, 0.88) 56%,
+    rgba(11, 18, 21, 0.95) 100%
   );
 }
 
 .civy-terrace-scrim {
   background: linear-gradient(
     to bottom,
-    rgba(11, 18, 21, 0.62) 0%,
-    rgba(11, 18, 21, 0.48) 55%,
-    rgba(11, 18, 21, 0.78) 100%
+    rgba(11, 18, 21, 0.64) 0%,
+    rgba(11, 18, 21, 0.46) 52%,
+    rgba(11, 18, 21, 0.84) 100%
   );
 }
 
+.civy-reader-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: rgba(11, 18, 21, 0.24) transparent;
+}
+
+.civy-reader-scroll::-webkit-scrollbar {
+  width: 6px;
+}
+
+.civy-reader-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.civy-reader-scroll::-webkit-scrollbar-thumb {
+  background-color: rgba(11, 18, 21, 0.22);
+  border-radius: 9999px;
+}
+
+.civy-no-scrollbar {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.civy-no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 .civy-blur-swap {
-  transition: filter 220ms cubic-bezier(0.23, 1, 0.32, 1), opacity 220ms cubic-bezier(0.23, 1, 0.32, 1);
+  transition:
+    filter 220ms cubic-bezier(0.23, 1, 0.32, 1),
+    opacity 220ms cubic-bezier(0.23, 1, 0.32, 1);
 }
 
 .civy-blur-swap[data-transitioning="true"] {
@@ -72,8 +108,8 @@
 
 @media (hover: hover) and (pointer: fine) {
   .civy-card-lift:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 18px 42px -24px rgba(11, 18, 21, 0.18);
+    transform: translateY(-3px);
+    box-shadow: 0 22px 48px -22px rgba(11, 18, 21, 0.36);
   }
 }
 

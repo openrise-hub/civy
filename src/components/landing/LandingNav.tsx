@@ -15,10 +15,10 @@ import {
 } from "@/components/ui/menu";
 
 const NAV_LINKS = [
+  { href: "#workbench", label: "Workbench" },
   { href: "#templates", label: "Templates" },
   { href: "#capabilities", label: "Features" },
   { href: "#pricing", label: "Pricing" },
-  { href: "#faq", label: "FAQ" },
 ] as const;
 
 function switchLocaleCookie(locale: Locale): void {
@@ -71,31 +71,31 @@ function MobileNavDrawer({
   if (!open) return null;
 
   return (
-    <div className="border-t border-[#E5E3DB] bg-[#F7F6F2] px-4 pb-5 pt-3 text-[#0B1215] md:hidden">
+    <div className="border-t border-[#E5E3DB] bg-[#F7F6F2] px-4 pb-6 pt-3 text-[#0B1215] md:hidden">
       <div className="flex flex-col gap-1">
         {NAV_LINKS.map((item) => (
           <a
             key={item.href}
             href={item.href}
             onClick={onClose}
-            className="rounded-lg px-3 py-2 text-base font-medium text-[#0B1215] hover:bg-[#EDEAE1]"
+            className="rounded-lg px-3 py-2.5 text-base font-medium text-[#0B1215] hover:bg-[#EDEAE1]"
           >
             {item.label}
           </a>
         ))}
       </div>
-      <div className="mt-4 flex flex-col gap-2 border-t border-[#E5E3DB] pt-4">
+      <div className="mt-4 flex flex-col gap-2.5 border-t border-[#E5E3DB] pt-4">
         <StudioTransitionLink
           href="/login"
           onClick={onClose}
-          className="civy-press inline-flex items-center justify-center rounded-lg border border-[#0B1215] px-4 py-2.5 text-sm font-semibold text-[#0B1215]"
+          className="civy-press inline-flex items-center justify-center rounded-xl border border-[#0B1215] px-4 py-2.5 text-sm font-semibold text-[#0B1215]"
         >
           Log in
         </StudioTransitionLink>
         <StudioTransitionLink
           href="/dashboard"
           onClick={onClose}
-          className="civy-press inline-flex items-center justify-center rounded-lg bg-[#059669] px-4 py-2.5 text-sm font-semibold text-[#F7F6F2]"
+          className="civy-press inline-flex items-center justify-center rounded-xl bg-[#059669] px-4 py-2.5 text-sm font-semibold text-[#F7F6F2]"
         >
           Start free
         </StudioTransitionLink>

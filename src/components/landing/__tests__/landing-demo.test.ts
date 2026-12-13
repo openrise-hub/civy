@@ -46,6 +46,7 @@ describe("landing demo and showcase data", () => {
         expect(resume.sections).toHaveLength(3);
       }
     }
+    expect(SHOWCASE_TEMPLATES.map((tpl): string => tpl.id)).not.toContain("dark");
   });
 
   it("clamps template comparison scrub percentages safely within bounds", () => {

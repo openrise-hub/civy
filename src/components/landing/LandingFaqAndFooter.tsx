@@ -82,6 +82,7 @@ function ClosingTerraceBand(): React.JSX.Element {
         sizes="100vw"
         alt=""
         aria-hidden="true"
+        loading="eager"
         className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
       />
       <div className="civy-terrace-scrim pointer-events-none absolute inset-0" aria-hidden="true" />
@@ -131,7 +132,7 @@ function LandingFooter(): React.JSX.Element {
             </div>
           </div>
 
-          <div className="grid grid-cols-3 gap-6 text-sm md:col-span-7">
+          <div className="grid grid-cols-2 gap-6 text-sm sm:grid-cols-3 md:col-span-7">
             <div>
               <h3 className="font-semibold text-[#F7F6F2]">Product</h3>
               <ul className="mt-3 space-y-2">
@@ -179,15 +180,24 @@ export function LandingFaqAndFooter(): React.JSX.Element {
   return (
     <>
       <section id="faq" className="border-t border-[#E5E3DB] bg-white py-20 md:py-28">
-        <div className="mx-auto max-w-4xl px-4 sm:px-6 lg:px-8">
-          <h2
-            className="mb-8 text-3xl font-extrabold tracking-[-0.035em] text-[#0B1215] sm:text-4xl"
-            style={{ fontFamily: "var(--font-civy-display), 'Helvetica Neue', Arial, sans-serif" }}
-          >
-            Common questions.
-          </h2>
+        <div className="mx-auto grid max-w-6xl grid-cols-1 gap-10 px-4 sm:px-6 lg:grid-cols-12 lg:gap-16 lg:px-8">
+          <div className="lg:col-span-4">
+            <h2
+              className="text-3xl font-extrabold tracking-[-0.035em] text-[#0B1215] sm:text-4xl"
+              style={{ fontFamily: "var(--font-civy-display), 'Helvetica Neue', Arial, sans-serif" }}
+            >
+              Common questions.
+            </h2>
+            <p className="mt-3 text-base leading-relaxed text-[#38474E]">
+              Everything you need to know before publishing. Reach us anytime at{" "}
+              <a href="mailto:hello@civy.live" className="font-semibold text-[#0B1215] underline underline-offset-4">
+                hello@civy.live
+              </a>
+              .
+            </p>
+          </div>
 
-          <div className="border-t border-[#E5E3DB]">
+          <div className="border-t border-[#E5E3DB] lg:col-span-8">
             {FAQ_ITEMS.map((item) => (
               <FaqAccordionRow
                 key={item.id}

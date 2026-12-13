@@ -13,7 +13,7 @@ function IdentityFieldsRow({
   onUpdate: (patch: Partial<LiveDemoState>) => void;
 }): React.JSX.Element {
   return (
-    <div className="grid grid-cols-1 gap-3">
+    <div className="grid grid-cols-1 gap-3.5">
       <label className="block space-y-1.5" htmlFor="hero-full-name">
         <span className="text-[13px] font-medium text-[#38474E]">Full name</span>
         <input
@@ -78,7 +78,7 @@ function BulletRefineSection({
       </div>
       <textarea
         id="hero-experience-bullet"
-        rows={2}
+        rows={3}
         maxLength={140}
         value={state.experienceBullet}
         onChange={(e) => {
@@ -105,7 +105,7 @@ export function StudioEditorControls({
   onUpdate: (patch: Partial<LiveDemoState>) => void;
 }): React.JSX.Element {
   return (
-    <div className="flex flex-col justify-between gap-5 border-b border-[#E5E3DB] bg-white p-5 sm:p-6 lg:border-b-0 lg:border-r">
+    <div className="flex h-full flex-col justify-between gap-5 border-b border-[#E5E3DB] bg-white p-4 sm:p-6 lg:border-b-0 lg:border-r">
       <div className="space-y-4">
         <IdentityFieldsRow state={state} onUpdate={onUpdate} />
         <BulletRefineSection state={state} onUpdate={onUpdate} />
@@ -131,7 +131,7 @@ export function StudioEditorControls({
         </div>
 
         <div
-          className="grid grid-cols-5 rounded-lg bg-[#EDEAE1] p-1"
+          className="civy-no-scrollbar flex items-center gap-1 overflow-x-auto rounded-lg bg-[#EDEAE1] p-1 sm:grid sm:grid-cols-5 sm:gap-0.5"
           role="tablist"
           aria-label="Switch live resume template"
         >
@@ -142,7 +142,7 @@ export function StudioEditorControls({
               role="tab"
               aria-selected={state.template === tpl.id}
               onClick={() => { onUpdate({ template: tpl.id, activeField: "templates", activeSectionId: null }); }}
-              className={`rounded-md py-1.5 text-[13px] font-medium transition-colors ${
+              className={`shrink-0 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors sm:px-1 ${
                 state.template === tpl.id
                   ? "bg-white text-[#0B1215] shadow-xs"
                   : "text-[#38474E] hover:text-[#0B1215]"

@@ -15,27 +15,32 @@ type OutputMode = "pdf" | "web";
 
 function StudioTopBar({
   fullName,
+  statusText,
   autoPlay,
   outputMode,
   onToggleAuto,
   onChangeOutputMode,
 }: {
   fullName: string;
+  statusText: string;
   autoPlay: boolean;
   outputMode: OutputMode;
   onToggleAuto: () => void;
   onChangeOutputMode: (mode: OutputMode) => void;
 }): React.JSX.Element {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E3DB] bg-[#F7F6F2] px-5 py-3">
-      <div className="flex items-center gap-2.5 min-w-0">
+    <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E3DB] bg-[#F7F6F2] px-4 py-3 sm:px-5">
+      <div className="flex min-w-0 items-center gap-2.5">
         <CivyMonogram mode="paper" className="h-4 w-auto shrink-0" decorative />
         <span className="truncate text-sm font-semibold text-[#0B1215]">
           {fullName.trim() || "Clara Lindqvist"}
         </span>
+        <span className="hidden text-xs font-medium text-[#059669] sm:inline">
+          {statusText}
+        </span>
       </div>
 
-      <div className="flex items-center gap-2.5">
+      <div className="flex items-center gap-2">
         <div
           className="inline-flex rounded-lg bg-[#EDEAE1] p-0.5"
           role="tablist"
@@ -46,7 +51,7 @@ function StudioTopBar({
             role="tab"
             aria-selected={outputMode === "pdf"}
             onClick={() => { onChangeOutputMode("pdf"); }}
-            className={`rounded-md px-3 py-1 text-[13px] font-medium transition-colors ${
+            className={`rounded-md px-2.5 py-1 text-[13px] font-medium transition-colors sm:px-3 ${
               outputMode === "pdf"
                 ? "bg-white text-[#0B1215] shadow-xs"
                 : "text-[#38474E] hover:text-[#0B1215]"
@@ -59,7 +64,7 @@ function StudioTopBar({
             role="tab"
             aria-selected={outputMode === "web"}
             onClick={() => { onChangeOutputMode("web"); }}
-            className={`rounded-md px-3 py-1 text-[13px] font-medium transition-colors ${
+            className={`rounded-md px-2.5 py-1 text-[13px] font-medium transition-colors sm:px-3 ${
               outputMode === "web"
                 ? "bg-white text-[#0B1215] shadow-xs"
                 : "text-[#38474E] hover:text-[#0B1215]"
@@ -97,30 +102,32 @@ function OutputCanvasPane({
   onCopyUrl: () => void;
 }): React.JSX.Element {
   return (
-    <div className="civy-desk-surface p-5 sm:p-8">
-      <div className="mx-auto max-w-[440px]">
-        {outputMode === "web" ? (
-          <div className="flex items-center justify-between gap-2 border-b border-[#E5E3DB] bg-white px-3.5 py-2">
-            <span className="truncate text-[13px] font-medium text-[#38474E]">
-              civy.live/p/clara-lindqvist
-            </span>
-            <button
-              type="button"
-              onClick={onCopyUrl}
-              className="civy-press inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-[#059669] hover:text-[#047857]"
-            >
-              {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-              <span>{copied ? "Copied" : "Copy link"}</span>
-            </button>
-          </div>
-        ) : null}
+    <div className="civy-desk-surface flex flex-col">
+      {outputMode === "web" ? (
+        <div className="flex items-center justify-between gap-2 border-b border-[#E5E3DB] bg-white px-4 py-2.5 sm:px-6">
+          <span className="truncate text-[13px] font-medium text-[#38474E]">
+            civy.live/p/clara-lindqvist
+          </span>
+          <button
+            type="button"
+            onClick={onCopyUrl}
+            className="civy-press inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-[#059669] hover:text-[#047857]"
+          >
+            {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
+            <span>{copied ? "Copied" : "Copy link"}</span>
+          </button>
+        </div>
+      ) : null}
 
-        <div className="overflow-hidden shadow-[0_22px_54px_-20px_rgba(11,18,21,0.28)] ring-1 ring-black/8">
-          <ScaledRealResume
-            resume={liveResume}
-            activeSectionId={activeSectionId}
-            cropRatio={0.76}
-          />
+      <div className="civy-reader-scroll max-h-[390px] overflow-y-auto px-4 pt-5 sm:max-h-[480px] sm:px-7 sm:pt-7 lg:h-[510px] lg:max-h-none">
+        <div className="mx-auto max-w-[440px] pb-6">
+          <div className="overflow-hidden bg-white shadow-[0_20px_50px_-18px_rgba(11,18,21,0.28)] ring-1 ring-black/8">
+            <ScaledRealResume
+              resume={liveResume}
+              activeSectionId={activeSectionId}
+              cropRatio={1}
+            />
+          </div>
         </div>
       </div>
     </div>
@@ -129,33 +136,37 @@ function OutputCanvasPane({
 
 function HeroHeadlineBlock(): React.JSX.Element {
   return (
-    <div className="mx-auto max-w-4xl text-center">
-      <h1
-        className="text-4xl font-extrabold tracking-[-0.04em] text-[#F7F6F2] sm:text-6xl lg:text-[4.65rem] lg:leading-[0.98]"
-        style={{ fontFamily: "var(--font-civy-display), 'Helvetica Neue', Arial, sans-serif" }}
-      >
-        Build your resume once. Share it everywhere.
-      </h1>
-
-      <p className="mx-auto mt-5 max-w-2xl text-base leading-relaxed text-[#E5E3DB] sm:text-lg">
-        Write in structured blocks, switch layouts without reformatting, share a permanent web
-        link, and export clean PDFs across nine languages.
-      </p>
-
-      <div className="mt-8 flex flex-wrap items-center justify-center gap-5">
-        <StudioTransitionLink
-          href="/dashboard"
-          className="civy-press inline-flex items-center gap-2 rounded-xl bg-[#F7F6F2] px-6 py-3 text-sm font-semibold text-[#0B1215] shadow-md transition-colors hover:bg-[#059669] hover:text-[#F7F6F2]"
+    <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-end lg:gap-10">
+      <div className="lg:col-span-7">
+        <h1
+          className="text-[2.65rem] font-extrabold leading-[0.97] tracking-[-0.045em] text-[#F7F6F2] sm:text-6xl lg:text-[4.55rem]"
+          style={{ fontFamily: "var(--font-civy-display), 'Helvetica Neue', Arial, sans-serif" }}
         >
-          <span>Create your resume</span>
-          <ArrowRight className="size-4" aria-hidden="true" />
-        </StudioTransitionLink>
-        <a
-          href="#templates"
-          className="text-sm font-medium text-[#F7F6F2]/90 underline-offset-4 hover:text-[#F7F6F2] hover:underline"
-        >
-          Compare templates
-        </a>
+          <span className="block">Write your career once.</span>
+          <span className="block text-[#D8E5DE]">Publish it like print.</span>
+        </h1>
+      </div>
+
+      <div className="space-y-5 lg:col-span-5">
+        <p className="text-base leading-relaxed text-[#E5E3DB] sm:text-lg">
+          Structured career blocks rendered in real press templates. Edit live below, share one permanent link, and export vector PDFs across nine languages.
+        </p>
+
+        <div className="flex flex-wrap items-center gap-5">
+          <StudioTransitionLink
+            href="/dashboard"
+            className="civy-press inline-flex items-center gap-2 rounded-xl bg-[#F7F6F2] px-6 py-3 text-sm font-semibold text-[#0B1215] shadow-md transition-colors hover:bg-[#059669] hover:text-[#F7F6F2]"
+          >
+            <span>Create your resume</span>
+            <ArrowRight className="size-4" aria-hidden="true" />
+          </StudioTransitionLink>
+          <a
+            href="#templates"
+            className="text-sm font-medium text-[#F7F6F2]/90 underline-offset-4 hover:text-[#F7F6F2] hover:underline"
+          >
+            Compare templates
+          </a>
+        </div>
       </div>
     </div>
   );
@@ -194,7 +205,7 @@ export function HeroWorkbench(): React.JSX.Element {
 
   return (
     <section id="workbench" className="relative overflow-hidden pb-14 pt-24 sm:pt-32 md:pb-24">
-      <div className="pointer-events-none absolute inset-x-0 top-0 h-[78%]" aria-hidden="true">
+      <div className="pointer-events-none absolute inset-x-0 top-0 h-[76%]" aria-hidden="true">
         <img
           src={layerSrc("s1-scene.webp")}
           srcSet={layerSrcSet("s1-scene.webp")}
@@ -211,6 +222,7 @@ export function HeroWorkbench(): React.JSX.Element {
         <div className="mt-10 overflow-hidden rounded-2xl bg-white shadow-[0_32px_84px_-28px_rgba(11,18,21,0.34)] ring-1 ring-black/10 sm:mt-12">
           <StudioTopBar
             fullName={state.fullName}
+            statusText={state.statusText}
             autoPlay={autoPlay}
             outputMode={outputMode}
             onToggleAuto={() => { setAutoPlay(!autoPlay); }}

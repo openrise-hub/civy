@@ -46,9 +46,9 @@ export const SHOWCASE_DEFAULTS = {
 export const SHOWCASE_TEMPLATES = [
   { id: "modern", label: "Modern" },
   { id: "executive", label: "Executive" },
+  { id: "classic", label: "Classic" },
   { id: "creative", label: "Creative" },
-  { id: "teal", label: "Teal" },
-  { id: "dark", label: "Dark" },
+  { id: "minimal", label: "Minimal" },
 ] as const;
 
 export const SHOWCASE_PERSONAS: readonly ShowcasePersonaPreset[] = [

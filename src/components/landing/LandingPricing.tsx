@@ -15,10 +15,13 @@ import {
 import type { PricingTier } from "@/lib/billing/plans";
 import { useScrollReveal } from "./useScrollReveal";
 
-const BILLING_PRICE_MAP: Record<PricingTier, { price: string; label: string }> = {
-  monthly: { price: PRICE_MONTHLY, label: PRICE_LABEL_MONTHLY },
-  quarterly: { price: PRICE_QUARTERLY, label: PRICE_LABEL_QUARTERLY },
-  yearly: { price: PRICE_YEARLY, label: PRICE_LABEL_YEARLY },
+const BILLING_PRICE_MAP: Record<
+  PricingTier,
+  { price: string; label: string; note: string }
+> = {
+  monthly: { price: PRICE_MONTHLY, label: PRICE_LABEL_MONTHLY, note: "Cancel anytime with zero lock-in" },
+  quarterly: { price: PRICE_QUARTERLY, label: PRICE_LABEL_QUARTERLY, note: "Save 16% compared to monthly billing" },
+  yearly: { price: PRICE_YEARLY, label: PRICE_LABEL_YEARLY, note: "Save 37% with annual billing" },
 };
 
 const BILLING_OPTIONS: readonly { id: PricingTier; label: string }[] = [
@@ -45,7 +48,7 @@ const PRO_FEATURES = [
 
 function StarterPlanCard(): React.JSX.Element {
   return (
-    <div className="flex flex-col rounded-2xl border border-[#E5E3DB] bg-white p-8">
+    <div className="flex flex-col rounded-2xl border border-[#E5E3DB] bg-white p-7 sm:p-8">
       <h3 className="text-xl font-bold text-[#0B1215]">Starter</h3>
       <p className="mt-2 min-h-12 text-base text-[#38474E]">
         Everything you need to build, publish, and export a standout resume.
@@ -75,10 +78,10 @@ function StarterPlanCard(): React.JSX.Element {
 function ProPlanCard({
   activePricing,
 }: {
-  activePricing: { price: string; label: string };
+  activePricing: { price: string; label: string; note: string };
 }): React.JSX.Element {
   return (
-    <div className="civy-fin-cut-tr flex flex-col rounded-2xl bg-[#0B1215] p-8 text-[#F7F6F2]">
+    <div className="flex flex-col rounded-2xl bg-[#0B1215] p-7 text-[#F7F6F2] shadow-[0_24px_64px_-24px_rgba(11,18,21,0.45)] ring-1 ring-white/10 sm:p-8">
       <h3 className="text-xl font-bold text-[#F7F6F2]">Pro</h3>
       <p className="mt-2 min-h-12 text-base text-[#E5E3DB]/85">
         Tailored versions for multiple roles, version snapshots, and link analytics.
@@ -151,6 +154,8 @@ export function LandingPricing(): React.JSX.Element {
             </button>
           ))}
         </div>
+
+        <p className="mt-2.5 text-xs font-medium text-[#059669]">{activePricing.note}</p>
       </div>
 
       <div className="mx-auto mt-10 grid max-w-4xl grid-cols-1 gap-8 md:grid-cols-2">

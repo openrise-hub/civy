@@ -17,7 +17,7 @@ interface ScaledRealResumeProps {
 export function ScaledRealResume({
   resume,
   activeSectionId,
-  cropRatio = 0.88,
+  cropRatio = 1,
 }: ScaledRealResumeProps): React.JSX.Element {
   const hostRef = useRef<HTMLDivElement | null>(null);
   const [scale, setScale] = useState(0.5);
@@ -42,7 +42,6 @@ export function ScaledRealResume({
   }, []);
 
   const visibleHeight = Math.round(BASE_PAGE_HEIGHT * cropRatio * scale);
-  const isDark = resume.metadata.template === "dark";
 
   return (
     <div
@@ -52,7 +51,7 @@ export function ScaledRealResume({
         overflow: "hidden",
         width: "100%",
         height: `${String(visibleHeight)}px`,
-        backgroundColor: isDark ? "#0B1215" : "#F7F6F2",
+        backgroundColor: "#ffffff",
       }}
     >
       <div
@@ -66,7 +65,9 @@ export function ScaledRealResume({
           transform: `scale(${scale.toFixed(4)})`,
         }}
       >
-        <ResumePreview resume={resume} activeSectionId={activeSectionId ?? null} />
+        <div style={{ marginTop: "-16px" }}>
+          <ResumePreview resume={resume} activeSectionId={activeSectionId ?? null} />
+        </div>
       </div>
     </div>
   );
