@@ -44,5 +44,9 @@ AGENTS.md
 *.tsbuildinfo
 next-env.d.ts
 
+# private commercial prompts (never commit)
+src/lib/ai/prompts.private.ts
+
 *.md
 !README.md
+!TRADEMARK.md
