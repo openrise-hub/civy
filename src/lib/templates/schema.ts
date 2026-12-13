@@ -3,6 +3,38 @@ import { z } from "zod";
 const pageSizeSchema = z.enum(["a4", "us-letter"]);
 const bodyAlignmentSchema = z.enum(["left", "justified"]);
 const alignmentSchema = z.enum(["left", "center", "right"]);
+const templateLayoutVariantSchema = z.enum([
+  "single-classic",
+  "two-column-header",
+  "banner-header",
+  "sidebar-left",
+  "sidebar-right",
+  "swiss-grid",
+  "timeline",
+]);
+const sectionTitleStyleSchema = z.enum([
+  "underline",
+  "double-rule",
+  "left-bar",
+  "band",
+  "pill",
+  "side-lines",
+  "plain",
+]);
+const templateLayoutConfigSchema = z.object({
+  variant: templateLayoutVariantSchema,
+  pageBackground: z.string().optional(),
+  bannerBackground: z.string().optional(),
+  bannerTextColor: z.string().optional(),
+  bannerSubtextColor: z.string().optional(),
+  sidebarBackground: z.string().optional(),
+  sidebarTextColor: z.string().optional(),
+  sidebarMutedColor: z.string().optional(),
+  sidebarWidth: z.string().optional(),
+  railLabelWidth: z.string().optional(),
+  accentBarColor: z.string().optional(),
+  sectionTitleStyle: sectionTitleStyleSchema.optional(),
+});
 const sectionTitleTypeSchema = z.enum([
   "with_partial_line",
   "with_full_line",
@@ -174,6 +206,7 @@ const templateStringsSchema = z.object({
 
 export const templateConfigSchema = z.object({
   theme: z.string(),
+  layout: templateLayoutConfigSchema.optional(),
   page: pageConfigSchema,
   colors: colorConfigSchema,
   typography: typographyConfigSchema,
@@ -186,6 +219,9 @@ export const templateConfigSchema = z.object({
 });
 
 export type PageSize = z.infer<typeof pageSizeSchema>;
+export type TemplateLayoutVariant = z.infer<typeof templateLayoutVariantSchema>;
+export type SectionTitleStyle = z.infer<typeof sectionTitleStyleSchema>;
+export type TemplateLayoutConfig = z.infer<typeof templateLayoutConfigSchema>;
 export type BodyAlignment = z.infer<typeof bodyAlignmentSchema>;
 export type Alignment = z.infer<typeof alignmentSchema>;
 export type SectionTitleType = z.infer<typeof sectionTitleTypeSchema>;

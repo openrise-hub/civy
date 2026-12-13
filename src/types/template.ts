@@ -16,10 +16,13 @@ export type {
   PhoneNumberFormat,
   SectionsConfig,
   SectionTitleConfig,
+  SectionTitleStyle,
   SectionTitleType,
   SmallCapsConfig,
   SummaryConfig,
   TemplateConfig,
+  TemplateLayoutConfig,
+  TemplateLayoutVariant,
   TemplateStrings,
   TypographyConfig,
 } from "@/lib/templates/schema";
