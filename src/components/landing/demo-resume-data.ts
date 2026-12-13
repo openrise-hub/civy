@@ -10,6 +10,30 @@ export interface ShowcaseResumeInput {
   email?: string;
 }
 
+export interface ShowcasePersonaPreset {
+  id: "architect" | "engineer" | "finance";
+  label: string;
+  fullName: string;
+  jobTitle: string;
+  email: string;
+  location: string;
+  slug: string;
+  companyA: string;
+  roleA: string;
+  dateA: { startDate: string; endDate?: string };
+  bulletA1: string;
+  bulletA2: string;
+  companyB: string;
+  roleB: string;
+  dateB: { startDate: string; endDate?: string };
+  bulletB1: string;
+  school: string;
+  degree: string;
+  schoolDate: { startDate: string; endDate?: string };
+  skillsPrimary: string[];
+  skillsSecondary: string[];
+}
+
 export const SHOWCASE_DEFAULTS = {
   fullName: "Clara Lindqvist",
   jobTitle: "Principal Product Architect",
@@ -27,7 +51,79 @@ export const SHOWCASE_TEMPLATES = [
   { id: "dark", label: "Dark" },
 ] as const;
 
-function buildExperienceSection(experienceBullet: string): Section {
+export const SHOWCASE_PERSONAS: readonly ShowcasePersonaPreset[] = [
+  {
+    id: "architect",
+    label: "Product Architect",
+    fullName: "Clara Lindqvist",
+    jobTitle: "Principal Product Architect",
+    email: "clara@lindqvist.design",
+    location: "Zurich, Switzerland",
+    slug: "civy.live/p/clara",
+    companyA: "Atelier Nord",
+    roleA: "Lead Product Designer",
+    dateA: { startDate: "2022-03" },
+    bulletA1: SHOWCASE_DEFAULTS.polishedBullet,
+    bulletA2: "Partnered with 18 engineers to cut UI release cycles from 3 weeks to 2 days",
+    companyB: "Helvetia Digital",
+    roleB: "Senior UX Engineer",
+    dateB: { startDate: "2019-06", endDate: "2022-02" },
+    bulletB1: "Designed multilingual web publishing workflows shipped across 9 locales",
+    school: "ETH Zurich",
+    degree: "M.A. Interaction Design",
+    schoolDate: { startDate: "2017-09", endDate: "2019-05" },
+    skillsPrimary: ["Design Systems", "TypeScript", "React", "Typography"],
+    skillsSecondary: ["Architecture", "ATS Strategy", "Product Vision"],
+  },
+  {
+    id: "engineer",
+    label: "Staff Engineer",
+    fullName: "Mateo Alvarez",
+    jobTitle: "Staff Distributed Systems Engineer",
+    email: "mateo@alvarez.dev",
+    location: "Madrid, Spain",
+    slug: "civy.live/p/mateo",
+    companyA: "Vektor Cloud",
+    roleA: "Staff Infrastructure Engineer",
+    dateA: { startDate: "2023-01" },
+    bulletA1: "Cut p99 document rendering latency from 420ms to 38ms across 4 edge regions",
+    bulletA2: "Led PostgreSQL partitioning migration serving 140M daily queries with zero downtime",
+    companyB: "Kinetix Pay",
+    roleB: "Senior Backend Engineer",
+    dateB: { startDate: "2019-08", endDate: "2022-12" },
+    bulletB1: "Built idempotent settlement ledger processing $1.2B annual payment volume",
+    school: "Universidad Politecnica de Madrid",
+    degree: "B.S. Computer Science",
+    schoolDate: { startDate: "2015-09", endDate: "2019-06" },
+    skillsPrimary: ["Rust", "Go", "PostgreSQL", "TypeScript"],
+    skillsSecondary: ["Kubernetes", "gRPC", "Observability"],
+  },
+  {
+    id: "finance",
+    label: "Finance Director",
+    fullName: "Nadia Beaumont",
+    jobTitle: "VP of Strategic Finance",
+    email: "nadia@beaumont-advisory.com",
+    location: "New York, NY",
+    slug: "civy.live/p/nadia",
+    companyA: "Mercer & Sterling",
+    roleA: "Director of FP&A",
+    dateA: { startDate: "2021-04" },
+    bulletA1: "Directed annual operating model for $480M SaaS portfolio across 6 business units",
+    bulletA2: "Automated board reporting workflows, cutting close cycle time from 11 days to 4",
+    companyB: "Northbridge Capital",
+    roleB: "Senior Financial Analyst",
+    dateB: { startDate: "2017-07", endDate: "2021-03" },
+    bulletB1: "Built cohort unit-economics models supporting $95M Series C financing round",
+    school: "University of Pennsylvania",
+    degree: "B.S. Economics (Wharton)",
+    schoolDate: { startDate: "2013-09", endDate: "2017-05" },
+    skillsPrimary: ["FP&A", "SaaS Metrics", "M&A Modeling", "Capital Allocation"],
+    skillsSecondary: ["SQL", "Board Reporting", "Treasury"],
+  },
+];
+
+function buildExperienceSection(experienceBullet: string, preset: ShowcasePersonaPreset): Section {
   return {
     id: "sec-experience",
     title: "Experience",
@@ -36,123 +132,143 @@ function buildExperienceSection(experienceBullet: string): Section {
       id: "content-exp",
       layout: "list",
       items: [
-        { id: "exp-h1", visible: true, type: "heading", value: "Atelier Nord" },
-        { id: "exp-s1", visible: true, type: "sub-heading", value: "Lead Product Designer" },
+        { id: "exp-h1", visible: true, type: "heading", value: preset.companyA },
+        { id: "exp-s1", visible: true, type: "sub-heading", value: preset.roleA },
         {
           id: "exp-d1",
           visible: true,
           type: "date-range",
-          value: { startDate: "2022-03", endDate: undefined },
+          value: preset.dateA,
         },
         {
           id: "exp-b1",
           visible: true,
           type: "description",
-          value: `- ${experienceBullet || SHOWCASE_DEFAULTS.plainBullet}\n- Partnered with 18 engineers to cut UI release cycles from 3 weeks to 2 days`,
+          value: `- ${experienceBullet || SHOWCASE_DEFAULTS.plainBullet}\n- ${preset.bulletA2}`,
         },
-        { id: "exp-h2", visible: true, type: "heading", value: "Helvetia Digital" },
-        { id: "exp-s2", visible: true, type: "sub-heading", value: "Senior UX Engineer" },
+        { id: "exp-h2", visible: true, type: "heading", value: preset.companyB },
+        { id: "exp-s2", visible: true, type: "sub-heading", value: preset.roleB },
         {
           id: "exp-d2",
           visible: true,
           type: "date-range",
-          value: { startDate: "2019-06", endDate: "2022-02" },
+          value: preset.dateB,
         },
         {
           id: "exp-b2",
           visible: true,
           type: "description",
-          value: "- Designed multilingual web publishing workflows used in 9 languages",
+          value: `- ${preset.bulletB1}`,
         },
       ],
     },
   };
 }
 
-const SKILLS_SECTION: Section = {
-  id: "sec-skills",
-  title: "Skills",
-  visible: true,
-  content: {
-    id: "content-skills",
-    layout: "grid",
-    columns: 2,
-    items: [
-      {
-        id: "sk-1",
-        visible: true,
-        type: "tags",
-        value: {
-          name: "Core Craft",
-          items: ["Design Systems", "TypeScript", "React", "Typography"],
-          display: "pill",
+function buildSkillsSection(preset: ShowcasePersonaPreset): Section {
+  return {
+    id: "sec-skills",
+    title: "Skills",
+    visible: true,
+    content: {
+      id: "content-skills",
+      layout: "grid",
+      columns: 2,
+      items: [
+        {
+          id: "sk-1",
+          visible: true,
+          type: "tags",
+          value: { name: "Core Craft", items: preset.skillsPrimary, display: "pill" },
         },
-      },
-      {
-        id: "sk-2",
-        visible: true,
-        type: "tags",
-        value: {
-          name: "Leadership",
-          items: ["Architecture", "ATS Strategy", "Product Vision"],
-          display: "pill",
+        {
+          id: "sk-2",
+          visible: true,
+          type: "tags",
+          value: { name: "Leadership", items: preset.skillsSecondary, display: "pill" },
         },
-      },
-    ],
-  },
-};
+      ],
+    },
+  };
+}
 
-const EDUCATION_SECTION: Section = {
-  id: "sec-education",
-  title: "Education",
-  visible: true,
-  content: {
-    id: "content-edu",
-    layout: "list",
-    items: [
-      { id: "edu-h1", visible: true, type: "heading", value: "ETH Zurich" },
-      { id: "edu-s1", visible: true, type: "sub-heading", value: "M.A. Interaction Design" },
-      {
-        id: "edu-d1",
-        visible: true,
-        type: "date-range",
-        value: { startDate: "2017-09", endDate: "2019-05" },
-      },
-    ],
-  },
-};
+function buildEducationSection(preset: ShowcasePersonaPreset): Section {
+  return {
+    id: "sec-education",
+    title: "Education",
+    visible: true,
+    content: {
+      id: "content-edu",
+      layout: "list",
+      items: [
+        { id: "edu-h1", visible: true, type: "heading", value: preset.school },
+        { id: "edu-s1", visible: true, type: "sub-heading", value: preset.degree },
+        { id: "edu-d1", visible: true, type: "date-range", value: preset.schoolDate },
+      ],
+    },
+  };
+}
 
-export function buildShowcaseResume(input: ShowcaseResumeInput): Resume {
+export function buildShowcaseResume(
+  input: ShowcaseResumeInput,
+  personaId: ShowcasePersonaPreset["id"] = "architect",
+): Resume {
+  const preset = SHOWCASE_PERSONAS.find((p) => p.id === personaId) ?? SHOWCASE_PERSONAS[0];
+  const activePreset = preset ?? {
+    id: "architect",
+    label: "Product Architect",
+    fullName: SHOWCASE_DEFAULTS.fullName,
+    jobTitle: SHOWCASE_DEFAULTS.jobTitle,
+    email: "clara@lindqvist.design",
+    location: "Zurich, Switzerland",
+    slug: "civy.live/p/clara",
+    companyA: "Atelier Nord",
+    roleA: "Lead Product Designer",
+    dateA: { startDate: "2022-03" },
+    bulletA1: SHOWCASE_DEFAULTS.polishedBullet,
+    bulletA2: "Partnered with 18 engineers to cut UI release cycles from 3 weeks to 2 days",
+    companyB: "Helvetia Digital",
+    roleB: "Senior UX Engineer",
+    dateB: { startDate: "2019-06", endDate: "2022-02" },
+    bulletB1: "Designed multilingual web publishing workflows shipped across 9 locales",
+    school: "ETH Zurich",
+    degree: "M.A. Interaction Design",
+    schoolDate: { startDate: "2017-09", endDate: "2019-05" },
+    skillsPrimary: ["Design Systems", "TypeScript", "React", "Typography"],
+    skillsSecondary: ["Architecture", "ATS Strategy", "Product Vision"],
+  };
   const metadata = createDefaultMetadata(input.template);
   metadata.showFooter = false;
   metadata.showTopNote = false;
 
-  const experienceSection = buildExperienceSection(input.experienceBullet);
+  const experienceSection = buildExperienceSection(input.experienceBullet, activePreset);
+  const skillsSection = buildSkillsSection(activePreset);
+  const educationSection = buildEducationSection(activePreset);
   const sections = input.reversedSections
-    ? [SKILLS_SECTION, experienceSection, EDUCATION_SECTION]
-    : [experienceSection, SKILLS_SECTION, EDUCATION_SECTION];
+    ? [skillsSection, experienceSection, educationSection]
+    : [experienceSection, skillsSection, educationSection];
 
   return {
     id: "showcase-resume",
     userId: "showcase",
     isPublic: true,
-    title: "Clara Lindqvist",
+    title: activePreset.fullName,
     personal: {
-      fullName: input.fullName || " ",
-      jobTitle: input.jobTitle || " ",
+      fullName: input.fullName || activePreset.fullName,
+      jobTitle: input.jobTitle || activePreset.jobTitle,
       details: [
         {
           id: "det-email",
           visible: true,
           type: "email",
-          value: input.email?.trim() ? input.email.trim() : "clara@lindqvist.design",
+          value: input.email?.trim() ? input.email.trim() : activePreset.email,
         },
-        { id: "det-loc", visible: true, type: "location", value: "Zurich, Switzerland" },
+        { id: "det-loc", visible: true, type: "location", value: activePreset.location },
         {
           id: "det-link",
           visible: true,
           type: "link",
-          value: { label: "civy.live/p/clara", url: "https://civy.live" },
+          value: { label: activePreset.slug, url: "https://civy.live" },
         },
       ],
     },
