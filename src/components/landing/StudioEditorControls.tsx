@@ -1,0 +1,181 @@
+"use client";
+
+import type React from "react";
+import { ArrowUpDown } from "lucide-react";
+import { SHOWCASE_DEFAULTS, SHOWCASE_TEMPLATES } from "./demo-resume-data";
+import type { LiveDemoState } from "./useLiveDemoLoop";
+
+function IdentityFieldsRow({
+  state,
+  onUpdate,
+}: {
+  state: LiveDemoState;
+  onUpdate: (patch: Partial<LiveDemoState>) => void;
+}): React.JSX.Element {
+  return (
+    <div className="grid grid-cols-1 gap-3.5">
+      <label className="block space-y-1.5" htmlFor="hero-full-name">
+        <span
+          className={`text-[13px] font-medium transition-colors duration-150 ${
+            state.activeField === "name" ? "text-[#059669]" : "text-[#38474E]"
+          }`}
+        >
+          Full name
+        </span>
+        <input
+          id="hero-full-name"
+          type="text"
+          maxLength={36}
+          value={state.fullName}
+          onChange={(e) => { onUpdate({ fullName: e.target.value, activeField: "name" }); }}
+          className={`w-full rounded-lg border bg-[#F7F6F2] px-3 py-2 text-sm font-medium text-[#0B1215] outline-none transition-all duration-150 ${
+            state.activeField === "name"
+              ? "border-[#0B1215] bg-white ring-1 ring-[#0B1215]/10"
+              : "border-[#E5E3DB]"
+          }`}
+        />
+      </label>
+
+      <label className="block space-y-1.5" htmlFor="hero-job-title">
+        <span
+          className={`text-[13px] font-medium transition-colors duration-150 ${
+            state.activeField === "role" ? "text-[#059669]" : "text-[#38474E]"
+          }`}
+        >
+          Role
+        </span>
+        <input
+          id="hero-job-title"
+          type="text"
+          maxLength={40}
+          value={state.jobTitle}
+          onChange={(e) => { onUpdate({ jobTitle: e.target.value, activeField: "role" }); }}
+          className={`w-full rounded-lg border bg-[#F7F6F2] px-3 py-2 text-sm font-medium text-[#0B1215] outline-none transition-all duration-150 ${
+            state.activeField === "role"
+              ? "border-[#0B1215] bg-white ring-1 ring-[#0B1215]/10"
+              : "border-[#E5E3DB]"
+          }`}
+        />
+      </label>
+    </div>
+  );
+}
+
+function BulletRefineSection({
+  state,
+  onUpdate,
+}: {
+  state: LiveDemoState;
+  onUpdate: (patch: Partial<LiveDemoState>) => void;
+}): React.JSX.Element {
+  return (
+    <div className="space-y-1.5 border-t border-[#E5E3DB] pt-4">
+      <div className="flex items-center justify-between gap-2">
+        <label
+          htmlFor="hero-experience-bullet"
+          className={`text-[13px] font-medium transition-colors duration-150 ${
+            state.activeField === "bullet" ? "text-[#059669]" : "text-[#38474E]"
+          }`}
+        >
+          Experience
+        </label>
+        <button
+          type="button"
+          onClick={() => {
+            onUpdate({
+              experienceBullet: state.aiPolished
+                ? SHOWCASE_DEFAULTS.plainBullet
+                : SHOWCASE_DEFAULTS.polishedBullet,
+              aiPolished: !state.aiPolished,
+              aiPolishing: false,
+              activeField: "bullet",
+              activeSectionId: "sec-experience",
+            });
+          }}
+          className="civy-press text-[13px] font-semibold text-[#059669] hover:text-[#047857]"
+        >
+          {state.aiPolished ? "Revert" : "Improve"}
+        </button>
+      </div>
+      <textarea
+        id="hero-experience-bullet"
+        rows={3}
+        maxLength={140}
+        value={state.experienceBullet}
+        onChange={(e) => {
+          onUpdate({
+            experienceBullet: e.target.value,
+            activeField: "bullet",
+            activeSectionId: "sec-experience",
+          });
+        }}
+        className={`civy-blur-swap w-full resize-none rounded-lg border bg-[#F7F6F2] px-3 py-2 text-sm leading-relaxed text-[#0B1215] outline-none transition-all duration-150 ${
+          state.activeField === "bullet"
+            ? "border-[#0B1215] bg-white ring-1 ring-[#0B1215]/10"
+            : "border-[#E5E3DB]"
+        }`}
+        data-transitioning={state.aiPolishing}
+      />
+    </div>
+  );
+}
+
+export function StudioEditorControls({
+  state,
+  onUpdate,
+}: {
+  state: LiveDemoState;
+  onUpdate: (patch: Partial<LiveDemoState>) => void;
+}): React.JSX.Element {
+  return (
+    <div className="flex h-full flex-col justify-between gap-5 border-b border-[#E5E3DB] bg-white p-4 sm:p-6 lg:border-b-0 lg:border-r">
+      <div className="space-y-4">
+        <IdentityFieldsRow state={state} onUpdate={onUpdate} />
+        <BulletRefineSection state={state} onUpdate={onUpdate} />
+      </div>
+
+      <div className="space-y-3 border-t border-[#E5E3DB] pt-4">
+        <div className="flex items-center justify-between gap-2">
+          <span className="text-[13px] font-medium text-[#38474E]">Template</span>
+          <button
+            type="button"
+            onClick={() => {
+              onUpdate({
+                reversedSections: !state.reversedSections,
+                activeField: "reorder",
+                activeSectionId: "sec-skills",
+              });
+            }}
+            className="civy-press inline-flex items-center gap-1.5 text-[13px] font-medium text-[#38474E] hover:text-[#0B1215]"
+          >
+            <ArrowUpDown className="size-3.5" aria-hidden="true" />
+            <span>{state.reversedSections ? "Experience first" : "Skills first"}</span>
+          </button>
+        </div>
+
+        <div
+          className="civy-no-scrollbar flex items-center gap-1 overflow-x-auto rounded-lg bg-[#EDEAE1] p-1 sm:grid sm:grid-cols-5 sm:gap-0.5"
+          role="tablist"
+          aria-label="Switch live resume template"
+        >
+          {SHOWCASE_TEMPLATES.map((tpl) => (
+            <button
+              key={tpl.id}
+              type="button"
+              role="tab"
+              aria-selected={state.template === tpl.id}
+              onClick={() => { onUpdate({ template: tpl.id, activeField: "templates", activeSectionId: null }); }}
+              className={`shrink-0 rounded-md px-3 py-1.5 text-[13px] font-medium transition-all duration-150 sm:px-1 ${
+                state.template === tpl.id
+                  ? "bg-white text-[#0B1215] shadow-xs"
+                  : "text-[#38474E] hover:text-[#0B1215]"
+              }`}
+            >
+              {tpl.label}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}

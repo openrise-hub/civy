@@ -283,9 +283,9 @@
     "monthly": "মাসিক",
     "quarterly": "৩ মাস",
     "yearly": "বার্ষিক",
-    "monthlyPrice": "$3.99",
-    "quarterlyPrice": "$9.99",
-    "yearlyPrice": "$29.99",
+    "monthlyPrice": "$4.99",
+    "quarterlyPrice": "$14.99",
+    "yearlyPrice": "$39.99",
     "perMonth": "/মাস",
     "billed": "বিল {cycle}",
     "features": {
