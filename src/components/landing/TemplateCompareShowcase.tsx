@@ -1,174 +1,211 @@
 "use client";
 
 import type React from "react";
-import { useMemo, useRef, useState } from "react";
-import { GripVertical } from "lucide-react";
+import { useMemo, useState } from "react";
+import type { TemplateEntry } from "@/lib/templates/registry";
+import type { Resume } from "@/types/resume";
 import {
-  type buildShowcaseResume,
   SHOWCASE_PERSONAS,
   type ShowcasePersonaPreset,
 } from "./demo-resume-data";
 import { layerSrc, layerSrcSet } from "./layer-src";
-import { ScaledRealResume } from "./ScaledRealResume";
-import { ComparisonControlsPanel } from "./TemplateCompareControls";
-import { clampScrubPercent, computePointerPercent } from "./template-scrubber";
+import { ProofingToolbar, TemplateRailColumn } from "./TemplateCompareControls";
+import { TemplateScrubberStage } from "./TemplateScrubberStage";
 import {
   buildPersonaResume,
   getLandingTemplateEntries,
   TemplateSpecimenGallery,
 } from "./TemplateSpecimenGallery";
+import { useParallaxTrack } from "./useParallaxScene";
 import { useScrollReveal } from "./useScrollReveal";
 
 type ViewMode = "compare" | "gallery";
 
-function ScrubberStageBox({
-  leftResume,
-  rightResume,
-  splitPercent,
-  onChangeSplit,
-}: {
-  leftResume: ReturnType<typeof buildShowcaseResume>;
-  rightResume: ReturnType<typeof buildShowcaseResume>;
-  splitPercent: number;
-  onChangeSplit: (next: number) => void;
-}): React.JSX.Element {
-  const stageRef = useRef<HTMLDivElement | null>(null);
-  const draggingRef = useRef(false);
-
-  const updateFromClientX = (clientX: number): void => {
-    const el = stageRef.current;
-    if (!el) return;
-    const rect = el.getBoundingClientRect();
-    onChangeSplit(computePointerPercent(clientX, rect.left, rect.width));
-  };
-
-  return (
-    <div
-      ref={stageRef}
-      onPointerDown={(e) => {
-        draggingRef.current = true;
-        e.currentTarget.setPointerCapture(e.pointerId);
-        updateFromClientX(e.clientX);
-      }}
-      onPointerMove={(e) => { if (draggingRef.current) updateFromClientX(e.clientX); }}
-      onPointerUp={() => { draggingRef.current = false; }}
-      onPointerCancel={() => { draggingRef.current = false; }}
-      role="slider"
-      aria-label="Compare left and right resume templates"
-      aria-valuemin={8}
-      aria-valuemax={92}
-      aria-valuenow={splitPercent}
-      tabIndex={0}
-      onKeyDown={(e) => {
-        if (e.key === "ArrowLeft") {
-          e.preventDefault();
-          onChangeSplit(clampScrubPercent(splitPercent - 4));
-        } else if (e.key === "ArrowRight") {
-          e.preventDefault();
-          onChangeSplit(clampScrubPercent(splitPercent + 4));
-        }
-      }}
-      className="relative select-none touch-none overflow-hidden bg-white shadow-[0_32px_90px_-24px_rgba(0,0,0,0.72)] ring-1 ring-white/15 cursor-ew-resize"
-    >
-      <div aria-hidden="true">
-        <ScaledRealResume resume={rightResume} cropRatio={1} />
-      </div>
-
-      <div
-        className="absolute inset-0"
-        style={{ clipPath: `inset(0 ${String(100 - splitPercent)}% 0 0)` }}
-      >
-        <ScaledRealResume resume={leftResume} cropRatio={1} />
-      </div>
-
-      <div
-        className="pointer-events-none absolute inset-y-0 z-10 w-0.5 bg-[#059669]"
-        style={{ left: `${String(splitPercent)}%` }}
-      >
-        <div className="absolute top-1/2 left-1/2 flex size-10 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-full border-2 border-[#059669] bg-[#0B1215] text-[#F7F6F2] shadow-lg">
-          <GripVertical className="size-4" aria-hidden="true" />
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function ShowcaseControlsHeader({
-  personaId,
   mode,
-  onSelectPersona,
   onSelectMode,
 }: {
-  personaId: ShowcasePersonaPreset["id"];
   mode: ViewMode;
-  onSelectPersona: (id: ShowcasePersonaPreset["id"]) => void;
   onSelectMode: (mode: ViewMode) => void;
 }): React.JSX.Element {
   return (
-    <div className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+    <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
       <div className="max-w-2xl">
         <h2
           className="text-3xl font-extrabold tracking-[-0.035em] text-[#F7F6F2] sm:text-5xl"
           style={{ fontFamily: "var(--font-civy-display), 'Helvetica Neue', Arial, sans-serif" }}
         >
-          Same history. Ten distinct voices.
+          Same career. Distinct editorial voices.
         </h2>
         <p className="mt-3 text-base leading-relaxed text-[#E5E3DB]/85">
           Your career data stays structured underneath, so changing templates shifts typography, spacing, and hierarchy instantly without breaking layout rules.
         </p>
       </div>
 
-      <div className="flex flex-wrap items-center gap-4">
-        <div className="flex items-center gap-5 border-b border-white/15" role="tablist" aria-label="Sample career role">
-          {SHOWCASE_PERSONAS.map((persona) => {
-            const active = personaId === persona.id;
-            return (
-              <button
-                key={persona.id}
-                type="button"
-                role="tab"
-                aria-selected={active}
-                onClick={() => { onSelectPersona(persona.id); }}
-                className={`-mb-px border-b-2 pb-2 text-sm font-semibold transition-colors ${
-                  active
-                    ? "border-[#059669] text-[#F7F6F2]"
-                    : "border-transparent text-[#96A7AF] hover:text-[#F7F6F2]"
-                }`}
-              >
-                {persona.label}
-              </button>
-            );
-          })}
-        </div>
+      <div
+        className="relative inline-grid grid-cols-2 self-start rounded-xl border border-white/15 bg-white/5 p-1 lg:self-end"
+        role="tablist"
+        aria-label="View mode"
+      >
+        <span
+          aria-hidden="true"
+          className={`pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-lg bg-[#F7F6F2] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+            mode === "gallery" ? "translate-x-full" : "translate-x-0"
+          }`}
+        />
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "compare"}
+          onClick={() => { onSelectMode("compare"); }}
+          className={`relative z-10 rounded-lg px-4 py-1.5 text-sm font-medium transition-colors ${
+            mode === "compare" ? "text-[#0B1215]" : "text-[#E5E3DB] hover:text-[#F7F6F2]"
+          }`}
+        >
+          Compare
+        </button>
+        <button
+          type="button"
+          role="tab"
+          aria-selected={mode === "gallery"}
+          onClick={() => { onSelectMode("gallery"); }}
+          className={`relative z-10 rounded-lg px-4 py-1.5 text-sm font-medium transition-colors ${
+            mode === "gallery" ? "text-[#0B1215]" : "text-[#E5E3DB] hover:text-[#F7F6F2]"
+          }`}
+        >
+          All templates
+        </button>
+      </div>
+    </div>
+  );
+}
 
-        <div className="inline-flex rounded-xl border border-white/15 bg-white/5 p-1" role="tablist" aria-label="View mode">
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "compare"}
-            onClick={() => { onSelectMode("compare"); }}
-            className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors ${
-              mode === "compare"
-                ? "bg-[#F7F6F2] text-[#0B1215]"
-                : "text-[#E5E3DB] hover:text-[#F7F6F2]"
-            }`}
-          >
-            Compare
-          </button>
-          <button
-            type="button"
-            role="tab"
-            aria-selected={mode === "gallery"}
-            onClick={() => { onSelectMode("gallery"); }}
-            className={`rounded-lg px-3.5 py-1.5 text-sm font-medium transition-colors ${
-              mode === "gallery"
-                ? "bg-[#F7F6F2] text-[#0B1215]"
-                : "text-[#E5E3DB] hover:text-[#F7F6F2]"
-            }`}
-          >
-            All templates
-          </button>
-        </div>
+function ShowcaseBackdrop(): React.JSX.Element {
+  const { containerRef, mediaRef } = useParallaxTrack<HTMLDivElement, HTMLImageElement>(20, 1.05);
+
+  return (
+    <div ref={containerRef} className="pointer-events-none absolute inset-0" aria-hidden="true">
+      <img
+        ref={mediaRef}
+        src={layerSrc("s2-scene.webp")}
+        srcSet={layerSrcSet("s2-scene.webp")}
+        sizes="100vw"
+        alt=""
+        loading="eager"
+        className="h-full w-full object-cover object-right-bottom"
+      />
+      <div className="civy-gallery-scrim civy-dark-grid absolute inset-0" />
+    </div>
+  );
+}
+
+function GalleryPersonaStrip({
+  personaId,
+  onSelectPersona,
+}: {
+  personaId: ShowcasePersonaPreset["id"];
+  onSelectPersona: (id: ShowcasePersonaPreset["id"]) => void;
+}): React.JSX.Element {
+  return (
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/12 bg-[#101C1F]/80 px-4 py-3 backdrop-blur-sm">
+      <span className="text-xs font-medium text-[#E5E3DB]/80">
+        Sample career rendered across every print sheet
+      </span>
+      <div className="inline-flex flex-wrap gap-1.5" role="tablist" aria-label="Sample career role">
+        {SHOWCASE_PERSONAS.map((persona) => {
+          const active = personaId === persona.id;
+          return (
+            <button
+              key={persona.id}
+              type="button"
+              role="tab"
+              aria-selected={active}
+              onClick={() => { onSelectPersona(persona.id); }}
+              className={`rounded-lg px-3 py-1 text-xs font-semibold transition-colors ${
+                active
+                  ? "bg-[#F7F6F2] text-[#0B1215]"
+                  : "text-[#E5E3DB]/80 hover:bg-white/10 hover:text-[#F7F6F2]"
+              }`}
+            >
+              {persona.label}
+            </button>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function resolveTemplateDisplayMeta(
+  entries: [string, TemplateEntry][],
+  id: string,
+  fallbackAccent: string,
+): { name: string; accent: string } {
+  const matched = entries.find(([key]) => key === id)?.[1];
+  return {
+    name: matched ? matched.name : id,
+    accent: matched ? matched.config.colors.name : fallbackAccent,
+  };
+}
+
+function ProofingTableGrid({
+  entries,
+  leftTemplate,
+  rightTemplate,
+  leftResume,
+  rightResume,
+  splitPercent,
+  showGuides,
+  onSelectLeft,
+  onSelectRight,
+  onChangeSplit,
+}: {
+  entries: [string, TemplateEntry][];
+  leftTemplate: string;
+  rightTemplate: string;
+  leftResume: Resume;
+  rightResume: Resume;
+  splitPercent: number;
+  showGuides: boolean;
+  onSelectLeft: (next: string) => void;
+  onSelectRight: (next: string) => void;
+  onChangeSplit: (next: number) => void;
+}): React.JSX.Element {
+  const leftMeta = resolveTemplateDisplayMeta(entries, leftTemplate, "#2563EB");
+  const rightMeta = resolveTemplateDisplayMeta(entries, rightTemplate, "#0B1215");
+
+  return (
+    <div className="grid grid-cols-1 lg:grid-cols-12">
+      <div className="border-b border-[#E5E3DB] lg:col-span-3 lg:border-r lg:border-b-0">
+        <TemplateRailColumn
+          sideLabel="Left sheet"
+          entries={entries}
+          selectedId={leftTemplate}
+          onSelect={onSelectLeft}
+        />
+      </div>
+
+      <div className="lg:col-span-6">
+        <TemplateScrubberStage
+          leftName={leftMeta.name}
+          rightName={rightMeta.name}
+          leftAccent={leftMeta.accent}
+          rightAccent={rightMeta.accent}
+          leftResume={leftResume}
+          rightResume={rightResume}
+          splitPercent={splitPercent}
+          showGuides={showGuides}
+          onChangeSplit={onChangeSplit}
+        />
+      </div>
+
+      <div className="border-t border-[#E5E3DB] lg:col-span-3 lg:border-t-0 lg:border-l">
+        <TemplateRailColumn
+          sideLabel="Right sheet"
+          entries={entries}
+          selectedId={rightTemplate}
+          onSelect={onSelectRight}
+        />
       </div>
     </div>
   );
@@ -181,6 +218,7 @@ export function TemplateCompareShowcase(): React.JSX.Element {
   const [leftTemplate, setLeftTemplate] = useState("modern");
   const [rightTemplate, setRightTemplate] = useState("executive");
   const [splitPercent, setSplitPercent] = useState(50);
+  const [showGuides, setShowGuides] = useState(false);
 
   const entries = useMemo(() => getLandingTemplateEntries(), []);
   const activePersona =
@@ -197,66 +235,57 @@ export function TemplateCompareShowcase(): React.JSX.Element {
 
   if (!activePersona || !leftResume || !rightResume) return <></>;
 
-  const leftName = entries.find(([key]) => key === leftTemplate)?.[1].name ?? leftTemplate;
-  const rightName = entries.find(([key]) => key === rightTemplate)?.[1].name ?? rightTemplate;
-
   return (
     <section
       id="templates"
       ref={ref}
       data-revealed={revealed}
-      className="civy-reveal relative overflow-hidden bg-[#0B1215] py-20 text-[#F7F6F2] md:py-28"
+      className="civy-reveal relative overflow-hidden bg-[#0B1215] pt-16 pb-20 text-[#F7F6F2] md:pt-20 md:pb-24"
     >
-      <img
-        src={layerSrc("s2-scene.webp")}
-        srcSet={layerSrcSet("s2-scene.webp")}
-        sizes="100vw"
-        alt=""
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center opacity-35"
-      />
-      <div className="civy-gallery-scrim pointer-events-none absolute inset-0" aria-hidden="true" />
+      <ShowcaseBackdrop />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <ShowcaseControlsHeader
-          personaId={personaId}
-          mode={mode}
-          onSelectPersona={setPersonaId}
-          onSelectMode={setMode}
-        />
+        <ShowcaseControlsHeader mode={mode} onSelectMode={setMode} />
 
-        {mode === "compare" ? (
-          <div className="mt-10 grid grid-cols-1 gap-8 lg:grid-cols-12 lg:items-start lg:gap-10">
-            <div className="lg:col-span-4">
-              <ComparisonControlsPanel
+        <div key={mode} className="civy-stage-swap mt-8">
+          {mode === "compare" ? (
+            <div className="overflow-hidden rounded-2xl bg-white text-[#0B1215] shadow-[0_32px_90px_-24px_rgba(0,0,0,0.65)] ring-1 ring-white/15">
+              <ProofingToolbar
+                personaId={personaId}
+                leftTemplate={leftTemplate}
+                rightTemplate={rightTemplate}
+                showGuides={showGuides}
+                onSelectPersona={setPersonaId}
+                onSelectPair={(nextLeft, nextRight) => {
+                  setLeftTemplate(nextLeft);
+                  setRightTemplate(nextRight);
+                }}
+                onSwapSides={() => {
+                  setLeftTemplate(rightTemplate);
+                  setRightTemplate(leftTemplate);
+                }}
+                onToggleGuides={() => { setShowGuides((prev) => !prev); }}
+              />
+              <ProofingTableGrid
                 entries={entries}
                 leftTemplate={leftTemplate}
                 rightTemplate={rightTemplate}
+                leftResume={leftResume}
+                rightResume={rightResume}
+                splitPercent={splitPercent}
+                showGuides={showGuides}
                 onSelectLeft={setLeftTemplate}
                 onSelectRight={setRightTemplate}
+                onChangeSplit={setSplitPercent}
               />
             </div>
-
-            <div className="lg:col-span-8">
-              <div className="mx-auto max-w-[460px]">
-                <div className="mb-3 flex items-center justify-between text-xs font-semibold text-[#E5E3DB]">
-                  <span>Left: {leftName}</span>
-                  <span>Right: {rightName}</span>
-                </div>
-                <ScrubberStageBox
-                  leftResume={leftResume}
-                  rightResume={rightResume}
-                  splitPercent={splitPercent}
-                  onChangeSplit={setSplitPercent}
-                />
-              </div>
+          ) : (
+            <div>
+              <GalleryPersonaStrip personaId={personaId} onSelectPersona={setPersonaId} />
+              <TemplateSpecimenGallery persona={activePersona} />
             </div>
-          </div>
-        ) : (
-          <div className="mt-10">
-            <TemplateSpecimenGallery persona={activePersona} />
-          </div>
-        )}
+          )}
+        </div>
       </div>
     </section>
   );

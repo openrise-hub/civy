@@ -15,29 +15,45 @@ function IdentityFieldsRow({
   return (
     <div className="grid grid-cols-1 gap-3.5">
       <label className="block space-y-1.5" htmlFor="hero-full-name">
-        <span className="text-[13px] font-medium text-[#38474E]">Full name</span>
+        <span
+          className={`text-[13px] font-medium transition-colors duration-150 ${
+            state.activeField === "name" ? "text-[#059669]" : "text-[#38474E]"
+          }`}
+        >
+          Full name
+        </span>
         <input
           id="hero-full-name"
           type="text"
           maxLength={36}
           value={state.fullName}
           onChange={(e) => { onUpdate({ fullName: e.target.value, activeField: "name" }); }}
-          className={`w-full rounded-lg border bg-[#F7F6F2] px-3 py-2 text-sm font-medium text-[#0B1215] outline-none transition-colors ${
-            state.activeField === "name" ? "border-[#0B1215] bg-white" : "border-[#E5E3DB]"
+          className={`w-full rounded-lg border bg-[#F7F6F2] px-3 py-2 text-sm font-medium text-[#0B1215] outline-none transition-all duration-150 ${
+            state.activeField === "name"
+              ? "border-[#0B1215] bg-white ring-1 ring-[#0B1215]/10"
+              : "border-[#E5E3DB]"
           }`}
         />
       </label>
 
       <label className="block space-y-1.5" htmlFor="hero-job-title">
-        <span className="text-[13px] font-medium text-[#38474E]">Role</span>
+        <span
+          className={`text-[13px] font-medium transition-colors duration-150 ${
+            state.activeField === "role" ? "text-[#059669]" : "text-[#38474E]"
+          }`}
+        >
+          Role
+        </span>
         <input
           id="hero-job-title"
           type="text"
           maxLength={40}
           value={state.jobTitle}
           onChange={(e) => { onUpdate({ jobTitle: e.target.value, activeField: "role" }); }}
-          className={`w-full rounded-lg border bg-[#F7F6F2] px-3 py-2 text-sm font-medium text-[#0B1215] outline-none transition-colors ${
-            state.activeField === "role" ? "border-[#0B1215] bg-white" : "border-[#E5E3DB]"
+          className={`w-full rounded-lg border bg-[#F7F6F2] px-3 py-2 text-sm font-medium text-[#0B1215] outline-none transition-all duration-150 ${
+            state.activeField === "role"
+              ? "border-[#0B1215] bg-white ring-1 ring-[#0B1215]/10"
+              : "border-[#E5E3DB]"
           }`}
         />
       </label>
@@ -55,7 +71,12 @@ function BulletRefineSection({
   return (
     <div className="space-y-1.5 border-t border-[#E5E3DB] pt-4">
       <div className="flex items-center justify-between gap-2">
-        <label htmlFor="hero-experience-bullet" className="text-[13px] font-medium text-[#38474E]">
+        <label
+          htmlFor="hero-experience-bullet"
+          className={`text-[13px] font-medium transition-colors duration-150 ${
+            state.activeField === "bullet" ? "text-[#059669]" : "text-[#38474E]"
+          }`}
+        >
           Experience
         </label>
         <button
@@ -88,8 +109,10 @@ function BulletRefineSection({
             activeSectionId: "sec-experience",
           });
         }}
-        className={`civy-blur-swap w-full resize-none rounded-lg border bg-[#F7F6F2] px-3 py-2 text-sm leading-relaxed text-[#0B1215] outline-none transition-colors ${
-          state.activeField === "bullet" ? "border-[#0B1215] bg-white" : "border-[#E5E3DB]"
+        className={`civy-blur-swap w-full resize-none rounded-lg border bg-[#F7F6F2] px-3 py-2 text-sm leading-relaxed text-[#0B1215] outline-none transition-all duration-150 ${
+          state.activeField === "bullet"
+            ? "border-[#0B1215] bg-white ring-1 ring-[#0B1215]/10"
+            : "border-[#E5E3DB]"
         }`}
         data-transitioning={state.aiPolishing}
       />
@@ -142,7 +165,7 @@ export function StudioEditorControls({
               role="tab"
               aria-selected={state.template === tpl.id}
               onClick={() => { onUpdate({ template: tpl.id, activeField: "templates", activeSectionId: null }); }}
-              className={`shrink-0 rounded-md px-3 py-1.5 text-[13px] font-medium transition-colors sm:px-1 ${
+              className={`shrink-0 rounded-md px-3 py-1.5 text-[13px] font-medium transition-all duration-150 sm:px-1 ${
                 state.template === tpl.id
                   ? "bg-white text-[#0B1215] shadow-xs"
                   : "text-[#38474E] hover:text-[#0B1215]"

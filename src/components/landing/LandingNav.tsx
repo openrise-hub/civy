@@ -7,6 +7,7 @@ import { useLocale } from "next-intl";
 import { CivyHorizontalLockup } from "@/components/brand/CivyLogo";
 import { StudioTransitionLink } from "@/components/navigation/StudioTransitionProvider";
 import { getLocaleLabel, LOCALE_LABELS, SUPPORTED_LOCALES, type Locale } from "@/lib/locales";
+import { useScrollProgressBar } from "./useParallaxScene";
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -107,6 +108,7 @@ function MobileNavDrawer({
 export function LandingNav(): React.JSX.Element {
   const [scrolled, setScrolled] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
+  const progressRef = useScrollProgressBar<HTMLDivElement>();
 
   useEffect(() => {
     const onScroll = (): void => {
@@ -130,6 +132,12 @@ export function LandingNav(): React.JSX.Element {
 
   return (
     <header className={`fixed inset-x-0 top-0 z-40 transition-colors duration-200 ${headerTone}`}>
+      <div
+        ref={progressRef}
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-x-0 top-0 z-50 h-[2px] origin-left bg-[#059669]"
+        style={{ transform: "scaleX(0)" }}
+      />
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-4 px-4 sm:px-6 lg:px-8">
         <button
           type="button"

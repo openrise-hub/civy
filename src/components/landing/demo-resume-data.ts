@@ -1,4 +1,4 @@
-import type { Resume, Section } from "@/types/resume";
+import type { Resume, Section, TagDisplayStyle } from "@/types/resume";
 import { createDefaultMetadata } from "@/lib/resumes/defaults";
 
 export interface ShowcaseResumeInput {
@@ -165,27 +165,54 @@ function buildExperienceSection(experienceBullet: string, preset: ShowcasePerson
   };
 }
 
-function buildSkillsSection(preset: ShowcasePersonaPreset): Section {
+interface TemplateSkillStyle {
+  display: TagDisplayStyle;
+  layout: Section["content"]["layout"];
+  columns: number;
+}
+
+const DEFAULT_SKILL_STYLE: TemplateSkillStyle = {
+  display: "pill",
+  layout: "grid",
+  columns: 2,
+};
+
+const TEMPLATE_SKILL_STYLES: Record<string, TemplateSkillStyle> = {
+  modern: { display: "pill", layout: "grid", columns: 2 },
+  classic: { display: "sep", layout: "list", columns: 1 },
+  minimal: { display: "text", layout: "list", columns: 1 },
+  professional: { display: "dot", layout: "grid", columns: 2 },
+  creative: { display: "badge", layout: "grid", columns: 2 },
+  executive: { display: "soft", layout: "grid", columns: 2 },
+  academic: { display: "compact", layout: "list", columns: 1 },
+  teal: { display: "outline", layout: "grid", columns: 2 },
+  compact: { display: "compact", layout: "grid", columns: 2 },
+  warm: { display: "block", layout: "grid", columns: 2 },
+};
+
+function buildSkillsSection(preset: ShowcasePersonaPreset, templateId: string): Section {
+  const skillStyle = TEMPLATE_SKILL_STYLES[templateId] ?? DEFAULT_SKILL_STYLE;
+
   return {
     id: "sec-skills",
     title: "Skills",
     visible: true,
     content: {
       id: "content-skills",
-      layout: "grid",
-      columns: 2,
+      layout: skillStyle.layout,
+      columns: skillStyle.columns,
       items: [
         {
           id: "sk-1",
           visible: true,
           type: "tags",
-          value: { name: "Core Craft", items: preset.skillsPrimary, display: "pill" },
+          value: { name: "Core Craft", items: preset.skillsPrimary, display: skillStyle.display },
         },
         {
           id: "sk-2",
           visible: true,
           type: "tags",
-          value: { name: "Leadership", items: preset.skillsSecondary, display: "pill" },
+          value: { name: "Leadership", items: preset.skillsSecondary, display: skillStyle.display },
         },
       ],
     },
@@ -242,7 +269,7 @@ export function buildShowcaseResume(
   metadata.showTopNote = false;
 
   const experienceSection = buildExperienceSection(input.experienceBullet, activePreset);
-  const skillsSection = buildSkillsSection(activePreset);
+  const skillsSection = buildSkillsSection(activePreset, input.template);
   const educationSection = buildEducationSection(activePreset);
   const sections = input.reversedSections
     ? [skillsSection, experienceSection, educationSection]

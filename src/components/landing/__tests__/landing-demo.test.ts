@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { templateRegistry } from "@/lib/templates/registry";
 import {
   buildShowcaseResume,
   SHOWCASE_DEFAULTS,
@@ -47,6 +48,26 @@ describe("landing demo and showcase data", () => {
       }
     }
     expect(SHOWCASE_TEMPLATES.map((tpl): string => tpl.id)).not.toContain("dark");
+
+    const lightTemplateIds = Object.keys(templateRegistry).filter((id) => id !== "dark");
+    const skillDisplays = new Set(
+      lightTemplateIds.map((templateId): string => {
+        const built = buildShowcaseResume(
+          {
+            fullName: SHOWCASE_DEFAULTS.fullName,
+            jobTitle: SHOWCASE_DEFAULTS.jobTitle,
+            experienceBullet: SHOWCASE_DEFAULTS.plainBullet,
+            template: templateId,
+            reversedSections: false,
+          },
+          "architect",
+        );
+        const skillsSec = built.sections.find((sec) => sec.id === "sec-skills");
+        const firstTag = skillsSec?.content.items[0];
+        return firstTag?.type === "tags" ? firstTag.value.display : "";
+      }),
+    );
+    expect(skillDisplays.size).toBeGreaterThanOrEqual(8);
   });
 
   it("clamps template comparison scrub percentages safely within bounds", () => {

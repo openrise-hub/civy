@@ -131,7 +131,7 @@ export function CapabilityLocaleCard(): React.JSX.Element {
           className="text-2xl font-extrabold tracking-[-0.03em] text-[#0B1215]"
           style={{ fontFamily: "var(--font-civy-display), 'Helvetica Neue', Arial, sans-serif" }}
         >
-          Nine languages, including right-to-left Arabic.
+          Multilingual publishing, including right-to-left Arabic.
         </h3>
         <p className="text-sm leading-relaxed text-[#38474E]">
           Localized section headings, dates, and typography flow naturally without breaking alignment.
@@ -162,8 +162,9 @@ export function CapabilityLocaleCard(): React.JSX.Element {
       </div>
 
       <div
+        key={specimen.code}
         dir={specimen.rtl ? "rtl" : "ltr"}
-        className="rounded-xl border border-[#E5E3DB] bg-[#F7F6F2] p-5"
+        className="civy-price-pop rounded-xl border border-[#E5E3DB] bg-[#F7F6F2] p-5"
       >
         <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-[#E5E3DB] pb-3">
           <span className="text-base font-bold text-[#0B1215]">{specimen.role}</span>

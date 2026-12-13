@@ -2,6 +2,7 @@
 
 import type React from "react";
 import { useMemo } from "react";
+import { ArrowRight } from "lucide-react";
 import type { Resume } from "@/types/resume";
 import { StudioTransitionLink } from "@/components/navigation/StudioTransitionProvider";
 import { templateRegistry, type TemplateEntry } from "@/lib/templates/registry";
@@ -42,9 +43,9 @@ export function TemplateSpecimenGallery({
             key={id}
             className="civy-card-lift group flex flex-col overflow-hidden rounded-2xl border border-white/15 bg-white text-[#0B1215]"
           >
-            <div className="civy-desk-surface overflow-hidden border-b border-[#E5E3DB] px-5 pt-5 pb-0">
-              <div className="civy-sheet-glide overflow-hidden shadow-[0_14px_34px_-14px_rgba(11,18,21,0.28)] ring-1 ring-black/8">
-                <ScaledRealResume resume={resume} cropRatio={0.68} />
+            <div className="civy-desk-surface relative h-[300px] overflow-hidden border-b border-[#E5E3DB] px-5 pt-5 sm:h-[325px]">
+              <div className="civy-specimen-glide overflow-hidden bg-white shadow-[0_14px_34px_-14px_rgba(11,18,21,0.28)] ring-1 ring-black/8">
+                <ScaledRealResume resume={resume} cropRatio={1} />
               </div>
             </div>
             <div className="flex flex-1 flex-col justify-between p-5">
@@ -56,9 +57,10 @@ export function TemplateSpecimenGallery({
               </div>
               <StudioTransitionLink
                 href="/dashboard"
-                className="civy-press mt-4 inline-flex w-full items-center justify-center rounded-xl border border-[#E5E3DB] bg-[#F7F6F2] px-3 py-2.5 text-sm font-semibold text-[#0B1215] transition-colors hover:border-[#0B1215] hover:bg-[#0B1215] hover:text-[#F7F6F2]"
+                className="civy-press mt-4 inline-flex w-full items-center justify-center gap-1.5 rounded-xl border border-[#E5E3DB] bg-[#F7F6F2] px-3 py-2.5 text-sm font-semibold text-[#0B1215] transition-colors hover:border-[#0B1215] hover:bg-[#0B1215] hover:text-[#F7F6F2]"
               >
-                Use {entry.name}
+                <span>Use {entry.name}</span>
+                <ArrowRight className="size-3.5 transition-transform duration-200 group-hover:translate-x-0.5" aria-hidden="true" />
               </StudioTransitionLink>
             </div>
           </div>
