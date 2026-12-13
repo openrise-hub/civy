@@ -5,6 +5,7 @@ import { useTranslations } from "next-intl";
 import { ArrowUpRight, CheckIcon } from "lucide-react";
 import { UpgradeModal } from "@/components/upgrade/UpgradeModal";
 import { Button } from "@/components/ui/button";
+import { isCommunityEdition } from "@/lib/edition";
 
 const FEATURES = [
   "resumes",
@@ -13,10 +14,12 @@ const FEATURES = [
   "support",
 ] as const;
 
-export function UpgradePrompt(): React.JSX.Element {
+export function UpgradePrompt(): React.JSX.Element | null {
   const t = useTranslations("dashboard");
   const tP = useTranslations("premium");
   const tC = useTranslations("common");
+
+  if (isCommunityEdition()) return null;
 
   const perMonthRaw = tP("perMonth");
   const perMonth = perMonthRaw.startsWith("/") ? perMonthRaw : `/${perMonthRaw}`;

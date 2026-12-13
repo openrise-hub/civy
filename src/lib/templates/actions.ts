@@ -3,6 +3,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 import { getAuthContext } from "@/lib/auth/session";
+import { isCommunityEdition } from "@/lib/edition";
 import { getProfile } from "@/lib/profile/actions";
 import { isUuid } from "@/lib/resumes/defaults";
 import type { Resume } from "@/types/resume";
@@ -39,6 +40,7 @@ async function checkTemplateQuota(
   supabase: SupabaseClient,
   userId: string,
 ): Promise<string | null> {
+  if (isCommunityEdition()) return null;
   const profile = await getProfile();
   const isPremium = profile?.is_premium ?? false;
   const limit = isPremium ? 50 : 2;

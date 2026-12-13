@@ -4,6 +4,7 @@ import { createContext, useContext, type ReactNode } from "react";
 import type { User } from "@supabase/supabase-js";
 import type { Profile } from "@/lib/profile/actions";
 import { RESUME_LIMITS } from "@/constants/limits";
+import { isCommunityEdition } from "@/lib/edition";
 
 interface UserContextValue {
   user: User | null;
@@ -27,9 +28,9 @@ export function UserProvider({
   resumeCount?: number;
   children: ReactNode;
 }): React.JSX.Element {
-  const isPremium = profile?.is_premium ?? false;
+  const isPremium = isCommunityEdition() || (profile?.is_premium ?? false);
   const maxResumes = isPremium ? RESUME_LIMITS.PRO_MAX_RESUMES : RESUME_LIMITS.FREE_MAX_RESUMES;
-  const isAtLimit = resumeCount >= maxResumes;
+  const isAtLimit = !isCommunityEdition() && resumeCount >= maxResumes;
 
   return (
     <UserContext.Provider value={{ user, profile, isPremium, resumeCount, maxResumes, isAtLimit }}>

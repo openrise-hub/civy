@@ -3,6 +3,7 @@ import { getTranslations } from "next-intl/server";
 import { EyeIcon, DownloadIcon, Lock, BarChart3 } from "lucide-react";
 import Link from "next/link";
 import { getProfile } from "@/lib/profile/actions";
+import { isCommunityEdition } from "@/lib/edition";
 import { getResumes } from "@/lib/resumes/actions";
 import { getAnalyticsSummary } from "@/lib/analytics/actions";
 import { UpgradeModal } from "@/components/upgrade/UpgradeModal";
@@ -101,7 +102,7 @@ async function AnalyticsBreakdownTable({
 export default async function AnalyticsPage(): Promise<React.JSX.Element> {
   const t = await getTranslations("analytics");
   const profile = await getProfile();
-  if (!profile?.is_premium) return <AnalyticsLockedView />;
+  if (!isCommunityEdition() && !profile?.is_premium) return <AnalyticsLockedView />;
 
   const [analytics, resumes] = await Promise.all([getAnalyticsSummary(), getResumes()]);
   const resumeTitles = new Map(resumes.map((r) => [r.id, r.title]));

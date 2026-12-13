@@ -1,8 +1,10 @@
 "use server";
 
+import type { SupabaseClient } from "@supabase/supabase-js";
 import { revalidatePath } from "next/cache";
 import { RESUME_LIMITS } from "@/constants/limits";
 import { getAuthContext } from "@/lib/auth/session";
+import { isCommunityEdition } from "@/lib/edition";
 import { getProfile } from "@/lib/profile/actions";
 import { isUuid } from "@/lib/resumes/defaults";
 
@@ -37,6 +39,30 @@ export async function getFolders(): Promise<Folder[]> {
   return data;
 }
 
+async function checkFolderQuota(
+  supabase: SupabaseClient,
+  userId: string,
+): Promise<string | null> {
+  if (isCommunityEdition()) return null;
+
+  const [countResult, profile] = await Promise.all([
+    supabase
+      .from("folders")
+      .select("id", { count: "exact", head: true })
+      .eq("user_id", userId),
+    getProfile(),
+  ]);
+
+  const maxFolders = profile?.is_premium
+    ? RESUME_LIMITS.PRO_MAX_FOLDERS
+    : RESUME_LIMITS.FREE_MAX_FOLDERS;
+
+  if ((countResult.count ?? 0) >= maxFolders) {
+    return `Folder limit reached. Maximum ${maxFolders} allowed for your plan.`;
+  }
+  return null;
+}
+
 export async function createFolder(
   name: string,
   color: string | null = null,
@@ -49,21 +75,8 @@ export async function createFolder(
   const auth = await getAuthContext();
   if (!auth.ok) return { error: auth.error };
 
-  const [countResult, profile] = await Promise.all([
-    auth.supabase
-      .from("folders")
-      .select("id", { count: "exact", head: true })
-      .eq("user_id", auth.user.id),
-    getProfile(),
-  ]);
-
-  const maxFolders = profile?.is_premium
-    ? RESUME_LIMITS.PRO_MAX_FOLDERS
-    : RESUME_LIMITS.FREE_MAX_FOLDERS;
-
-  if ((countResult.count ?? 0) >= maxFolders) {
-    return { error: `Folder limit reached. Maximum ${maxFolders} allowed for your plan.` };
-  }
+  const quotaError = await checkFolderQuota(auth.supabase, auth.user.id);
+  if (quotaError) return { error: quotaError };
 
   const { data, error } = await auth.supabase
     .from("folders")

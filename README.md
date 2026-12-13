@@ -1,39 +1,102 @@
+# Civy
 
-https://github.com/user-attachments/assets/51981cd9-b120-4d6b-837c-63ee0acef9e7
+**Where standout careers take shape.** Build, publish, and own your resume from a single source of truth.
 
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+Hosted version: [civy.live](https://civy.live)
 
-## Getting Started
+## Overview
 
-First, run the development server:
+Civy is an open-source resume builder designed for people who care about how their work is presented. Edit with a real-time PDF preview, switch across multiple print-ready templates without reformatting your content, export clean ATS-friendly PDFs, and share a live web link that stays up to date whenever you edit your resume.
+
+## Features
+
+- **Real-time PDF preview**: Live side-by-side editing with `@react-pdf/renderer`, configurable typography, density, paper size (A4 / Letter), and accent colors.
+- **11 built-in templates + custom presets**: Switch between Modern, Classic, Minimal, Professional, Creative, Executive, Academic, Dark, Teal, Compact, and Warm layouts without losing structure.
+- **Shareable web links**: Publish resumes to custom vanity slugs with QR codes, print styles, Open Graph preview cards, and view/download analytics.
+- **Portable import and export**: Import from PDF, YAML (including RenderCV-compatible structures), JSON, or CSV, and export JSON/YAML backups or full GDPR account archives.
+- **9 languages with RTL support**: English, Spanish, French, German, Portuguese, Italian, Japanese, Chinese, and Arabic (RTL).
+- **Version history and organization**: Restore previous snapshots, organize resumes into folders, and recover deleted resumes from trash.
+- **Optional AI writing and ATS tools**: Bullet improvements, section rewrites, summary synthesis, skill suggestions, and ATS alignment using OpenRouter (bring your own key and model).
+
+## Editions
+
+Civy supports two runtime modes controlled by `NEXT_PUBLIC_CIVY_EDITION`:
+
+- **`community`** (recommended for self-hosting): Removes SaaS workspace limits and hides billing prompts so you can run Civy freely on your own infrastructure.
+- **`cloud`** (default): Enables subscription plans and workspace quotas used on hosted deployments such as [civy.live](https://civy.live).
+
+## Tech Stack
+
+- **Framework**: Next.js 16 (App Router, React 19, React Compiler), TypeScript
+- **Styling & UI**: Tailwind CSS v4, `@base-ui/react`, Lucide icons
+- **State & Validation**: Zustand, Zod v4
+- **PDF & Parsing**: `@react-pdf/renderer`, `unpdf`, `yaml`, `qrcode`
+- **Database & Auth**: Supabase (`@supabase/ssr`, `@supabase/supabase-js`)
+- **Internationalization**: `next-intl` (9 locales)
+- **Testing**: Vitest
+
+## Self-Hosting & Local Development
+
+### Prerequisites
+
+- Node.js 22+
+- A [Supabase](https://supabase.com) project (PostgreSQL database + Auth)
+
+### Setup
+
+1. Clone the repository and install dependencies:
+
+```bash
+git clone https://github.com/openrise-hub/civy.git
+cd civy
+npm install
+```
+
+2. Copy `.env.example` to `.env` and fill in your Supabase credentials:
+
+```bash
+cp .env.example .env
+```
+
+For self-hosting, set:
+
+```env
+NEXT_PUBLIC_CIVY_EDITION=community
+NEXT_PUBLIC_APP_URL=http://localhost:3000
+NEXT_PUBLIC_SITE_URL=http://localhost:3000
+```
+
+3. Apply the SQL migrations in `supabase/migrations/` to your Supabase project and add `${NEXT_PUBLIC_SITE_URL}/callback` to your Supabase Auth Redirect URLs.
+
+4. Start the development server:
 
 ```bash
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+### Configuring AI Features (Optional)
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+AI endpoints use OpenRouter (`OPENROUTER_API_KEY` and optional `OPENROUTER_MODEL`, defaulting to `openrouter/free`).
 
-## Learn More
+Civy ships minimal baseline prompts for self-hosters in `src/lib/ai/prompts.ts`. You can override any or all prompts privately at runtime without modifying source files:
 
-To learn more about Next.js, take a look at the following resources:
+- Set `CIVY_PROMPTS_JSON` to a raw JSON object or base64-encoded JSON object mapping prompt keys (`improveTextSystem`, `improveTextUser`, `atsSystem`, `atsWithJdUser`, `atsGeneralUser`, `resumeSystem`, `improveSectionSystem`, `improveSectionUser`, `suggestSkillsSystem`, `suggestSkillsUser`, `improveSummarySystem`, `improveSummaryUser`) to custom templates.
+- Or set individual environment variables such as `CIVY_PROMPT_ATS_SYSTEM` or `CIVY_PROMPT_IMPROVE_TEXT_USER`.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+```bash
+npm run dev        # Start local development server
+npm run build      # Create production build
+npm run start      # Start production server
+npm run lint       # Run ESLint
+npm run typecheck  # Run TypeScript type checks
+npm test           # Run Vitest test suite
+```
 
-## Deploy on Vercel
+## License & Trademarks
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+- **Source code**: Licensed under the [GNU Affero General Public License v3.0 (AGPLv3)](LICENSE). If you run a modified version of Civy as a network service, AGPLv3 requires you to make the corresponding source code of your modifications available to your users.
+- **Brand & trademarks**: The Civy name, `civy.live` domain, logos, and bespoke landing artwork are reserved and not covered by the AGPLv3 code license. See [TRADEMARK.md](TRADEMARK.md) for details.

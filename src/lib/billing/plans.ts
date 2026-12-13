@@ -5,27 +5,40 @@ export function isPricingTier(value: unknown): value is PricingTier {
   return typeof value === "string" && (PRICING_TIERS as readonly string[]).includes(value);
 }
 
-const GUMROAD_PERMALINKS: Record<PricingTier, string> = {
+const DEFAULT_GUMROAD_PERMALINKS: Record<PricingTier, string> = {
   monthly: "civy-pro-monthly",
   quarterly: "civy-pro-quarterly",
   yearly: "civy-pro-yearly",
 };
 
-const PERMALINK_TO_TIER: Record<string, PricingTier> = {
-  "civy-pro-monthly": "monthly",
-  "civy-pro-quarterly": "quarterly",
-  "civy-pro-yearly": "yearly",
-};
+function readConfiguredPermalink(tier: PricingTier): string {
+  let raw: string | undefined;
+  switch (tier) {
+    case "monthly":
+      raw = process.env.NEXT_PUBLIC_GUMROAD_PERMALINK_MONTHLY;
+      break;
+    case "quarterly":
+      raw = process.env.NEXT_PUBLIC_GUMROAD_PERMALINK_QUARTERLY;
+      break;
+    case "yearly":
+      raw = process.env.NEXT_PUBLIC_GUMROAD_PERMALINK_YEARLY;
+      break;
+  }
+  const trimmed = raw?.trim().toLowerCase().replace(/^\/+|\/+$/g, "");
+  return trimmed && trimmed.length > 0 ? trimmed : DEFAULT_GUMROAD_PERMALINKS[tier];
+}
 
 export function getGumroadPermalink(tier: PricingTier): string {
-  return GUMROAD_PERMALINKS[tier];
+  return readConfiguredPermalink(tier);
 }
 
 export function resolveTierFromGumroadPermalink(permalink: string): PricingTier | null {
   const normalized = permalink.trim().toLowerCase().replace(/^\/+|\/+$/g, "");
   const slug = normalized.includes("/") ? (normalized.split("/").pop() ?? "") : normalized;
-  if (Object.hasOwn(PERMALINK_TO_TIER, slug)) {
-    return PERMALINK_TO_TIER[slug] ?? null;
+  for (const tier of PRICING_TIERS) {
+    if (readConfiguredPermalink(tier) === slug) {
+      return tier;
+    }
   }
   return null;
 }

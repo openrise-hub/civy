@@ -2,9 +2,14 @@ import { z } from "zod";
 import { fetchWithTimeout } from "@/lib/fetchTimeout";
 
 const OPENROUTER_URL = "https://openrouter.ai/api/v1/chat/completions";
-const MODEL = "openrouter/free";
+const DEFAULT_MODEL = "openrouter/free";
 const AI_TIMEOUT_MS = 25_000;
 export const RETRY_DELAY_MS = 2_000;
+
+function getOpenRouterModel(): string {
+  const configured = process.env.OPENROUTER_MODEL?.trim();
+  return configured && configured.length > 0 ? configured : DEFAULT_MODEL;
+}
 
 const openRouterResponseSchema = z.object({
   choices: z
@@ -49,7 +54,7 @@ export async function callAI(
         method: "POST",
         headers,
         body: JSON.stringify({
-          model: MODEL,
+          model: getOpenRouterModel(),
           messages: [
             ...(system ? [{ role: "system", content: system }] : []),
             { role: "user", content: prompt },

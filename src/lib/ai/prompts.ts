@@ -1,0 +1,121 @@
+import { z } from "zod";
+
+export const PROMPT_KEYS = [
+  "improveTextSystem",
+  "improveTextUser",
+  "atsSystem",
+  "atsWithJdUser",
+  "atsGeneralUser",
+  "resumeSystem",
+  "improveSectionSystem",
+  "improveSectionUser",
+  "suggestSkillsSystem",
+  "suggestSkillsUser",
+  "improveSummarySystem",
+  "improveSummaryUser",
+] as const;
+
+export type PromptKey = (typeof PROMPT_KEYS)[number];
+
+const PROMPT_ENV_MAP: Record<PromptKey, string> = {
+  improveTextSystem: "CIVY_PROMPT_IMPROVE_TEXT_SYSTEM",
+  improveTextUser: "CIVY_PROMPT_IMPROVE_TEXT_USER",
+  atsSystem: "CIVY_PROMPT_ATS_SYSTEM",
+  atsWithJdUser: "CIVY_PROMPT_ATS_WITH_JD_USER",
+  atsGeneralUser: "CIVY_PROMPT_ATS_GENERAL_USER",
+  resumeSystem: "CIVY_PROMPT_RESUME_SYSTEM",
+  improveSectionSystem: "CIVY_PROMPT_IMPROVE_SECTION_SYSTEM",
+  improveSectionUser: "CIVY_PROMPT_IMPROVE_SECTION_USER",
+  suggestSkillsSystem: "CIVY_PROMPT_SUGGEST_SKILLS_SYSTEM",
+  suggestSkillsUser: "CIVY_PROMPT_SUGGEST_SKILLS_USER",
+  improveSummarySystem: "CIVY_PROMPT_IMPROVE_SUMMARY_SYSTEM",
+  improveSummaryUser: "CIVY_PROMPT_IMPROVE_SUMMARY_USER",
+};
+
+const COMMUNITY_PROMPTS: Record<PromptKey, string> = {
+  improveTextSystem:
+    "You are a resume editing assistant. Improve clarity and phrasing while preserving all facts accurately.",
+  improveTextUser:
+    "Rewrite this resume bullet{{roleContext}}. Return only the rewritten bullet without markdown or commentary.\n\nOriginal:\n{{text}}\n\nLanguage: {{lang}}",
+  atsSystem:
+    "You are a resume review assistant. Respond with valid JSON only, with no markdown or code fences.",
+  atsWithJdUser:
+    'Review this resume against the job description and return JSON: {"score":80,"matchVerdict":"...","rewrittenResume":"...","topIssues":["..."],"keywordGaps":["..."]}\n\nResume:\n{{resumeText}}\n\nJob Description:\n{{jobDescription}}\n\nLanguage: {{lang}}',
+  atsGeneralUser:
+    'Review this resume for clarity and ATS readiness and return JSON: {"score":80,"rewrittenResume":"...","topIssues":["..."],"keywordGaps":[]}\n\nResume:\n{{resumeText}}\n\nLanguage: {{lang}}',
+  resumeSystem:
+    'You are a resume formatting assistant. Respond with valid JSON only matching: {"summary":"...","experience":[{"company":"...","title":"...","dateRange":"...","description":"..."}],"education":[{"degree":"...","institution":"...","year":"..."}],"skills":["..."],"projects":[{"name":"...","description":"..."}]}. Preserve all provided names, titles, dates, and facts.',
+  improveSectionSystem:
+    "You are a resume editing assistant. Respond with valid JSON only, with no markdown or code fences.",
+  improveSectionUser:
+    'Rewrite the {{count}} items in the {{sectionType}} section{{roleContext}}{{industryContext}}. Preserve facts and return JSON with exactly {{count}} items: {"items":["..."]}\n\nItems:\n{{itemsList}}\n\nLanguage: {{lang}}',
+  suggestSkillsSystem:
+    "You are a resume assistant. Respond with valid JSON only, with no markdown or code fences.",
+  suggestSkillsUser:
+    'Suggest 8-12 relevant skills for a {{roleText}} in {{industryText}} based on this resume. Return JSON: {"skills":["..."],"reasoning":"..."}\n\nResume:\n{{resumeText}}\n\nLanguage: {{lang}}',
+  improveSummarySystem:
+    "You are a resume editing assistant. Respond with valid JSON only, with no markdown or code fences.",
+  improveSummaryUser:
+    'Rewrite the summary for a {{roleText}} in {{industryText}} using only facts from the resume. Return JSON: {"summary":"...","changedFrom":"..."}\n\nCurrent Summary:\n{{currentSummary}}\n\nResume:\n{{resumeText}}\n\nLanguage: {{lang}}',
+};
+
+const promptOverridesSchema = z.record(z.string(), z.string());
+
+function decodePromptsJson(raw: string): unknown {
+  const trimmed = raw.trim();
+  if (trimmed.startsWith("{")) {
+    return JSON.parse(trimmed) as unknown;
+  }
+  const decoded = Buffer.from(trimmed, "base64").toString("utf8").trim();
+  return JSON.parse(decoded) as unknown;
+}
+
+function loadJsonOverrides(): Partial<Record<PromptKey, string>> {
+  const raw = process.env.CIVY_PROMPTS_JSON?.trim();
+  if (!raw) return {};
+
+  try {
+    const parsed = promptOverridesSchema.safeParse(decodePromptsJson(raw));
+    if (!parsed.success) {
+      console.warn("Ignoring invalid CIVY_PROMPTS_JSON format");
+      return {};
+    }
+    const overrides: Partial<Record<PromptKey, string>> = {};
+    for (const key of PROMPT_KEYS) {
+      const value = parsed.data[key]?.trim();
+      if (value && value.length > 0) {
+        overrides[key] = value;
+      }
+    }
+    return overrides;
+  } catch {
+    console.warn("Failed to parse CIVY_PROMPTS_JSON; falling back to defaults");
+    return {};
+  }
+}
+
+export function getPrompt(key: PromptKey): string {
+  const envName = PROMPT_ENV_MAP[key];
+  const directOverride = process.env[envName]?.trim();
+  if (directOverride && directOverride.length > 0) {
+    return directOverride;
+  }
+
+  const jsonOverrides = loadJsonOverrides();
+  const jsonOverride = jsonOverrides[key];
+  if (jsonOverride && jsonOverride.length > 0) {
+    return jsonOverride;
+  }
+
+  return COMMUNITY_PROMPTS[key];
+}
+
+export function renderPrompt(
+  key: PromptKey,
+  variables: Record<string, string>,
+): string {
+  const template = getPrompt(key);
+  return template.replace(/\{\{(\w+)\}\}/g, (match, name: string) =>
+    Object.hasOwn(variables, name) ? (variables[name] ?? "") : match,
+  );
+}
