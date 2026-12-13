@@ -5,6 +5,7 @@ import type { TemplateConfig } from "@/types/template";
 import type { Item, RatingItem, StringItem, TagDisplayStyle, TagsItem } from "@/types/resume";
 import { formatDateRange } from "@/lib/resume-helpers";
 import { getSafeHref } from "@/lib/url-safety";
+import { renderPdfDescription } from "./pdf-inline";
 import type { PdfStyleSheet } from "./pdf-styles";
 
 export interface PdfTranslations {
@@ -49,7 +50,7 @@ function renderStringItem(
     return <Text style={[styles.headline, { color: colors.headline }]}>{item.value}</Text>;
   }
   if (item.type === "description") {
-    return <Text style={{ color: colors.body, fontSize: styles.bodyFontSize }}>{item.value}</Text>;
+    return renderPdfDescription(item.value, styles, colors);
   }
 
   const labelConfig = CONTACT_LABELS[item.type];

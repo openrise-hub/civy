@@ -17,7 +17,10 @@ import { toastManager } from "@/components/ui/toast";
 import { useResumeStore } from "@/stores/useResumeStore";
 import { serializeResumeToText } from "@/lib/resumes/serialize";
 import { resolveTemplateConfig } from "@/lib/templates/resolver";
-import { applyDensityOverride } from "@/lib/templates/layout-presets";
+import {
+  applyAutoFitStep,
+  detectFitLevel,
+} from "@/lib/templates/layout-presets";
 import { ResumePreview } from "@/components/preview/ResumePreview";
 import {
   AtsReviewDrawer,
@@ -81,6 +84,7 @@ function FloatingCanvasDock({
           }`}
         >
           {pageCount} {pageCount === 1 ? "page" : "pages"}
+          {pageCount > 1 ? " (overflow)" : ""}
         </span>
 
         {pageCount > 1 ? (
@@ -163,6 +167,27 @@ function useCanvasZoomShortcuts(
   }, [effectiveZoom, setManualZoom]);
 }
 
+function runAutoFitOnePage(
+  resolvedConfig: ReturnType<typeof resolveTemplateConfig>,
+  currentOverride: ReturnType<typeof useResumeStore.getState>["resume"]["metadata"]["templateConfig"],
+  updateMetadata: ReturnType<typeof useResumeStore.getState>["updateMetadata"],
+): void {
+  const currentLevel = detectFitLevel(resolvedConfig);
+  if (currentLevel >= 3) {
+    toastManager.add({
+      type: "info",
+      title: "Already at maximum compact fit",
+      description: "Trim a few bullet lines or hide an optional section to fit 1 page.",
+    });
+    return;
+  }
+  const nextLevel = (currentLevel + 1) as 1 | 2 | 3;
+  updateMetadata({
+    templateConfig: applyAutoFitStep(resolvedConfig, currentOverride, nextLevel),
+  });
+  toastManager.add({ type: "success", title: `Tightened layout (level ${String(nextLevel)}/3)` });
+}
+
 export function PreviewPanel({
   onSwitchToEdit,
 }: {
@@ -183,7 +208,6 @@ export function PreviewPanel({
   const requestFocus = useResumeStore((state) => state.requestFocus);
   const ta = useTranslations("ai");
   const locale = useLocale();
-
   const effectiveZoom = manualZoom ?? fitScale;
   useCanvasZoomShortcuts(effectiveZoom, setManualZoom);
 
@@ -191,13 +215,6 @@ export function PreviewPanel({
     () => resolveTemplateConfig(resume.metadata.template || "modern", resume.metadata.templateConfig),
     [resume.metadata.template, resume.metadata.templateConfig],
   );
-
-  const handleFitOnePage = (): void => {
-    updateMetadata({
-      templateConfig: applyDensityOverride(resolvedConfig, resume.metadata.templateConfig, "compact"),
-    });
-    toastManager.add({ type: "success", title: "Switched to compact spacing" });
-  };
 
   const handleATSCheck = async (): Promise<void> => {
     setAnalyzing(true);
@@ -215,19 +232,13 @@ export function PreviewPanel({
     <div className="relative flex h-full flex-col bg-[var(--civy-desk)]">
       <div ref={viewportRef} className="flex-1 overflow-auto px-4 pt-6 pb-20">
         <div className="flex justify-center" style={{ minWidth: `${String(Math.round(SHEET_WIDTH * effectiveZoom))}px` }}>
-          <div
-            className="origin-top civy-paper-shadow transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
-            style={{ width: `${String(SHEET_WIDTH)}px`, transform: `scale(${String(effectiveZoom)})` }}
-          >
+          <div className="origin-top civy-paper-shadow transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]" style={{ width: `${String(SHEET_WIDTH)}px`, transform: `scale(${String(effectiveZoom)})` }}>
             <ResumePreview
               resume={resume}
               activeSectionId={activeSectionId}
               showGuides={showGuides}
               onPageCountChange={setPageCount}
-              onSelectSection={(target) => {
-                requestFocus(target);
-                onSwitchToEdit?.();
-              }}
+              onSelectSection={(target) => { requestFocus(target); onSwitchToEdit?.(); }}
             />
           </div>
         </div>
@@ -243,7 +254,7 @@ export function PreviewPanel({
         onZoomFit={() => { setManualZoom(null); }}
         onZoomIn={() => { setManualZoom(Math.min(1.8, Number((effectiveZoom + 0.1).toFixed(2)))); }}
         onToggleGuides={() => { setShowGuides((prev) => !prev); }}
-        onFitOnePage={handleFitOnePage}
+        onFitOnePage={() => { runAutoFitOnePage(resolvedConfig, resume.metadata.templateConfig, updateMetadata); }}
         onOpenAts={() => { setAtsOpen(true); }}
       />
 
