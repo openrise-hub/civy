@@ -5,6 +5,7 @@ import { sanitizeRedirectPath } from "@/lib/auth/redirect";
 
 const PUBLIC_ROUTES = new Set([
   "/",
+  "/try",
   "/login",
   "/callback",
   "/reset-password",
@@ -15,7 +16,12 @@ const PUBLIC_ROUTES = new Set([
   "/sitemap.xml",
 ]);
 const IGNORED_PREFIXES = ["/_next", "/_vercel", "/favicon.ico"];
-const PUBLIC_API_PREFIXES = ["/api/webhooks/paypal", "/api/webhooks/gumroad"];
+const PUBLIC_API_PREFIXES = [
+  "/api/webhooks/paypal",
+  "/api/webhooks/gumroad",
+  "/api/public/",
+  "/api/v1/",
+];
 const STATIC_ASSET_REGEX = /\.(svg|png|jpg|jpeg|gif|webp|ico)$/;
 
 function isPublicPath(pathname: string): boolean {

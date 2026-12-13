@@ -306,9 +306,9 @@ export function LandingCopyBeats({
               <span>{t("heroCta")}</span>
               <ArrowUpRight className="size-4" aria-hidden="true" />
             </StudioTransitionLink>
-            <button type="button" className="civy-btn-outline" onClick={onOpenPricing}>
-              {t("navPricing")}
-            </button>
+            <Link href="/try" className="civy-btn-outline">
+              Try live editor
+            </Link>
             <StudioTransitionLink href="/login" className="civy-btn-ghost">
               {t("navLogIn")}
             </StudioTransitionLink>
