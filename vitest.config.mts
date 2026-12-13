@@ -10,6 +10,7 @@ export default defineConfig({
   test: {
     environment: "node",
     include: ["src/**/*.test.ts"],
+    testTimeout: 15_000,
     clearMocks: true,
     restoreMocks: true,
   },

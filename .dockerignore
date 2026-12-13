@@ -1,0 +1,11 @@
+.git
+.gitignore
+.next
+node_modules
+.env
+.env.*
+!.env.example
+AGENTS.md
+CLAUDE.md
+docs/REVIEW_AND_ROADMAP.md
+npm-debug.log*
