@@ -7,6 +7,8 @@ import {
   ArrowLeft,
   FileCode2,
   FileJson2,
+  FileText,
+  Mail,
   Moon,
   PanelLeftClose,
   PanelLeftOpen,
@@ -16,9 +18,10 @@ import {
   Undo2,
 } from "lucide-react";
 import { Group, Panel, Separator } from "react-resizable-panels";
-import { EditorHeader } from "@/components/editor/EditorHeader";
+import { EditorHeader, type EditorDocumentTab } from "@/components/editor/EditorHeader";
 import { FormEditor } from "@/components/editor/FormEditor";
 import { PreviewPanel } from "@/components/editor/PreviewPanel";
+import { CoverLetterWorkspace } from "@/components/editor/CoverLetterWorkspace";
 import { CommandPalette, type CommandItem } from "@/components/app/CommandPalette";
 import { useToggleTheme } from "@/components/app/ThemeSwitcher";
 import { useResumeStore } from "@/stores/useResumeStore";
@@ -31,6 +34,8 @@ import {
   serializeResumeToJson,
   serializeResumeToYaml,
 } from "@/lib/resumes/import-export";
+import { serializeResumeToJsonResume } from "@/lib/resumes/json-resume-export";
+import { downloadBlobFile, generateResumeDocxBlob } from "@/lib/resumes/docx-export";
 import { sanitizePdfFilename } from "@/lib/templates/layout-presets";
 
 interface EditorClientProps {
@@ -84,12 +89,22 @@ function useEditorCommands(
   saveNow: () => Promise<void>,
   isFormCollapsed: boolean,
   onToggleCollapse: () => void,
+  activeTab: EditorDocumentTab,
+  onTabChange: (tab: EditorDocumentTab) => void,
 ): CommandItem[] {
   const router = useRouter();
   const { isDark, toggleTheme } = useToggleTheme();
 
   return useMemo<CommandItem[]>(() => [
     { id: "save", label: "Save resume", group: "Document", shortcut: "Ctrl+S", icon: Save, onSelect: () => { void saveNow(); } },
+    {
+      id: "toggle-cover-letter",
+      label: activeTab === "resume" ? "Switch to Cover Letter" : "Switch to Resume",
+      group: "Document",
+      keywords: "cover letter companion",
+      icon: Mail,
+      onSelect: () => { onTabChange(activeTab === "resume" ? "cover-letter" : "resume"); },
+    },
     {
       id: "toggle-pane",
       label: isFormCollapsed ? "Show editor form" : "Focus preview (hide form)",
@@ -101,6 +116,18 @@ function useEditorCommands(
     { id: "undo", label: "Undo last edit", group: "Edit", shortcut: "Ctrl+Z", icon: Undo2, onSelect: () => { useResumeStore.getState().undo(); } },
     { id: "redo", label: "Redo edit", group: "Edit", shortcut: "Ctrl+Shift+Z", icon: Redo2, onSelect: () => { useResumeStore.getState().redo(); } },
     {
+      id: "export-docx",
+      label: "Export resume as Word (.docx)",
+      group: "Export",
+      keywords: "download word docx",
+      icon: FileText,
+      onSelect: () => {
+        const r = useResumeStore.getState().resume;
+        const base = sanitizePdfFilename(r.personal.fullName, r.title).replace(/\.pdf$/i, "");
+        void generateResumeDocxBlob(r).then((blob) => { downloadBlobFile(blob, `${base}.docx`); });
+      },
+    },
+    {
       id: "export-json",
       label: "Export resume as JSON",
       group: "Export",
@@ -110,6 +137,18 @@ function useEditorCommands(
         const r = useResumeStore.getState().resume;
         const base = sanitizePdfFilename(r.personal.fullName, r.title).replace(/\.pdf$/i, "");
         downloadTextFile(serializeResumeToJson(r), `${base}.json`, "application/json");
+      },
+    },
+    {
+      id: "export-json-resume",
+      label: "Export standard JSON Resume (resume.json)",
+      group: "Export",
+      keywords: "jsonresume schema",
+      icon: FileJson2,
+      onSelect: () => {
+        const r = useResumeStore.getState().resume;
+        const base = sanitizePdfFilename(r.personal.fullName, r.title).replace(/\.pdf$/i, "");
+        downloadTextFile(serializeResumeToJsonResume(r), `${base}.resume.json`, "application/json");
       },
     },
     {
@@ -132,7 +171,7 @@ function useEditorCommands(
       icon: isDark ? Sun : Moon,
       onSelect: toggleTheme,
     },
-  ], [isDark, isFormCollapsed, onToggleCollapse, router, saveNow, toggleTheme]);
+  ], [activeTab, isDark, isFormCollapsed, onTabChange, onToggleCollapse, router, saveNow, toggleTheme]);
 }
 
 function EditorWorkspace({
@@ -173,6 +212,7 @@ function EditorWorkspace({
 
 export function EditorClient({ resumeId, initialData }: EditorClientProps): React.JSX.Element {
   const hydrateResume = useResumeStore((state) => state.hydrateResume);
+  const [activeTab, setActiveTab] = useState<EditorDocumentTab>("resume");
   const [mobilePane, setMobilePane] = useState<"edit" | "preview">("edit");
   const [isFormCollapsed, setIsFormCollapsed] = useState(false);
   const [paletteOpen, setPaletteOpen] = useState(false);
@@ -193,7 +233,7 @@ export function EditorClient({ resumeId, initialData }: EditorClientProps): Reac
   const isMobile = useIsMobile();
   const toggleCollapse = useCallback((): void => { setIsFormCollapsed((prev) => !prev); }, []);
   useEditorShortcuts(saveNow, toggleCollapse);
-  const commandItems = useEditorCommands(saveNow, isFormCollapsed, toggleCollapse);
+  const commandItems = useEditorCommands(saveNow, isFormCollapsed, toggleCollapse, activeTab, setActiveTab);
 
   return (
     <SaveProvider saveNow={saveNow} isDirty={isDirty} saveStatus={saveStatus} lastSavedAt={lastSavedAt}>
@@ -207,16 +247,22 @@ export function EditorClient({ resumeId, initialData }: EditorClientProps): Reac
           onMobilePaneChange={setMobilePane}
           isFormCollapsed={isFormCollapsed}
           onToggleFormCollapsed={toggleCollapse}
+          activeTab={activeTab}
+          onTabChange={setActiveTab}
         />
 
         <div className="flex-1 min-h-0 overflow-hidden">
-          <EditorWorkspace
-            isMobile={isMobile}
-            mobilePane={mobilePane}
-            isFormCollapsed={isFormCollapsed}
-            onSwitchToEdit={() => { setMobilePane("edit"); }}
-            onExpandForm={() => { setIsFormCollapsed(false); }}
-          />
+          {activeTab === "cover-letter" ? (
+            <CoverLetterWorkspace />
+          ) : (
+            <EditorWorkspace
+              isMobile={isMobile}
+              mobilePane={mobilePane}
+              isFormCollapsed={isFormCollapsed}
+              onSwitchToEdit={() => { setMobilePane("edit"); }}
+              onExpandForm={() => { setIsFormCollapsed(false); }}
+            />
+          )}
         </div>
       </div>
       <CommandPalette

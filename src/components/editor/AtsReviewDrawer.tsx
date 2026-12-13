@@ -4,7 +4,7 @@ import type * as React from "react";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
-import { CheckIcon, CopyIcon, GitForkIcon, PlusIcon, SearchCheckIcon } from "lucide-react";
+import { CheckIcon, GitForkIcon, PlusIcon, SearchCheckIcon } from "lucide-react";
 import { ThinkingOrb } from "thinking-orbs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -14,6 +14,7 @@ import { UpgradeModal } from "@/components/upgrade/UpgradeModal";
 import { useUser } from "@/contexts/UserContext";
 import { useResumeStore } from "@/stores/useResumeStore";
 import { duplicateAndTailorResume } from "@/lib/resumes/workspace-actions";
+import { AtsBulletDiffList, AtsRewriteBlock } from "@/components/editor/AtsBulletDiffList";
 
 export interface AtsAnalysisResult {
   score: number;
@@ -174,48 +175,6 @@ function TailorCopyCard({
   );
 }
 
-function AtsRewriteBlock({
-  originalText,
-  rewrittenResume,
-}: {
-  originalText: string;
-  rewrittenResume: string;
-}): React.JSX.Element {
-  const t = useTranslations("editor.preview");
-  const [copiedRewrite, setCopiedRewrite] = useState(false);
-
-  const handleCopyRewrite = (): void => {
-    void navigator.clipboard.writeText(rewrittenResume).then(() => {
-      setCopiedRewrite(true);
-      toastManager.add({ type: "success", title: "Rewritten resume copied" });
-      setTimeout(() => { setCopiedRewrite(false); }, 2000);
-    });
-  };
-
-  return (
-    <div className="space-y-2">
-      <div className="flex items-center justify-between gap-2">
-        <p className="text-xs font-semibold text-foreground">{t("atsRewritten")}</p>
-        <Button size="xs" variant="ghost" onClick={handleCopyRewrite}>
-          {copiedRewrite ? <CheckIcon className="size-3 text-primary" /> : <CopyIcon className="size-3" />}
-          <span>{copiedRewrite ? "Copied" : "Copy rewrite"}</span>
-        </Button>
-      </div>
-      <p className="text-xs text-muted-foreground">{t("atsPreviewNote")}</p>
-      <div className="grid grid-cols-1 gap-3">
-        <div className="rounded-lg border border-border bg-muted/30 p-3 max-h-52 overflow-y-auto">
-          <p className="text-[11px] font-medium text-muted-foreground mb-1">{t("atsOriginal")}</p>
-          <pre className="text-xs whitespace-pre-wrap font-mono text-muted-foreground leading-relaxed">{originalText}</pre>
-        </div>
-        <div className="rounded-lg border border-primary/30 bg-primary/5 p-3 max-h-60 overflow-y-auto">
-          <p className="text-[11px] font-medium text-primary mb-1">{t("atsRewritten")}</p>
-          <pre className="text-xs whitespace-pre-wrap font-mono text-foreground leading-relaxed">{rewrittenResume}</pre>
-        </div>
-      </div>
-    </div>
-  );
-}
-
 function AtsResultSection({
   result,
   originalText,
@@ -264,7 +223,10 @@ function AtsResultSection({
         </div>
       ) : null}
       {result.rewrittenResume ? (
-        <AtsRewriteBlock originalText={originalText} rewrittenResume={result.rewrittenResume} />
+        <>
+          <AtsBulletDiffList rewrittenResume={result.rewrittenResume} />
+          <AtsRewriteBlock originalText={originalText} rewrittenResume={result.rewrittenResume} />
+        </>
       ) : null}
     </div>
   );

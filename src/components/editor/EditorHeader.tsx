@@ -6,21 +6,17 @@ import { useRouter } from "next/navigation";
 import { useTranslations } from "next-intl";
 import {
   ArrowLeft,
-  FileCode2,
-  FileJson2,
   History,
   MoreHorizontal,
   PanelLeftClose,
   PanelLeftOpen,
   Redo2,
   Undo2,
-  Wand2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import {
   DropdownMenu,
   DropdownMenuContent,
-  DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@/components/ui/menu";
 import { TemplatePicker } from "@/components/editor/TemplatePicker";
@@ -31,11 +27,16 @@ import { ShareModal } from "@/components/editor/ShareModal";
 import { DownloadButton } from "@/components/editor/DownloadButton";
 import { ReadinessPill } from "@/components/editor/ReadinessPill";
 import {
+  DocumentTabSwitcher,
   EditableTitle,
+  EditorExportMenuItems,
   MobilePaneSwitcher,
   SaveStatusButton,
   UnsavedLeaveDialog,
+  type EditorDocumentTab,
 } from "@/components/editor/EditorHeaderParts";
+
+export type { EditorDocumentTab };
 import { ThemeSwitcher } from "@/components/app/ThemeSwitcher";
 import { UserNav } from "@/components/UserNav";
 import { useResumeStore } from "@/stores/useResumeStore";
@@ -46,6 +47,9 @@ import {
   serializeResumeToJson,
   serializeResumeToYaml,
 } from "@/lib/resumes/import-export";
+import { serializeResumeToJsonResume } from "@/lib/resumes/json-resume-export";
+import { downloadBlobFile, generateResumeDocxBlob } from "@/lib/resumes/docx-export";
+import { toastManager } from "@/components/ui/toast";
 import { sanitizePdfFilename } from "@/lib/templates/layout-presets";
 
 interface EditorHeaderProps {
@@ -57,17 +61,23 @@ interface EditorHeaderProps {
   onMobilePaneChange: (pane: "edit" | "preview") => void;
   isFormCollapsed: boolean;
   onToggleFormCollapsed: () => void;
+  activeTab: EditorDocumentTab;
+  onTabChange: (tab: EditorDocumentTab) => void;
 }
 
 function EditorCenterTray({
   resumeId,
+  onExportDocx,
   onFillSample,
   onExportJson,
+  onExportJsonResume,
   onExportYaml,
 }: {
   resumeId: string;
+  onExportDocx: () => void;
   onFillSample: () => void;
   onExportJson: () => void;
+  onExportJsonResume: () => void;
   onExportYaml: () => void;
 }): React.JSX.Element {
   const tSidebar = useTranslations("editor.sidebar");
@@ -95,18 +105,13 @@ function EditorCenterTray({
           }
         />
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={onExportJson}>
-            <FileJson2 className="mr-2 size-4" />
-            Export JSON
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={onExportYaml}>
-            <FileCode2 className="mr-2 size-4" />
-            Export YAML
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={onFillSample}>
-            <Wand2 className="mr-2 size-4" />
-            {tSidebar("autoPopulate")}
-          </DropdownMenuItem>
+          <EditorExportMenuItems
+            onExportDocx={onExportDocx}
+            onExportJson={onExportJson}
+            onExportJsonResume={onExportJsonResume}
+            onExportYaml={onExportYaml}
+            onFillSample={onFillSample}
+          />
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
@@ -132,15 +137,18 @@ function UndoRedoButtons(): React.JSX.Element {
 }
 
 function MobileCompactTools({
+  onExportDocx,
   onExportJson,
+  onExportJsonResume,
   onExportYaml,
   onFillSample,
 }: {
+  onExportDocx: () => void;
   onExportJson: () => void;
+  onExportJsonResume: () => void;
   onExportYaml: () => void;
   onFillSample: () => void;
 }): React.JSX.Element {
-  const tSidebar = useTranslations("editor.sidebar");
   return (
     <div className="flex lg:hidden items-center gap-0.5">
       <TemplatePicker iconOnly />
@@ -154,22 +162,38 @@ function MobileCompactTools({
           }
         />
         <DropdownMenuContent align="end">
-          <DropdownMenuItem onClick={onExportJson}>
-            <FileJson2 className="mr-2 size-4" />
-            Export JSON
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={onExportYaml}>
-            <FileCode2 className="mr-2 size-4" />
-            Export YAML
-          </DropdownMenuItem>
-          <DropdownMenuItem onClick={onFillSample}>
-            <Wand2 className="mr-2 size-4" />
-            {tSidebar("autoPopulate")}
-          </DropdownMenuItem>
+          <EditorExportMenuItems
+            onExportDocx={onExportDocx}
+            onExportJson={onExportJson}
+            onExportJsonResume={onExportJsonResume}
+            onExportYaml={onExportYaml}
+            onFillSample={onFillSample}
+          />
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
   );
+}
+
+function buildExportHandlers(
+  resume: ReturnType<typeof useResumeStore.getState>["resume"],
+): {
+  onExportDocx: () => void;
+  onExportJson: () => void;
+  onExportJsonResume: () => void;
+  onExportYaml: () => void;
+} {
+  const base = sanitizePdfFilename(resume.personal.fullName, resume.title).replace(/\.pdf$/i, "");
+  return {
+    onExportJson: () => { downloadTextFile(serializeResumeToJson(resume), `${base}.json`, "application/json"); },
+    onExportJsonResume: () => { downloadTextFile(serializeResumeToJsonResume(resume), `${base}.resume.json`, "application/json"); },
+    onExportYaml: () => { downloadTextFile(serializeResumeToYaml(resume), `${base}.yaml`, "application/yaml"); },
+    onExportDocx: () => {
+      void generateResumeDocxBlob(resume)
+        .then((blob) => { downloadBlobFile(blob, `${base}.docx`); })
+        .catch(() => { toastManager.add({ type: "error", title: "Failed to export Word document" }); });
+    },
+  };
 }
 
 export function EditorHeader({
@@ -181,16 +205,15 @@ export function EditorHeader({
   onMobilePaneChange,
   isFormCollapsed,
   onToggleFormCollapsed,
+  activeTab,
+  onTabChange,
 }: EditorHeaderProps): React.JSX.Element {
   const router = useRouter();
   const resume = useResumeStore((s) => s.resume);
   const setResume = useResumeStore((s) => s.setResume);
   const { saveNow, isDirty, saveStatus } = useSave();
   const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false);
-
-  const exportBaseName = sanitizePdfFilename(resume.personal.fullName, resume.title).replace(/\.pdf$/i, "");
-  const handleExportJson = (): void => { downloadTextFile(serializeResumeToJson(resume), `${exportBaseName}.json`, "application/json"); };
-  const handleExportYaml = (): void => { downloadTextFile(serializeResumeToYaml(resume), `${exportBaseName}.yaml`, "application/yaml"); };
+  const exports = buildExportHandlers(resume);
 
   const handleFillSample = (): void => {
     const sample = createJohnDoeResume(resume.metadata.template || "modern");
@@ -208,24 +231,11 @@ export function EditorHeader({
     <>
       <header className="flex h-13 shrink-0 items-center justify-between gap-2 border-b border-border bg-card/95 backdrop-blur-md px-2.5 sm:px-3">
         <div className="flex items-center gap-1.5 min-w-0">
-          <Button
-            variant="ghost"
-            size="icon-sm"
-            aria-label="Back to dashboard"
-            className="civy-press shrink-0"
-            onClick={() => { if (isDirty) setLeaveConfirmOpen(true); else router.push("/dashboard"); }}
-          >
+          <Button variant="ghost" size="icon-sm" aria-label="Back to dashboard" className="civy-press shrink-0" onClick={() => { if (isDirty) setLeaveConfirmOpen(true); else router.push("/dashboard"); }}>
             <ArrowLeft className="size-4" />
           </Button>
           {!isMobile ? (
-            <Button
-              variant="ghost"
-              size="icon-sm"
-              onClick={onToggleFormCollapsed}
-              aria-label={isFormCollapsed ? "Show editor form" : "Focus preview"}
-              title={isFormCollapsed ? "Show form (Ctrl+\\)" : "Focus preview (Ctrl+\\)"}
-              className="hidden md:inline-flex civy-press shrink-0 text-muted-foreground hover:text-foreground"
-            >
+            <Button variant="ghost" size="icon-sm" onClick={onToggleFormCollapsed} aria-label={isFormCollapsed ? "Show editor form" : "Focus preview"} title={isFormCollapsed ? "Show form (Ctrl+\\)" : "Focus preview (Ctrl+\\)"} className="hidden md:inline-flex civy-press shrink-0 text-muted-foreground hover:text-foreground">
               {isFormCollapsed ? <PanelLeftOpen className="size-4 text-primary" /> : <PanelLeftClose className="size-4" />}
             </Button>
           ) : null}
@@ -236,18 +246,16 @@ export function EditorHeader({
           <div className="hidden md:flex pl-0.5">
             <ReadinessPill onSelectTarget={isFormCollapsed ? onToggleFormCollapsed : undefined} />
           </div>
+          <div className="hidden sm:flex pl-1">
+            <DocumentTabSwitcher activeTab={activeTab} onTabChange={onTabChange} />
+          </div>
         </div>
 
-        <EditorCenterTray
-          resumeId={resumeId}
-          onFillSample={handleFillSample}
-          onExportJson={handleExportJson}
-          onExportYaml={handleExportYaml}
-        />
+        <EditorCenterTray resumeId={resumeId} onFillSample={handleFillSample} {...exports} />
 
         <div className="flex items-center gap-1 sm:gap-1.5 shrink-0">
-          {isMobile ? <MobilePaneSwitcher mobilePane={mobilePane} onChange={onMobilePaneChange} /> : null}
-          <MobileCompactTools onExportJson={handleExportJson} onExportYaml={handleExportYaml} onFillSample={handleFillSample} />
+          {isMobile && activeTab === "resume" ? <MobilePaneSwitcher mobilePane={mobilePane} onChange={onMobilePaneChange} /> : null}
+          <MobileCompactTools onFillSample={handleFillSample} {...exports} />
           <ShareModal resumeId={resumeId} initialIsPublic={initialIsPublic} initialSlug={initialSlug} iconOnly={isMobile} />
           <DownloadButton variant="default" size="sm" />
           <div className="hidden sm:flex items-center gap-1 pl-1 border-l border-border">

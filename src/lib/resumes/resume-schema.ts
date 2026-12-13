@@ -149,6 +149,30 @@ const personalInfoSchema = z.object({
   details: z.array(itemSchema).max(RESUME_LIMITS.MAX_PERSONAL_DETAILS),
 });
 
+const sharePrivacySchema = z
+  .object({
+    hideEmail: z.boolean().optional(),
+    hidePhone: z.boolean().optional(),
+    hideLocation: z.boolean().optional(),
+    passcodeHash: z.string().max(128).optional(),
+    expiresAt: z.string().max(40).optional(),
+    reviewEnabled: z.boolean().optional(),
+    reviewToken: z.string().max(64).optional(),
+  })
+  .optional();
+
+const coverLetterSchema = z
+  .object({
+    recipientName: z.string().max(120),
+    companyName: z.string().max(120),
+    roleTitle: z.string().max(120),
+    date: z.string().max(40),
+    salutation: z.string().max(120),
+    body: z.string().max(10_000),
+    signOff: z.string().max(120),
+  })
+  .optional();
+
 const metadataSchema = z.object({
   template: z.enum(ALL_TEMPLATES),
   templateConfig: templateConfigSchema.partial().optional(),
@@ -163,6 +187,15 @@ const metadataSchema = z.object({
     text: z.string().max(20),
     accents: z.array(z.string().max(20)).max(10),
   }),
+  sharePrivacy: sharePrivacySchema,
+});
+
+const reviewNoteSchema = z.object({
+  id: z.string().min(1).max(64),
+  sectionTitle: z.string().min(1).max(80),
+  authorName: z.string().min(1).max(60),
+  comment: z.string().min(1).max(400),
+  createdAt: z.string().max(40),
 });
 
 export const resumeDataSchema = z
@@ -170,6 +203,8 @@ export const resumeDataSchema = z
     metadata: metadataSchema,
     personal: personalInfoSchema,
     sections: z.array(sectionSchema).max(RESUME_LIMITS.MAX_SECTIONS),
+    coverLetter: coverLetterSchema,
+    reviewNotes: z.array(reviewNoteSchema).max(50).optional(),
   })
   .refine((data) => JSON.stringify(data).length <= MAX_JSONB_BYTES, {
     error: `Resume data exceeds ${MAX_JSONB_BYTES} byte limit`,

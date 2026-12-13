@@ -1,4 +1,4 @@
-import type { Item, PersonalInfo, Resume, Section } from "@/types/resume";
+import type { CoverLetterData, Item, PersonalInfo, Resume, Section } from "@/types/resume";
 import { createDefaultMetadata, createResumeId } from "./defaults";
 
 const LEGACY_ITEM_TYPE_MAP: Record<string, string> = {
@@ -59,6 +59,7 @@ interface RawResumeBlob {
   metadata?: Partial<Resume["metadata"]>;
   personal?: PersonalInfo;
   sections?: Section[];
+  coverLetter?: CoverLetterData;
 }
 
 function hydrateMetadata(rawMeta: Partial<Resume["metadata"]>): Resume["metadata"] {
@@ -70,6 +71,7 @@ function hydrateMetadata(rawMeta: Partial<Resume["metadata"]>): Resume["metadata
     showTopNote: rawMeta.showTopNote ?? defaults.showTopNote,
     typography: rawMeta.typography ?? defaults.typography,
     colors: rawMeta.colors ?? defaults.colors,
+    ...(rawMeta.sharePrivacy !== undefined ? { sharePrivacy: rawMeta.sharePrivacy } : {}),
   };
 }
 
@@ -95,6 +97,7 @@ export function hydrateResumeFromRecord(input: {
     metadata: hydrateMetadata(blob.metadata ?? {}),
     personal: blob.personal ?? { fullName: "", details: [] },
     sections,
+    ...(blob.coverLetter !== undefined ? { coverLetter: blob.coverLetter } : {}),
     createdAt: new Date().toISOString(),
     updatedAt: new Date().toISOString(),
   };

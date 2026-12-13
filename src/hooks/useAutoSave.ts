@@ -21,6 +21,7 @@ interface SerializedPayload {
       metadata: Resume["metadata"];
       personal: Resume["personal"];
       sections: Resume["sections"];
+      coverLetter?: Resume["coverLetter"];
     };
   };
   serialized: string;
@@ -33,6 +34,7 @@ function serializeResumePayload(resume: Resume): SerializedPayload {
       metadata: resume.metadata,
       personal: resume.personal,
       sections: resume.sections,
+      ...(resume.coverLetter !== undefined ? { coverLetter: resume.coverLetter } : {}),
     },
   };
   return { payload, serialized: JSON.stringify(payload) };
