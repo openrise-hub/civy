@@ -29,7 +29,7 @@ import { toastManager } from "@/components/ui/toast";
 import { formatRelativeTime } from "@/lib/resume-helpers";
 import { hydrateResumeFromRecord } from "@/lib/resumes/hydrate";
 import { computeResumeReadiness } from "@/lib/resumes/readiness";
-import { templateRegistry } from "@/lib/templates/registry";
+import { getTemplateEntry } from "@/lib/templates/registry";
 import { deleteResume, duplicateResume, saveResume } from "@/lib/resumes/actions";
 import type { ResumeListItem } from "@/lib/resumes/queries";
 import { assignResumeToFolder } from "@/lib/resumes/management-actions";
@@ -234,7 +234,7 @@ export function ResumeCard({ resume, viewCount, folders, onDeleted }: ResumeCard
   );
   const readiness = useMemo(() => computeResumeReadiness(hydratedResume), [hydratedResume]);
   const templateKey = hydratedResume.metadata.template || "modern";
-  const templateLabel = templateRegistry[templateKey]?.name ?? templateKey.charAt(0).toUpperCase() + templateKey.slice(1);
+  const templateLabel = getTemplateEntry(templateKey)?.name ?? templateKey.charAt(0).toUpperCase() + templateKey.slice(1);
 
   const runAction = (action: () => Promise<{ error?: string }>, successTitle: string, onOk?: () => void): void => {
     startTransition(async () => {
