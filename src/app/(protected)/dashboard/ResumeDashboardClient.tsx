@@ -7,6 +7,7 @@ import { Search, Folder as FolderIcon } from "lucide-react";
 import { useDashboardShell } from "@/components/app/DashboardShellContext";
 import { TipCard } from "@/components/dashboard/TipCard";
 import { TemplateOfTheWeek } from "@/components/dashboard/TemplateOfTheWeek";
+import { WorkspaceSummaryStrip } from "@/components/dashboard/WorkspaceSummaryStrip";
 import type { ResumeListItem } from "@/lib/resumes/queries";
 import type { Folder } from "@/lib/folders/actions";
 import { DashboardControlBar, type SortOption } from "./DashboardControlBar";
@@ -222,6 +223,7 @@ export function ResumeDashboardClient({
           sortBy={sortBy}
           onSortChange={setSortBy}
         />
+        <WorkspaceSummaryStrip resumes={resumes} viewCounts={viewCounts} />
         <ResumeResultsView
           resumes={filteredAndSortedResumes}
           view={view}

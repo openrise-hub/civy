@@ -233,7 +233,7 @@ export function PersonalInfoForm(): React.JSX.Element {
   const clearActiveSection = (): void => { setActiveSectionId(null); };
 
   return (
-    <Card className="t-acc" data-open={!collapsed ? "true" : "false"}>
+    <Card className="t-acc min-w-0 overflow-hidden" data-open={!collapsed ? "true" : "false"}>
       <CardHeader className="py-3 px-4">
         <button type="button" onClick={toggleCollapsed} className="flex w-full items-center justify-between text-left">
           <CardTitle className="text-sm font-semibold">Personal Information</CardTitle>
