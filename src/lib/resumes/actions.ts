@@ -10,6 +10,12 @@ import { ALL_TEMPLATES, PRO_TEMPLATES } from "@/constants/limits";
 import { createDefaultResumeData, isShareSlug, isUuid } from "./defaults";
 import { sanitizePublicResumeData } from "./public-sanitizer";
 import {
+  evaluatePublicPrivacyGate,
+  resolveReviewAccess,
+  type ReviewNote,
+} from "./share-privacy";
+import type { SharePrivacySettings } from "@/types/resume";
+import {
   applyTemplateToLatestResume,
   checkResumeQuota,
   cloneJsonData,
@@ -266,24 +272,57 @@ export async function duplicateResume(id: string): Promise<{ id?: string; error?
   return { id: newId };
 }
 
-export async function getPublicResume(slug: string): Promise<PublicResumeData | null> {
-  if (!isShareSlug(slug)) return null;
+export type PublicResumeAccessResult =
+  | { status: "not_found" }
+  | { status: "expired"; title: string }
+  | { status: "locked"; title: string }
+  | {
+      status: "ready";
+      resume: PublicResumeData;
+      reviewMode: boolean;
+      reviewNotes: ReviewNote[];
+    };
+
+export async function getPublicResumeAccess(input: {
+  slug: string;
+  unlockCookie?: string | undefined;
+  reviewToken?: string | undefined;
+}): Promise<PublicResumeAccessResult> {
+  if (!isShareSlug(input.slug)) return { status: "not_found" };
 
   const supabase = await createClient();
   const { data, error } = await supabase
     .from("resumes")
     .select("id, title, data")
-    .eq("slug", slug)
+    .eq("slug", input.slug)
     .eq("is_public", true)
     .is("deleted_at", null)
     .single();
 
-  if (error) return null;
+  if (error) return { status: "not_found" };
 
+  const title = String(data.title);
   const rawData = (data.data ?? {}) as Record<string, unknown>;
+  const privacy = (rawData.metadata as { sharePrivacy?: SharePrivacySettings } | undefined)?.sharePrivacy;
+
+  const gated = evaluatePublicPrivacyGate({
+    slug: input.slug,
+    title,
+    privacy,
+    unlockCookie: input.unlockCookie,
+  });
+  if (gated) return gated;
+
+  const { reviewMode, reviewNotes } = resolveReviewAccess(privacy, rawData, input.reviewToken);
   return {
-    id: String(data.id),
-    title: String(data.title),
-    data: sanitizePublicResumeData(rawData),
+    status: "ready",
+    resume: { id: String(data.id), title, data: sanitizePublicResumeData(rawData) },
+    reviewMode,
+    reviewNotes,
   };
+}
+
+export async function getPublicResume(slug: string): Promise<PublicResumeData | null> {
+  const access = await getPublicResumeAccess({ slug });
+  return access.status === "ready" ? access.resume : null;
 }

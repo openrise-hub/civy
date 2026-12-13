@@ -24,12 +24,18 @@ import { UniversalPdf } from "@/components/pdf/UniversalPdf";
 import { CivyHorizontalLockup } from "@/components/brand/CivyLogo";
 import { ResumePreview } from "@/components/preview/ResumePreview";
 import { sanitizePdfFilename } from "@/lib/templates/layout-presets";
+import type { ReviewNote } from "@/lib/resumes/share-privacy";
+import { PublicReviewSidebar } from "./PublicGateAndReview";
 
 const SHEET_WIDTH = 794;
 
 interface Props {
   resume: PublicResumeData;
+  slug: string;
   viewCount?: number;
+  reviewMode?: boolean;
+  reviewToken?: string | undefined;
+  initialReviewNotes?: ReviewNote[];
 }
 
 function PublicViewerHeader({
@@ -161,15 +167,27 @@ function useFitZoom(ref: React.RefObject<HTMLDivElement | null>): number {
   return fitScale;
 }
 
-export function PublicResumeViewer({ resume, viewCount }: Props): React.JSX.Element {
-  const tResume = useTranslations("resume");
-  const viewportRef = useRef<HTMLDivElement>(null);
-  const fitScale = useFitZoom(viewportRef);
-  const [manualZoom, setManualZoom] = useState<number | null>(null);
-  const [downloading, setDownloading] = useState(false);
-  const [copied, setCopied] = useState(false);
+function PublicViewerFooter({ builtWithLabel }: { builtWithLabel: string }): React.JSX.Element {
+  return (
+    <footer className="border-t border-border bg-card py-4 text-center print:hidden">
+      <div className="inline-flex items-center gap-2 text-xs text-muted-foreground">
+        <span>{builtWithLabel}</span>
+        <Link href="/" className="hover:opacity-85 transition-opacity inline-flex items-center">
+          <span className="inline-flex dark:hidden">
+            <CivyHorizontalLockup mode="paper" markClassName="h-3.5 w-auto" textClassName="text-sm" />
+          </span>
+          <span className="hidden dark:inline-flex">
+            <CivyHorizontalLockup mode="ink" markClassName="h-3.5 w-auto" textClassName="text-sm" />
+          </span>
+        </Link>
+      </div>
+    </footer>
+  );
+}
 
-  const translations = useMemo(
+function usePublicPdfTranslations() {
+  const tResume = useTranslations("resume");
+  return useMemo(
     () => ({
       present: tResume("present"),
       phone: tResume("phone"),
@@ -177,16 +195,36 @@ export function PublicResumeViewer({ resume, viewCount }: Props): React.JSX.Elem
       image: tResume("image"),
       location: tResume("location"),
       website: tResume("website"),
+      downloadPdf: tResume("downloadPdf"),
+      builtWith: tResume("builtWith"),
     }),
     [tResume],
   );
+}
+
+export function PublicResumeViewer({
+  resume,
+  slug,
+  viewCount,
+  reviewMode = false,
+  reviewToken,
+  initialReviewNotes = [],
+}: Props): React.JSX.Element {
+  const translations = usePublicPdfTranslations();
+  const viewportRef = useRef<HTMLDivElement>(null);
+  const fitScale = useFitZoom(viewportRef);
+  const [manualZoom, setManualZoom] = useState<number | null>(null);
+  const [downloading, setDownloading] = useState(false);
+  const [copied, setCopied] = useState(false);
 
   const resumeData = useMemo(
     () => hydrateResumeFromRecord({ id: resume.id, title: resume.title, isPublic: true, data: resume.data }),
     [resume],
   );
-
   const effectiveZoom = manualZoom ?? fitScale;
+  const displayTitle = resumeData.personal.fullName
+    ? `${resumeData.personal.fullName}${resumeData.personal.jobTitle ? ` - ${resumeData.personal.jobTitle}` : ""}`
+    : resume.title;
 
   const handleDownload = async (): Promise<void> => {
     setDownloading(true);
@@ -207,10 +245,6 @@ export function PublicResumeViewer({ resume, viewCount }: Props): React.JSX.Elem
     });
   };
 
-  const displayTitle = resumeData.personal.fullName
-    ? `${resumeData.personal.fullName}${resumeData.personal.jobTitle ? ` - ${resumeData.personal.jobTitle}` : ""}`
-    : resume.title;
-
   return (
     <div className="min-h-dvh flex flex-col bg-[var(--civy-desk)] text-foreground">
       <PublicViewerHeader
@@ -220,7 +254,7 @@ export function PublicResumeViewer({ resume, viewCount }: Props): React.JSX.Elem
         isFitMode={manualZoom === null}
         copied={copied}
         downloading={downloading}
-        downloadLabel={tResume("downloadPdf")}
+        downloadLabel={translations.downloadPdf}
         onZoomIn={() => { setManualZoom(Math.min(1.8, Number((effectiveZoom + 0.1).toFixed(2)))); }}
         onZoomOut={() => { setManualZoom(Math.max(0.4, Number((effectiveZoom - 0.1).toFixed(2)))); }}
         onZoomFit={() => { setManualZoom(null); }}
@@ -228,30 +262,19 @@ export function PublicResumeViewer({ resume, viewCount }: Props): React.JSX.Elem
         onPrint={() => { window.print(); }}
         onDownload={() => { void handleDownload(); }}
       />
-      <main ref={viewportRef} className="flex-1 overflow-auto px-4 py-8 civy-view-enter print:overflow-visible print:p-0">
-        <div className="flex justify-center print:block" style={{ minWidth: `${String(Math.round(SHEET_WIDTH * effectiveZoom))}px` }}>
-          <div
-            data-print-sheet="true"
-            className="origin-top civy-paper-shadow transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
-            style={{ width: `${String(SHEET_WIDTH)}px`, transform: `scale(${String(effectiveZoom)})` }}
-          >
-            <ResumePreview resume={resumeData} />
+      <div className="flex flex-1 flex-col lg:flex-row min-h-0">
+        <main ref={viewportRef} className="flex-1 overflow-auto px-4 py-8 civy-view-enter print:overflow-visible print:p-0">
+          <div className="flex justify-center print:block" style={{ minWidth: `${String(Math.round(SHEET_WIDTH * effectiveZoom))}px` }}>
+            <div data-print-sheet="true" className="origin-top civy-paper-shadow transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]" style={{ width: `${String(SHEET_WIDTH)}px`, transform: `scale(${String(effectiveZoom)})` }}>
+              <ResumePreview resume={resumeData} />
+            </div>
           </div>
-        </div>
-      </main>
-      <footer className="border-t border-border bg-card py-4 text-center print:hidden">
-        <div className="inline-flex items-center gap-2 text-xs text-muted-foreground">
-          <span>{tResume("builtWith")}</span>
-          <Link href="/" className="hover:opacity-85 transition-opacity inline-flex items-center">
-            <span className="inline-flex dark:hidden">
-              <CivyHorizontalLockup mode="paper" markClassName="h-3.5 w-auto" textClassName="text-sm" />
-            </span>
-            <span className="hidden dark:inline-flex">
-              <CivyHorizontalLockup mode="ink" markClassName="h-3.5 w-auto" textClassName="text-sm" />
-            </span>
-          </Link>
-        </div>
-      </footer>
+        </main>
+        {reviewMode && reviewToken ? (
+          <PublicReviewSidebar slug={slug} reviewToken={reviewToken} sectionTitles={resumeData.sections.map((s) => s.title)} initialNotes={initialReviewNotes} />
+        ) : null}
+      </div>
+      <PublicViewerFooter builtWithLabel={translations.builtWith} />
     </div>
   );
 }

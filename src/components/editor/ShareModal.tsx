@@ -22,6 +22,7 @@ import { toggleResumeVisibility, regenerateSlug } from "@/lib/resumes/management
 import { updateCustomSlug } from "@/lib/resumes/workspace-actions";
 import { normalizeVanitySlug } from "@/lib/resumes/defaults";
 import { ShareQrPanel } from "@/components/editor/ShareQrPanel";
+import { SharePrivacyPanel } from "@/components/editor/SharePrivacyPanel";
 import { toastManager } from "@/components/ui/toast";
 import {
   ShareIcon,
@@ -40,6 +41,7 @@ interface ShareModalProps {
 }
 
 function ShareLinkPanel({
+  resumeId,
   slug,
   shareUrl,
   copied,
@@ -48,6 +50,7 @@ function ShareLinkPanel({
   onRegenerate,
   onSaveCustomSlug,
 }: {
+  resumeId: string;
   slug: string;
   shareUrl: string;
   copied: boolean;
@@ -110,6 +113,8 @@ function ShareLinkPanel({
       </div>
 
       <ShareQrPanel shareUrl={shareUrl} slug={slug} />
+
+      <SharePrivacyPanel resumeId={resumeId} shareUrl={shareUrl} />
 
       <div className="space-y-1 pt-1">
         <Button size="sm" variant="ghost" onClick={onRegenerate} disabled={isLoading} className="text-muted-foreground px-2">
@@ -234,6 +239,7 @@ export function ShareModal({
             <VisibilityToggleCard isPublic={share.isPublic} isLoading={share.isLoading} onToggle={() => { void share.handleToggle(); }} />
             {share.isPublic && share.slug ? (
               <ShareLinkPanel
+                resumeId={resumeId}
                 slug={share.slug}
                 shareUrl={share.shareUrl}
                 copied={share.copied}

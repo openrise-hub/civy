@@ -17,10 +17,12 @@ export function ShareQrPanel({
   const [dataUrl, setDataUrl] = useState<string>("");
   const [showQr, setShowQr] = useState(false);
 
+  const qrTargetUrl = shareUrl ? `${shareUrl}?src=qr` : "";
+
   useEffect(() => {
-    if (!showQr || !shareUrl) return;
+    if (!showQr || !qrTargetUrl) return;
     let cancelled = false;
-    void QRCode.toDataURL(shareUrl, {
+    void QRCode.toDataURL(qrTargetUrl, {
       width: 168,
       margin: 1,
       color: { dark: "#0B1215", light: "#FFFFFF" },
@@ -30,11 +32,11 @@ export function ShareQrPanel({
       if (!cancelled) setDataUrl("");
     });
     return () => { cancelled = true; };
-  }, [showQr, shareUrl]);
+  }, [showQr, qrTargetUrl]);
 
   const handleDownloadSvg = async (): Promise<void> => {
-    if (!shareUrl) return;
-    const svg = await QRCode.toString(shareUrl, {
+    if (!qrTargetUrl) return;
+    const svg = await QRCode.toString(qrTargetUrl, {
       type: "svg",
       margin: 1,
       color: { dark: "#0B1215", light: "#FFFFFF" },
