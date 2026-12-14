@@ -8,17 +8,23 @@ import { ScrollDisciplineBand } from "./ScrollDisciplineBand";
 import { EditorialCapabilities } from "./EditorialCapabilities";
 import { LandingPricing } from "./LandingPricing";
 import { LandingFaqAndFooter } from "./LandingFaqAndFooter";
+import { InteractivePaperGrid } from "./InteractivePaperGrid";
 
 export function LandingPage(): React.JSX.Element {
   return (
-    <div className="civy-editorial-root civy-paper-grid min-h-screen">
+    <div className="civy-editorial-root min-h-screen">
       <LandingNav />
       <main>
         <HeroWorkbench />
         <TemplateCompareShowcase />
-        <ScrollDisciplineBand />
-        <EditorialCapabilities />
-        <LandingPricing />
+        <div data-nav-surface="light" className="relative">
+          <InteractivePaperGrid />
+          <div className="relative z-10">
+            <ScrollDisciplineBand />
+            <EditorialCapabilities />
+            <LandingPricing />
+          </div>
+        </div>
       </main>
       <LandingFaqAndFooter />
     </div>

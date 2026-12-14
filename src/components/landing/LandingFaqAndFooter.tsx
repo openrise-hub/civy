@@ -7,7 +7,7 @@ import { ArrowRight } from "lucide-react";
 import { CivyHorizontalLockup } from "@/components/brand/CivyLogo";
 import { StudioTransitionLink } from "@/components/navigation/StudioTransitionProvider";
 import { layerSrc, layerSrcSet } from "./layer-src";
-import { BackToTopButton, MonumentalFooterWordmark } from "./LandingFooterWordmark";
+import { BackToTopLink, FooterBottomRow } from "./LandingFooterWordmark";
 import { LandingLocalePicker } from "./LandingNav";
 import { useParallaxTrack } from "./useParallaxScene";
 
@@ -89,7 +89,7 @@ function FaqReadingStage(): React.JSX.Element {
               <span>{item.question}</span>
               <ArrowRight
                 className={`size-4 shrink-0 transition-transform duration-150 ${
-                  active ? "translate-x-0 text-[#34D399]" : "-translate-x-1 opacity-40"
+                  active ? "translate-x-0 text-[#059669]" : "-translate-x-1 opacity-40"
                 }`}
                 aria-hidden="true"
               />
@@ -172,8 +172,8 @@ function ClosingTerraceBand(): React.JSX.Element {
 
 function LandingFooter(): React.JSX.Element {
   return (
-    <footer className="overflow-hidden border-t border-[#1E2C33] bg-[#0B1215] pt-12 pb-0 text-[#96A7AF]">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+    <footer className="overflow-x-clip border-t border-[#1E2C33] bg-[#0B1215] pt-12 pb-0 text-[#96A7AF]">
+      <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
         <div className="grid grid-cols-1 gap-8 md:grid-cols-12">
           <div className="md:col-span-5">
             <CivyHorizontalLockup mode="ink" markClassName="h-5 w-auto" textClassName="text-lg" />
@@ -214,17 +214,13 @@ function LandingFooter(): React.JSX.Element {
                   </a>
                 </li>
                 <li><a href="#faq" className="hover:text-[#F7F6F2]">FAQ</a></li>
+                <li><BackToTopLink /></li>
               </ul>
             </div>
           </div>
         </div>
 
-        <div className="mt-10 flex flex-wrap items-center justify-between gap-4 border-t border-[#1E2C33] pt-6 text-sm">
-          <span>2026 Civy. All rights reserved.</span>
-          <BackToTopButton />
-        </div>
-
-        <MonumentalFooterWordmark />
+        <FooterBottomRow />
       </div>
     </footer>
   );
@@ -233,7 +229,11 @@ function LandingFooter(): React.JSX.Element {
 export function LandingFaqAndFooter(): React.JSX.Element {
   return (
     <>
-      <section id="faq" className="border-t border-[#E5E3DB] bg-white py-12 md:py-16">
+      <section
+        id="faq"
+        data-nav-surface="light"
+        className="border-t border-[#E5E3DB] bg-white py-12 md:py-16"
+      >
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <div className="max-w-2xl">
             <h2

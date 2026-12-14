@@ -132,6 +132,7 @@ function ProPlanCard({
       onPointerMove={handleSpotlightMove}
       className="civy-spotlight-card civy-card-lift group relative flex flex-col overflow-hidden rounded-2xl bg-[#0B1215] p-7 text-[#F7F6F2] shadow-[0_24px_64px_-24px_rgba(11,18,21,0.45)] ring-1 ring-white/10 sm:p-8"
     >
+      <span aria-hidden="true" className="pointer-events-none absolute inset-x-0 top-0 h-[3px] bg-[#059669]" />
       <CivyMonogram
         mode="ink"
         decorative
@@ -144,9 +145,13 @@ function ProPlanCard({
           key={`${tierKey}-stamp`}
           onClick={() => { setNoteStep((prev) => prev + 1); }}
           title="Tap for perspective"
-          className="civy-price-pop civy-press inline-flex cursor-pointer items-center rounded-full border border-[#059669]/45 bg-[#059669]/15 px-3 py-1 text-xs font-semibold text-[#34D399] transition-all duration-200 hover:bg-[#059669]/25 group-hover:-rotate-2 group-hover:scale-105"
+          className="civy-price-pop civy-press inline-flex cursor-pointer items-center gap-2 text-xs font-semibold tracking-wide text-[#E5E3DB] transition-colors hover:text-[#F7F6F2]"
         >
-          {activePricing.stamp}
+          <span
+            aria-hidden="true"
+            className="size-2 shrink-0 bg-[#059669] transition-transform duration-200 group-hover:rotate-45"
+          />
+          <span>{activePricing.stamp}</span>
         </button>
       </div>
       <p className="relative z-10 mt-2 min-h-12 text-base text-[#E5E3DB]/85">
@@ -161,8 +166,9 @@ function ProPlanCard({
       </div>
       <div className="relative z-10 mb-4 min-h-5">
         {activeEasterNote ? (
-          <p key={noteStep} className="civy-price-pop text-xs font-medium text-[#34D399]">
-            {activeEasterNote}
+          <p key={noteStep} className="civy-price-pop inline-flex items-center gap-2 text-xs font-medium text-[#E5E3DB]/85">
+            <span aria-hidden="true" className="size-1.5 shrink-0 bg-[#059669]" />
+            <span>{activeEasterNote}</span>
           </p>
         ) : null}
       </div>

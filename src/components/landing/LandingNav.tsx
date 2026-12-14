@@ -105,33 +105,74 @@ function MobileNavDrawer({
   );
 }
 
+type NavSurfaceMode = "top" | "dark-glass" | "light-glass";
+
+const NAV_TONE_STYLES: Record<
+  NavSurfaceMode,
+  { header: string; link: string; cta: string; lightIcons: boolean }
+> = {
+  top: {
+    header: "border-b border-transparent bg-transparent text-[#F7F6F2]",
+    link: "text-[#F7F6F2]/88 hover:text-[#F7F6F2]",
+    cta: "bg-[#F7F6F2] text-[#0B1215] hover:bg-[#059669] hover:text-[#F7F6F2]",
+    lightIcons: false,
+  },
+  "dark-glass": {
+    header:
+      "border-b border-white/12 bg-[#0B1215]/55 backdrop-blur-xl text-[#F7F6F2] shadow-[0_10px_34px_-14px_rgba(0,0,0,0.5)]",
+    link: "text-[#E5E3DB]/90 hover:text-[#F7F6F2]",
+    cta: "bg-[#F7F6F2] text-[#0B1215] hover:bg-[#059669] hover:text-[#F7F6F2]",
+    lightIcons: false,
+  },
+  "light-glass": {
+    header:
+      "border-b border-[#0B1215]/10 bg-[#F7F6F2]/72 backdrop-blur-xl text-[#0B1215] shadow-[0_8px_30px_-16px_rgba(11,18,21,0.16)]",
+    link: "text-[#38474E] hover:text-[#0B1215]",
+    cta: "bg-[#0B1215] text-[#F7F6F2] hover:bg-[#059669]",
+    lightIcons: true,
+  },
+};
+
+function detectNavSurfaceMode(mobileOpen: boolean): NavSurfaceMode {
+  if (mobileOpen) return "light-glass";
+  if (window.scrollY <= 16) return "top";
+  const lightSections = document.querySelectorAll("[data-nav-surface='light']");
+  for (const section of lightSections) {
+    const rect = section.getBoundingClientRect();
+    if (rect.top <= 64 && rect.bottom > 64) {
+      return "light-glass";
+    }
+  }
+  return "dark-glass";
+}
+
 export function LandingNav(): React.JSX.Element {
-  const [scrolled, setScrolled] = useState(false);
+  const [navMode, setNavMode] = useState<NavSurfaceMode>("top");
   const [mobileOpen, setMobileOpen] = useState(false);
   const progressRef = useScrollProgressBar<HTMLDivElement>();
 
   useEffect(() => {
-    const onScroll = (): void => {
-      setScrolled(window.scrollY > 36);
+    const syncTone = (): void => {
+      setNavMode(detectNavSurfaceMode(mobileOpen));
     };
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => { window.removeEventListener("scroll", onScroll); };
-  }, []);
+    syncTone();
+    window.addEventListener("scroll", syncTone, { passive: true });
+    window.addEventListener("resize", syncTone, { passive: true });
+    return () => {
+      window.removeEventListener("scroll", syncTone);
+      window.removeEventListener("resize", syncTone);
+    };
+  }, [mobileOpen]);
 
-  const lightSurface = scrolled || mobileOpen;
-  const headerTone = lightSurface
-    ? "border-b border-[#E5E3DB] bg-[#F7F6F2]/94 backdrop-blur-md text-[#0B1215]"
-    : "border-b border-transparent bg-transparent text-[#F7F6F2]";
-  const linkTone = lightSurface
-    ? "text-[#38474E] hover:text-[#0B1215]"
-    : "text-[#F7F6F2]/85 hover:text-[#F7F6F2]";
-  const ctaTone = lightSurface
-    ? "bg-[#0B1215] text-[#F7F6F2] hover:bg-[#059669]"
-    : "bg-[#F7F6F2] text-[#0B1215] hover:bg-[#059669] hover:text-[#F7F6F2]";
+  const activeMode: NavSurfaceMode = mobileOpen ? "light-glass" : navMode;
+  const tones = NAV_TONE_STYLES[activeMode];
+  const headerTone = tones.header;
+  const linkTone = tones.link;
+  const ctaTone = tones.cta;
+  const lightSurface = tones.lightIcons;
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-40 transition-colors duration-200 ${headerTone}`}>
+    <header className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ease-out ${headerTone}`}>
       <div
         ref={progressRef}
         aria-hidden="true"

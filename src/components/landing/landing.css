@@ -23,7 +23,7 @@
 .civy-gallery-scrim {
   background:
     linear-gradient(to right, rgba(11, 18, 21, 0.76) 0%, rgba(11, 18, 21, 0.42) 50%, rgba(11, 18, 21, 0.24) 100%),
-    linear-gradient(to bottom, #0b1215 0%, rgba(11, 18, 21, 0.92) 10%, rgba(11, 18, 21, 0.48) 28%, rgba(11, 18, 21, 0.22) 60%, rgba(11, 18, 21, 0.78) 100%);
+    linear-gradient(to bottom, #0b1215 0%, rgba(11, 18, 21, 0.88) 12%, rgba(11, 18, 21, 0.44) 30%, rgba(11, 18, 21, 0.2) 60%, rgba(11, 18, 21, 0.78) 100%);
 }
 
 .civy-paper-grid {
