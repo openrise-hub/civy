@@ -13,10 +13,19 @@ export function useScrollReveal<T extends HTMLElement>(): {
     const el = ref.current;
     if (!el || revealed) return;
 
-    if (typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+    const reducedMotion =
+      typeof window !== "undefined" &&
+      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const alreadyInView =
+      typeof window !== "undefined" &&
+      el.getBoundingClientRect().top <= window.innerHeight * 0.96;
+
+    if (reducedMotion || alreadyInView) {
       const id = window.setTimeout(() => { setRevealed(true); }, 0);
       return () => { window.clearTimeout(id); };
     }
+
+    el.dataset.revealArmed = "true";
 
     const observer = new IntersectionObserver(
       (entries) => {

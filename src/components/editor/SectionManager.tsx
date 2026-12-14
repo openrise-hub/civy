@@ -163,6 +163,7 @@ export function SectionManager(): React.JSX.Element {
   const reorderSections = useResumeStore((state) => state.reorderSections);
   const setActiveSectionId = useResumeStore((state) => state.setActiveSectionId);
   const tEditor = useTranslations("editor");
+  const tDashboard = useTranslations("dashboard");
   const tA11y = useTranslations("editor.a11y");
   const { expandedIds, toggleExpand } = useSectionExpansion();
 
@@ -171,7 +172,7 @@ export function SectionManager(): React.JSX.Element {
     useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
   );
 
-  const untitledLabel = tEditor("dashboard.untitled");
+  const untitledLabel = tDashboard("untitled");
   const announcements = useMemo(
     () => buildDragAnnouncements(sections, tA11y, untitledLabel),
     [sections, tA11y, untitledLabel],

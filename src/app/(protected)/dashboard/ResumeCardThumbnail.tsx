@@ -30,12 +30,12 @@ export function ResumeCardThumbnailLink({
         <ResumeThumbnail resume={hydratedResume} className="h-full w-full" insetPadding={20} hoverLift />
       </Link>
 
-      <div className="pointer-events-none absolute top-2.5 left-2.5 inline-flex items-center rounded-md border border-border/80 bg-card/90 px-2 py-0.5 text-[11px] font-medium text-muted-foreground backdrop-blur-sm">
+      <div className="pointer-events-none absolute top-2.5 left-2.5 inline-flex items-center rounded-md border border-border bg-card px-2 py-0.5 text-[11px] font-medium text-muted-foreground shadow-2xs">
         {templateLabel}
       </div>
 
       {resume.is_public ? (
-        <div className="pointer-events-none absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-md border border-border/80 bg-card/92 px-2 py-0.5 text-[11px] font-medium text-foreground backdrop-blur-sm">
+        <div className="pointer-events-none absolute top-2.5 right-2.5 inline-flex items-center gap-1.5 rounded-md border border-border bg-card px-2 py-0.5 text-[11px] font-medium text-foreground shadow-2xs">
           <Globe className="size-3 text-primary" />
           {viewCount !== undefined && viewCount > 0 ? (
             <span className="inline-flex items-center gap-1 tabular-nums">

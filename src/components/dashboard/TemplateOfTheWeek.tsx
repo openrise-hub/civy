@@ -3,7 +3,6 @@
 import type * as React from "react";
 import { useMemo } from "react";
 import { useTranslations } from "next-intl";
-import { ArrowUpRight } from "lucide-react";
 import { templateRegistry } from "@/lib/templates/registry";
 import { createJohnDoeResume } from "@/lib/sample-data";
 import { hydrateResumeFromRecord } from "@/lib/resumes/hydrate";
@@ -65,7 +64,6 @@ export function TemplateOfTheWeek(): React.JSX.Element | null {
             <input type="hidden" name="template" value={template.key} />
             <Button type="submit" size="xs" variant="outline" className="civy-press">
               {t("tryTemplate")}
-              <ArrowUpRight className="size-3.5 text-primary" />
             </Button>
           </form>
         </div>

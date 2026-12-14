@@ -172,7 +172,7 @@ export function LandingNav(): React.JSX.Element {
   const lightSurface = tones.lightIcons;
 
   return (
-    <header className={`fixed inset-x-0 top-0 z-40 transition-all duration-300 ease-out ${headerTone}`}>
+    <header className={`fixed inset-x-0 top-0 z-40 transition-[background-color,border-color,box-shadow,color] duration-300 ease-out ${headerTone}`}>
       <div
         ref={progressRef}
         aria-hidden="true"

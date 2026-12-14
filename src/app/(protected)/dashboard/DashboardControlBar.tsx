@@ -58,6 +58,7 @@ export function DashboardControlBar({
           <InputGroupInput
             ref={searchInputRef}
             type="search"
+            aria-label={t("searchPlaceholder")}
             placeholder={t("searchPlaceholder")}
             value={searchQuery}
             onChange={(e) => { onSearchChange(e.target.value); }}

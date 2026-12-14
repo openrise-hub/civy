@@ -7,6 +7,7 @@ import { parseDimensionToPoints, toCssFontSize } from "@/lib/templates/metrics";
 import { getLayoutVariant } from "@/lib/templates/entry-layout";
 import {
   BannerHeader,
+  getInteractiveElementProps,
   HeaderAvatar,
   HeaderConnections,
   INTERACTIVE_HEADER_CLASS,
@@ -41,7 +42,7 @@ export function SidebarIdentityHeader({
 
   return (
     <header
-      onClick={onSelect}
+      {...getInteractiveElementProps(onSelect, "Edit personal header")}
       className={onSelect ? INTERACTIVE_HEADER_CLASS : undefined}
       style={{ paddingBottom: 14, marginBottom: 14, borderBottom: `1px solid ${muted}35` }}
     >
@@ -135,7 +136,7 @@ function ClassicHeader({ personal, config, onSelect }: PreviewHeaderProps): Reac
 
   return (
     <header
-      onClick={onSelect}
+      {...getInteractiveElementProps(onSelect, "Edit personal header")}
       className={onSelect ? INTERACTIVE_HEADER_CLASS : undefined}
       style={{
         textAlign: header.alignment,

@@ -17,23 +17,27 @@ const INPUT_CLASS =
   "w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary";
 
 function EducationEntryCard({
+  index,
   edu,
   canRemove,
   onUpdate,
   onRemove,
 }: {
+  index: number;
   edu: EduEntry;
   canRemove: boolean;
   onUpdate: (field: keyof EduEntry, value: string) => void;
   onRemove: () => void;
 }): React.JSX.Element {
   const t = useTranslations("onboarding");
+  const prefix = `edu-${String(index)}`;
 
   return (
     <div className="border rounded-lg p-4 space-y-3 relative">
       {canRemove ? (
         <button
           type="button"
+          aria-label="Remove education"
           onClick={onRemove}
           className="absolute top-2 right-2 text-muted-foreground hover:text-destructive"
         >
@@ -42,8 +46,9 @@ function EducationEntryCard({
       ) : null}
 
       <div>
-        <label className="block text-xs font-medium mb-1">{t("degree")}</label>
+        <label htmlFor={`${prefix}-degree`} className="block text-xs font-medium mb-1">{t("degree")}</label>
         <select
+          id={`${prefix}-degree`}
           value={edu.degree}
           onChange={(e) => { onUpdate("degree", e.target.value); }}
           className={`${INPUT_CLASS} bg-white`}
@@ -55,8 +60,9 @@ function EducationEntryCard({
       </div>
 
       <div>
-        <label className="block text-xs font-medium mb-1">{t("fieldOfStudy")}</label>
+        <label htmlFor={`${prefix}-field`} className="block text-xs font-medium mb-1">{t("fieldOfStudy")}</label>
         <input
+          id={`${prefix}-field`}
           value={edu.field}
           onChange={(e) => { onUpdate("field", e.target.value); }}
           placeholder={t("fieldPlaceholder")}
@@ -65,8 +71,9 @@ function EducationEntryCard({
       </div>
 
       <div>
-        <label className="block text-xs font-medium mb-1">{t("institution")}</label>
+        <label htmlFor={`${prefix}-institution`} className="block text-xs font-medium mb-1">{t("institution")}</label>
         <input
+          id={`${prefix}-institution`}
           value={edu.institution}
           onChange={(e) => { onUpdate("institution", e.target.value); }}
           placeholder={t("institutionPlaceholder")}
@@ -75,8 +82,9 @@ function EducationEntryCard({
       </div>
 
       <div>
-        <label className="block text-xs font-medium mb-1">{t("gradYear")}</label>
+        <label htmlFor={`${prefix}-year`} className="block text-xs font-medium mb-1">{t("gradYear")}</label>
         <select
+          id={`${prefix}-year`}
           value={edu.year}
           onChange={(e) => { onUpdate("year", e.target.value); }}
           className={`${INPUT_CLASS} bg-white`}
@@ -111,6 +119,7 @@ export function EducationStep({
       {education.map((edu, idx) => (
         <EducationEntryCard
           key={idx}
+          index={idx}
           edu={edu}
           canRemove={education.length > 1}
           onUpdate={(field, value) => { updateEducation(idx, field, value); }}
@@ -151,8 +160,9 @@ export function SkillsStep({
   return (
     <div className="t-page space-y-4" data-page-id="4">
       <div>
-        <label className="block text-sm font-medium mb-1">{t("keySkills")}</label>
+        <label htmlFor="onboarding-skills" className="block text-sm font-medium mb-1">{t("keySkills")}</label>
         <textarea
+          id="onboarding-skills"
           value={keySkills}
           onChange={(e) => { setKeySkills(e.target.value); }}
           rows={2}

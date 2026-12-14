@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { SlidersHorizontal, Trash2, Check, Save } from "lucide-react";
 import { ThinkingOrb } from "thinking-orbs";
 import { useResumeStore } from "@/stores/useResumeStore";
+import { useUser } from "@/contexts/UserContext";
 import {
   getCustomTemplates,
   saveCustomTemplate,
@@ -203,6 +204,8 @@ export function ResumeSettingsDialog({
   iconOnly?: boolean;
 }): React.JSX.Element {
   const t = useTranslations("editor.sidebar");
+  const { user } = useUser();
+  const canUseSavedTemplates = Boolean(user);
   const [open, setOpen] = useState(false);
   const metadata = useResumeStore((state) => state.resume.metadata);
   const updateMetadata = useResumeStore((state) => state.updateMetadata);
@@ -219,7 +222,7 @@ export function ResumeSettingsDialog({
 
   const handleOpenChange = (nextOpen: boolean): void => {
     setOpen(nextOpen);
-    if (nextOpen) tmpl.loadTemplates();
+    if (nextOpen && canUseSavedTemplates) tmpl.loadTemplates();
   };
 
   return (
@@ -264,17 +267,19 @@ export function ResumeSettingsDialog({
               onToggleTopNote={(checked) => { updateMetadata({ showTopNote: checked }); }}
               onToggleFooter={(checked) => { updateMetadata({ showFooter: checked }); }}
             />
-            <SavedTemplatesSection
-              newTemplateName={tmpl.newTemplateName}
-              errorMsg={tmpl.errorMsg}
-              isPending={tmpl.isPending}
-              isFetching={tmpl.isFetching}
-              templates={tmpl.templates}
-              onNameChange={(value) => { tmpl.setNewTemplateName(value); if (tmpl.errorMsg) tmpl.setErrorMsg(null); }}
-              onSave={tmpl.handleSaveTemplate}
-              onApply={updateMetadata}
-              onDelete={tmpl.handleDeleteTemplate}
-            />
+            {canUseSavedTemplates ? (
+              <SavedTemplatesSection
+                newTemplateName={tmpl.newTemplateName}
+                errorMsg={tmpl.errorMsg}
+                isPending={tmpl.isPending}
+                isFetching={tmpl.isFetching}
+                templates={tmpl.templates}
+                onNameChange={(value) => { tmpl.setNewTemplateName(value); if (tmpl.errorMsg) tmpl.setErrorMsg(null); }}
+                onSave={tmpl.handleSaveTemplate}
+                onApply={updateMetadata}
+                onDelete={tmpl.handleDeleteTemplate}
+              />
+            ) : null}
           </div>
         </DialogPanel>
       </DialogContent>

@@ -17,17 +17,23 @@ const INPUT_CLASS =
   "w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary";
 
 function CheckboxControl({
+  id,
   checked,
+  label,
   onToggle,
 }: {
+  id: string;
   checked: boolean;
+  label: string;
   onToggle: () => void;
 }): React.JSX.Element {
   return (
     <span
+      id={id}
       className="t-check"
       role="checkbox"
       aria-checked={checked}
+      aria-label={label}
       tabIndex={0}
       onClick={onToggle}
       onKeyDown={(e) => {
@@ -44,7 +50,61 @@ function CheckboxControl({
   );
 }
 
+function ExperienceDatesRow({
+  prefix,
+  startDate,
+  endDate,
+  currentRole,
+  onStartDateChange,
+  onEndDateChange,
+  onToggleCurrent,
+}: {
+  prefix: string;
+  startDate: string;
+  endDate: string;
+  currentRole: boolean;
+  onStartDateChange: (value: string) => void;
+  onEndDateChange: (value: string) => void;
+  onToggleCurrent: () => void;
+}): React.JSX.Element {
+  const t = useTranslations("onboarding");
+
+  return (
+    <div className="grid grid-cols-2 gap-3">
+      <div>
+        <label htmlFor={`${prefix}-start`} className="block text-xs font-medium mb-1">{t("startDate")}</label>
+        <input
+          id={`${prefix}-start`}
+          type="month"
+          value={startDate}
+          onChange={(e) => { onStartDateChange(e.target.value); }}
+          className={`${INPUT_CLASS} bg-white`}
+        />
+      </div>
+      <div>
+        <label htmlFor={`${prefix}-end`} className="block text-xs font-medium mb-1">{t("endDate")}</label>
+        <input
+          id={`${prefix}-end`}
+          type="month"
+          value={currentRole ? "" : endDate}
+          disabled={currentRole}
+          onChange={(e) => {
+            if (startDate && e.target.value < startDate) return;
+            onEndDateChange(e.target.value);
+          }}
+          className={`${INPUT_CLASS} bg-white disabled:opacity-50`}
+        />
+        <label htmlFor={`${prefix}-current`} className="flex items-center gap-1 mt-1 cursor-pointer">
+          <CheckboxControl id={`${prefix}-current`} checked={currentRole} label={t("currentRole")} onToggle={onToggleCurrent} />
+          <span className="text-xs text-muted-foreground">{t("currentRole")}</span>
+        </label>
+      </div>
+    </div>
+  );
+}
+
 function ExperienceEntryCard({
+  index,
   exp,
   canRemove,
   onRemove,
@@ -52,6 +112,7 @@ function ExperienceEntryCard({
   onStartDateChange,
   onToggleCurrent,
 }: {
+  index: number;
   exp: ExpEntry;
   canRemove: boolean;
   onRemove: () => void;
@@ -60,12 +121,14 @@ function ExperienceEntryCard({
   onToggleCurrent: () => void;
 }): React.JSX.Element {
   const t = useTranslations("onboarding");
+  const prefix = `exp-${String(index)}`;
 
   return (
     <div className="border rounded-lg p-4 space-y-3 relative">
       {canRemove ? (
         <button
           type="button"
+          aria-label="Remove experience"
           onClick={onRemove}
           className="absolute top-2 right-2 text-muted-foreground hover:text-destructive"
         >
@@ -75,8 +138,9 @@ function ExperienceEntryCard({
 
       <div className="grid grid-cols-2 gap-3">
         <div>
-          <label className="block text-xs font-medium mb-1">{t("company")}</label>
+          <label htmlFor={`${prefix}-company`} className="block text-xs font-medium mb-1">{t("company")}</label>
           <input
+            id={`${prefix}-company`}
             value={exp.company}
             onChange={(e) => { onUpdateField("company", e.target.value); }}
             placeholder={t("companyPlaceholder")}
@@ -84,8 +148,9 @@ function ExperienceEntryCard({
           />
         </div>
         <div>
-          <label className="block text-xs font-medium mb-1">{t("role")}</label>
+          <label htmlFor={`${prefix}-role`} className="block text-xs font-medium mb-1">{t("role")}</label>
           <input
+            id={`${prefix}-role`}
             value={exp.title}
             onChange={(e) => { onUpdateField("title", e.target.value); }}
             placeholder={t("rolePlaceholder")}
@@ -94,38 +159,20 @@ function ExperienceEntryCard({
         </div>
       </div>
 
-      <div className="grid grid-cols-2 gap-3">
-        <div>
-          <label className="block text-xs font-medium mb-1">{t("startDate")}</label>
-          <input
-            type="month"
-            value={exp.startDate}
-            onChange={(e) => { onStartDateChange(e.target.value); }}
-            className={`${INPUT_CLASS} bg-white`}
-          />
-        </div>
-        <div>
-          <label className="block text-xs font-medium mb-1">{t("endDate")}</label>
-          <input
-            type="month"
-            value={exp.currentRole ? "" : exp.endDate}
-            disabled={exp.currentRole}
-            onChange={(e) => {
-              if (exp.startDate && e.target.value < exp.startDate) return;
-              onUpdateField("endDate", e.target.value);
-            }}
-            className={`${INPUT_CLASS} bg-white disabled:opacity-50`}
-          />
-          <label className="flex items-center gap-1 mt-1 cursor-pointer">
-            <CheckboxControl checked={exp.currentRole} onToggle={onToggleCurrent} />
-            <span className="text-xs text-muted-foreground">{t("currentRole")}</span>
-          </label>
-        </div>
-      </div>
+      <ExperienceDatesRow
+        prefix={prefix}
+        startDate={exp.startDate}
+        endDate={exp.endDate}
+        currentRole={exp.currentRole}
+        onStartDateChange={onStartDateChange}
+        onEndDateChange={(value) => { onUpdateField("endDate", value); }}
+        onToggleCurrent={onToggleCurrent}
+      />
 
       <div>
-        <label className="block text-xs font-medium mb-1">{t("whatDid")}</label>
+        <label htmlFor={`${prefix}-desc`} className="block text-xs font-medium mb-1">{t("whatDid")}</label>
         <textarea
+          id={`${prefix}-desc`}
           value={exp.description}
           onChange={(e) => { onUpdateField("description", e.target.value); }}
           rows={3}
@@ -190,15 +237,16 @@ export function ExperienceStep({
 
   return (
     <div className="t-page space-y-4" data-page-id="2">
-      <label className="flex items-center gap-2 cursor-pointer">
-        <CheckboxControl checked={noExperience} onToggle={() => { setNoExperience(!noExperience); }} />
+      <label htmlFor="onboarding-no-experience" className="flex items-center gap-2 cursor-pointer">
+        <CheckboxControl id="onboarding-no-experience" checked={noExperience} label={t("noExperience")} onToggle={() => { setNoExperience(!noExperience); }} />
         <span className="text-sm">{t("noExperience")}</span>
       </label>
 
       {noExperience ? (
         <div>
-          <label className="block text-sm font-medium mb-1">{t("projectDescription")}</label>
+          <label htmlFor="onboarding-project-desc" className="block text-sm font-medium mb-1">{t("projectDescription")}</label>
           <textarea
+            id="onboarding-project-desc"
             value={projectDescription}
             onChange={(e) => { setProjectDescription(e.target.value); }}
             rows={4}
@@ -211,6 +259,7 @@ export function ExperienceStep({
           {experience.map((exp, idx) => (
             <ExperienceEntryCard
               key={idx}
+              index={idx}
               exp={exp}
               canRemove={experience.length > 1}
               onRemove={() => {

@@ -57,12 +57,12 @@ export function SelectionActionBar({
   };
 
   return (
-    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-4 px-4 py-3 bg-card border shadow-xl rounded-full animate-in slide-in-from-bottom-5">
+    <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 flex items-center gap-4 px-4 py-3 bg-card border shadow-xl rounded-full animate-in slide-in-from-bottom-5 motion-reduce:animate-none">
       <div className="flex items-center gap-2">
         <span className="text-sm font-medium whitespace-nowrap px-2">
           {t("itemsSelected", { count: selectedResumes.size })}
         </span>
-        <Button variant="ghost" size="icon-sm" onClick={handleClearSelection} className="rounded-full h-6 w-6">
+        <Button variant="ghost" size="icon-sm" aria-label="Clear selection" onClick={handleClearSelection} className="rounded-full h-6 w-6">
           <X className="h-4 w-4" />
         </Button>
       </div>

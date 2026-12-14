@@ -28,7 +28,7 @@ function IdentityFieldsRow({
           maxLength={36}
           value={state.fullName}
           onChange={(e) => { onUpdate({ fullName: e.target.value, activeField: "name" }); }}
-          className={`w-full rounded-lg border bg-[#F7F6F2] px-3 py-2 text-sm font-medium text-[#0B1215] outline-none transition-all duration-150 ${
+          className={`w-full rounded-lg border bg-[#F7F6F2] px-3 py-2 text-sm font-medium text-[#0B1215] outline-none transition-[background-color,border-color,box-shadow] duration-150 ${
             state.activeField === "name"
               ? "border-[#0B1215] bg-white ring-1 ring-[#0B1215]/10"
               : "border-[#E5E3DB]"
@@ -50,7 +50,7 @@ function IdentityFieldsRow({
           maxLength={40}
           value={state.jobTitle}
           onChange={(e) => { onUpdate({ jobTitle: e.target.value, activeField: "role" }); }}
-          className={`w-full rounded-lg border bg-[#F7F6F2] px-3 py-2 text-sm font-medium text-[#0B1215] outline-none transition-all duration-150 ${
+          className={`w-full rounded-lg border bg-[#F7F6F2] px-3 py-2 text-sm font-medium text-[#0B1215] outline-none transition-[background-color,border-color,box-shadow] duration-150 ${
             state.activeField === "role"
               ? "border-[#0B1215] bg-white ring-1 ring-[#0B1215]/10"
               : "border-[#E5E3DB]"
@@ -109,7 +109,7 @@ function BulletRefineSection({
             activeSectionId: "sec-experience",
           });
         }}
-        className={`civy-blur-swap w-full resize-none rounded-lg border bg-[#F7F6F2] px-3 py-2 text-sm leading-relaxed text-[#0B1215] outline-none transition-all duration-150 ${
+        className={`civy-blur-swap w-full resize-none rounded-lg border bg-[#F7F6F2] px-3 py-2 text-sm leading-relaxed text-[#0B1215] outline-none transition-[background-color,border-color,box-shadow] duration-150 ${
           state.activeField === "bullet"
             ? "border-[#0B1215] bg-white ring-1 ring-[#0B1215]/10"
             : "border-[#E5E3DB]"
@@ -165,7 +165,7 @@ export function StudioEditorControls({
               role="tab"
               aria-selected={state.template === tpl.id}
               onClick={() => { onUpdate({ template: tpl.id, activeField: "templates", activeSectionId: null }); }}
-              className={`shrink-0 rounded-md px-3 py-1.5 text-[13px] font-medium transition-all duration-150 sm:px-1 ${
+              className={`shrink-0 rounded-md px-3 py-1.5 text-[13px] font-medium transition-[background-color,color,box-shadow] duration-150 sm:px-1 ${
                 state.template === tpl.id
                   ? "bg-white text-[#0B1215] shadow-xs"
                   : "text-[#38474E] hover:text-[#0B1215]"

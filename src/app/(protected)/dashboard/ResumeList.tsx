@@ -110,8 +110,9 @@ function ResumeRowMenu({
 
 function SelectionCheckbox({ isSelected }: { isSelected: boolean }): React.JSX.Element {
   return (
-    <div
-      className={`flex size-5 shrink-0 items-center justify-center rounded border-2 transition-colors cursor-pointer ${
+    <span
+      aria-hidden="true"
+      className={`flex size-5 shrink-0 items-center justify-center rounded border-2 transition-colors ${
         isSelected ? "border-primary bg-primary text-primary-foreground" : "border-input bg-background"
       }`}
     >
@@ -120,7 +121,7 @@ function SelectionCheckbox({ isSelected }: { isSelected: boolean }): React.JSX.E
           <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
         </svg>
       ) : null}
-    </div>
+    </span>
   );
 }
 
@@ -139,6 +140,7 @@ function ResumeRowMeta({
       <div className="flex items-center gap-2 min-w-0">
         <Link
           href={isSelectionMode ? "#" : `/editor/${resume.id}`}
+          tabIndex={isSelectionMode ? -1 : undefined}
           className={`truncate font-display text-sm font-semibold text-foreground hover:text-primary transition-colors ${
             isSelectionMode ? "pointer-events-none" : ""
           }`}
@@ -198,11 +200,19 @@ function ResumeListRow({
 }): React.JSX.Element {
   return (
     <div
-      className={`group flex items-center gap-3.5 px-4 py-3 transition-colors hover:bg-muted/50 ${
+      className={`relative group flex items-center gap-3.5 px-4 py-3 transition-colors hover:bg-muted/50 ${
         isLast ? "" : "border-b border-border"
       } ${isSelectionMode && isSelected ? "bg-primary/5" : ""}`}
-      onClick={isSelectionMode ? onToggleSelect : undefined}
     >
+      {isSelectionMode ? (
+        <button
+          type="button"
+          aria-pressed={isSelected}
+          aria-label={`${isSelected ? "Deselect" : "Select"} ${resume.title || "resume"}`}
+          onClick={onToggleSelect}
+          className="absolute inset-0 z-10 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
+        />
+      ) : null}
       {isSelectionMode ? <SelectionCheckbox isSelected={isSelected} /> : null}
       <div className="hidden sm:block h-12 w-9 shrink-0 overflow-hidden rounded border border-border bg-[var(--civy-desk)]">
         <ResumeThumbnail

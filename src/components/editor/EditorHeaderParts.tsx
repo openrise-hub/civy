@@ -9,12 +9,12 @@ import {
   Eye,
   FileCode2,
   FileJson2,
+  FilePlus2,
   FileText,
   Loader2,
   Pencil,
   PenLine,
   Save,
-  Wand2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { DropdownMenuItem } from "@/components/ui/menu";
@@ -267,7 +267,7 @@ export function EditorExportMenuItems({
         Export YAML
       </DropdownMenuItem>
       <DropdownMenuItem onClick={onFillSample}>
-        <Wand2 className="mr-2 size-4" />
+        <FilePlus2 className="mr-2 size-4" />
         {tSidebar("autoPopulate")}
       </DropdownMenuItem>
     </>

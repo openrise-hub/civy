@@ -28,41 +28,39 @@ export function TipCard(): React.JSX.Element | null {
   const category = inferTipCategory(tip);
 
   return (
-    <div className="relative flex flex-col justify-between gap-4 overflow-hidden rounded-xl border border-[#24333a] bg-[#0b1215] p-5 text-[#f7f6f2] dark:bg-[#111b20]">
-      <div className="absolute inset-y-0 left-0 w-1 bg-[#059669]" />
-
-      <div className="flex items-center justify-between gap-2 pl-2">
+    <div className="flex flex-col justify-between gap-4 rounded-xl border border-border bg-card p-5 text-card-foreground">
+      <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-2">
-          <span className="text-xs font-semibold tracking-tight text-[#10b981]">{t("tipTitle")}</span>
-          <span className="rounded-md border border-white/12 bg-white/6 px-2 py-0.5 text-[10px] font-medium text-[#cbd5e1]">
+          <span className="text-xs font-semibold tracking-tight text-primary">{t("tipTitle")}</span>
+          <span className="rounded-md bg-muted px-2 py-0.5 text-[10px] font-medium text-muted-foreground">
             {category}
           </span>
         </div>
 
         <div className="flex items-center gap-1">
-          <span className="pr-1 font-mono text-[11px] tabular-nums text-[#94a3b8]">
+          <span className="pr-1 font-mono text-[11px] tabular-nums text-muted-foreground">
             {safeIndex + 1}/{tips.length}
           </span>
           <button
             type="button"
             onClick={() => { setIndex((prev) => prev - 1); }}
             aria-label="Previous tip"
-            className="civy-press flex size-8 items-center justify-center rounded-lg border border-white/12 bg-white/5 text-[#e2e8f0] hover:bg-white/12"
+            className="civy-press flex size-8 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            <ChevronLeft className="size-3.5" />
+            <ChevronLeft className="size-3.5" aria-hidden="true" />
           </button>
           <button
             type="button"
             onClick={() => { setIndex((prev) => prev + 1); }}
             aria-label="Next tip"
-            className="civy-press flex size-8 items-center justify-center rounded-lg border border-white/12 bg-white/5 text-[#e2e8f0] hover:bg-white/12"
+            className="civy-press flex size-8 items-center justify-center rounded-lg border border-border bg-background text-muted-foreground transition-colors hover:border-foreground/25 hover:text-foreground focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-primary"
           >
-            <ChevronRight className="size-3.5" />
+            <ChevronRight className="size-3.5" aria-hidden="true" />
           </button>
         </div>
       </div>
 
-      <p className="pl-2 font-display text-[15px] font-medium leading-relaxed text-[#f7f6f2]">
+      <p className="font-display text-[15px] font-medium leading-relaxed text-foreground">
         {tip}
       </p>
     </div>

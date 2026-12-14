@@ -62,7 +62,7 @@ function PricingTierGrid({
               onSelectTier(tier);
             }}
             className={cn(
-              "relative rounded-xl border p-4 text-left transition-all",
+              "relative rounded-xl border p-4 text-left transition-[border-color,background-color,box-shadow,opacity] duration-150",
               selectedTier === tier
                 ? "border-primary bg-primary/5 ring-2 ring-primary"
                 : "border-border hover:border-primary/50",

@@ -206,7 +206,7 @@ function SwatchAndHexFooter({
                 onSelectSwatch(swatch);
               }}
               aria-label={`Select ${swatch}`}
-              className={`size-6 rounded-full border transition-transform hover:scale-105 ${
+              className={`size-6 rounded-full border transition-transform hover:scale-105 motion-reduce:transition-none motion-reduce:hover:scale-100 ${
                 active ? "ring-2 ring-primary ring-offset-2 border-foreground" : "border-border"
               }`}
               style={{ backgroundColor: swatch }}
