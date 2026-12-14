@@ -1,7 +1,7 @@
 "use client";
 
 import type React from "react";
-import { useMemo, useState } from "react";
+import { useMemo, useRef } from "react";
 import type { TemplateEntry } from "@/lib/templates/registry";
 import type { Resume } from "@/types/resume";
 import {
@@ -13,12 +13,14 @@ import { ProofingToolbar, TemplateRailColumn } from "./TemplateCompareControls";
 import { TemplateModeTransition } from "./TemplateModeTransition";
 import { TemplateScrubberStage } from "./TemplateScrubberStage";
 import {
+  useShowcaseWorkbenchState,
+  type ShowcaseViewMode as ViewMode,
+} from "./useTemplateShowcaseScroll";
+import {
   buildPersonaResume,
   getLandingTemplateEntries,
   TemplateSpecimenGallery,
 } from "./TemplateSpecimenGallery";
-
-type ViewMode = "compare" | "gallery";
 
 function ShowcaseControlsHeader({
   mode,
@@ -128,6 +130,22 @@ function resolveTemplateDisplayMeta(
   };
 }
 
+interface ProofingTableProps {
+  entries: [string, TemplateEntry][];
+  leftTemplate: string;
+  rightTemplate: string;
+  leftResume: Resume;
+  rightResume: Resume;
+  splitPercent: number;
+  showGuides: boolean;
+  leftRailRef: React.RefObject<HTMLDivElement | null>;
+  rightRailRef: React.RefObject<HTMLDivElement | null>;
+  cornerTicksRef: React.RefObject<HTMLDivElement | null>;
+  onSelectLeft: (next: string) => void;
+  onSelectRight: (next: string) => void;
+  onChangeSplit: (next: number) => void;
+}
+
 function ProofingTableGrid({
   entries,
   leftTemplate,
@@ -136,33 +154,22 @@ function ProofingTableGrid({
   rightResume,
   splitPercent,
   showGuides,
+  leftRailRef,
+  rightRailRef,
+  cornerTicksRef,
   onSelectLeft,
   onSelectRight,
   onChangeSplit,
-}: {
-  entries: [string, TemplateEntry][];
-  leftTemplate: string;
-  rightTemplate: string;
-  leftResume: Resume;
-  rightResume: Resume;
-  splitPercent: number;
-  showGuides: boolean;
-  onSelectLeft: (next: string) => void;
-  onSelectRight: (next: string) => void;
-  onChangeSplit: (next: number) => void;
-}): React.JSX.Element {
+}: ProofingTableProps): React.JSX.Element {
   const leftMeta = resolveTemplateDisplayMeta(entries, leftTemplate, "#2563EB");
   const rightMeta = resolveTemplateDisplayMeta(entries, rightTemplate, "#0B1215");
 
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12">
       <div className="border-b border-[#E5E3DB] lg:col-span-3 lg:border-r lg:border-b-0">
-        <TemplateRailColumn
-          sideLabel="Left sheet"
-          entries={entries}
-          selectedId={leftTemplate}
-          onSelect={onSelectLeft}
-        />
+        <div ref={leftRailRef} className="h-full">
+          <TemplateRailColumn sideLabel="Left sheet" entries={entries} selectedId={leftTemplate} onSelect={onSelectLeft} />
+        </div>
       </div>
 
       <div className="lg:col-span-6">
@@ -175,173 +182,123 @@ function ProofingTableGrid({
           rightResume={rightResume}
           splitPercent={splitPercent}
           showGuides={showGuides}
+          cornerTicksRef={cornerTicksRef}
           onChangeSplit={onChangeSplit}
         />
       </div>
 
       <div className="border-t border-[#E5E3DB] lg:col-span-3 lg:border-t-0 lg:border-l">
-        <TemplateRailColumn
-          sideLabel="Right sheet"
-          entries={entries}
-          selectedId={rightTemplate}
-          onSelect={onSelectRight}
-        />
+        <div ref={rightRailRef} className="h-full">
+          <TemplateRailColumn sideLabel="Right sheet" entries={entries} selectedId={rightTemplate} onSelect={onSelectRight} />
+        </div>
       </div>
     </div>
   );
 }
 
-function CompareStageCard({
-  entries,
-  personaId,
-  leftTemplate,
-  rightTemplate,
-  leftResume,
-  rightResume,
-  splitPercent,
-  showGuides,
-  onSelectPersona,
-  onSelectPair,
-  onSwapSides,
-  onToggleGuides,
-  onSelectLeft,
-  onSelectRight,
-  onChangeSplit,
-}: {
-  entries: [string, TemplateEntry][];
+interface CompareStageCardProps extends ProofingTableProps {
   personaId: ShowcasePersonaPreset["id"];
-  leftTemplate: string;
-  rightTemplate: string;
-  leftResume: Resume;
-  rightResume: Resume;
-  splitPercent: number;
-  showGuides: boolean;
+  stageCardRef: React.RefObject<HTMLDivElement | null>;
   onSelectPersona: (id: ShowcasePersonaPreset["id"]) => void;
   onSelectPair: (nextLeft: string, nextRight: string) => void;
   onSwapSides: () => void;
   onToggleGuides: () => void;
-  onSelectLeft: (next: string) => void;
-  onSelectRight: (next: string) => void;
-  onChangeSplit: (next: number) => void;
-}): React.JSX.Element {
+}
+
+function CompareStageCard({
+  personaId,
+  stageCardRef,
+  onSelectPersona,
+  onSelectPair,
+  onSwapSides,
+  onToggleGuides,
+  ...tableProps
+}: CompareStageCardProps): React.JSX.Element {
   return (
-    <div className="overflow-hidden rounded-2xl bg-white text-[#0B1215] shadow-[0_32px_90px_-24px_rgba(0,0,0,0.65)] ring-1 ring-white/15">
+    <div
+      ref={stageCardRef}
+      className="overflow-hidden rounded-2xl bg-white text-[#0B1215] shadow-[0_32px_90px_-24px_rgba(0,0,0,0.65)] ring-1 ring-white/15"
+    >
       <ProofingToolbar
         personaId={personaId}
-        leftTemplate={leftTemplate}
-        rightTemplate={rightTemplate}
-        showGuides={showGuides}
+        leftTemplate={tableProps.leftTemplate}
+        rightTemplate={tableProps.rightTemplate}
+        showGuides={tableProps.showGuides}
         onSelectPersona={onSelectPersona}
         onSelectPair={onSelectPair}
         onSwapSides={onSwapSides}
         onToggleGuides={onToggleGuides}
       />
-      <ProofingTableGrid
-        entries={entries}
-        leftTemplate={leftTemplate}
-        rightTemplate={rightTemplate}
-        leftResume={leftResume}
-        rightResume={rightResume}
-        splitPercent={splitPercent}
-        showGuides={showGuides}
-        onSelectLeft={onSelectLeft}
-        onSelectRight={onSelectRight}
-        onChangeSplit={onChangeSplit}
-      />
+      <ProofingTableGrid {...tableProps} />
     </div>
   );
 }
 
 export function TemplateCompareShowcase(): React.JSX.Element {
-  const [selectedMode, setSelectedMode] = useState<ViewMode>("compare");
-  const [renderedMode, setRenderedMode] = useState<ViewMode>("compare");
-  const [sweep, setSweep] = useState<{
-    active: boolean;
-    direction: 1 | -1;
-    runId: number;
-    targetMode: ViewMode;
-  }>({ active: false, direction: 1, runId: 0, targetMode: "compare" });
-  const [personaId, setPersonaId] = useState<ShowcasePersonaPreset["id"]>("architect");
-  const [leftTemplate, setLeftTemplate] = useState("modern");
-  const [rightTemplate, setRightTemplate] = useState("executive");
-  const [splitPercent, setSplitPercent] = useState(50);
-  const [showGuides, setShowGuides] = useState(false);
-
-  const handleModeChange = (nextMode: ViewMode): void => {
-    if (nextMode === selectedMode) return;
-    setSelectedMode(nextMode);
-    setSweep((prev) => ({
-      active: true,
-      direction: nextMode === "gallery" ? 1 : -1,
-      runId: prev.runId + 1,
-      targetMode: nextMode,
-    }));
-  };
-
+  const sectionRef = useRef<HTMLElement | null>(null);
+  const stageCardRef = useRef<HTMLDivElement | null>(null);
+  const leftRailRef = useRef<HTMLDivElement | null>(null);
+  const rightRailRef = useRef<HTMLDivElement | null>(null);
+  const cornerTicksRef = useRef<HTMLDivElement | null>(null);
+  const s = useShowcaseWorkbenchState({ sectionRef, stageCardRef, leftRailRef, rightRailRef, cornerTicksRef });
   const entries = useMemo(() => getLandingTemplateEntries(), []);
-  const activePersona =
-    SHOWCASE_PERSONAS.find((p) => p.id === personaId) ?? SHOWCASE_PERSONAS[0];
-
+  const activePersona = SHOWCASE_PERSONAS.find((p) => p.id === s.personaId) ?? SHOWCASE_PERSONAS[0];
   const leftResume = useMemo(
-    () => (activePersona ? buildPersonaResume(activePersona, leftTemplate) : null),
-    [activePersona, leftTemplate],
+    () => (activePersona ? buildPersonaResume(activePersona, s.leftTemplate) : null),
+    [activePersona, s.leftTemplate],
   );
   const rightResume = useMemo(
-    () => (activePersona ? buildPersonaResume(activePersona, rightTemplate) : null),
-    [activePersona, rightTemplate],
+    () => (activePersona ? buildPersonaResume(activePersona, s.rightTemplate) : null),
+    [activePersona, s.rightTemplate],
   );
 
   if (!activePersona || !leftResume || !rightResume) return <></>;
 
   return (
     <section
+      ref={sectionRef}
       id="templates"
       className="relative overflow-x-clip bg-[#0B1215] pt-16 pb-20 text-[#F7F6F2] md:pt-20 md:pb-24"
     >
-      <ShowcaseBackdrop galleryActive={selectedMode === "gallery"} />
-
+      <ShowcaseBackdrop galleryActive={s.selectedMode === "gallery"} />
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <ShowcaseControlsHeader mode={selectedMode} onSelectMode={handleModeChange} />
-
+        <ShowcaseControlsHeader mode={s.selectedMode} onSelectMode={s.handleModeChange} />
         <div className="relative mt-8 min-h-[540px]">
           <TemplateModeTransition
-            active={sweep.active}
-            direction={sweep.direction}
-            runId={sweep.runId}
-            onMidpointSwap={() => { setRenderedMode(sweep.targetMode); }}
+            active={s.sweep.active}
+            direction={s.sweep.direction}
+            runId={s.sweep.runId}
+            onMidpointSwap={() => { s.setRenderedMode(s.sweep.targetMode); }}
             onComplete={() => {
-              setRenderedMode(sweep.targetMode);
-              setSweep((prev) => ({ ...prev, active: false }));
+              s.setRenderedMode(s.sweep.targetMode);
+              s.setSweep((prev) => ({ ...prev, active: false }));
             }}
           />
-
-          {renderedMode === "compare" ? (
+          {s.renderedMode === "compare" ? (
             <CompareStageCard
               entries={entries}
-              personaId={personaId}
-              leftTemplate={leftTemplate}
-              rightTemplate={rightTemplate}
+              personaId={s.personaId}
+              leftTemplate={s.leftTemplate}
+              rightTemplate={s.rightTemplate}
               leftResume={leftResume}
               rightResume={rightResume}
-              splitPercent={splitPercent}
-              showGuides={showGuides}
-              onSelectPersona={setPersonaId}
-              onSelectPair={(nextLeft, nextRight) => {
-                setLeftTemplate(nextLeft);
-                setRightTemplate(nextRight);
-              }}
-              onSwapSides={() => {
-                setLeftTemplate(rightTemplate);
-                setRightTemplate(leftTemplate);
-              }}
-              onToggleGuides={() => { setShowGuides((prev) => !prev); }}
-              onSelectLeft={setLeftTemplate}
-              onSelectRight={setRightTemplate}
-              onChangeSplit={setSplitPercent}
+              splitPercent={s.splitPercent}
+              showGuides={s.showGuides}
+              stageCardRef={stageCardRef}
+              leftRailRef={leftRailRef}
+              rightRailRef={rightRailRef}
+              cornerTicksRef={cornerTicksRef}
+              onSelectPersona={s.onSelectPersona}
+              onSelectPair={s.onSelectPair}
+              onSwapSides={s.onSwapSides}
+              onToggleGuides={s.onToggleGuides}
+              onSelectLeft={s.onSelectLeft}
+              onSelectRight={s.onSelectRight}
+              onChangeSplit={s.onChangeSplit}
             />
           ) : (
             <div>
-              <GalleryPersonaStrip personaId={personaId} onSelectPersona={setPersonaId} />
+              <GalleryPersonaStrip personaId={s.personaId} onSelectPersona={s.onSelectPersona} />
               <TemplateSpecimenGallery persona={activePersona} />
             </div>
           )}

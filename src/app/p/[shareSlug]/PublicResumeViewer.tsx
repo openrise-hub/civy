@@ -23,11 +23,11 @@ import { hydrateResumeFromRecord } from "@/lib/resumes/hydrate";
 import { UniversalPdf } from "@/components/pdf/UniversalPdf";
 import { CivyHorizontalLockup } from "@/components/brand/CivyLogo";
 import { ResumePreview } from "@/components/preview/ResumePreview";
+import { PAGE_DIMENSIONS } from "@/lib/templates/metrics";
 import { sanitizePdfFilename } from "@/lib/templates/layout-presets";
+import { resolveTemplateConfig } from "@/lib/templates/resolver";
 import type { ReviewNote } from "@/lib/resumes/share-privacy";
 import { PublicReviewSidebar } from "./PublicGateAndReview";
-
-const SHEET_WIDTH = 794;
 
 interface Props {
   resume: PublicResumeData;
@@ -150,21 +150,35 @@ async function downloadPublicResumePdf(
   URL.revokeObjectURL(url);
 }
 
-function useFitZoom(ref: React.RefObject<HTMLDivElement | null>): number {
-  const [fitScale, setFitScale] = useState(0.95);
+function useFitZoom(ref: React.RefObject<HTMLDivElement | null>, sheetWidth: number): number {
+  const [fitScale, setFitScale] = useState(1);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const recalc = (): void => {
       const available = Math.max(280, el.clientWidth - 32);
-      setFitScale(Math.min(1.08, Math.max(0.36, available / SHEET_WIDTH)));
+      setFitScale(Math.min(1.18, Math.max(0.42, available / sheetWidth)));
     };
     recalc();
     const observer = new ResizeObserver(recalc);
     observer.observe(el);
     return () => { observer.disconnect(); };
-  }, [ref]);
+  }, [ref, sheetWidth]);
   return fitScale;
+}
+
+function useMeasuredHeight(ref: React.RefObject<HTMLDivElement | null>): number {
+  const [height, setHeight] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = (): void => { setHeight(el.offsetHeight); };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => { observer.disconnect(); };
+  }, [ref]);
+  return height;
 }
 
 function PublicViewerFooter({ builtWithLabel }: { builtWithLabel: string }): React.JSX.Element {
@@ -212,7 +226,7 @@ export function PublicResumeViewer({
 }: Props): React.JSX.Element {
   const translations = usePublicPdfTranslations();
   const viewportRef = useRef<HTMLDivElement>(null);
-  const fitScale = useFitZoom(viewportRef);
+  const sheetRef = useRef<HTMLDivElement>(null);
   const [manualZoom, setManualZoom] = useState<number | null>(null);
   const [downloading, setDownloading] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -221,7 +235,15 @@ export function PublicResumeViewer({
     () => hydrateResumeFromRecord({ id: resume.id, title: resume.title, isPublic: true, data: resume.data }),
     [resume],
   );
+  const sheetWidth = useMemo(() => {
+    const cfg = resolveTemplateConfig(resumeData.metadata.template || "modern", resumeData.metadata.templateConfig);
+    return PAGE_DIMENSIONS[cfg.page.size].width;
+  }, [resumeData.metadata.template, resumeData.metadata.templateConfig]);
+  const fitScale = useFitZoom(viewportRef, sheetWidth);
+  const sheetHeight = useMeasuredHeight(sheetRef);
   const effectiveZoom = manualZoom ?? fitScale;
+  const scaledWidth = Math.round(sheetWidth * effectiveZoom);
+  const scaledHeight = sheetHeight > 0 ? Math.round(sheetHeight * effectiveZoom) : undefined;
   const displayTitle = resumeData.personal.fullName
     ? `${resumeData.personal.fullName}${resumeData.personal.jobTitle ? ` - ${resumeData.personal.jobTitle}` : ""}`
     : resume.title;
@@ -262,10 +284,18 @@ export function PublicResumeViewer({
         onPrint={() => { window.print(); }}
         onDownload={() => { void handleDownload(); }}
       />
-      <div className="flex flex-1 flex-col lg:flex-row min-h-0">
-        <main ref={viewportRef} className="flex-1 overflow-auto px-4 py-8 civy-view-enter print:overflow-visible print:p-0">
-          <div className="flex justify-center print:block" style={{ minWidth: `${String(Math.round(SHEET_WIDTH * effectiveZoom))}px` }}>
-            <div data-print-sheet="true" className="origin-top civy-paper-shadow transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]" style={{ width: `${String(SHEET_WIDTH)}px`, transform: `scale(${String(effectiveZoom)})` }}>
+      <div className="flex flex-1 flex-col lg:flex-row">
+        <main ref={viewportRef} className="flex-1 overflow-x-auto overflow-y-visible px-4 pt-4 pb-10 civy-view-enter print:overflow-visible print:p-0">
+          <div
+            className="mx-auto print:w-auto! print:h-auto!"
+            style={{ width: `${String(scaledWidth)}px`, ...(scaledHeight ? { height: `${String(scaledHeight)}px` } : {}) }}
+          >
+            <div
+              ref={sheetRef}
+              data-print-sheet="true"
+              className="origin-top-left transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none print:w-auto! print:transform-none!"
+              style={{ width: `${String(sheetWidth)}px`, transform: `scale(${String(effectiveZoom)})` }}
+            >
               <ResumePreview resume={resumeData} />
             </div>
           </div>

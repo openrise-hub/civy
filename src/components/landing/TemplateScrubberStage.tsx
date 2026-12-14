@@ -7,14 +7,18 @@ import type { Resume } from "@/types/resume";
 import { ScaledRealResume } from "./ScaledRealResume";
 import { clampScrubPercent, computePointerPercent } from "./template-scrubber";
 
-function DraftingCornerTicks(): React.JSX.Element {
+function DraftingCornerTicks({
+  ticksRef,
+}: {
+  ticksRef?: React.RefObject<HTMLDivElement | null> | undefined;
+}): React.JSX.Element {
   return (
-    <>
+    <div ref={ticksRef} className="pointer-events-none absolute inset-0">
       <span aria-hidden="true" className="pointer-events-none absolute top-3 left-3 size-3 border-t border-l border-[#B8B3A6]" />
       <span aria-hidden="true" className="pointer-events-none absolute top-3 right-3 size-3 border-t border-r border-[#B8B3A6]" />
       <span aria-hidden="true" className="pointer-events-none absolute bottom-3 left-3 size-3 border-b border-l border-[#B8B3A6]" />
       <span aria-hidden="true" className="pointer-events-none absolute right-3 bottom-3 size-3 border-r border-b border-[#B8B3A6]" />
-    </>
+    </div>
   );
 }
 
@@ -142,21 +146,13 @@ function computeKeySplitPercent(key: string, current: number): number | null {
   }
 }
 
-export function TemplateScrubberStage({
-  leftName,
-  rightName,
-  leftAccent,
-  rightAccent,
+function ScrubberSliderViewport({
   leftResume,
   rightResume,
   splitPercent,
   showGuides,
   onChangeSplit,
 }: {
-  leftName: string;
-  rightName: string;
-  leftAccent: string;
-  rightAccent: string;
   leftResume: Resume;
   rightResume: Resume;
   splitPercent: number;
@@ -187,9 +183,65 @@ export function TemplateScrubberStage({
   };
 
   return (
-    <div className="civy-drafting-mat relative flex flex-col items-center justify-center p-5 sm:p-7">
-      <DraftingCornerTicks />
+    <div
+      ref={stageRef}
+      onPointerDown={(e) => {
+        draggingRef.current = true;
+        setIsDragging(true);
+        e.currentTarget.setPointerCapture(e.pointerId);
+        updateFromClientX(e.clientX);
+      }}
+      onPointerMove={(e) => { if (draggingRef.current) updateFromClientX(e.clientX); }}
+      onPointerUp={stopDrag}
+      onPointerCancel={stopDrag}
+      onDoubleClick={() => { onChangeSplit(50); }}
+      role="slider"
+      aria-label="Compare left and right resume templates"
+      aria-valuemin={8}
+      aria-valuemax={92}
+      aria-valuenow={splitPercent}
+      tabIndex={0}
+      onKeyDown={handleKeyDown}
+      className="relative w-full max-w-[440px] cursor-ew-resize select-none touch-none overflow-hidden bg-white shadow-[0_24px_64px_-24px_rgba(11,18,21,0.38)] ring-1 ring-[#0B1215]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#059669]"
+    >
+      <div aria-hidden="true">
+        <ScaledRealResume resume={rightResume} cropRatio={1} />
+      </div>
+      <div className="absolute inset-0" style={{ clipPath: `inset(0 ${String(100 - splitPercent)}% 0 0)` }}>
+        <ScaledRealResume resume={leftResume} cropRatio={1} />
+      </div>
+      {showGuides ? <PrintGuidesOverlay /> : null}
+      <ArchitecturalCaliperRail splitPercent={splitPercent} isDragging={isDragging} />
+    </div>
+  );
+}
 
+export function TemplateScrubberStage({
+  leftName,
+  rightName,
+  leftAccent,
+  rightAccent,
+  leftResume,
+  rightResume,
+  splitPercent,
+  showGuides,
+  cornerTicksRef,
+  onChangeSplit,
+}: {
+  leftName: string;
+  rightName: string;
+  leftAccent: string;
+  rightAccent: string;
+  leftResume: Resume;
+  rightResume: Resume;
+  splitPercent: number;
+  showGuides: boolean;
+  cornerTicksRef?: React.RefObject<HTMLDivElement | null>;
+  onChangeSplit: (next: number) => void;
+}): React.JSX.Element {
+  return (
+    <div className="civy-drafting-mat relative flex flex-col items-center justify-center overflow-hidden p-5 sm:p-7">
+      <DraftingCornerTicks ticksRef={cornerTicksRef} />
       <SpecimenRulerHeader
         leftName={leftName}
         rightName={rightName}
@@ -198,43 +250,13 @@ export function TemplateScrubberStage({
         splitPercent={splitPercent}
         onResetSplit={() => { onChangeSplit(50); }}
       />
-
-      <div
-        ref={stageRef}
-        onPointerDown={(e) => {
-          draggingRef.current = true;
-          setIsDragging(true);
-          e.currentTarget.setPointerCapture(e.pointerId);
-          updateFromClientX(e.clientX);
-        }}
-        onPointerMove={(e) => { if (draggingRef.current) updateFromClientX(e.clientX); }}
-        onPointerUp={stopDrag}
-        onPointerCancel={stopDrag}
-        onDoubleClick={() => { onChangeSplit(50); }}
-        role="slider"
-        aria-label="Compare left and right resume templates"
-        aria-valuemin={8}
-        aria-valuemax={92}
-        aria-valuenow={splitPercent}
-        tabIndex={0}
-        onKeyDown={handleKeyDown}
-        className="relative w-full max-w-[440px] cursor-ew-resize select-none touch-none overflow-hidden bg-white shadow-[0_24px_64px_-24px_rgba(11,18,21,0.38)] ring-1 ring-[#0B1215]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#059669]"
-      >
-        <div aria-hidden="true">
-          <ScaledRealResume resume={rightResume} cropRatio={1} />
-        </div>
-
-        <div
-          className="absolute inset-0"
-          style={{ clipPath: `inset(0 ${String(100 - splitPercent)}% 0 0)` }}
-        >
-          <ScaledRealResume resume={leftResume} cropRatio={1} />
-        </div>
-
-        {showGuides ? <PrintGuidesOverlay /> : null}
-        <ArchitecturalCaliperRail splitPercent={splitPercent} isDragging={isDragging} />
-      </div>
-
+      <ScrubberSliderViewport
+        leftResume={leftResume}
+        rightResume={rightResume}
+        splitPercent={splitPercent}
+        showGuides={showGuides}
+        onChangeSplit={onChangeSplit}
+      />
       <p className="mt-3 text-center text-[11px] font-medium text-[#5A676D]">
         Drag divider, press arrow keys, or double-click to recenter
       </p>

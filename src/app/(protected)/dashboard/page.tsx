@@ -2,6 +2,7 @@ import type * as React from "react";
 import { getTranslations } from "next-intl/server";
 import { Plus, FileText } from "lucide-react";
 import Link from "next/link";
+import { redirect } from "next/navigation";
 import { getResumes, createResume } from "@/lib/resumes/actions";
 import { getProfile } from "@/lib/profile/actions";
 import { getAllResumeViewCounts } from "@/lib/analytics/actions";
@@ -54,11 +55,12 @@ async function DashboardEmptyState({
 export default async function DashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ confirmed?: string; import?: string }>;
+  searchParams: Promise<{ confirmed?: string; import?: string; skipOnboarding?: string }>;
 }): Promise<React.JSX.Element> {
   const params = await searchParams;
   const confirmed = params.confirmed === "true";
   const importSandbox = params.import === "sandbox";
+  const skipOnboarding = params.skipOnboarding === "true";
 
   const [resumes, profile, viewCounts, folders] = await Promise.all([
     getResumes(),
@@ -66,6 +68,10 @@ export default async function DashboardPage({
     getAllResumeViewCounts(),
     getFolders(),
   ]);
+
+  if (resumes.length === 0 && !importSandbox && !skipOnboarding) {
+    redirect("/onboarding");
+  }
 
   const isPremium = isCommunityEdition() || (profile?.is_premium ?? false);
   const maxResumes = isPremium ? RESUME_LIMITS.PRO_MAX_RESUMES : RESUME_LIMITS.FREE_MAX_RESUMES;
