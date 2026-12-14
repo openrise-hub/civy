@@ -3,18 +3,19 @@
 import type React from "react";
 import type { TagDisplayStyle, TagsItem } from "@/types/resume";
 import type { TemplateConfig } from "@/types/template";
+import { resolveTagChipSurface } from "@/lib/templates/color-contrast";
 
 function getTagChipStyle(
   display: TagDisplayStyle,
   bodyColor: string,
   accentColor: string,
-  bgColor: string,
+  surfaceStyle: React.CSSProperties,
 ): React.CSSProperties {
   switch (display) {
     case "badge":
-      return { display: "inline-block", padding: "2px 8px", borderRadius: "4px", fontSize: "9pt", backgroundColor: bgColor, color: bodyColor };
+      return { display: "inline-block", padding: "2px 8px", borderRadius: "4px", fontSize: "9pt", color: bodyColor, ...surfaceStyle };
     case "pill":
-      return { display: "inline-block", padding: "2px 8px", borderRadius: "9999px", fontSize: "9pt", backgroundColor: bgColor, color: bodyColor };
+      return { display: "inline-block", padding: "2px 8px", borderRadius: "9999px", fontSize: "9pt", color: bodyColor, ...surfaceStyle };
     case "outline":
       return { display: "inline-block", padding: "2px 8px", borderRadius: "4px", fontSize: "9pt", border: `1px solid ${accentColor}`, color: accentColor };
     case "soft":
@@ -22,7 +23,7 @@ function getTagChipStyle(
     case "compact":
       return { display: "inline-block", padding: "1px 4px", fontSize: "8pt", color: bodyColor };
     case "block":
-      return { display: "block", padding: "2px 8px", fontSize: "9pt", backgroundColor: bgColor, color: bodyColor, marginBottom: "2px", borderRadius: "4px" };
+      return { display: "block", padding: "2px 8px", fontSize: "9pt", color: bodyColor, marginBottom: "2px", borderRadius: "4px", ...surfaceStyle };
     case "dot":
       return { fontSize: "10pt", color: bodyColor };
     case "sep":
@@ -41,8 +42,11 @@ export function PreviewTags({
   const { colors } = config;
   const { name, items: tagItems, display } = item.value;
   const accentColor = colors.sectionTitles || "#2563eb";
-  const bgColor = config.theme === "dark" ? "#1e293b" : "#e5e7eb";
-  const chipStyle = getTagChipStyle(display, colors.body, accentColor, bgColor);
+  const surface = resolveTagChipSurface(colors.body);
+  const surfaceStyle: React.CSSProperties = surface.borderColor
+    ? { backgroundColor: surface.backgroundColor, border: `1px solid ${surface.borderColor}` }
+    : { backgroundColor: surface.backgroundColor };
+  const chipStyle = getTagChipStyle(display, colors.body, accentColor, surfaceStyle);
 
   const nameHeading = name ? (
     <p style={{ fontWeight: 600, fontSize: "10pt", margin: "0 0 4px 0", color: colors.body }}>
