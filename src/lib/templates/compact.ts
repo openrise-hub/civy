@@ -1,145 +1,54 @@
 import type { TemplateConfig } from "@/types/template";
+import { createTemplateConfig } from "./template-factory";
 
-export const compactTemplate: TemplateConfig = {
+export const compactTemplate: TemplateConfig = createTemplateConfig({
   theme: "compact",
-
   page: {
     size: "a4",
-    topMargin: "1.2cm",
-    bottomMargin: "1.2cm",
-    leftMargin: "1.5cm",
-    rightMargin: "1.5cm",
-    showFooter: false,
-    showTopNote: false,
+    topMargin: "1.05cm",
+    bottomMargin: "1.05cm",
+    leftMargin: "1.2cm",
+    rightMargin: "1.2cm",
   },
-
   colors: {
-    body: "rgb(24, 24, 27)",
-    name: "rgb(24, 24, 27)",
-    headline: "rgb(82, 82, 91)",
-    connections: "rgb(113, 113, 122)",
-    sectionTitles: "rgb(24, 24, 27)",
-    links: "rgb(37, 99, 235)",
-    footer: "rgb(161, 161, 170)",
-    topNote: "rgb(161, 161, 170)",
+    body: "#18181B",
+    name: "#111827",
+    headline: "#52525B",
+    connections: "#71717A",
+    sectionTitles: "#111827",
+    links: "#2563EB",
   },
-
   typography: {
-    lineSpacing: "1.4",
+    lineSpacing: "1.26",
     alignment: "justified",
-    dateAndLocationColumnAlignment: "right",
-    fontFamily: {
-      body: "Inter",
-      name: "Inter",
-      headline: "Inter",
-      connections: "Inter",
-      sectionTitles: "Inter",
-    },
     fontSize: {
-      body: "8pt",
-      name: "14pt",
-      entryHeading: "9pt",
+      body: "8.5pt",
+      name: "16pt",
+      entryHeading: "9.5pt",
       headline: "10pt",
-      connections: "7pt",
-      sectionTitles: "9pt",
+      connections: "8pt",
+      sectionTitles: "9.5pt",
     },
-    smallCaps: {
-      name: false,
-      headline: false,
-      connections: false,
-      sectionTitles: true,
-    },
-    bold: {
-      name: true,
-      entryHeading: true,
-      headline: false,
-      connections: false,
-      sectionTitles: true,
-    },
+    smallCaps: { sectionTitles: true },
   },
-
-  links: {
-    underline: true,
-    showExternalLinkIcon: false,
-  },
-
   header: {
     alignment: "left",
-    photoWidth: "2.5cm",
-    photoPosition: "left",
-    photoSpaceLeft: "0.3cm",
-    photoSpaceRight: "0.3cm",
-    spaceBelowName: "0.05cm",
-    spaceBelowHeadline: "0.05cm",
-    spaceBelowConnections: "0.15cm",
-    connections: {
-      phoneNumberFormat: "national",
-      hyperlink: true,
-      showIcons: false,
-      displayUrlsInsteadOfUsernames: false,
-      separator: "|",
-      spaceBetweenConnections: "0.3cm",
-    },
+    photoWidth: "2.2cm",
+    spaceBelowConnections: "0.18cm",
+    connections: { showIcons: false, separator: "|", spaceBetweenConnections: "0.25cm" },
   },
-
   sectionTitles: {
-    type: "with_partial_line",
-    lineThickness: "1pt",
-    spaceAbove: "0.3cm",
-    spaceBelow: "0.15cm",
+    type: "with_full_line",
+    lineThickness: "0.75pt",
+    spaceAbove: "0.24cm",
+    spaceBelow: "0.12cm",
   },
-
   sections: {
-    allowPageBreak: true,
-    spaceBetweenRegularEntries: "0.5em",
+    spaceBetweenRegularEntries: "0.45em",
     spaceBetweenTextBasedEntries: "0.15em",
-    showTimeSpansIn: ["experience"],
   },
-
-  entries: {
-    dateAndLocationWidth: "3cm",
-    sideSpace: "0.1cm",
-    spaceBetweenColumns: "0.05cm",
-    allowPageBreak: false,
-    shortSecondRow: true,
-    degreeWidth: "0.8cm",
-    summary: {
-      spaceAbove: "0cm",
-      spaceLeft: "0cm",
-    },
-    highlights: {
-      bullet: "•",
-      nestedBullet: "•",
-      spaceLeft: "0.1cm",
-      spaceAbove: "0cm",
-      spaceBetweenItems: "0.05em",
-      spaceBetweenBulletAndText: "0.3em",
-    },
+  layout: {
+    variant: "single-classic",
+    sectionTitleStyle: "underline",
   },
-
-  templates: {
-    footer: "NAME - PAGE_NUMBER / TOTAL_PAGES",
-    topNote: "Last updated CURRENT_DATE",
-    singleDate: "MON_ABBREVIATION YEAR",
-    dateRange: "START_DATE – END_DATE",
-    timeSpan: "HOW_MANY_YEARS y HOW_MANY_MONTHS m",
-    oneLineEntry: { mainColumn: "**LABEL:** DETAILS" },
-    educationEntry: {
-      mainColumn: "**INSTITUTION**, AREA\nSUMMARY",
-      degreeColumn: "**DEGREE**",
-      dateAndLocationColumn: "DATE",
-    },
-    normalEntry: {
-      mainColumn: "**NAME**\nSUMMARY\nHIGHLIGHTS",
-      dateAndLocationColumn: "LOCATION\nDATE",
-    },
-    experienceEntry: {
-      mainColumn: "**COMPANY**, POSITION\nSUMMARY\nHIGHLIGHTS",
-      dateAndLocationColumn: "DATE",
-    },
-    publicationEntry: {
-      mainColumn: "**TITLE**\nSUMMARY\nURL (JOURNAL)",
-      dateAndLocationColumn: "DATE",
-    },
-  },
-};
+});

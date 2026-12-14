@@ -22,17 +22,38 @@ export const FREE_TEMPLATES = [
   "classic",
   "minimal",
   "professional",
+  "compact",
+  "teal",
+  "warm",
+  "academic",
+] as const;
+
+export const PRO_TEMPLATES = [
+  "swiss",
+  "slate-sidebar",
+  "emerald-atlas",
+  "vanguard-banner",
+  "cobalt-banner",
+  "nordic-rail",
+  "chrono-line",
+  "monolith-mono",
+  "boardroom",
+  "atelier",
+  "clinical",
   "creative",
   "executive",
-  "academic",
   "dark",
-  "teal",
-  "compact",
-  "warm",
 ] as const;
-export const PRO_TEMPLATES = [] as const;
+
 export const ALL_TEMPLATES = [...FREE_TEMPLATES, ...PRO_TEMPLATES] as const;
 
 export type FreeTemplate = (typeof FREE_TEMPLATES)[number];
 export type ProTemplate = (typeof PRO_TEMPLATES)[number];
 export type Template = (typeof ALL_TEMPLATES)[number];
+
+const PRO_TEMPLATE_SET = new Set<string>(PRO_TEMPLATES);
+
+export function isProTemplate(templateName: string | undefined): boolean {
+  if (!templateName) return false;
+  return PRO_TEMPLATE_SET.has(templateName.toLowerCase());
+}

@@ -4,6 +4,8 @@ import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
 import { getAuthContext } from "@/lib/auth/session";
 import { trackEvent } from "@/lib/analytics/actions";
+import { isCommunityEdition } from "@/lib/edition";
+import { isProTemplate } from "@/constants/limits";
 import { isUuid } from "./defaults";
 import {
   checkResumeQuota,
@@ -73,6 +75,28 @@ export async function restoreResume(id: string): Promise<{ error?: string }> {
   return {};
 }
 
+function extractTemplateFromData(data: unknown): string {
+  if (typeof data !== "object" || data === null) return "modern";
+  const record = data as Record<string, unknown>;
+  const metadata = record.metadata;
+  if (typeof metadata !== "object" || metadata === null) return "modern";
+  const template = (metadata as Record<string, unknown>).template;
+  return typeof template === "string" ? template : "modern";
+}
+
+async function checkPublishTemplateAccess(
+  supabase: Parameters<typeof checkResumeQuota>[0],
+  userId: string,
+  data: unknown,
+): Promise<string | null> {
+  if (isCommunityEdition()) return null;
+  const template = extractTemplateFromData(data);
+  if (!isProTemplate(template)) return null;
+  const quota = await checkResumeQuota(supabase, userId, 0);
+  if (quota.isPremium) return null;
+  return "Upgrade to Pro to publish a resume using a Pro template.";
+}
+
 export async function toggleResumeVisibility(
   id: string,
 ): Promise<{ isPublic: boolean; slug: string | null; error?: string }> {
@@ -82,7 +106,7 @@ export async function toggleResumeVisibility(
 
   const { data: current, error: fetchError } = await auth.supabase
     .from("resumes")
-    .select("is_public, slug")
+    .select("is_public, slug, data")
     .eq("id", id)
     .eq("user_id", auth.user.id)
     .single();
@@ -92,6 +116,14 @@ export async function toggleResumeVisibility(
   const currentIsPublic = Boolean(current.is_public);
   const currentSlug = typeof current.slug === "string" ? current.slug : null;
   const newIsPublic = !currentIsPublic;
+
+  if (newIsPublic) {
+    const accessError = await checkPublishTemplateAccess(auth.supabase, auth.user.id, current.data);
+    if (accessError) {
+      return { isPublic: false, slug: currentSlug, error: accessError };
+    }
+  }
+
   const slug = newIsPublic && !currentSlug ? generateSecureShareSlug() : currentSlug;
 
   const { error: updateError } = await auth.supabase

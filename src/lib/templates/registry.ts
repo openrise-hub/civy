@@ -1,4 +1,6 @@
 import type { TemplateConfig } from "@/types/template";
+import type { Template } from "@/constants/limits";
+import { isProTemplate } from "@/constants/limits";
 import { modernTemplate } from "./modern";
 import { classicTemplate } from "./classic";
 import { minimalTemplate } from "./minimal";
@@ -10,93 +12,221 @@ import { darkTemplate } from "./dark";
 import { tealTemplate } from "./teal";
 import { compactTemplate } from "./compact";
 import { warmTemplate } from "./warm";
+import {
+  clinicalTemplate,
+  cobaltBannerTemplate,
+  emeraldAtlasTemplate,
+  slateSidebarTemplate,
+  vanguardBannerTemplate,
+} from "./pro-sidebar-banner";
+import {
+  atelierTemplate,
+  boardroomTemplate,
+  chronoLineTemplate,
+  monolithMonoTemplate,
+  nordicRailTemplate,
+  swissTemplate,
+} from "./pro-editorial-grid";
 
 export interface TemplateEntry {
+  id: Template;
   name: string;
   description: string;
   industries: string[];
+  isPro: boolean;
   config: TemplateConfig;
 }
 
-export const templateRegistry: Record<string, TemplateEntry> = {
-  modern: {
-    name: "Modern",
-    description: "Clean, professional design with blue accents and partial-line section titles.",
-    industries: ["Technology", "Finance", "Consulting", "Healthcare", "Banking", "Insurance", "RealEstate"],
-    config: modernTemplate,
-  },
-  classic: {
-    name: "Classic",
-    description: "Traditional ATS-friendly layout with navy accents, justified text, and date-right alignment.",
-    industries: ["Legal", "Finance", "Government", "Corporate", "Banking", "Accounting", "HumanResources"],
-    config: classicTemplate,
-  },
-  minimal: {
-    name: "Minimal",
-    description: "Black text, no section lines, left-aligned header. Maximum content density for tech and engineering roles.",
-    industries: ["Technology", "Engineering", "Startups", "Design", "SaaS", "Telecommunications", "Ecommerce"],
-    config: minimalTemplate,
-  },
-  professional: {
-    name: "Professional",
-    description: "Navy accents with full-width section borders and justified text. Ideal for business, finance, and law.",
-    industries: ["Consulting", "Management", "Sales", "Business", "Operations", "Marketing", "HumanResources"],
-    config: professionalTemplate,
-  },
-  creative: {
-    name: "Creative",
-    description: "Teal accents, centered section titles with side lines, small-caps name, and diamond bullet points.",
-    industries: ["Design", "Marketing", "Media", "CreativeArts", "Entertainment", "Advertising", "Fashion"],
-    config: creativeTemplate,
-  },
-  executive: {
-    name: "Executive",
-    description: "Large 30pt name, wide margins, generous spacing, and centered section titles. Built for senior leadership.",
-    industries: ["Executive", "Management", "Leadership", "CorporateGovernance", "Nonprofit", "BoardOfDirectors"],
-    config: executiveTemplate,
-  },
-  academic: {
-    name: "Academic",
-    description: "Compact 9pt body, US Letter, tight spacing, small-caps section titles, and page-numbered footer. High-density for CVs.",
-    industries: ["Academia", "Research", "Science", "Education", "Healthcare", "Pharmaceuticals", "Biotech"],
-    config: academicTemplate,
-  },
-  dark: {
-    name: "Dark",
-    description: "Dark background, light text, full-width section lines. Distinctive and modern for tech and creative roles.",
-    industries: ["Technology", "Design", "Startups", "Media", "Entertainment", "CreativeArts", "SaaS"],
-    config: darkTemplate,
-  },
-  teal: {
-    name: "Teal",
-    description: "Teal accents with centered section titles, bold entry headings, and clean typography.",
-    industries: ["Technology", "Consulting", "Marketing", "Management", "Business", "Operations", "Sales"],
-    config: tealTemplate,
-  },
-  compact: {
-    name: "Compact",
-    description: "Tight margins, small fonts, justified text. Maximum content in minimum space, fitting everything on one page.",
-    industries: ["Technology", "Engineering", "Finance", "Academia", "Science", "Research", "Consulting"],
-    config: compactTemplate,
-  },
-  warm: {
-    name: "Warm",
-    description: "Amber accents, hyphen bullets, centered section titles, and warm stone-gray body text.",
-    industries: ["Design", "Marketing", "CreativeArts", "Education", "Nonprofit", "HumanResources", "SocialImpact"],
-    config: warmTemplate,
-  },
+function defineEntry(
+  id: Template,
+  name: string,
+  description: string,
+  industries: string[],
+  config: TemplateConfig,
+): TemplateEntry {
+  return {
+    id,
+    name,
+    description,
+    industries,
+    isPro: isProTemplate(id),
+    config,
+  };
+}
+
+export const templateRegistry: Record<Template, TemplateEntry> = {
+  modern: defineEntry(
+    "modern",
+    "Modern",
+    "Crisp single-column layout with cobalt accents, paired heading and date rows, and clean ATS parsing.",
+    ["Technology", "Finance", "Consulting", "Healthcare", "Banking", "Insurance", "RealEstate"],
+    modernTemplate,
+  ),
+  classic: defineEntry(
+    "classic",
+    "Classic",
+    "Traditional serif typography with double-rule section dividers, justified copy, and US Letter proportions.",
+    ["Legal", "Finance", "Government", "Corporate", "Banking", "Accounting", "HumanResources"],
+    classicTemplate,
+  ),
+  minimal: defineEntry(
+    "minimal",
+    "Minimal",
+    "Monochrome ink, left-aligned masthead, and borderless section headers for maximum content clarity.",
+    ["Technology", "Engineering", "Startups", "Design", "SaaS", "Telecommunications", "Ecommerce"],
+    minimalTemplate,
+  ),
+  professional: defineEntry(
+    "professional",
+    "Professional",
+    "Two-column split header pairing name and role on the left with aligned contact metadata on the right.",
+    ["Consulting", "Management", "Sales", "Business", "Operations", "Marketing", "HumanResources"],
+    professionalTemplate,
+  ),
+  compact: defineEntry(
+    "compact",
+    "Compact",
+    "High-density one-page spacing with tight margins and crisp hierarchy for experienced candidates.",
+    ["Technology", "Engineering", "Finance", "Academia", "Science", "Research", "Consulting"],
+    compactTemplate,
+  ),
+  teal: defineEntry(
+    "teal",
+    "Teal",
+    "Split executive header with left-bar teal section accents and balanced technical readability.",
+    ["Technology", "Consulting", "Marketing", "Management", "Business", "Operations", "Sales"],
+    tealTemplate,
+  ),
+  warm: defineEntry(
+    "warm",
+    "Warm",
+    "Amber-terracotta palette with centered hairline-flanked section titles and approachable stone ink.",
+    ["Design", "Marketing", "CreativeArts", "Education", "Nonprofit", "HumanResources"],
+    warmTemplate,
+  ),
+  academic: defineEntry(
+    "academic",
+    "Academic",
+    "LaTeX-inspired Curriculum Vitae in serif typography with small-caps headers and numbered footers.",
+    ["Academia", "Research", "Science", "Education", "Healthcare", "Pharmaceuticals", "Biotech"],
+    academicTemplate,
+  ),
+  swiss: defineEntry(
+    "swiss",
+    "Swiss Grid",
+    "International Typographic Style with a 23% left title rail, sharp crimson rules, and strict grid alignment.",
+    ["Design", "Technology", "Startups", "SaaS", "Media", "CreativeArts"],
+    swissTemplate,
+  ),
+  "slate-sidebar": defineEntry(
+    "slate-sidebar",
+    "Slate Sidebar",
+    "Deep obsidian left sidebar anchoring identity, contact info, and skills beside a crisp white main narrative.",
+    ["Technology", "Engineering", "Management", "SaaS", "Startups", "Consulting"],
+    slateSidebarTemplate,
+  ),
+  "emerald-atlas": defineEntry(
+    "emerald-atlas",
+    "Emerald Atlas",
+    "Print-friendly soft sage sidebar with forest emerald left-bar headings and structured two-column scanability.",
+    ["Technology", "Startups", "SaaS", "Operations", "Business", "Marketing"],
+    emeraldAtlasTemplate,
+  ),
+  "vanguard-banner": defineEntry(
+    "vanguard-banner",
+    "Vanguard Banner",
+    "Full-bleed obsidian masthead with a signature emerald rule above clean, left-bar structured experience blocks.",
+    ["Technology", "Leadership", "Startups", "Management", "Executive", "SaaS"],
+    vanguardBannerTemplate,
+  ),
+  "cobalt-banner": defineEntry(
+    "cobalt-banner",
+    "Cobalt Banner",
+    "Royal navy full-width banner header paired with tinted section bands tailored for business and consulting.",
+    ["Consulting", "Finance", "Banking", "Sales", "Corporate", "Business", "Management"],
+    cobaltBannerTemplate,
+  ),
+  "nordic-rail": defineEntry(
+    "nordic-rail",
+    "Nordic Rail",
+    "Experience-first 70% main column paired with a cool frost-slate right rail for skills and credentials.",
+    ["Design", "Consulting", "Technology", "Marketing", "SaaS", "Operations"],
+    nordicRailTemplate,
+  ),
+  "chrono-line": defineEntry(
+    "chrono-line",
+    "Chrono Line",
+    "Vertical emerald career timeline with dot nodes connecting each milestone and pill-framed section headers.",
+    ["Engineering", "Technology", "Startups", "SaaS", "Design", "Telecommunications"],
+    chronoLineTemplate,
+  ),
+  "monolith-mono": defineEntry(
+    "monolith-mono",
+    "Monolith Mono",
+    "Technical specification-sheet grid pairing monospace headings and dates with clean sans body text.",
+    ["Engineering", "Technology", "Science", "Research", "SaaS", "Startups"],
+    monolithMonoTemplate,
+  ),
+  boardroom: defineEntry(
+    "boardroom",
+    "Boardroom",
+    "Partner and C-suite standard in classic Georgia serif with oxblood double rules and split masthead.",
+    ["Executive", "Legal", "Leadership", "CorporateGovernance", "BoardOfDirectors", "Finance"],
+    boardroomTemplate,
+  ),
+  atelier: defineEntry(
+    "atelier",
+    "Atelier",
+    "Editorial serif display paired with a warm alabaster right rail and bronze accents for brand leaders.",
+    ["Design", "CreativeArts", "Fashion", "Media", "Advertising", "Marketing", "Entertainment"],
+    atelierTemplate,
+  ),
+  clinical: defineEntry(
+    "clinical",
+    "Clinical",
+    "Structured cyan-teal header banner with tinted section bands built for medical, biotech, and research CVs.",
+    ["Healthcare", "Biotech", "Pharmaceuticals", "Science", "Research", "Academia"],
+    clinicalTemplate,
+  ),
+  creative: defineEntry(
+    "creative",
+    "Creative Indigo",
+    "Deep indigo studio sidebar with violet left-bar headings and diamond bullets for creative portfolios.",
+    ["Design", "Marketing", "Media", "CreativeArts", "Entertainment", "Advertising", "Fashion"],
+    creativeTemplate,
+  ),
+  executive: defineEntry(
+    "executive",
+    "Executive",
+    "Senior leadership masthead combining serif headings, burnished gold accents, and disciplined hierarchy.",
+    ["Executive", "Management", "Leadership", "CorporateGovernance", "Nonprofit", "BoardOfDirectors"],
+    executiveTemplate,
+  ),
+  dark: defineEntry(
+    "dark",
+    "Obsidian Dark",
+    "True dark-canvas document across live preview and exported PDF with elevated slate header and sky accents.",
+    ["Technology", "Design", "Startups", "Media", "Entertainment", "CreativeArts", "SaaS"],
+    darkTemplate,
+  ),
 };
 
 export function getTemplateList(): TemplateEntry[] {
   return Object.values(templateRegistry);
 }
 
-export function getTemplateConfig(name: string): TemplateConfig {
-  const entry = Object.hasOwn(templateRegistry, name) ? templateRegistry[name] : undefined;
-  if (!entry) {
-    throw new Error(`Template "${name}" not found in registry`);
+export function getTemplateEntry(name: string): TemplateEntry | undefined {
+  if (Object.hasOwn(templateRegistry, name)) {
+    const key = name as Template;
+    return templateRegistry[key];
   }
-  return entry.config;
+  return undefined;
+}
+
+export function getTemplateConfig(name: string): TemplateConfig {
+  const entry = getTemplateEntry(name);
+  if (entry) return entry.config;
+  throw new Error(`Template "${name}" not found in registry`);
 }
 
 export function getAllIndustries(): string[] {

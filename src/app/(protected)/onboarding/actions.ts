@@ -40,9 +40,9 @@ export interface OnboardingPayload {
 function suggestTemplate(industry: string): string {
   const freeSet = new Set<string>(FREE_TEMPLATES);
   const matching = getTemplateList().find(
-    (entry) => freeSet.has(entry.name.toLowerCase()) && entry.industries.includes(industry),
+    (entry) => freeSet.has(entry.id) && entry.industries.includes(industry),
   );
-  return (matching?.name ?? "modern").toLowerCase();
+  return matching?.id ?? "modern";
 }
 
 function createSection(title: string, layout: "list" | "grid", items: Item[]): Section {
