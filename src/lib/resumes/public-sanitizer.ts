@@ -1,10 +1,23 @@
-import type { Item, PersonalInfo, Resume, Section, SectionLayout } from "@/types/resume";
+import type {
+  Item,
+  PersonalInfo,
+  Resume,
+  Section,
+  SectionLayout,
+  SharePrivacySettings,
+} from "@/types/resume";
 import { createDefaultMetadata } from "./defaults";
 
 interface RawResumePayload {
   metadata?: Partial<Resume["metadata"]>;
   personal?: Partial<PersonalInfo>;
   sections?: Section[];
+}
+
+interface MaskFlags {
+  hideEmail: boolean;
+  hidePhone: boolean;
+  hideLocation: boolean;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
@@ -15,24 +28,32 @@ function isSectionLayout(value: unknown): value is SectionLayout {
   return value === "list" || value === "grid" || value === "inline";
 }
 
-function filterVisibleItems(items: unknown): Item[] {
+function isMaskedContactType(type: string, flags: MaskFlags): boolean {
+  if (type === "email" && flags.hideEmail) return true;
+  if (type === "phone" && flags.hidePhone) return true;
+  if (type === "location" && flags.hideLocation) return true;
+  return false;
+}
+
+function filterVisibleItems(items: unknown, flags: MaskFlags): Item[] {
   if (!Array.isArray(items)) return [];
   return items.filter(
     (item): item is Item =>
       isRecord(item) &&
       typeof item.id === "string" &&
       typeof item.type === "string" &&
-      item.visible !== false,
+      item.visible !== false &&
+      !isMaskedContactType(item.type, flags),
   );
 }
 
-function sanitizeSection(section: unknown): Section | null {
+function sanitizeSection(section: unknown, flags: MaskFlags): Section | null {
   if (!isRecord(section) || section.visible === false) return null;
   if (typeof section.id !== "string" || typeof section.title !== "string") return null;
   if (!isRecord(section.content) || !isSectionLayout(section.content.layout)) return null;
 
   const id = typeof section.content.id === "string" ? section.content.id : section.id;
-  const items = filterVisibleItems(section.content.items);
+  const items = filterVisibleItems(section.content.items, flags);
   const content =
     typeof section.content.columns === "number"
       ? { id, layout: section.content.layout, columns: section.content.columns, items }
@@ -41,24 +62,45 @@ function sanitizeSection(section: unknown): Section | null {
   return { id: section.id, title: section.title, visible: true, content };
 }
 
-function filterVisibleSections(sections: unknown): Section[] {
+function filterVisibleSections(sections: unknown, flags: MaskFlags): Section[] {
   if (!Array.isArray(sections)) return [];
   const result: Section[] = [];
   for (const rawSection of sections) {
-    const clean = sanitizeSection(rawSection);
+    const clean = sanitizeSection(rawSection, flags);
     if (clean) result.push(clean);
   }
   return result;
 }
 
-function sanitizePersonalInfo(raw: Partial<PersonalInfo> | undefined): PersonalInfo {
+function sanitizePersonalInfo(raw: Partial<PersonalInfo> | undefined, flags: MaskFlags): PersonalInfo {
   const fullName = typeof raw?.fullName === "string" ? raw.fullName : "";
-  const details = filterVisibleItems(raw?.details);
+  const details = filterVisibleItems(raw?.details, flags);
   return {
     fullName,
     ...(typeof raw?.jobTitle === "string" ? { jobTitle: raw.jobTitle } : {}),
     ...(typeof raw?.avatar === "string" ? { avatar: raw.avatar } : {}),
     details,
+  };
+}
+
+function extractMaskFlags(privacy: SharePrivacySettings | undefined): MaskFlags {
+  return {
+    hideEmail: Boolean(privacy?.hideEmail),
+    hidePhone: Boolean(privacy?.hidePhone),
+    hideLocation: Boolean(privacy?.hideLocation),
+  };
+}
+
+function buildSanitizedMetadata(rawMeta: Partial<Resume["metadata"]> | undefined): Resume["metadata"] {
+  const defaults = createDefaultMetadata(rawMeta?.template ?? "modern");
+  const rest = { ...rawMeta };
+  delete rest.sharePrivacy;
+  return {
+    ...defaults,
+    ...rest,
+    template: rawMeta?.template ?? defaults.template,
+    typography: rawMeta?.typography ?? defaults.typography,
+    colors: rawMeta?.colors ?? defaults.colors,
   };
 }
 
@@ -68,19 +110,11 @@ export function sanitizePublicResumeData(raw: Record<string, unknown>): {
   sections: Section[];
 } {
   const payload = raw as RawResumePayload;
-  const defaults = createDefaultMetadata(payload.metadata?.template ?? "modern");
-
-  const metadata: Resume["metadata"] = {
-    ...defaults,
-    ...(payload.metadata ?? {}),
-    template: payload.metadata?.template ?? defaults.template,
-    typography: payload.metadata?.typography ?? defaults.typography,
-    colors: payload.metadata?.colors ?? defaults.colors,
-  };
+  const flags = extractMaskFlags(payload.metadata?.sharePrivacy);
 
   return {
-    metadata,
-    personal: sanitizePersonalInfo(payload.personal),
-    sections: filterVisibleSections(payload.sections),
+    metadata: buildSanitizedMetadata(payload.metadata),
+    personal: sanitizePersonalInfo(payload.personal, flags),
+    sections: filterVisibleSections(payload.sections, flags),
   };
 }

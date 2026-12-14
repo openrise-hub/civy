@@ -6,6 +6,7 @@ import { getProfile } from "@/lib/profile/actions";
 import { isCommunityEdition } from "@/lib/edition";
 import { getResumes } from "@/lib/resumes/actions";
 import { getAnalyticsSummary } from "@/lib/analytics/actions";
+import { AnalyticsActivityChart, AnalyticsDimensionGrid } from "@/components/analytics/AnalyticsCharts";
 import { UpgradeModal } from "@/components/upgrade/UpgradeModal";
 
 async function AnalyticsLockedView(): Promise<React.JSX.Element> {
@@ -148,6 +149,13 @@ export default async function AnalyticsPage(): Promise<React.JSX.Element> {
           </div>
         </div>
       </div>
+
+      <AnalyticsActivityChart daily={analytics.daily} />
+
+      <AnalyticsDimensionGrid
+        referrers={analytics.referrers}
+        countries={analytics.countries}
+      />
 
       <div className="overflow-hidden rounded-xl border border-border bg-card">
         <div className="border-b border-border px-5 py-4">

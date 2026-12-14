@@ -13,7 +13,10 @@ Civy is an open-source resume builder designed for people who care about how the
 - **Real-time PDF preview**: Live side-by-side editing with `@react-pdf/renderer`, configurable typography, density, paper size (A4 / Letter), and accent colors.
 - **11 built-in templates + custom presets**: Switch between Modern, Classic, Minimal, Professional, Creative, Executive, Academic, Dark, Teal, Compact, and Warm layouts without losing structure.
 - **Shareable web links**: Publish resumes to custom vanity slugs with QR codes, print styles, Open Graph preview cards, and view/download analytics.
-- **Portable import and export**: Import from PDF, YAML (including RenderCV-compatible structures), JSON, or CSV, and export JSON/YAML backups or full GDPR account archives.
+- **Portable import and export**: Import from PDF (including LinkedIn "Save to PDF"), YAML (Civy or RenderCV), JSON Resume, or CSV, and export PDF, Word (`.docx`), JSON Resume, Civy JSON/YAML, or full GDPR account archives.
+- **Matching cover letters**: Draft and preview cover letters synced to your resume header, font, and accent color with PDF and `.docx` export.
+- **Public link privacy and review mode**: Mask contact details, set optional passcodes or expiration dates, and share read-only reviewer feedback links.
+- **Interactive sandbox (`/try`) and Developer API**: Try the full editor in-browser before signing up, or sync YAML resumes from Git/CLI via personal Bearer tokens (`/api/v1/resumes/:id/sync`).
 - **9 languages with RTL support**: English, Spanish, French, German, Portuguese, Italian, Japanese, Chinese, and Arabic (RTL).
 - **Version history and organization**: Restore previous snapshots, organize resumes into folders, and recover deleted resumes from trash.
 - **Optional AI writing and ATS tools**: Bullet improvements, section rewrites, summary synthesis, skill suggestions, and ATS alignment using OpenRouter (bring your own key and model).
@@ -75,6 +78,15 @@ npm run dev
 ```
 
 Open [http://localhost:3000](http://localhost:3000).
+
+### Docker Self-Hosting
+
+```bash
+cp .env.example .env
+docker compose up --build -d
+```
+
+Docker builds run in `NEXT_PUBLIC_CIVY_EDITION=community` mode by default and expose Civy on port `3000`.
 
 ### Configuring AI Features (Optional)
 

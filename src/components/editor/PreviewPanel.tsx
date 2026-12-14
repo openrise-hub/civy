@@ -20,7 +20,10 @@ import { useUser } from "@/contexts/UserContext";
 import { isProTemplate } from "@/constants/limits";
 import { serializeResumeToText } from "@/lib/resumes/serialize";
 import { resolveTemplateConfig } from "@/lib/templates/resolver";
-import { applyDensityOverride } from "@/lib/templates/layout-presets";
+import {
+  applyAutoFitStep,
+  detectFitLevel,
+} from "@/lib/templates/layout-presets";
 import { ResumePreview } from "@/components/preview/ResumePreview";
 import { UpgradeModal } from "@/components/upgrade/UpgradeModal";
 import {
@@ -85,6 +88,7 @@ function FloatingCanvasDock({
           }`}
         >
           {pageCount} {pageCount === 1 ? "page" : "pages"}
+          {pageCount > 1 ? " (overflow)" : ""}
         </span>
 
         {pageCount > 1 ? (
@@ -165,6 +169,27 @@ function useCanvasZoomShortcuts(
     window.addEventListener("keydown", onKeyDown);
     return () => { window.removeEventListener("keydown", onKeyDown); };
   }, [effectiveZoom, setManualZoom]);
+}
+
+function runAutoFitOnePage(
+  resolvedConfig: ReturnType<typeof resolveTemplateConfig>,
+  currentOverride: ReturnType<typeof useResumeStore.getState>["resume"]["metadata"]["templateConfig"],
+  updateMetadata: ReturnType<typeof useResumeStore.getState>["updateMetadata"],
+): void {
+  const currentLevel = detectFitLevel(resolvedConfig);
+  if (currentLevel >= 3) {
+    toastManager.add({
+      type: "info",
+      title: "Already at maximum compact fit",
+      description: "Trim a few bullet lines or hide an optional section to fit 1 page.",
+    });
+    return;
+  }
+  const nextLevel = (currentLevel + 1) as 1 | 2 | 3;
+  updateMetadata({
+    templateConfig: applyAutoFitStep(resolvedConfig, currentOverride, nextLevel),
+  });
+  toastManager.add({ type: "success", title: `Tightened layout (level ${String(nextLevel)}/3)` });
 }
 
 function ProTemplateBanner({
@@ -253,13 +278,6 @@ export function PreviewPanel({
     [resume.metadata.template, resume.metadata.templateConfig],
   );
 
-  const handleFitOnePage = (): void => {
-    updateMetadata({
-      templateConfig: applyDensityOverride(resolvedConfig, resume.metadata.templateConfig, "compact"),
-    });
-    toastManager.add({ type: "success", title: "Switched to compact spacing" });
-  };
-
   const handleATSCheck = async (): Promise<void> => {
     setAnalyzing(true);
     const outcome = await requestAtsAnalysis(serializeResumeToText(resume), jobDescription, locale);
@@ -299,7 +317,7 @@ export function PreviewPanel({
         onZoomFit={() => { setManualZoom(null); }}
         onZoomIn={() => { setManualZoom(Math.min(1.8, Number((effectiveZoom + 0.1).toFixed(2)))); }}
         onToggleGuides={() => { setShowGuides((prev) => !prev); }}
-        onFitOnePage={handleFitOnePage}
+        onFitOnePage={() => { runAutoFitOnePage(resolvedConfig, resume.metadata.templateConfig, updateMetadata); }}
         onOpenAts={() => { setAtsOpen(true); }}
       />
 

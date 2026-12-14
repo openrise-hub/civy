@@ -2,16 +2,22 @@
 
 import type * as React from "react";
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import {
   AlertCircle,
   Check,
   Eye,
+  FileCode2,
+  FileJson2,
+  FileText,
   Loader2,
   Pencil,
   PenLine,
   Save,
+  Wand2,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { DropdownMenuItem } from "@/components/ui/menu";
 import { Input } from "@/components/ui/input";
 import {
   Dialog,
@@ -188,5 +194,82 @@ export function SaveStatusButton({
       {dirty ? <Save className="size-3.5 text-primary" /> : <Check className="size-3.5 text-primary" />}
       <span>{dirty ? "Save" : "Saved"}</span>
     </Button>
+  );
+}
+
+export type EditorDocumentTab = "resume" | "cover-letter";
+
+export function DocumentTabSwitcher({
+  activeTab,
+  onTabChange,
+}: {
+  activeTab: EditorDocumentTab;
+  onTabChange: (tab: EditorDocumentTab) => void;
+}): React.JSX.Element {
+  return (
+    <div className="inline-flex items-center rounded-lg border border-border bg-muted/60 p-0.5 text-xs">
+      <button
+        type="button"
+        onClick={() => { onTabChange("resume"); }}
+        className={`rounded-md px-2 py-1 font-medium transition-colors ${
+          activeTab === "resume"
+            ? "bg-card text-foreground shadow-2xs"
+            : "text-muted-foreground hover:text-foreground"
+        }`}
+      >
+        Resume
+      </button>
+      <button
+        type="button"
+        onClick={() => { onTabChange("cover-letter"); }}
+        className={`rounded-md px-2 py-1 font-medium transition-colors ${
+          activeTab === "cover-letter"
+            ? "bg-card text-foreground shadow-2xs"
+            : "text-muted-foreground hover:text-foreground"
+        }`}
+      >
+        Cover Letter
+      </button>
+    </div>
+  );
+}
+
+export function EditorExportMenuItems({
+  onExportDocx,
+  onExportJson,
+  onExportJsonResume,
+  onExportYaml,
+  onFillSample,
+}: {
+  onExportDocx: () => void;
+  onExportJson: () => void;
+  onExportJsonResume: () => void;
+  onExportYaml: () => void;
+  onFillSample: () => void;
+}): React.JSX.Element {
+  const tSidebar = useTranslations("editor.sidebar");
+  return (
+    <>
+      <DropdownMenuItem onClick={onExportDocx}>
+        <FileText className="mr-2 size-4" />
+        Export Word (.docx)
+      </DropdownMenuItem>
+      <DropdownMenuItem onClick={onExportJson}>
+        <FileJson2 className="mr-2 size-4" />
+        Export JSON
+      </DropdownMenuItem>
+      <DropdownMenuItem onClick={onExportJsonResume}>
+        <FileJson2 className="mr-2 size-4" />
+        Export JSON Resume
+      </DropdownMenuItem>
+      <DropdownMenuItem onClick={onExportYaml}>
+        <FileCode2 className="mr-2 size-4" />
+        Export YAML
+      </DropdownMenuItem>
+      <DropdownMenuItem onClick={onFillSample}>
+        <Wand2 className="mr-2 size-4" />
+        {tSidebar("autoPopulate")}
+      </DropdownMenuItem>
+    </>
   );
 }

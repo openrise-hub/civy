@@ -1,32 +1,39 @@
 import type * as React from "react";
 import type { Metadata } from "next";
+import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
-import { getPublicResume } from "@/lib/resumes/actions";
+import { getPublicResumeAccess } from "@/lib/resumes/actions";
 import { hydrateResumeFromRecord } from "@/lib/resumes/hydrate";
+import { getUnlockCookieName, sanitizeReferrerSource } from "@/lib/resumes/share-privacy";
 import { trackPublicView, getResumeStats } from "@/lib/analytics/actions";
+import { PublicExpiredNotice, PublicPasscodeGate } from "./PublicGateAndReview";
 import { PublicResumeViewer } from "./PublicResumeViewer";
 
 interface PageProps {
   params: Promise<{ shareSlug: string }>;
+  searchParams: Promise<{ review?: string; src?: string }>;
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { shareSlug } = await params;
-  const resume = await getPublicResume(shareSlug);
-  if (!resume) {
+  const access = await getPublicResumeAccess({ slug: shareSlug });
+  if (access.status === "not_found") {
     return { title: "Resume not found | civy.live" };
+  }
+  if (access.status === "locked" || access.status === "expired") {
+    return { title: `${access.title} | civy.live` };
   }
 
   const hydrated = hydrateResumeFromRecord({
-    id: resume.id,
-    title: resume.title,
+    id: access.resume.id,
+    title: access.resume.title,
     isPublic: true,
-    data: resume.data,
+    data: access.resume.data,
   });
 
   const name = hydrated.personal.fullName.trim();
   const role = hydrated.personal.jobTitle?.trim();
-  let headline = resume.title;
+  let headline = access.resume.title;
   if (name) {
     headline = role ? `${name} - ${role}` : name;
   }
@@ -38,31 +45,53 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   return {
     title,
     description,
-    openGraph: {
-      title,
-      description,
-      type: "profile",
-    },
-    twitter: {
-      card: "summary_large_image",
-      title,
-      description,
-    },
+    openGraph: { title, description, type: "profile" },
+    twitter: { card: "summary_large_image", title, description },
   };
 }
 
-export default async function PublicResumePage({ params }: PageProps): Promise<React.JSX.Element> {
-  const { shareSlug } = await params;
+async function recordPublicViewContext(resumeId: string, src: string | undefined): Promise<void> {
+  const headerStore = await headers();
+  const referrer = sanitizeReferrerSource(headerStore.get("referer"), src ?? null);
+  const country = (headerStore.get("x-vercel-ip-country") ?? headerStore.get("cf-ipcountry") ?? "")
+    .trim()
+    .toUpperCase()
+    .slice(0, 8);
+  await trackPublicView(resumeId, { referrer, ...(country ? { country } : {}) });
+}
 
-  const resume = await getPublicResume(shareSlug);
-  if (!resume) {
-    notFound();
+export default async function PublicResumePage({
+  params,
+  searchParams,
+}: PageProps): Promise<React.JSX.Element> {
+  const { shareSlug } = await params;
+  const query = await searchParams;
+  const cookieStore = await cookies();
+  const unlockCookie = cookieStore.get(getUnlockCookieName(shareSlug))?.value;
+
+  const access = await getPublicResumeAccess({
+    slug: shareSlug,
+    unlockCookie,
+    reviewToken: query.review,
+  });
+
+  if (access.status === "not_found") notFound();
+  if (access.status === "expired") return <PublicExpiredNotice title={access.title} />;
+  if (access.status === "locked") {
+    return <PublicPasscodeGate slug={shareSlug} title={access.title} />;
   }
 
-  void trackPublicView(resume.id);
+  void recordPublicViewContext(access.resume.id, query.src);
+  const stats = await getResumeStats(access.resume.id);
 
-  const stats = await getResumeStats(resume.id);
-  const viewCount = stats.view ?? 0;
-
-  return <PublicResumeViewer resume={resume} viewCount={viewCount} />;
+  return (
+    <PublicResumeViewer
+      resume={access.resume}
+      slug={shareSlug}
+      viewCount={stats.view ?? 0}
+      reviewMode={access.reviewMode}
+      reviewToken={access.reviewMode ? query.review : undefined}
+      initialReviewNotes={access.reviewNotes}
+    />
+  );
 }

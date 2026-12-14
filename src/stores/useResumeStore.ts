@@ -1,5 +1,5 @@
 import { create, type StateCreator } from "zustand";
-import type { Item, ItemType, PersonalInfo, Resume, Section, TagsItem } from "@/types/resume";
+import type { CoverLetterData, Item, ItemType, PersonalInfo, Resume, Section, TagsItem } from "@/types/resume";
 import { RESUME_LIMITS } from "@/constants/limits";
 import { createEmptyResume, createResumeId } from "@/lib/resumes/defaults";
 import {
@@ -39,6 +39,7 @@ interface ResumeStore {
   redo: () => void;
   updatePersonal: (personal: Partial<PersonalInfo>) => void;
   updateMetadata: (metadata: Partial<Resume["metadata"]>) => void;
+  updateCoverLetter: (letter: Partial<CoverLetterData>) => void;
   setTemplate: (name: string) => void;
   addSection: (type?: string, title?: string) => void;
   removeSection: (sectionId: string) => void;
@@ -261,6 +262,18 @@ function createItemActions(
   };
 }
 
+function createBlankCoverLetter(): CoverLetterData {
+  return {
+    recipientName: "",
+    companyName: "",
+    roleTitle: "",
+    date: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+    salutation: "Dear Hiring Team,",
+    body: "",
+    signOff: "Sincerely,",
+  };
+}
+
 export const useResumeStore = create<ResumeStore>((set) => ({
   resume: createEmptyResume(),
   past: [],
@@ -316,6 +329,12 @@ export const useResumeStore = create<ResumeStore>((set) => ({
     set((state) =>
       pushHistory(state, { ...state.resume, metadata: { ...state.resume.metadata, ...data } }),
     );
+  },
+  updateCoverLetter: (data) => {
+    set((state) => {
+      const current = state.resume.coverLetter ?? createBlankCoverLetter();
+      return pushHistory(state, { ...state.resume, coverLetter: { ...current, ...data } }, true);
+    });
   },
   setTemplate: (name) => {
     set((state) =>

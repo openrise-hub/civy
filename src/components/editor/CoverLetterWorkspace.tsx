@@ -1,0 +1,228 @@
+"use client";
+
+import type * as React from "react";
+import { useMemo, useState } from "react";
+import { useLocale } from "next-intl";
+import { pdf } from "@react-pdf/renderer";
+import { DownloadIcon, FileTextIcon, Wand2Icon } from "lucide-react";
+import { ThinkingOrb } from "thinking-orbs";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { toastManager } from "@/components/ui/toast";
+import { CoverLetterPdf } from "@/components/pdf/CoverLetterPdf";
+import { CoverLetterPreviewSheet } from "@/components/editor/CoverLetterPreview";
+import { useResumeStore } from "@/stores/useResumeStore";
+import { serializeResumeToText } from "@/lib/resumes/serialize";
+import { sanitizePdfFilename } from "@/lib/templates/layout-presets";
+import { downloadBlobFile, generateCoverLetterDocxBlob } from "@/lib/resumes/docx-export";
+import type { CoverLetterData, Resume } from "@/types/resume";
+
+function createDefaultCoverLetter(resume: Resume): CoverLetterData {
+  return {
+    recipientName: "",
+    companyName: "",
+    roleTitle: resume.personal.jobTitle ?? "",
+    date: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
+    salutation: "Dear Hiring Team,",
+    body: "",
+    signOff: "Sincerely,",
+  };
+}
+
+function CoverLetterRecipientFields({
+  letter,
+  onChange,
+}: {
+  letter: CoverLetterData;
+  onChange: (patch: Partial<CoverLetterData>) => void;
+}): React.JSX.Element {
+  return (
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      <div className="space-y-1">
+        <Label htmlFor="cl-company" className="text-xs">Company</Label>
+        <Input id="cl-company" value={letter.companyName} onChange={(e) => { onChange({ companyName: e.target.value }); }} placeholder="Acme Corp" />
+      </div>
+      <div className="space-y-1">
+        <Label htmlFor="cl-role" className="text-xs">Target role</Label>
+        <Input id="cl-role" value={letter.roleTitle} onChange={(e) => { onChange({ roleTitle: e.target.value }); }} placeholder="Senior Product Engineer" />
+      </div>
+      <div className="space-y-1">
+        <Label htmlFor="cl-recipient" className="text-xs">Recipient</Label>
+        <Input id="cl-recipient" value={letter.recipientName} onChange={(e) => { onChange({ recipientName: e.target.value }); }} placeholder="Hiring Manager" />
+      </div>
+      <div className="space-y-1">
+        <Label htmlFor="cl-date" className="text-xs">Date</Label>
+        <Input id="cl-date" value={letter.date} onChange={(e) => { onChange({ date: e.target.value }); }} />
+      </div>
+    </div>
+  );
+}
+
+function CoverLetterForm({
+  letter,
+  jobDescription,
+  drafting,
+  sandboxMode,
+  onChange,
+  onJobDescriptionChange,
+  onDraftAi,
+}: {
+  letter: CoverLetterData;
+  jobDescription: string;
+  drafting: boolean;
+  sandboxMode: boolean;
+  onChange: (patch: Partial<CoverLetterData>) => void;
+  onJobDescriptionChange: (val: string) => void;
+  onDraftAi: () => void;
+}): React.JSX.Element {
+  return (
+    <div className="h-full overflow-y-auto border-e border-border bg-background p-4 sm:p-6 space-y-5">
+      <div className="space-y-1">
+        <h2 className="font-display text-lg font-semibold tracking-tight">Matching Cover Letter</h2>
+        <p className="text-xs text-muted-foreground">Automatically inherits your resume header, font, and accent color.</p>
+      </div>
+      <CoverLetterRecipientFields letter={letter} onChange={onChange} />
+      <div className="rounded-xl border border-border bg-muted/30 p-3.5 space-y-2.5">
+        <div className="flex items-center justify-between gap-2">
+          <Label htmlFor="cl-jd" className="text-xs font-semibold">Draft from resume + job description</Label>
+          <Button type="button" size="xs" disabled={drafting || sandboxMode} onClick={onDraftAi} title={sandboxMode ? "Sign in to use AI drafting" : "Draft tailored cover letter"}>
+            {drafting ? <ThinkingOrb state="working" size={20} aria-label="Drafting cover letter" /> : <Wand2Icon className="size-3.5" />}
+            <span>{drafting ? "Drafting..." : "Draft letter"}</span>
+          </Button>
+        </div>
+        <textarea
+          id="cl-jd"
+          rows={3}
+          value={jobDescription}
+          onChange={(e) => { onJobDescriptionChange(e.target.value); }}
+          placeholder="Paste a job description (optional) to tailor the letter to the role..."
+          className="w-full rounded-lg border border-input bg-background px-3 py-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring/30 resize-none"
+        />
+      </div>
+      <div className="space-y-3">
+        <div className="space-y-1">
+          <Label htmlFor="cl-salutation" className="text-xs">Salutation</Label>
+          <Input id="cl-salutation" value={letter.salutation} onChange={(e) => { onChange({ salutation: e.target.value }); }} />
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="cl-body" className="text-xs">Letter body</Label>
+          <textarea
+            id="cl-body"
+            rows={10}
+            value={letter.body}
+            onChange={(e) => { onChange({ body: e.target.value }); }}
+            placeholder="Write your opening hook, key relevant impact from your resume, and closing note. Separate paragraphs with a blank line."
+            className="w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm leading-relaxed text-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
+          />
+        </div>
+        <div className="space-y-1">
+          <Label htmlFor="cl-signoff" className="text-xs">Sign-off</Label>
+          <Input id="cl-signoff" value={letter.signOff} onChange={(e) => { onChange({ signOff: e.target.value }); }} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+async function requestAiCoverLetter(
+  resume: Resume,
+  letter: CoverLetterData,
+  jobDescription: string,
+  locale: string,
+): Promise<{ salutation?: string; body?: string; signOff?: string; error?: string }> {
+  const res = await fetch("/api/ai/cover-letter", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      resumeText: serializeResumeToText(resume),
+      companyName: letter.companyName,
+      roleTitle: letter.roleTitle,
+      recipientName: letter.recipientName,
+      jobDescription,
+      locale,
+    }),
+  });
+  const body = (await res.json()) as { salutation?: string; body?: string; signOff?: string; error?: string };
+  if (!res.ok) return { error: body.error ?? "Failed to draft cover letter" };
+  return body;
+}
+
+export function CoverLetterWorkspace({
+  sandboxMode = false,
+}: {
+  sandboxMode?: boolean;
+}): React.JSX.Element {
+  const resume = useResumeStore((s) => s.resume);
+  const updateCoverLetter = useResumeStore((s) => s.updateCoverLetter);
+  const locale = useLocale();
+  const [jobDescription, setJobDescription] = useState("");
+  const [drafting, setDrafting] = useState(false);
+  const [exporting, setExporting] = useState<"pdf" | "docx" | null>(null);
+
+  const letter = useMemo(() => resume.coverLetter ?? createDefaultCoverLetter(resume), [resume]);
+  const baseFilename = sanitizePdfFilename(resume.personal.fullName, resume.title).replace(/\.pdf$/i, "_Cover_Letter");
+
+  const handleDraftAi = async (): Promise<void> => {
+    setDrafting(true);
+    try {
+      const body = await requestAiCoverLetter(resume, letter, jobDescription, locale);
+      if (!body.body) {
+        toastManager.add({ type: "error", title: body.error ?? "Failed to draft cover letter" });
+        return;
+      }
+      updateCoverLetter({ salutation: body.salutation ?? letter.salutation, body: body.body, signOff: body.signOff ?? letter.signOff });
+      toastManager.add({ type: "success", title: "Cover letter drafted" });
+    } catch {
+      toastManager.add({ type: "error", title: "Failed to draft cover letter" });
+    } finally {
+      setDrafting(false);
+    }
+  };
+
+  const handleExport = async (kind: "pdf" | "docx"): Promise<void> => {
+    setExporting(kind);
+    try {
+      const blob = kind === "pdf"
+        ? await pdf(<CoverLetterPdf resume={resume} letter={letter} />).toBlob()
+        : await generateCoverLetterDocxBlob(resume, letter);
+      downloadBlobFile(blob, `${baseFilename}.${kind}`);
+    } catch {
+      toastManager.add({ type: "error", title: `Failed to export cover letter ${kind.toUpperCase()}` });
+    } finally {
+      setExporting(null);
+    }
+  };
+
+  return (
+    <div className="grid h-full grid-cols-1 overflow-hidden lg:grid-cols-[minmax(340px,42%)_1fr]">
+      <CoverLetterForm
+        letter={letter}
+        jobDescription={jobDescription}
+        drafting={drafting}
+        sandboxMode={sandboxMode}
+        onChange={updateCoverLetter}
+        onJobDescriptionChange={setJobDescription}
+        onDraftAi={() => { void handleDraftAi(); }}
+      />
+      <div className="relative flex flex-col overflow-hidden bg-[var(--civy-desk)]">
+        <div className="flex items-center justify-between border-b border-border bg-card/85 px-4 py-2 backdrop-blur-md">
+          <span className="text-xs font-medium text-muted-foreground">Live preview</span>
+          <div className="flex items-center gap-1.5">
+            <Button type="button" size="xs" variant="outline" disabled={exporting !== null} onClick={() => { void handleExport("docx"); }}>
+              <FileTextIcon className="size-3.5" />
+              <span>{exporting === "docx" ? "Exporting..." : "Word (.docx)"}</span>
+            </Button>
+            <Button type="button" size="xs" disabled={exporting !== null} onClick={() => { void handleExport("pdf"); }}>
+              <DownloadIcon className="size-3.5" />
+              <span>{exporting === "pdf" ? "Generating..." : "Download PDF"}</span>
+            </Button>
+          </div>
+        </div>
+        <div className="flex-1 overflow-y-auto p-4 sm:p-8">
+          <CoverLetterPreviewSheet resume={resume} letter={letter} />
+        </div>
+      </div>
+    </div>
+  );
+}

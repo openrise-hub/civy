@@ -7,6 +7,7 @@ import type { Item, LinkItem, RatingItem, StringItem } from "@/types/resume";
 import type { TemplateConfig } from "@/types/template";
 import { formatDateRange } from "@/lib/resume-helpers";
 import { parseCssLineSpacing, toCssFontSize } from "@/lib/templates/metrics";
+import { parseInlineTokens } from "@/lib/inline-format";
 import { getSafeHref } from "@/lib/url-safety";
 import { PreviewTags } from "./PreviewTags";
 
@@ -54,6 +55,44 @@ function parseDescriptionBlocks(text: string, bulletChar: string): DescriptionBl
   return blocks;
 }
 
+function InlineFormattedText({
+  text,
+  linkColor,
+  underline,
+}: {
+  text: string;
+  linkColor: string;
+  underline: boolean;
+}): React.JSX.Element {
+  const tokens = parseInlineTokens(text);
+  return (
+    <>
+      {tokens.map((token, idx) => {
+        switch (token.kind) {
+          case "bold":
+            return <strong key={idx} style={{ fontWeight: 600 }}>{token.text}</strong>;
+          case "italic":
+            return <em key={idx}>{token.text}</em>;
+          case "link":
+            return (
+              <a
+                key={idx}
+                href={token.href}
+                target="_blank"
+                rel="noopener noreferrer"
+                style={{ color: linkColor, textDecoration: underline ? "underline" : "none" }}
+              >
+                {token.label}
+              </a>
+            );
+          case "text":
+            return <span key={idx}>{token.text}</span>;
+        }
+      })}
+    </>
+  );
+}
+
 function DescriptionPreview({
   text,
   config,
@@ -61,7 +100,7 @@ function DescriptionPreview({
   text: string;
   config: TemplateConfig;
 }): React.JSX.Element {
-  const { colors, typography, entries } = config;
+  const { colors, typography, entries, links } = config;
   const { highlights } = entries;
   const baseStyle: React.CSSProperties = {
     color: colors.body,
@@ -83,7 +122,7 @@ function DescriptionPreview({
         if (block.kind === "paragraph") {
           return (
             <p key={idx} style={baseStyle}>
-              {block.text}
+              <InlineFormattedText text={block.text} linkColor={colors.links} underline={links.underline} />
             </p>
           );
         }
@@ -92,7 +131,7 @@ function DescriptionPreview({
           <Tag key={idx} style={listStyle}>
             {block.items.map((entry, entryIdx) => (
               <li key={entryIdx} style={{ ...baseStyle, margin: `${spaceBetween} 0` }}>
-                {entry}
+                <InlineFormattedText text={entry} linkColor={colors.links} underline={links.underline} />
               </li>
             ))}
           </Tag>

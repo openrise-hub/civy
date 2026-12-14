@@ -127,6 +127,26 @@ export interface PersonalInfo {
   details: Item[];
 }
 
+export interface SharePrivacySettings {
+  hideEmail?: boolean;
+  hidePhone?: boolean;
+  hideLocation?: boolean;
+  passcodeHash?: string;
+  expiresAt?: string;
+  reviewEnabled?: boolean;
+  reviewToken?: string;
+}
+
+export interface CoverLetterData {
+  recipientName: string;
+  companyName: string;
+  roleTitle: string;
+  date: string;
+  salutation: string;
+  body: string;
+  signOff: string;
+}
+
 export interface ResumeMetadata {
   template: string;
   templateConfig?: Partial<TemplateConfig> | undefined;
@@ -141,6 +161,7 @@ export interface ResumeMetadata {
     text: string;
     accents: string[];
   };
+  sharePrivacy?: SharePrivacySettings | undefined;
 }
 
 export interface Resume {
@@ -151,6 +172,7 @@ export interface Resume {
   metadata: ResumeMetadata;
   personal: PersonalInfo;
   sections: Section[];
+  coverLetter?: CoverLetterData | undefined;
   createdAt: string;
   updatedAt: string;
 }

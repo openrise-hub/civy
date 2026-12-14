@@ -8,6 +8,7 @@ import { getAllResumeViewCounts } from "@/lib/analytics/actions";
 import { getFolders } from "@/lib/folders/actions";
 import { Button } from "@/components/ui/button";
 import { ImportTriggerButton } from "@/components/dashboard/ImportTriggerButton";
+import { SandboxImportBanner } from "@/components/dashboard/SandboxImportBanner";
 import { RESUME_LIMITS } from "@/constants/limits";
 import { isCommunityEdition } from "@/lib/edition";
 import { ResumeDashboardClient } from "./ResumeDashboardClient";
@@ -15,13 +16,16 @@ import { EmailConfirmedBanner } from "./EmailConfirmedBanner";
 
 async function DashboardEmptyState({
   confirmed,
+  importSandbox,
 }: {
   confirmed: boolean;
+  importSandbox: boolean;
 }): Promise<React.JSX.Element> {
   const t = await getTranslations("dashboard");
   return (
     <div className="space-y-6">
       {confirmed ? <EmailConfirmedBanner /> : null}
+      <SandboxImportBanner autoImport={importSandbox} />
       <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-border bg-card py-20 px-6 text-center">
         <div className="mb-5 flex size-14 items-center justify-center rounded-xl border border-border bg-muted/60 text-primary">
           <FileText className="size-7" />
@@ -50,10 +54,11 @@ async function DashboardEmptyState({
 export default async function DashboardPage({
   searchParams,
 }: {
-  searchParams: Promise<{ confirmed?: string }>;
+  searchParams: Promise<{ confirmed?: string; import?: string }>;
 }): Promise<React.JSX.Element> {
   const params = await searchParams;
   const confirmed = params.confirmed === "true";
+  const importSandbox = params.import === "sandbox";
 
   const [resumes, profile, viewCounts, folders] = await Promise.all([
     getResumes(),
@@ -67,17 +72,20 @@ export default async function DashboardPage({
   const isAtLimit = !isCommunityEdition() && resumes.length >= maxResumes;
 
   if (resumes.length === 0) {
-    return <DashboardEmptyState confirmed={confirmed} />;
+    return <DashboardEmptyState confirmed={confirmed} importSandbox={importSandbox} />;
   }
 
   return (
-    <ResumeDashboardClient
-      resumes={resumes}
-      viewCounts={viewCounts}
-      folders={folders}
-      isAtLimit={isAtLimit}
-      isPremium={isPremium}
-      confirmed={confirmed}
-    />
+    <div className="space-y-4">
+      <SandboxImportBanner autoImport={importSandbox} />
+      <ResumeDashboardClient
+        resumes={resumes}
+        viewCounts={viewCounts}
+        folders={folders}
+        isAtLimit={isAtLimit}
+        isPremium={isPremium}
+        confirmed={confirmed}
+      />
+    </div>
   );
 }

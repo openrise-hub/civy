@@ -3,13 +3,14 @@
 import type * as React from "react";
 import { useState } from "react";
 import { useTranslations } from "next-intl";
-import { CreditCard, Shield, SlidersHorizontal, User } from "lucide-react";
+import { Code2, CreditCard, Shield, SlidersHorizontal, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { EmailChangeCard, PasswordCard, ProfileCard } from "./AccountCards";
 import { PreferencesCard } from "./PreferencesCard";
 import { DangerZoneCard, DataExportCard, SubscriptionCard } from "./BillingAndDangerCards";
+import { DeveloperApiCard } from "./DeveloperApiCard";
 
-type SettingsTab = "profile" | "security" | "preferences" | "billing";
+type SettingsTab = "profile" | "security" | "preferences" | "developer" | "billing";
 
 interface TabDef {
   id: SettingsTab;
@@ -22,6 +23,7 @@ const SETTINGS_TABS: TabDef[] = [
   { id: "profile", labelKey: "profile", fallback: "Profile", icon: User },
   { id: "security", labelKey: "security", fallback: "Security", icon: Shield },
   { id: "preferences", labelKey: "preferences", fallback: "Preferences", icon: SlidersHorizontal },
+  { id: "developer", labelKey: "developerApi", fallback: "Developer API", icon: Code2 },
   { id: "billing", labelKey: "subscription", fallback: "Billing & Data", icon: CreditCard },
 ];
 
@@ -44,6 +46,12 @@ function SettingsTabPanel({ activeTab }: { activeTab: SettingsTab }): React.JSX.
       return (
         <div className="space-y-5">
           <PreferencesCard />
+        </div>
+      );
+    case "developer":
+      return (
+        <div className="space-y-5">
+          <DeveloperApiCard />
         </div>
       );
     case "billing":

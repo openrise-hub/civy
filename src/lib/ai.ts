@@ -237,3 +237,32 @@ export async function improveSummary(
 
   return callAndValidate(improveSummarySchema, prompt, getPrompt("improveSummarySystem"), 800);
 }
+
+const coverLetterAiSchema = z.object({
+  salutation: z.string().min(2),
+  body: z.string().min(40),
+  signOff: z.string().min(2),
+});
+
+export type CoverLetterDraftOutput = z.infer<typeof coverLetterAiSchema>;
+
+export async function draftCoverLetter(input: {
+  resumeText: string;
+  companyName: string;
+  roleTitle: string;
+  recipientName?: string | undefined;
+  jobDescription?: string | undefined;
+  locale?: string | undefined;
+}): Promise<CoverLetterDraftOutput | null> {
+  const lang = getLocaleLabel(input.locale ?? "en");
+  const prompt = renderPrompt("coverLetterUser", {
+    companyName: input.companyName || "the company",
+    roleTitle: input.roleTitle || "the role",
+    recipientName: input.recipientName && input.recipientName.length > 0 ? input.recipientName : "Hiring Team",
+    resumeText: input.resumeText,
+    jobDescription: input.jobDescription && input.jobDescription.length > 0 ? input.jobDescription : "Not provided",
+    lang,
+  });
+
+  return callAndValidate(coverLetterAiSchema, prompt, getPrompt("coverLetterSystem"), 1000);
+}

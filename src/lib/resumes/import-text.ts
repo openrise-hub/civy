@@ -1,5 +1,6 @@
 import type { Item, PersonalInfo, Resume, Section, StringItemType } from "@/types/resume";
 import { createDefaultMetadata, createResumeId } from "./defaults";
+import { isLinkedInPdfText, parseLinkedInPdfText } from "./linkedin-parser";
 
 export interface ImportedResumeDraft {
   title: string;
@@ -185,6 +186,9 @@ function splitPlainTextBuckets(lines: string[]): {
 }
 
 export function parsePlainTextToResume(rawText: string, fallbackTitle: string): ImportedResumeDraft {
+  if (isLinkedInPdfText(rawText)) {
+    return parseLinkedInPdfText(rawText, fallbackTitle);
+  }
   const lines = rawText.replace(/\r\n/g, "\n").split("\n").map((l) => l.trim());
   const { headerLines, buckets } = splitPlainTextBuckets(lines);
   const personal = extractPersonalFromHeaderLines(headerLines.slice(0, 8));

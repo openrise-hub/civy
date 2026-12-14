@@ -129,6 +129,97 @@ export function applyPageSizeOverride(
   };
 }
 
+export type AutoFitLevel = 1 | 2 | 3;
+
+interface AutoFitStepConfig {
+  level: AutoFitLevel;
+  label: string;
+  margin: string;
+  lineSpacing: string;
+  bodySize: string;
+  sectionAbove: string;
+  entryGap: string;
+}
+
+export const AUTO_FIT_STEPS: Record<AutoFitLevel, AutoFitStepConfig> = {
+  1: {
+    level: 1,
+    label: "Compact",
+    margin: "1.1cm",
+    lineSpacing: "0.42em",
+    bodySize: "9.2pt",
+    sectionAbove: "0.32cm",
+    entryGap: "0.14cm",
+  },
+  2: {
+    level: 2,
+    label: "Tight",
+    margin: "0.85cm",
+    lineSpacing: "0.36em",
+    bodySize: "8.8pt",
+    sectionAbove: "0.24cm",
+    entryGap: "0.11cm",
+  },
+  3: {
+    level: 3,
+    label: "Ultra-fit",
+    margin: "0.7cm",
+    lineSpacing: "0.32em",
+    bodySize: "8.4pt",
+    sectionAbove: "0.18cm",
+    entryGap: "0.08cm",
+  },
+};
+
+export function detectFitLevel(config: TemplateConfig): number {
+  const margin = Number.parseFloat(config.page.topMargin);
+  if (Number.isNaN(margin)) return 0;
+  if (margin <= 0.75) return 3;
+  if (margin <= 0.92) return 2;
+  if (margin <= 1.15) return 1;
+  return 0;
+}
+
+export function applyAutoFitStep(
+  base: TemplateConfig,
+  current: Partial<TemplateConfig> | undefined,
+  nextLevel: AutoFitLevel,
+): Partial<TemplateConfig> {
+  const step = AUTO_FIT_STEPS[nextLevel];
+  return {
+    ...current,
+    page: {
+      ...base.page,
+      ...current?.page,
+      topMargin: step.margin,
+      bottomMargin: step.margin,
+      leftMargin: step.margin,
+      rightMargin: step.margin,
+    },
+    typography: {
+      ...base.typography,
+      ...current?.typography,
+      lineSpacing: step.lineSpacing,
+      fontSize: {
+        ...base.typography.fontSize,
+        ...current?.typography?.fontSize,
+        body: step.bodySize,
+      },
+    },
+    sectionTitles: {
+      ...base.sectionTitles,
+      ...current?.sectionTitles,
+      spaceAbove: step.sectionAbove,
+    },
+    sections: {
+      ...base.sections,
+      ...current?.sections,
+      spaceBetweenRegularEntries: step.entryGap,
+      spaceBetweenTextBasedEntries: step.entryGap,
+    },
+  };
+}
+
 export function sanitizePdfFilename(fullName: string, fallbackTitle?: string): string {
   let raw = fullName.trim();
   if (!raw) raw = fallbackTitle?.trim() ?? "";

@@ -18,10 +18,25 @@ export interface ResumeAnalytics {
   downloads: number;
 }
 
+export interface DailyAnalyticsPoint {
+  date: string;
+  label: string;
+  views: number;
+  downloads: number;
+}
+
+export interface DimensionCount {
+  label: string;
+  count: number;
+}
+
 export interface AnalyticsSummary {
   totalViews: number;
   totalDownloads: number;
   resumes: ResumeAnalytics[];
+  daily: DailyAnalyticsPoint[];
+  referrers: DimensionCount[];
+  countries: DimensionCount[];
 }
 
 export async function trackEvent(
@@ -128,8 +143,79 @@ export async function getAllResumeViewCounts(): Promise<Record<string, number>> 
   }
 }
 
+function buildEmptyDailyTimeline(days = 14): Map<string, DailyAnalyticsPoint> {
+  const map = new Map<string, DailyAnalyticsPoint>();
+  const now = new Date();
+  for (let i = days - 1; i >= 0; i--) {
+    const d = new Date(now.getTime() - i * 86_400_000);
+    const key = d.toISOString().slice(0, 10);
+    const label = d.toLocaleDateString("en-US", { month: "short", day: "numeric" });
+    map.set(key, { date: key, label, views: 0, downloads: 0 });
+  }
+  return map;
+}
+
+function readEventMetaString(meta: unknown, key: string): string | null {
+  if (typeof meta !== "object" || meta === null) return null;
+  const val = (meta as Record<string, unknown>)[key];
+  return typeof val === "string" && val.trim().length > 0 ? val.trim() : null;
+}
+
+function sortDimensionCounts(counts: Map<string, number>, limit = 6): DimensionCount[] {
+  return Array.from(counts.entries())
+    .map(([label, count]) => ({ label, count }))
+    .sort((a, b) => b.count - a.count)
+    .slice(0, limit);
+}
+
+interface AnalyticsAccumulator {
+  resumeMap: Map<string, { views: number; downloads: number }>;
+  dailyMap: Map<string, DailyAnalyticsPoint>;
+  referrerMap: Map<string, number>;
+  countryMap: Map<string, number>;
+  totalViews: number;
+  totalDownloads: number;
+}
+
+function recordViewDimensions(acc: AnalyticsAccumulator, metadata: unknown): void {
+  const ref = readEventMetaString(metadata, "referrer") ?? "Direct";
+  acc.referrerMap.set(ref, (acc.referrerMap.get(ref) ?? 0) + 1);
+  const country = readEventMetaString(metadata, "country");
+  if (country) acc.countryMap.set(country, (acc.countryMap.get(country) ?? 0) + 1);
+}
+
+function accumulateAnalyticsRow(
+  acc: AnalyticsAccumulator,
+  row: { resume_id: unknown; event_type: unknown; metadata: unknown; created_at: unknown },
+): void {
+  if (typeof row.resume_id !== "string") return;
+  const entry = acc.resumeMap.get(row.resume_id) ?? { views: 0, downloads: 0 };
+  const dayKey = typeof row.created_at === "string" ? row.created_at.slice(0, 10) : "";
+  const dayBucket = acc.dailyMap.get(dayKey);
+
+  if (row.event_type === "view") {
+    entry.views += 1;
+    acc.totalViews += 1;
+    if (dayBucket) dayBucket.views += 1;
+    recordViewDimensions(acc, row.metadata);
+  } else if (row.event_type === "download") {
+    entry.downloads += 1;
+    acc.totalDownloads += 1;
+    if (dayBucket) dayBucket.downloads += 1;
+  }
+
+  acc.resumeMap.set(row.resume_id, entry);
+}
+
 export async function getAnalyticsSummary(): Promise<AnalyticsSummary> {
-  const empty: AnalyticsSummary = { totalViews: 0, totalDownloads: 0, resumes: [] };
+  const empty: AnalyticsSummary = {
+    totalViews: 0,
+    totalDownloads: 0,
+    resumes: [],
+    daily: Array.from(buildEmptyDailyTimeline().values()),
+    referrers: [],
+    countries: [],
+  };
 
   try {
     const auth = await getAuthContext();
@@ -137,36 +223,37 @@ export async function getAnalyticsSummary(): Promise<AnalyticsSummary> {
 
     const { data, error } = await auth.supabase
       .from("resume_events")
-      .select("resume_id, event_type")
+      .select("resume_id, event_type, metadata, created_at")
       .eq("user_id", auth.user.id)
       .in("event_type", ["view", "download"]);
 
     if (error) return empty;
 
-    const map = new Map<string, { views: number; downloads: number }>();
-    let totalViews = 0;
-    let totalDownloads = 0;
+    const acc: AnalyticsAccumulator = {
+      resumeMap: new Map(),
+      dailyMap: buildEmptyDailyTimeline(),
+      referrerMap: new Map(),
+      countryMap: new Map(),
+      totalViews: 0,
+      totalDownloads: 0,
+    };
 
     for (const row of data) {
-      if (typeof row.resume_id !== "string") continue;
-      const entry = map.get(row.resume_id) ?? { views: 0, downloads: 0 };
-
-      if (row.event_type === "view") {
-        entry.views += 1;
-        totalViews += 1;
-      } else if (row.event_type === "download") {
-        entry.downloads += 1;
-        totalDownloads += 1;
-      }
-
-      map.set(row.resume_id, entry);
+      accumulateAnalyticsRow(acc, row);
     }
 
-    const resumes: ResumeAnalytics[] = Array.from(map.entries())
+    const resumes: ResumeAnalytics[] = Array.from(acc.resumeMap.entries())
       .map(([resumeId, stats]) => ({ resumeId, ...stats }))
       .sort((a, b) => b.views - a.views);
 
-    return { totalViews, totalDownloads, resumes };
+    return {
+      totalViews: acc.totalViews,
+      totalDownloads: acc.totalDownloads,
+      resumes,
+      daily: Array.from(acc.dailyMap.values()),
+      referrers: sortDimensionCounts(acc.referrerMap),
+      countries: sortDimensionCounts(acc.countryMap),
+    };
   } catch (error) {
     console.error("Failed to get analytics summary:", error);
     return empty;
