@@ -148,7 +148,7 @@ function OutputCanvasPane({
         onClick={() => { setInspectText((prev) => !prev); }}
         className={`civy-press absolute right-3 bottom-3 z-20 inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-semibold shadow-sm backdrop-blur-sm transition-colors ${
           inspectText
-            ? "border-[#059669] bg-[#0B1215] text-[#34D399]"
+            ? "border-[#059669] bg-[#059669] text-[#F7F6F2]"
             : "border-[#D8D3C6] bg-white/95 text-[#38474E] hover:border-[#0B1215] hover:text-[#0B1215]"
         }`}
       >

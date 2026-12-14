@@ -3,14 +3,59 @@
 import type React from "react";
 import { useState } from "react";
 import { Check, Copy } from "lucide-react";
+import { CivyMonogram } from "@/components/brand/CivyLogo";
 import { ArchivalVaultSpread } from "./ArchivalVaultSpread";
 import { CapabilityLocaleCard } from "./CapabilityLocaleCard";
+import { DemoQrCode } from "./DemoQrCode";
 import { layerSrc, layerSrcSet } from "./layer-src";
 import { useParallaxTrack } from "./useParallaxScene";
 import { useScrollReveal } from "./useScrollReveal";
 
-function LiveSyncSpreadCard(): React.JSX.Element {
-  const [title, setTitle] = useState("Principal Product Architect");
+function FloatingRecruiterPreview({
+  title,
+}: {
+  title: string;
+}): React.JSX.Element {
+  const displayRole = title.trim() || "Principal Product Architect";
+
+  return (
+    <div className="relative z-10 w-full max-w-[330px] rounded-2xl border border-white/70 bg-[#F7F6F2]/94 p-4 text-[#0B1215] shadow-[0_24px_60px_-20px_rgba(11,18,21,0.58)] backdrop-blur-md">
+      <div className="flex items-center justify-between gap-2 border-b border-[#E5E3DB] pb-2.5 text-xs">
+        <div className="flex min-w-0 items-center gap-2">
+          <CivyMonogram mode="paper" className="h-3.5 w-auto shrink-0" decorative />
+          <span className="truncate font-semibold text-[#38474E]">civy.live/p/clara</span>
+        </div>
+        <span className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-[#059669]">
+          <span aria-hidden="true" className="size-1.5 bg-[#059669]" />
+          <span>Live</span>
+        </span>
+      </div>
+
+      <div className="mt-3 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="text-sm font-extrabold tracking-tight text-[#0B1215]">
+            Clara Lindqvist
+          </div>
+          <div className="mt-0.5 truncate text-xs font-semibold text-[#059669]">
+            {displayRole}
+          </div>
+          <div className="mt-1.5 text-[11px] text-[#38474E]">
+            Zurich · Permanent web &amp; print PDF
+          </div>
+        </div>
+        <DemoQrCode className="size-16 shrink-0" />
+      </div>
+    </div>
+  );
+}
+
+function LiveSyncSpreadCard({
+  title,
+  onChangeTitle,
+}: {
+  title: string;
+  onChangeTitle: (next: string) => void;
+}): React.JSX.Element {
   const [copied, setCopied] = useState(false);
 
   const handleCopy = (): void => {
@@ -47,7 +92,7 @@ function LiveSyncSpreadCard(): React.JSX.Element {
           type="text"
           value={title}
           maxLength={42}
-          onChange={(e) => { setTitle(e.target.value); }}
+          onChange={(e) => { onChangeTitle(e.target.value); }}
           className="w-full rounded-lg border border-[#E5E3DB] bg-[#F7F6F2] px-3 py-2 text-sm font-medium text-[#0B1215] outline-none transition-colors focus:border-[#0B1215] focus:bg-white"
         />
       </label>
@@ -62,6 +107,7 @@ function LiveSyncSpreadCard(): React.JSX.Element {
 function VillaWindowLiveSpread(): React.JSX.Element {
   const { ref, revealed } = useScrollReveal<HTMLDivElement>();
   const { containerRef, mediaRef } = useParallaxTrack<HTMLDivElement, HTMLImageElement>(24, 1.06);
+  const [title, setTitle] = useState("Principal Product Architect");
 
   return (
     <div
@@ -71,7 +117,7 @@ function VillaWindowLiveSpread(): React.JSX.Element {
     >
       <div
         ref={containerRef}
-        className="relative h-60 w-full overflow-hidden bg-[#101C1F] sm:h-72 lg:static lg:col-span-6 lg:h-auto"
+        className="relative flex min-h-[260px] w-full items-end justify-start overflow-hidden bg-[#101C1F] p-5 sm:min-h-[300px] sm:p-7 lg:static lg:col-span-6 lg:min-h-0"
       >
         <img
           ref={mediaRef}
@@ -80,9 +126,10 @@ function VillaWindowLiveSpread(): React.JSX.Element {
           sizes="(min-width: 1024px) 1280px, 100vw"
           alt="Sunlit arched architectural window overlooking the city"
           loading="eager"
-          className="h-full w-full object-cover object-left lg:pointer-events-none lg:absolute lg:inset-0"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-left"
         />
         <div className="civy-window-scrim pointer-events-none hidden lg:block lg:absolute lg:inset-0" aria-hidden="true" />
+        <FloatingRecruiterPreview title={title} />
       </div>
 
       <div className="relative z-10 flex flex-col justify-center space-y-6 p-6 text-[#F7F6F2] sm:p-9 lg:col-span-6 lg:py-12 lg:pr-12">
@@ -95,7 +142,7 @@ function VillaWindowLiveSpread(): React.JSX.Element {
         <p className="text-base leading-relaxed text-[#E5E3DB]/90">
           Static attachments expire the moment you spot a typo or ship a new milestone. Edit once in Civy and keep every recruiter link synchronized alongside crisp PDF exports.
         </p>
-        <LiveSyncSpreadCard />
+        <LiveSyncSpreadCard title={title} onChangeTitle={setTitle} />
       </div>
     </div>
   );

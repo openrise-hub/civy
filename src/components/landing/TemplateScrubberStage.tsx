@@ -30,7 +30,7 @@ function PrintGuidesOverlay(): React.JSX.Element {
         ))}
       </div>
       <div className="absolute inset-[6%] border border-dashed border-[#059669]/55" />
-      <span className="civy-price-pop absolute top-2 right-2 rounded bg-[#0B1215]/85 px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-[#34D399]">
+      <span className="civy-price-pop absolute top-2 right-2 rounded bg-[#059669] px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-[#F7F6F2]">
         A4 · 210 x 297 mm
       </span>
     </div>
@@ -106,7 +106,7 @@ function ArchitecturalCaliperRail({
       />
       <span
         aria-hidden="true"
-        className={`absolute top-6 left-1/2 -translate-x-1/2 rounded-md bg-[#0B1215] px-2 py-0.5 text-[11px] font-semibold text-[#34D399] tabular-nums shadow-md transition-opacity duration-150 ${
+        className={`absolute top-6 left-1/2 -translate-x-1/2 rounded-md bg-[#059669] px-2 py-0.5 text-[11px] font-semibold text-[#F7F6F2] tabular-nums shadow-md transition-opacity duration-150 ${
           isDragging ? "opacity-100" : "opacity-0"
         }`}
       >

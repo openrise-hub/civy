@@ -217,7 +217,7 @@ export function ArchivalVaultSpread(): React.JSX.Element {
                   }`}
                 >
                   <span>{item.label}</span>
-                  <span className={`text-xs ${selected ? "text-[#34D399]" : "text-[#059669]"}`}>
+                  <span className={`text-xs font-semibold ${selected ? "text-[#059669]" : "text-[#059669]"}`}>
                     {item.change}
                   </span>
                 </button>

@@ -49,7 +49,7 @@ export function ScrollDisciplineBand(): React.JSX.Element {
   return (
     <div
       aria-hidden="true"
-      className="civy-marquee-band select-none overflow-hidden border-y border-[#E5E3DB] bg-[#F7F6F2] py-5 sm:py-6"
+      className="civy-marquee-band select-none overflow-hidden border-y border-[#E5E3DB] bg-transparent py-5 sm:py-6"
     >
       <div className="overflow-hidden">
         <div className="civy-marquee-track-left flex w-max items-center">

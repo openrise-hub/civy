@@ -8,16 +8,15 @@ import {
   SHOWCASE_PERSONAS,
   type ShowcasePersonaPreset,
 } from "./demo-resume-data";
-import { layerSrc, layerSrcSet } from "./layer-src";
+import { ShowcaseBackdrop } from "./ShowcaseBackdrop";
 import { ProofingToolbar, TemplateRailColumn } from "./TemplateCompareControls";
+import { TemplateModeTransition } from "./TemplateModeTransition";
 import { TemplateScrubberStage } from "./TemplateScrubberStage";
 import {
   buildPersonaResume,
   getLandingTemplateEntries,
   TemplateSpecimenGallery,
 } from "./TemplateSpecimenGallery";
-import { useParallaxTrack } from "./useParallaxScene";
-import { useScrollReveal } from "./useScrollReveal";
 
 type ViewMode = "compare" | "gallery";
 
@@ -43,7 +42,7 @@ function ShowcaseControlsHeader({
       </div>
 
       <div
-        className="relative inline-grid grid-cols-2 self-start rounded-xl border border-white/15 bg-white/5 p-1 lg:self-end"
+        className="relative inline-grid grid-cols-2 self-start rounded-xl border border-white/20 bg-[#0B1215]/60 p-1 backdrop-blur-md lg:self-end"
         role="tablist"
         aria-label="View mode"
       >
@@ -76,25 +75,6 @@ function ShowcaseControlsHeader({
           All templates
         </button>
       </div>
-    </div>
-  );
-}
-
-function ShowcaseBackdrop(): React.JSX.Element {
-  const { containerRef, mediaRef } = useParallaxTrack<HTMLDivElement, HTMLImageElement>(20, 1.05);
-
-  return (
-    <div ref={containerRef} className="pointer-events-none absolute inset-0" aria-hidden="true">
-      <img
-        ref={mediaRef}
-        src={layerSrc("s2-scene.webp")}
-        srcSet={layerSrcSet("s2-scene.webp")}
-        sizes="100vw"
-        alt=""
-        loading="eager"
-        className="h-full w-full object-cover object-right-bottom"
-      />
-      <div className="civy-gallery-scrim civy-dark-grid absolute inset-0" />
     </div>
   );
 }
@@ -211,14 +191,92 @@ function ProofingTableGrid({
   );
 }
 
+function CompareStageCard({
+  entries,
+  personaId,
+  leftTemplate,
+  rightTemplate,
+  leftResume,
+  rightResume,
+  splitPercent,
+  showGuides,
+  onSelectPersona,
+  onSelectPair,
+  onSwapSides,
+  onToggleGuides,
+  onSelectLeft,
+  onSelectRight,
+  onChangeSplit,
+}: {
+  entries: [string, TemplateEntry][];
+  personaId: ShowcasePersonaPreset["id"];
+  leftTemplate: string;
+  rightTemplate: string;
+  leftResume: Resume;
+  rightResume: Resume;
+  splitPercent: number;
+  showGuides: boolean;
+  onSelectPersona: (id: ShowcasePersonaPreset["id"]) => void;
+  onSelectPair: (nextLeft: string, nextRight: string) => void;
+  onSwapSides: () => void;
+  onToggleGuides: () => void;
+  onSelectLeft: (next: string) => void;
+  onSelectRight: (next: string) => void;
+  onChangeSplit: (next: number) => void;
+}): React.JSX.Element {
+  return (
+    <div className="overflow-hidden rounded-2xl bg-white text-[#0B1215] shadow-[0_32px_90px_-24px_rgba(0,0,0,0.65)] ring-1 ring-white/15">
+      <ProofingToolbar
+        personaId={personaId}
+        leftTemplate={leftTemplate}
+        rightTemplate={rightTemplate}
+        showGuides={showGuides}
+        onSelectPersona={onSelectPersona}
+        onSelectPair={onSelectPair}
+        onSwapSides={onSwapSides}
+        onToggleGuides={onToggleGuides}
+      />
+      <ProofingTableGrid
+        entries={entries}
+        leftTemplate={leftTemplate}
+        rightTemplate={rightTemplate}
+        leftResume={leftResume}
+        rightResume={rightResume}
+        splitPercent={splitPercent}
+        showGuides={showGuides}
+        onSelectLeft={onSelectLeft}
+        onSelectRight={onSelectRight}
+        onChangeSplit={onChangeSplit}
+      />
+    </div>
+  );
+}
+
 export function TemplateCompareShowcase(): React.JSX.Element {
-  const { ref, revealed } = useScrollReveal<HTMLElement>();
-  const [mode, setMode] = useState<ViewMode>("compare");
+  const [selectedMode, setSelectedMode] = useState<ViewMode>("compare");
+  const [renderedMode, setRenderedMode] = useState<ViewMode>("compare");
+  const [sweep, setSweep] = useState<{
+    active: boolean;
+    direction: 1 | -1;
+    runId: number;
+    targetMode: ViewMode;
+  }>({ active: false, direction: 1, runId: 0, targetMode: "compare" });
   const [personaId, setPersonaId] = useState<ShowcasePersonaPreset["id"]>("architect");
   const [leftTemplate, setLeftTemplate] = useState("modern");
   const [rightTemplate, setRightTemplate] = useState("executive");
   const [splitPercent, setSplitPercent] = useState(50);
   const [showGuides, setShowGuides] = useState(false);
+
+  const handleModeChange = (nextMode: ViewMode): void => {
+    if (nextMode === selectedMode) return;
+    setSelectedMode(nextMode);
+    setSweep((prev) => ({
+      active: true,
+      direction: nextMode === "gallery" ? 1 : -1,
+      runId: prev.runId + 1,
+      targetMode: nextMode,
+    }));
+  };
 
   const entries = useMemo(() => getLandingTemplateEntries(), []);
   const activePersona =
@@ -238,47 +296,49 @@ export function TemplateCompareShowcase(): React.JSX.Element {
   return (
     <section
       id="templates"
-      ref={ref}
-      data-revealed={revealed}
-      className="civy-reveal relative overflow-hidden bg-[#0B1215] pt-16 pb-20 text-[#F7F6F2] md:pt-20 md:pb-24"
+      className="relative overflow-x-clip bg-[#0B1215] pt-16 pb-20 text-[#F7F6F2] md:pt-20 md:pb-24"
     >
-      <ShowcaseBackdrop />
+      <ShowcaseBackdrop galleryActive={selectedMode === "gallery"} />
 
       <div className="relative z-10 mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        <ShowcaseControlsHeader mode={mode} onSelectMode={setMode} />
+        <ShowcaseControlsHeader mode={selectedMode} onSelectMode={handleModeChange} />
 
-        <div key={mode} className="civy-stage-swap mt-8">
-          {mode === "compare" ? (
-            <div className="overflow-hidden rounded-2xl bg-white text-[#0B1215] shadow-[0_32px_90px_-24px_rgba(0,0,0,0.65)] ring-1 ring-white/15">
-              <ProofingToolbar
-                personaId={personaId}
-                leftTemplate={leftTemplate}
-                rightTemplate={rightTemplate}
-                showGuides={showGuides}
-                onSelectPersona={setPersonaId}
-                onSelectPair={(nextLeft, nextRight) => {
-                  setLeftTemplate(nextLeft);
-                  setRightTemplate(nextRight);
-                }}
-                onSwapSides={() => {
-                  setLeftTemplate(rightTemplate);
-                  setRightTemplate(leftTemplate);
-                }}
-                onToggleGuides={() => { setShowGuides((prev) => !prev); }}
-              />
-              <ProofingTableGrid
-                entries={entries}
-                leftTemplate={leftTemplate}
-                rightTemplate={rightTemplate}
-                leftResume={leftResume}
-                rightResume={rightResume}
-                splitPercent={splitPercent}
-                showGuides={showGuides}
-                onSelectLeft={setLeftTemplate}
-                onSelectRight={setRightTemplate}
-                onChangeSplit={setSplitPercent}
-              />
-            </div>
+        <div className="relative mt-8 min-h-[540px]">
+          <TemplateModeTransition
+            active={sweep.active}
+            direction={sweep.direction}
+            runId={sweep.runId}
+            onMidpointSwap={() => { setRenderedMode(sweep.targetMode); }}
+            onComplete={() => {
+              setRenderedMode(sweep.targetMode);
+              setSweep((prev) => ({ ...prev, active: false }));
+            }}
+          />
+
+          {renderedMode === "compare" ? (
+            <CompareStageCard
+              entries={entries}
+              personaId={personaId}
+              leftTemplate={leftTemplate}
+              rightTemplate={rightTemplate}
+              leftResume={leftResume}
+              rightResume={rightResume}
+              splitPercent={splitPercent}
+              showGuides={showGuides}
+              onSelectPersona={setPersonaId}
+              onSelectPair={(nextLeft, nextRight) => {
+                setLeftTemplate(nextLeft);
+                setRightTemplate(nextRight);
+              }}
+              onSwapSides={() => {
+                setLeftTemplate(rightTemplate);
+                setRightTemplate(leftTemplate);
+              }}
+              onToggleGuides={() => { setShowGuides((prev) => !prev); }}
+              onSelectLeft={setLeftTemplate}
+              onSelectRight={setRightTemplate}
+              onChangeSplit={setSplitPercent}
+            />
           ) : (
             <div>
               <GalleryPersonaStrip personaId={personaId} onSelectPersona={setPersonaId} />
