@@ -2,13 +2,18 @@
 .civy-reset-shell {
   --auth-ink: #0b1215;
   --auth-paper: #f7f6f2;
+  --auth-desk: #edeae1;
+  --auth-white: #ffffff;
   --auth-emerald: #059669;
+  --auth-emerald-hover: #047857;
   --auth-slate: #38474e;
+  --auth-muted: #52626a;
   --auth-vellum: #e5e3db;
   --auth-vermilion: #c24124;
   --auth-ease: cubic-bezier(0.22, 1, 0.36, 1);
-  background-color: var(--auth-ink);
-  color: var(--auth-paper);
+  color-scheme: light;
+  background-color: var(--auth-paper);
+  color: var(--auth-ink);
   font-family: var(--font-civy-sans), -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
 
@@ -20,7 +25,14 @@
 
 @media (min-width: 1024px) {
   .civy-auth-shell {
-    grid-template-columns: minmax(25rem, 42%) minmax(0, 58%);
+    grid-template-columns: minmax(27rem, 44%) minmax(0, 56%);
+  }
+}
+
+@media (min-width: 1024px) and (min-height: 740px) {
+  .civy-auth-shell {
+    height: 100dvh;
+    overflow: hidden;
   }
 }
 
@@ -29,21 +41,23 @@
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  padding: clamp(1.5rem, 3.2vw, 2.75rem);
-  background-color: var(--auth-ink);
-  border-right: 1px solid rgba(56, 71, 78, 0.55);
+  gap: 1rem;
+  overflow: hidden;
+  padding: clamp(1rem, 2.2vw, 1.85rem) clamp(1.25rem, 2.8vw, 2.25rem);
+  background-color: var(--auth-paper);
+  border-right: 1px solid var(--auth-vellum);
   z-index: 2;
 }
 
 .civy-auth-brand-link {
   display: inline-flex;
   align-items: center;
-  gap: 0.65rem;
+  gap: 0.6rem;
   min-height: 44px;
-  padding: 0.25rem 0.25rem 0.25rem 0;
+  padding: 0.25rem 0.5rem 0.25rem 0;
   border: 0;
   background: transparent;
-  color: var(--auth-paper);
+  color: var(--auth-ink);
   text-decoration: none;
   width: fit-content;
   transition: opacity 180ms ease, transform 160ms var(--auth-ease);
@@ -51,9 +65,8 @@
 
 .civy-auth-form-wrap {
   width: 100%;
-  max-width: 24.5rem;
+  max-width: 26.5rem;
   margin: auto;
-  padding-block: 1.75rem;
   opacity: 1;
   transform: translateY(0);
   transition: opacity 420ms var(--auth-ease), transform 420ms var(--auth-ease);
@@ -66,26 +79,51 @@
   }
 }
 
+.civy-auth-card {
+  position: relative;
+  overflow: hidden;
+  border-radius: 1rem;
+  border: 1px solid var(--auth-vellum);
+  background-color: var(--auth-white);
+  box-shadow:
+    0 24px 60px -24px rgba(11, 18, 21, 0.12),
+    0 2px 8px -2px rgba(11, 18, 21, 0.04);
+}
+
+.civy-auth-card-body {
+  padding: clamp(1.25rem, 2.2vw, 1.65rem);
+}
+
+.civy-auth-form-stage {
+  display: block;
+}
+
+@media (min-width: 640px) {
+  .civy-auth-form-stage {
+    min-height: 19rem;
+  }
+}
+
 .civy-auth-title {
   margin: 0;
   font-family: var(--font-civy-display), "Helvetica Neue", Arial, sans-serif;
   font-weight: 800;
-  font-size: clamp(2.15rem, 3vw, 2.9rem);
-  line-height: 1.06;
-  letter-spacing: -0.035em;
-  color: var(--auth-paper);
+  font-size: clamp(1.75rem, 2.4vw, 2.25rem);
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  color: var(--auth-ink);
 }
 
 .civy-auth-subtitle {
-  margin: 0.5rem 0 0;
+  margin: 0.4rem 0 0;
   font-size: 0.9375rem;
-  color: var(--auth-vellum);
+  line-height: 1.45;
+  color: var(--auth-muted);
 }
 
 .civy-oauth-grid {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 0.5rem;
 }
 
@@ -93,40 +131,47 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 46px;
-  height: 46px;
-  border-radius: 999px;
-  border: 0;
-  background-color: rgba(247, 246, 242, 0.06);
-  color: var(--auth-vellum);
-  transition: background-color 180ms ease, color 180ms ease, transform 160ms var(--auth-ease);
+  height: 44px;
+  border-radius: 0.75rem;
+  border: 1px solid var(--auth-vellum);
+  background-color: var(--auth-paper);
+  color: var(--auth-ink);
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    box-shadow 180ms ease,
+    transform 160ms var(--auth-ease);
 }
 
 .civy-auth-tabs {
   display: grid;
   grid-template-columns: 1fr 1fr;
   padding: 0.25rem;
-  border-radius: 0.5rem;
-  border: 1px solid rgba(56, 71, 78, 0.7);
-  background-color: rgba(247, 246, 242, 0.03);
+  border-radius: 0.75rem;
+  border: 1px solid var(--auth-vellum);
+  background-color: var(--auth-paper);
 }
 
 .civy-auth-tab {
   min-height: 38px;
-  border-radius: 0.35rem;
-  font-size: 0.8125rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  color: var(--auth-vellum);
+  border-radius: 0.55rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--auth-muted);
   border: 0;
   background: transparent;
-  transition: background-color 180ms ease, color 180ms ease, transform 150ms var(--auth-ease);
+  transition:
+    background-color 180ms ease,
+    color 180ms ease,
+    box-shadow 180ms ease,
+    transform 150ms var(--auth-ease);
 }
 
 .civy-auth-tab[data-active="true"] {
-  background-color: var(--auth-paper);
+  background-color: var(--auth-white);
   color: var(--auth-ink);
+  box-shadow: 0 2px 8px -2px rgba(11, 18, 21, 0.1);
 }
 
 .civy-auth-field {
@@ -136,47 +181,50 @@
 }
 
 .civy-auth-field label {
-  font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  color: var(--auth-vellum);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--auth-slate);
 }
 
 .civy-auth-input {
   width: 100%;
   min-height: 44px;
   padding: 0.55rem 0.85rem;
-  border-radius: 0.5rem;
-  border: 1px solid rgba(56, 71, 78, 0.85);
-  background-color: rgba(247, 246, 242, 0.03);
-  color: var(--auth-paper);
+  border-radius: 0.75rem;
+  border: 1px solid var(--auth-vellum);
+  background-color: var(--auth-paper);
+  color: var(--auth-ink);
   font-size: 0.9375rem;
   outline: none;
-  transition: border-color 160ms ease, box-shadow 160ms ease;
+  transition:
+    border-color 160ms ease,
+    background-color 160ms ease,
+    box-shadow 160ms ease;
 }
 
 .civy-auth-input::placeholder {
-  color: rgba(229, 227, 219, 0.42);
+  color: #7c8b92;
 }
 
 .civy-auth-input:focus {
+  background-color: var(--auth-white);
   border-color: var(--auth-emerald);
-  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.2);
+  box-shadow: 0 0 0 3px rgba(5, 150, 105, 0.14);
 }
 
 .civy-auth-submit {
   width: 100%;
   min-height: 46px;
-  border-radius: 0.5rem;
+  border-radius: 0.75rem;
   border: 1px solid var(--auth-emerald);
   background-color: var(--auth-emerald);
-  color: var(--auth-paper);
-  font-size: 0.875rem;
-  font-weight: 700;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
-  transition: opacity 180ms ease, transform 160ms var(--auth-ease);
+  color: var(--auth-white);
+  font-size: 0.9375rem;
+  font-weight: 600;
+  transition:
+    background-color 180ms ease,
+    border-color 180ms ease,
+    transform 160ms var(--auth-ease);
 }
 
 .civy-auth-submit:disabled {
@@ -186,32 +234,31 @@
 
 .civy-auth-alert-error {
   padding: 0.7rem 0.9rem;
-  border-radius: 0.5rem;
-  border: 1px solid var(--auth-vermilion);
-  background-color: var(--auth-vermilion);
-  color: var(--auth-paper);
+  border-radius: 0.75rem;
+  border: 1px solid #fecaca;
+  background-color: #fef2f2;
+  color: #991b1b;
   font-size: 0.85rem;
   font-weight: 600;
 }
 
 .civy-auth-alert-info {
   padding: 0.7rem 0.9rem;
-  border-radius: 0.5rem;
-  border: 1px solid var(--auth-emerald);
-  background-color: rgba(5, 150, 105, 0.14);
-  color: var(--auth-paper);
+  border-radius: 0.75rem;
+  border: 1px solid #a7f3d0;
+  background-color: #ecfdf5;
+  color: #065f46;
   font-size: 0.85rem;
+  font-weight: 500;
 }
 
 .civy-auth-divider {
   display: flex;
   align-items: center;
   gap: 0.75rem;
-  font-size: 0.7rem;
-  font-weight: 700;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--auth-vellum);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--auth-muted);
 }
 
 .civy-auth-divider::before,
@@ -219,14 +266,14 @@
   content: "";
   flex: 1;
   height: 1px;
-  background-color: rgba(56, 71, 78, 0.7);
+  background-color: var(--auth-vellum);
 }
 
 .civy-auth-text-link {
   background: transparent;
   border: 0;
   padding: 0;
-  color: var(--auth-vellum);
+  color: var(--auth-muted);
   font-size: 0.84rem;
   font-weight: 500;
   text-decoration: none;
@@ -243,8 +290,8 @@
   flex-direction: column;
   justify-content: space-between;
   overflow: hidden;
-  padding: clamp(2rem, 3.6vw, 3.25rem);
-  background-color: var(--auth-ink);
+  padding: clamp(1.5rem, 3vw, 2.5rem);
+  background-color: var(--auth-desk);
 }
 
 @media (min-width: 1024px) {
@@ -259,8 +306,8 @@
   width: 108%;
   height: 108%;
   object-fit: cover;
-  opacity: 0.78;
-  filter: brightness(0.76);
+  opacity: 0.94;
+  filter: saturate(0.95) brightness(1.03);
   pointer-events: none;
   user-select: none;
   will-change: transform;
@@ -270,8 +317,12 @@
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(circle at 50% 42%, rgba(11, 18, 21, 0.14) 0%, rgba(11, 18, 21, 0.84) 80%),
-    linear-gradient(to top, rgba(11, 18, 21, 0.92) 0%, rgba(11, 18, 21, 0.08) 52%, rgba(11, 18, 21, 0.44) 100%);
+    linear-gradient(
+      180deg,
+      rgba(247, 246, 242, 0.56) 0%,
+      rgba(237, 234, 225, 0.24) 45%,
+      rgba(237, 234, 225, 0.72) 100%
+    );
   pointer-events: none;
 }
 
@@ -281,14 +332,14 @@
   flex: 1;
   display: grid;
   place-items: center;
-  min-height: 24rem;
+  min-height: 23rem;
   perspective: 1400px;
 }
 
 .civy-auth-deck {
   position: relative;
-  width: min(37rem, 100%);
-  height: min(28rem, 58dvh);
+  width: min(38rem, 100%);
+  height: min(28rem, 56dvh);
   display: grid;
   place-items: center;
   will-change: transform;
@@ -296,16 +347,20 @@
 
 .civy-deck-card {
   position: absolute;
-  width: min(20rem, 62%);
-  border-radius: 0.75rem;
-  padding: 0.45rem;
-  border: 1px solid rgba(247, 246, 242, 0.16);
-  background-color: rgba(11, 18, 21, 0.86);
-  box-shadow: 0 28px 68px rgba(5, 10, 12, 0.56);
+  width: min(20.5rem, 64%);
+  overflow: hidden;
+  border-radius: 2px;
+  padding: 0;
+  border: 0;
+  background-color: var(--auth-white);
+  box-shadow:
+    0 0 0 1px rgba(11, 18, 21, 0.06),
+    0 28px 64px -18px rgba(11, 18, 21, 0.26),
+    0 8px 20px -6px rgba(11, 18, 21, 0.10);
   transition:
     transform 520ms var(--auth-ease),
     opacity 420ms ease,
-    border-color 240ms ease,
+    box-shadow 240ms ease,
     filter 420ms ease;
 }
 
@@ -313,8 +368,9 @@
   position: relative;
   width: 100%;
   overflow: hidden;
-  border-radius: 0.45rem;
-  background-color: var(--auth-paper);
+  border-radius: 2px;
+  background-color: var(--auth-white);
+  border: 0;
 }
 
 .civy-real-resume-scaler {
@@ -328,24 +384,23 @@
 .civy-deck-card[data-slot="center"] {
   z-index: 3;
   opacity: 1;
-  border-color: var(--auth-emerald);
   transform: translate3d(0, 0, 0) scale(1);
   filter: none;
 }
 
 .civy-deck-card[data-slot="left"] {
   z-index: 2;
-  opacity: 0.72;
+  opacity: 0.86;
   transform: translate3d(-44%, 4%, -120px) scale(0.84) rotateY(8deg);
-  filter: brightness(0.76);
+  filter: saturate(0.88) brightness(0.97);
   cursor: pointer;
 }
 
 .civy-deck-card[data-slot="right"] {
   z-index: 2;
-  opacity: 0.72;
+  opacity: 0.86;
   transform: translate3d(44%, 4%, -120px) scale(0.84) rotateY(-8deg);
-  filter: brightness(0.76);
+  filter: saturate(0.88) brightness(0.97);
   cursor: pointer;
 }
 
@@ -356,43 +411,54 @@
   transform: translate3d(0, 8%, -200px) scale(0.76);
 }
 
-.civy-auth-showcase-footer {
+.civy-auth-dock {
   position: relative;
   z-index: 3;
   display: flex;
   flex-direction: column;
   align-items: center;
   text-align: center;
-  gap: 0.9rem;
+  gap: 0.7rem;
+  max-width: 39rem;
+  margin-inline: auto;
+  width: 100%;
+  padding: 1rem 1.1rem;
+  border-radius: 1rem;
+  border: 1px solid var(--auth-vellum);
+  background-color: rgba(247, 246, 242, 0.92);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 20px 44px -22px rgba(11, 18, 21, 0.16);
 }
 
 .civy-auth-showcase-quote {
   margin: 0;
   font-family: var(--font-civy-display), "Helvetica Neue", Arial, sans-serif;
   font-weight: 700;
-  font-size: clamp(1.5rem, 2.25vw, 2.15rem);
-  line-height: 1.12;
-  letter-spacing: -0.03em;
-  color: var(--auth-paper);
-  max-width: 28rem;
+  font-size: clamp(1.15rem, 1.7vw, 1.45rem);
+  line-height: 1.2;
+  letter-spacing: -0.025em;
+  color: var(--auth-ink);
 }
 
 .civy-auth-pill {
-  min-height: 36px;
-  padding: 0.3rem 0.9rem;
+  min-height: 32px;
+  padding: 0.22rem 0.65rem;
   border-radius: 999px;
   font-size: 0.75rem;
-  font-weight: 700;
-  letter-spacing: 0.02em;
-  color: var(--auth-vellum);
-  border: 1px solid rgba(229, 227, 219, 0.22);
-  background-color: rgba(11, 18, 21, 0.72);
-  transition: background-color 180ms ease, color 180ms ease, border-color 180ms ease, transform 150ms var(--auth-ease);
+  font-weight: 600;
+  white-space: nowrap;
+  color: var(--auth-slate);
+  border: 1px solid var(--auth-vellum);
+  background-color: var(--auth-white);
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    transform 150ms var(--auth-ease);
 }
 
 .civy-auth-pill[data-active="true"] {
-  background-color: var(--auth-emerald);
-  border-color: var(--auth-emerald);
+  background-color: var(--auth-ink);
+  border-color: var(--auth-ink);
   color: var(--auth-paper);
 }
 
@@ -402,23 +468,27 @@
     transform: translateX(-2px);
   }
   .civy-oauth-btn:hover {
-    background-color: rgba(247, 246, 242, 0.14);
-    color: var(--auth-paper);
+    background-color: var(--auth-white);
+    border-color: var(--auth-ink);
+    box-shadow: 0 6px 14px -8px rgba(11, 18, 21, 0.2);
     transform: translateY(-1px);
   }
   .civy-auth-submit:hover:not(:disabled) {
-    opacity: 0.9;
+    background-color: var(--auth-emerald-hover);
+    border-color: var(--auth-emerald-hover);
     transform: translateY(-1px);
   }
   .civy-deck-card[data-slot="left"]:hover,
   .civy-deck-card[data-slot="right"]:hover {
-    opacity: 0.94;
-    filter: brightness(0.92);
-    border-color: var(--auth-emerald);
+    opacity: 0.96;
+    filter: none;
+    box-shadow:
+      0 0 0 1px rgba(11, 18, 21, 0.08),
+      0 32px 68px -18px rgba(11, 18, 21, 0.28);
   }
   .civy-auth-pill:not([data-active="true"]):hover {
-    border-color: var(--auth-emerald);
-    color: var(--auth-paper);
+    border-color: var(--auth-ink);
+    color: var(--auth-ink);
   }
 }
 
@@ -436,7 +506,7 @@
 .civy-auth-tab:focus-visible,
 .civy-auth-pill:focus-visible {
   outline: 2px solid var(--auth-emerald);
-  outline-offset: 3px;
+  outline-offset: 2px;
 }
 
 @media (prefers-reduced-motion: reduce) {

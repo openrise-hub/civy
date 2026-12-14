@@ -5,6 +5,7 @@ import type { TemplateConfig } from "@/types/template";
 import type { Item, RatingItem, StringItem, TagDisplayStyle, TagsItem } from "@/types/resume";
 import { formatDateRange } from "@/lib/resume-helpers";
 import { getSafeHref } from "@/lib/url-safety";
+import { resolveTagChipSurface } from "@/lib/templates/color-contrast";
 import { renderPdfDescription } from "./pdf-inline";
 import type { PdfStyleSheet } from "./pdf-styles";
 
@@ -125,12 +126,19 @@ function renderTagChips(tagItems: string[], chipStyle: Style): React.ReactNode {
   );
 }
 
+function resolvePdfSurfaceProps(bodyColor: string): Style {
+  const surface = resolveTagChipSurface(bodyColor);
+  return surface.borderColor
+    ? { backgroundColor: surface.backgroundColor, border: `0.75px solid ${surface.borderColor}` }
+    : { backgroundColor: surface.backgroundColor };
+}
+
 function getChipStyleForDisplay(
   display: TagDisplayStyle,
   accent: string,
   bodyColor: string,
 ): Style | null {
-  const bgColor = "#e5e7eb";
+  const surfaceStyle = resolvePdfSurfaceProps(bodyColor);
   const base: Style = { paddingHorizontal: 8, paddingVertical: 2, borderRadius: 4 };
   switch (display) {
     case "outline":
@@ -138,9 +146,9 @@ function getChipStyleForDisplay(
     case "soft":
       return { ...base, backgroundColor: `${accent}18`, color: accent };
     case "badge":
-      return { ...base, backgroundColor: bgColor, color: bodyColor };
+      return { ...base, ...surfaceStyle, color: bodyColor };
     case "pill":
-      return { ...base, backgroundColor: bgColor, color: bodyColor, borderRadius: 999 };
+      return { ...base, ...surfaceStyle, color: bodyColor, borderRadius: 999 };
     case "block":
     case "compact":
     case "dot":
@@ -164,13 +172,14 @@ function renderDotTags(tagItems: string[], accent: string, bodyColor: string): R
 }
 
 function renderBlockTags(tagItems: string[], bodyColor: string): React.ReactNode {
+  const surfaceStyle = resolvePdfSurfaceProps(bodyColor);
   return (
     <View style={{ gap: 2 }}>
       {tagItems.map((tag, idx) => (
         <Text
           key={`${tag}-${String(idx)}`}
           style={{
-            backgroundColor: "#e5e7eb",
+            ...surfaceStyle,
             color: bodyColor,
             paddingHorizontal: 8,
             paddingVertical: 2,

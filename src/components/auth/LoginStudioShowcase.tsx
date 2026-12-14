@@ -2,20 +2,26 @@
 
 import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronLeft, ChevronRight, Pause, Play } from "lucide-react";
-import { useTranslations } from "next-intl";
+import { Pause, Play, X } from "lucide-react";
 import type { Resume } from "@/types/resume";
 import {
   buildShowcaseResume,
   SHOWCASE_DEFAULTS,
+  SHOWCASE_PERSONAS,
   SHOWCASE_TEMPLATES,
+  type ShowcasePersonaPreset,
 } from "@/components/landing/demo-resume-data";
 import { ScaledRealResume } from "@/components/landing/ScaledRealResume";
 import { layerSrc, layerSrcSet } from "@/components/landing/layer-src";
+import { isUnsafeOrProfane, resolveShowcasePersonName } from "@/lib/auth/email-name-detector";
+import { useShowcasePointerParallax } from "./use-showcase-parallax";
+import { ShowcaseControlsDock } from "./ShowcaseControlsDock";
 
 type ShowcaseTemplateOption = (typeof SHOWCASE_TEMPLATES)[number];
+type PersonaId = ShowcasePersonaPreset["id"];
 
 interface LoginStudioShowcaseProps {
+  activeTab: "signin" | "signup";
   liveName: string;
   liveEmail: string;
 }
@@ -31,76 +37,62 @@ function resolveDeckSlot(index: number, activeIndex: number, total: number): Car
   return "hidden";
 }
 
-function inferNameFromEmail(email: string): string {
-  const localPart = email.split("@")[0]?.trim() ?? "";
-  if (localPart.length < 2) return "";
-  const words = localPart
-    .split(/[._-]+/)
-    .map((part) => part.replace(/\d+/g, "").trim())
-    .filter((part) => part.length > 0)
-    .slice(0, 3);
-  if (words.length === 0) return "";
-  return words.map((w) => w.charAt(0).toUpperCase() + w.slice(1)).join(" ");
-}
-
-function useShowcasePointerParallax(
-  containerRef: React.RefObject<HTMLElement | null>,
-  backdropRef: React.RefObject<HTMLImageElement | null>,
-  deckRef: React.RefObject<HTMLDivElement | null>,
-): void {
-  useEffect(() => {
-    const el = containerRef.current;
-    if (!el) return;
-    const disabled =
-      window.matchMedia("(pointer: coarse)").matches ||
-      window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (disabled) return;
-
-    let rafId = 0;
-    let tx = 0;
-    let ty = 0;
-    let cx = 0;
-    let cy = 0;
-
-    const onMove = (e: PointerEvent): void => {
-      const rect = el.getBoundingClientRect();
-      if (rect.width <= 0 || rect.height <= 0) return;
-      tx = ((e.clientX - rect.left) / rect.width - 0.5) * 2;
-      ty = ((e.clientY - rect.top) / rect.height - 0.5) * 2;
-    };
-
-    const onLeave = (): void => {
-      tx = 0;
-      ty = 0;
-    };
-
-    const tick = (): void => {
-      cx += (tx - cx) * 0.08;
-      cy += (ty - cy) * 0.08;
-      if (backdropRef.current) {
-        backdropRef.current.style.transform = `translate3d(${(-cx * 1.4).toFixed(2)}%, ${(-cy * 1.1).toFixed(2)}%, 0) scale(1.04)`;
-      }
-      if (deckRef.current) {
-        deckRef.current.style.transform = `translate3d(${(cx * 10).toFixed(2)}px, ${(cy * 7).toFixed(2)}px, 0)`;
-      }
-      rafId = window.requestAnimationFrame(tick);
-    };
-
-    el.addEventListener("pointermove", onMove, { passive: true });
-    el.addEventListener("pointerleave", onLeave, { passive: true });
-    rafId = window.requestAnimationFrame(tick);
-
-    return () => {
-      window.cancelAnimationFrame(rafId);
-      el.removeEventListener("pointermove", onMove);
-      el.removeEventListener("pointerleave", onLeave);
-    };
-  }, [backdropRef, containerRef, deckRef]);
-}
-
 interface DeckEntry {
   tpl: ShowcaseTemplateOption;
   resume: Resume;
+}
+
+function resolvePersonaCopy(personaId: PersonaId): {
+  fullName: string;
+  jobTitle: string;
+  bullet: string;
+} {
+  const persona = SHOWCASE_PERSONAS.find((p) => p.id === personaId);
+  if (!persona) {
+    return {
+      fullName: SHOWCASE_DEFAULTS.fullName,
+      jobTitle: SHOWCASE_DEFAULTS.jobTitle,
+      bullet: SHOWCASE_DEFAULTS.polishedBullet,
+    };
+  }
+  return {
+    fullName: persona.fullName,
+    jobTitle: persona.jobTitle,
+    bullet: persona.bulletA1,
+  };
+}
+
+function buildShowcaseDeckEntries(params: {
+  personaId: PersonaId;
+  detectedFullName: string | null;
+  dismissedName: string | null;
+  liveEmail: string;
+}): DeckEntry[] {
+  const copy = resolvePersonaCopy(params.personaId);
+  const personalizedName =
+    params.detectedFullName && params.dismissedName !== params.detectedFullName
+      ? params.detectedFullName
+      : null;
+  const trimmedEmail = params.liveEmail.trim();
+  const safeEmail =
+    personalizedName && trimmedEmail.length > 0 && !isUnsafeOrProfane(trimmedEmail)
+      ? trimmedEmail
+      : undefined;
+
+  return SHOWCASE_TEMPLATES.map((tpl) => ({
+    tpl,
+    resume: buildShowcaseResume(
+      {
+        fullName: personalizedName ?? copy.fullName,
+        jobTitle: copy.jobTitle,
+        experienceBullet: copy.bullet,
+        template: tpl.id,
+        reversedSections: false,
+        ...(safeEmail ? { email: safeEmail } : {}),
+      },
+      params.personaId,
+    ),
+  }));
 }
 
 function ShowcaseDeck({
@@ -148,85 +140,74 @@ function ShowcaseDeck({
   );
 }
 
-function ShowcaseControls({
-  activeIndex,
-  onSelect,
-  onStep,
-}: {
-  activeIndex: number;
-  onSelect: (idx: number) => void;
-  onStep: (delta: number) => void;
-}): React.JSX.Element {
-  const t = useTranslations("landing");
-  return (
-    <div className="civy-auth-showcase-footer">
-      <div className="h-1.5 w-14 bg-[#059669] civy-fin-tab" aria-hidden="true" />
-      <p className="civy-auth-showcase-quote">{t("featuresSubtitle")}</p>
-      <div
-        className="flex flex-wrap items-center justify-center gap-2"
-        role="group"
-        aria-label="Choose resume template preview"
-      >
-        <button
-          type="button"
-          className="civy-auth-pill inline-flex items-center justify-center px-2.5"
-          onClick={() => {
-            onStep(-1);
-          }}
-          aria-label="Previous template"
-        >
-          <ChevronLeft className="size-3.5" aria-hidden="true" />
-        </button>
-        {SHOWCASE_TEMPLATES.map((tpl, idx) => (
-          <button
-            key={tpl.id}
-            type="button"
-            className="civy-auth-pill"
-            data-active={idx === activeIndex}
-            onClick={() => {
-              onSelect(idx);
-            }}
-          >
-            {tpl.label}
-          </button>
-        ))}
-        <button
-          type="button"
-          className="civy-auth-pill inline-flex items-center justify-center px-2.5"
-          onClick={() => {
-            onStep(1);
-          }}
-          aria-label="Next template"
-        >
-          <ChevronRight className="size-3.5" aria-hidden="true" />
-        </button>
-      </div>
-    </div>
-  );
-}
-
 function ShowcaseHeader({
-  inferredName,
+  personaId,
+  onPersonaChange,
   autoCycle,
   onToggleAuto,
 }: {
-  inferredName: string;
+  personaId: PersonaId;
+  onPersonaChange: (id: PersonaId) => void;
   autoCycle: boolean;
   onToggleAuto: () => void;
 }): React.JSX.Element {
   return (
-    <div className="relative z-10 flex items-center justify-between gap-4">
-      <span className="text-sm font-medium text-[#E5E3DB]">
-        {inferredName ? inferredName : ""}
-      </span>
+    <div className="relative z-10 flex items-center justify-between gap-2">
+      <div
+        className="inline-flex items-center gap-1 rounded-full border border-[#E5E3DB] bg-white/90 p-1 shadow-xs backdrop-blur-md"
+        role="group"
+        aria-label="Switch sample role"
+      >
+        {SHOWCASE_PERSONAS.map((persona) => (
+          <button
+            key={persona.id}
+            type="button"
+            onClick={() => {
+              onPersonaChange(persona.id);
+            }}
+            className={`whitespace-nowrap rounded-full px-2.5 py-1 text-[11px] font-semibold transition-colors ${
+              persona.id === personaId
+                ? "bg-[#0B1215] text-[#F7F6F2]"
+                : "text-[#52626A] hover:text-[#0B1215]"
+            }`}
+          >
+            {persona.label}
+          </button>
+        ))}
+      </div>
+
       <button
         type="button"
-        className="civy-auth-pill inline-flex items-center gap-1.5"
+        className="civy-auth-pill inline-flex shrink-0 items-center gap-1.5 bg-white/90 backdrop-blur-md"
         onClick={onToggleAuto}
         aria-label={autoCycle ? "Pause template rotation" : "Play template rotation"}
       >
         {autoCycle ? <Pause className="size-3" aria-hidden="true" /> : <Play className="size-3" aria-hidden="true" />}
         <span>{autoCycle ? "Pause" : "Auto"}</span>
+      </button>
+    </div>
+  );
+}
+
+function LiveProofBadge({
+  detectedFullName,
+  onDismissPersonalized,
+}: {
+  detectedFullName: string | null;
+  onDismissPersonalized: () => void;
+}): React.JSX.Element | null {
+  if (!detectedFullName) return null;
+  return (
+    <div className="pointer-events-auto absolute top-[5.25rem] left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-[#E5E3DB] bg-white/95 px-3 py-1 text-xs font-semibold text-[#0B1215] shadow-xs backdrop-blur-md">
+      <span className="size-2 shrink-0 bg-[#059669]" aria-hidden="true" />
+      <span>Live proof · {detectedFullName}</span>
+      <button
+        type="button"
+        onClick={onDismissPersonalized}
+        aria-label="Reset live proof name to sample persona"
+        className="inline-flex size-4 items-center justify-center rounded-full text-[#52626A] transition-colors hover:bg-[#F7F6F2] hover:text-[#0B1215]"
+      >
+        <X className="size-3" aria-hidden="true" />
       </button>
     </div>
   );
@@ -257,11 +238,15 @@ function useTemplateAutoCycle(
 }
 
 export function LoginStudioShowcase({
+  activeTab,
   liveName,
   liveEmail,
 }: LoginStudioShowcaseProps): React.JSX.Element {
   const [activeIndex, setActiveIndex] = useState(0);
   const [autoCycle, setAutoCycle] = useState(true);
+  const [personaId, setPersonaId] = useState<PersonaId>("architect");
+  const [dismissedName, setDismissedName] = useState<string | null>(null);
+
   const containerRef = useRef<HTMLElement | null>(null);
   const backdropRef = useRef<HTMLImageElement | null>(null);
   const deckRef = useRef<HTMLDivElement | null>(null);
@@ -269,49 +254,26 @@ export function LoginStudioShowcase({
   useShowcasePointerParallax(containerRef, backdropRef, deckRef);
   useTemplateAutoCycle(autoCycle, setAutoCycle, setActiveIndex);
 
-  const trimmedEmail = liveEmail.trim();
-  const inferredName = liveName.trim() || inferNameFromEmail(trimmedEmail);
-  const displayName = inferredName || SHOWCASE_DEFAULTS.fullName;
+  const detectedPerson = useMemo(
+    () => resolveShowcasePersonName({ activeTab, displayName: liveName, email: liveEmail }),
+    [activeTab, liveName, liveEmail],
+  );
+  const detectedFullName = detectedPerson?.fullName ?? null;
+  const visibleBadgeName =
+    detectedFullName !== null && dismissedName !== detectedFullName ? detectedFullName : null;
 
-  const entries = useMemo<DeckEntry[]>(
-    () =>
-      SHOWCASE_TEMPLATES.map((tpl) => ({
-        tpl,
-        resume: buildShowcaseResume({
-          fullName: displayName,
-          jobTitle: SHOWCASE_DEFAULTS.jobTitle,
-          experienceBullet: SHOWCASE_DEFAULTS.polishedBullet,
-          template: tpl.id,
-          reversedSections: false,
-          email: trimmedEmail,
-        }),
-      })),
-    [displayName, trimmedEmail],
+  const entries = useMemo(
+    () => buildShowcaseDeckEntries({ personaId, detectedFullName, dismissedName, liveEmail }),
+    [detectedFullName, dismissedName, liveEmail, personaId],
   );
 
-  const handleSelect = (idx: number): void => {
-    setAutoCycle(false);
-    setActiveIndex(idx);
-  };
-
-  const handleStep = (delta: number): void => {
-    setAutoCycle(false);
-    setActiveIndex(
-      (prev) => (prev + delta + SHOWCASE_TEMPLATES.length) % SHOWCASE_TEMPLATES.length,
-    );
-  };
-
   return (
-    <section
-      ref={containerRef}
-      className="civy-auth-showcase"
-      aria-label="Live Civy resume gallery"
-    >
+    <section ref={containerRef} className="civy-auth-showcase" aria-label="Live Civy resume gallery">
       <img
         ref={backdropRef}
-        src={layerSrc("s1-scene.webp")}
-        srcSet={layerSrcSet("s1-scene.webp")}
-        sizes="(min-width: 1024px) 60vw, 1px"
+        src={layerSrc("s3-scene.webp")}
+        srcSet={layerSrcSet("s3-scene.webp")}
+        sizes="(min-width: 1024px) 56vw, 1px"
         alt=""
         aria-hidden="true"
         decoding="async"
@@ -320,10 +282,18 @@ export function LoginStudioShowcase({
       <div className="civy-auth-backdrop-scrim" aria-hidden="true" />
 
       <ShowcaseHeader
-        inferredName={inferredName}
+        personaId={personaId}
+        onPersonaChange={setPersonaId}
         autoCycle={autoCycle}
         onToggleAuto={() => {
           setAutoCycle((prev) => !prev);
+        }}
+      />
+
+      <LiveProofBadge
+        detectedFullName={visibleBadgeName}
+        onDismissPersonalized={() => {
+          setDismissedName(detectedFullName);
         }}
       />
 
@@ -331,13 +301,22 @@ export function LoginStudioShowcase({
         deckRef={deckRef}
         entries={entries}
         activeIndex={activeIndex}
-        onSelect={handleSelect}
+        onSelect={(idx) => {
+          setAutoCycle(false);
+          setActiveIndex(idx);
+        }}
       />
 
-      <ShowcaseControls
+      <ShowcaseControlsDock
         activeIndex={activeIndex}
-        onSelect={handleSelect}
-        onStep={handleStep}
+        onSelect={(idx) => {
+          setAutoCycle(false);
+          setActiveIndex(idx);
+        }}
+        onStep={(delta) => {
+          setAutoCycle(false);
+          setActiveIndex((prev) => (prev + delta + SHOWCASE_TEMPLATES.length) % SHOWCASE_TEMPLATES.length);
+        }}
       />
     </section>
   );

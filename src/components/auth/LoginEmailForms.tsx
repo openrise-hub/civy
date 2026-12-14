@@ -173,39 +173,41 @@ export function SignUpForm({
           required
         />
       </div>
-      <div className="civy-auth-field">
-        <label htmlFor="civy-signup-password">{t("password")}</label>
-        <input
-          id="civy-signup-password"
-          name="password"
-          type="password"
-          autoComplete="new-password"
-          className="civy-auth-input"
-          placeholder={t("passwordPlaceholder")}
-          value={password}
-          onChange={(e) => {
-            onPasswordChange(e.target.value);
-          }}
-          required
-          minLength={6}
-        />
-      </div>
-      <div className="civy-auth-field">
-        <label htmlFor="civy-signup-confirm">{t("confirmPassword")}</label>
-        <input
-          id="civy-signup-confirm"
-          name="confirmPassword"
-          type="password"
-          autoComplete="new-password"
-          className="civy-auth-input"
-          placeholder={t("passwordPlaceholder")}
-          value={confirmPassword}
-          onChange={(e) => {
-            onConfirmPasswordChange(e.target.value);
-          }}
-          required
-          minLength={6}
-        />
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+        <div className="civy-auth-field">
+          <label htmlFor="civy-signup-password">{t("password")}</label>
+          <input
+            id="civy-signup-password"
+            name="password"
+            type="password"
+            autoComplete="new-password"
+            className="civy-auth-input"
+            placeholder={t("passwordPlaceholder")}
+            value={password}
+            onChange={(e) => {
+              onPasswordChange(e.target.value);
+            }}
+            required
+            minLength={6}
+          />
+        </div>
+        <div className="civy-auth-field">
+          <label htmlFor="civy-signup-confirm">{t("confirmPassword")}</label>
+          <input
+            id="civy-signup-confirm"
+            name="confirmPassword"
+            type="password"
+            autoComplete="new-password"
+            className="civy-auth-input"
+            placeholder={t("passwordPlaceholder")}
+            value={confirmPassword}
+            onChange={(e) => {
+              onConfirmPasswordChange(e.target.value);
+            }}
+            required
+            minLength={6}
+          />
+        </div>
       </div>
       <button type="submit" className="civy-auth-submit" disabled={loading}>
         {loading ? t("creatingAccount") : t("signUp")}
