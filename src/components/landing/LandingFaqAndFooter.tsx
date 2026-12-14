@@ -199,6 +199,7 @@ function LandingFooter(): React.JSX.Element {
             <div>
               <h3 className="font-semibold text-[#F7F6F2]">Legal</h3>
               <ul className="mt-3 space-y-2">
+                <li><Link href="/legal" className="hover:text-[#F7F6F2]">Legal Notice</Link></li>
                 <li><Link href="/privacy" className="hover:text-[#F7F6F2]">Privacy Policy</Link></li>
                 <li><Link href="/terms" className="hover:text-[#F7F6F2]">Terms of Service</Link></li>
                 <li><Link href="/refunds" className="hover:text-[#F7F6F2]">Refund Policy</Link></li>
@@ -211,6 +212,26 @@ function LandingFooter(): React.JSX.Element {
                 <li>
                   <a href="mailto:hello@civy.live" className="text-[#F7F6F2] hover:underline">
                     hello@civy.live
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://www.linkedin.com/company/civy-live/"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#F7F6F2]"
+                  >
+                    LinkedIn
+                  </a>
+                </li>
+                <li>
+                  <a
+                    href="https://github.com/openrise-hub/civy"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="hover:text-[#F7F6F2]"
+                  >
+                    GitHub
                   </a>
                 </li>
                 <li><a href="#faq" className="hover:text-[#F7F6F2]">FAQ</a></li>

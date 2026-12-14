@@ -9,6 +9,7 @@ const PUBLIC_ROUTES = new Set([
   "/login",
   "/callback",
   "/reset-password",
+  "/legal",
   "/privacy",
   "/terms",
   "/refunds",

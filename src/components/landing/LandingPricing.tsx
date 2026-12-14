@@ -2,6 +2,7 @@
 
 import type React from "react";
 import { useState } from "react";
+import Link from "next/link";
 import { ArrowRight, Check } from "lucide-react";
 import { CivyMonogram } from "@/components/brand/CivyLogo";
 import { StudioTransitionLink } from "@/components/navigation/StudioTransitionProvider";
@@ -255,6 +256,22 @@ export function LandingPricing(): React.JSX.Element {
         <StarterPlanCard />
         <ProPlanCard tierKey={tier} activePricing={activePricing} />
       </div>
+
+      <p className="mx-auto mt-6 max-w-3xl text-center text-xs leading-relaxed text-[#38474E]">
+        Instant digital access inside your civy.live account after checkout. Self-serve subscription, cancel anytime, 14-day refund window.{" "}
+        <Link href="/terms" className="underline underline-offset-2 hover:text-[#0B1215]">
+          Terms of Service
+        </Link>
+        ,{" "}
+        <Link href="/refunds" className="underline underline-offset-2 hover:text-[#0B1215]">
+          Refund Policy
+        </Link>
+        , and{" "}
+        <Link href="/legal" className="underline underline-offset-2 hover:text-[#0B1215]">
+          Legal Notice
+        </Link>
+        .
+      </p>
     </section>
   );
 }
