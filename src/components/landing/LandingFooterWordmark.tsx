@@ -67,7 +67,7 @@ export function FooterBottomRow(): React.JSX.Element {
           {LEFT_CHARS.map((ch) => (
             <span
               key={ch}
-              className="inline-block text-[clamp(3.25rem,11vw,8.75rem)] font-black leading-none tracking-[-0.055em] text-[#17252B] transition-all duration-200 hover:-translate-y-2 hover:text-[#F7F6F2]"
+              className="inline-block text-[clamp(3.25rem,11vw,8.75rem)] font-black leading-none tracking-[-0.055em] text-[#17252B] transition-[transform,color] duration-200 hover:-translate-y-2 hover:text-[#F7F6F2] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
             >
               {ch}
             </span>
@@ -78,7 +78,7 @@ export function FooterBottomRow(): React.JSX.Element {
           type="button"
           onClick={handleCopyBrandUrl}
           aria-label="Copy civy.live link"
-          className={`mx-1.5 inline-block shrink-0 cursor-pointer self-center rounded-[0.18rem] bg-[#059669] transition-all duration-300 hover:rotate-45 hover:scale-110 active:rotate-90 sm:mx-2.5 ${
+          className={`mx-1.5 inline-block shrink-0 cursor-pointer self-center rounded-[0.18rem] bg-[#059669] transition-transform duration-300 hover:rotate-45 hover:scale-110 active:rotate-90 motion-reduce:transition-none motion-reduce:hover:rotate-0 motion-reduce:hover:scale-100 sm:mx-2.5 ${
             copied ? "rotate-90 scale-110" : ""
           } size-[clamp(0.95rem,2.4vw,1.9rem)]`}
         />
@@ -87,7 +87,7 @@ export function FooterBottomRow(): React.JSX.Element {
           {RIGHT_CHARS.map((ch) => (
             <span
               key={ch}
-              className="inline-block text-[clamp(3.25rem,11vw,8.75rem)] font-black leading-none tracking-[-0.055em] text-[#17252B] transition-all duration-200 hover:-translate-y-2 hover:text-[#F7F6F2]"
+              className="inline-block text-[clamp(3.25rem,11vw,8.75rem)] font-black leading-none tracking-[-0.055em] text-[#17252B] transition-[transform,color] duration-200 hover:-translate-y-2 hover:text-[#F7F6F2] motion-reduce:transition-none motion-reduce:hover:translate-y-0"
             >
               {ch}
             </span>

@@ -223,7 +223,7 @@ export function ResumeDashboardClient({
           sortBy={sortBy}
           onSortChange={setSortBy}
         />
-        <WorkspaceSummaryStrip resumes={resumes} viewCounts={viewCounts} />
+        <WorkspaceSummaryStrip resumes={resumes} viewCounts={viewCounts} folderCount={folders.length} />
         <ResumeResultsView
           resumes={filteredAndSortedResumes}
           view={view}

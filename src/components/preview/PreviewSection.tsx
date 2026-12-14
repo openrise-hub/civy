@@ -10,6 +10,7 @@ import {
   type GroupedEntryBlock,
 } from "@/lib/templates/entry-layout";
 import { PreviewItem } from "./PreviewItem";
+import { getInteractiveElementProps } from "./PreviewHeaderVariants";
 
 interface PreviewSectionProps {
   section: Section;
@@ -21,7 +22,7 @@ interface PreviewSectionProps {
 }
 
 const INTERACTIVE_SECTION_CLASS =
-  "cursor-pointer rounded-sm outline outline-1 outline-transparent transition-[opacity,outline-color,background-color] hover:outline-emerald-600/45 hover:bg-emerald-600/[0.03]";
+  "cursor-pointer rounded-sm outline outline-1 outline-transparent transition-[opacity,outline-color,background-color] hover:outline-emerald-600/45 hover:bg-emerald-600/[0.03] focus-visible:outline-emerald-600 focus-visible:bg-emerald-600/[0.04]";
 
 function resolveTitleStyleKind(config: TemplateConfig, type: SectionTitleType): SectionTitleStyle {
   if (config.layout?.sectionTitleStyle) return config.layout.sectionTitleStyle;
@@ -264,7 +265,7 @@ function SwissGridSection({
 
   return (
     <section
-      onClick={onSelect}
+      {...getInteractiveElementProps(onSelect, `Edit ${section.title || "resume"} section`)}
       className={onSelect ? INTERACTIVE_SECTION_CLASS : undefined}
       style={{
         display: "grid",
@@ -317,7 +318,7 @@ function StandardSection({
 }): React.JSX.Element {
   return (
     <section
-      onClick={onSelect}
+      {...getInteractiveElementProps(onSelect, `Edit ${section.title || "resume"} section`)}
       className={onSelect ? INTERACTIVE_SECTION_CLASS : undefined}
       style={{
         marginBottom: sectionGap,

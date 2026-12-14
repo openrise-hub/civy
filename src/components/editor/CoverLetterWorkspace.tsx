@@ -4,7 +4,7 @@ import type * as React from "react";
 import { useMemo, useState } from "react";
 import { useLocale } from "next-intl";
 import { pdf } from "@react-pdf/renderer";
-import { DownloadIcon, FileTextIcon, Wand2Icon } from "lucide-react";
+import { DownloadIcon, FileTextIcon, PenLineIcon } from "lucide-react";
 import { ThinkingOrb } from "thinking-orbs";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -87,7 +87,7 @@ function CoverLetterForm({
         <div className="flex items-center justify-between gap-2">
           <Label htmlFor="cl-jd" className="text-xs font-semibold">Draft from resume + job description</Label>
           <Button type="button" size="xs" disabled={drafting || sandboxMode} onClick={onDraftAi} title={sandboxMode ? "Sign in to use AI drafting" : "Draft tailored cover letter"}>
-            {drafting ? <ThinkingOrb state="working" size={20} aria-label="Drafting cover letter" /> : <Wand2Icon className="size-3.5" />}
+            {drafting ? <ThinkingOrb state="working" size={20} aria-label="Drafting cover letter" /> : <PenLineIcon className="size-3.5" />}
             <span>{drafting ? "Drafting..." : "Draft letter"}</span>
           </Button>
         </div>

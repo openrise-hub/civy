@@ -208,8 +208,8 @@ function ResumeCardMetaRow({
         <span className="inline-flex items-center gap-1.5 tabular-nums text-[11px] font-medium text-foreground/80">
           <span className="h-1.5 w-10 overflow-hidden rounded-full bg-muted">
             <span
-              className="block h-full rounded-full bg-primary transition-[width] duration-300"
-              style={{ width: `${String(percent)}%` }}
+              className="block h-full w-full origin-left rounded-full bg-primary transition-transform duration-300 motion-reduce:transition-none"
+              style={{ transform: `scaleX(${String(Math.max(0, Math.min(1, percent / 100)))})` }}
             />
           </span>
           {completed}/{total}

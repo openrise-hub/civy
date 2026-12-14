@@ -7,7 +7,32 @@ import { parseDimensionToPoints, toCssFontSize } from "@/lib/templates/metrics";
 import { PreviewItem } from "./PreviewItem";
 
 export const INTERACTIVE_HEADER_CLASS =
-  "group/hdr cursor-pointer rounded-sm outline outline-1 outline-transparent transition-[outline-color,background-color] hover:outline-emerald-600/45 hover:bg-emerald-600/[0.03]";
+  "group/hdr cursor-pointer rounded-sm outline outline-1 outline-transparent transition-[outline-color,background-color] hover:outline-emerald-600/45 hover:bg-emerald-600/[0.03] focus-visible:outline-emerald-600 focus-visible:bg-emerald-600/[0.04]";
+
+export function getInteractiveElementProps(
+  onSelect: (() => void) | undefined,
+  label: string,
+): {
+  role?: "button";
+  tabIndex?: number;
+  "aria-label"?: string;
+  onClick?: () => void;
+  onKeyDown?: (event: React.KeyboardEvent<HTMLElement>) => void;
+} {
+  if (!onSelect) return {};
+  return {
+    role: "button",
+    tabIndex: 0,
+    "aria-label": label,
+    onClick: onSelect,
+    onKeyDown: (event: React.KeyboardEvent<HTMLElement>) => {
+      if (event.key === "Enter" || event.key === " ") {
+        event.preventDefault();
+        onSelect();
+      }
+    },
+  };
+}
 
 export function HeaderAvatar({
   src,
@@ -143,7 +168,7 @@ export function BannerHeader({
 
   return (
     <header
-      onClick={onSelect}
+      {...getInteractiveElementProps(onSelect, "Edit personal header")}
       className={onSelect ? INTERACTIVE_HEADER_CLASS : undefined}
       style={{
         backgroundColor: bg,
@@ -203,7 +228,7 @@ export function SplitExecutiveHeader({
 
   return (
     <header
-      onClick={onSelect}
+      {...getInteractiveElementProps(onSelect, "Edit personal header")}
       className={onSelect ? INTERACTIVE_HEADER_CLASS : undefined}
       style={{
         display: "flex",

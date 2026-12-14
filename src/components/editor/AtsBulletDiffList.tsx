@@ -3,7 +3,7 @@
 import type * as React from "react";
 import { useMemo, useState } from "react";
 import { useTranslations } from "next-intl";
-import { CheckIcon, CopyIcon, Wand2Icon, XIcon } from "lucide-react";
+import { CheckIcon, CopyIcon, PenLineIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toastManager } from "@/components/ui/toast";
 import { useResumeStore } from "@/stores/useResumeStore";
@@ -92,7 +92,7 @@ export function AtsBulletDiffList({
   return (
     <div className="space-y-2.5">
       <div className="flex items-center gap-1.5">
-        <Wand2Icon className="size-3.5 text-primary" />
+        <PenLineIcon className="size-3.5 text-primary" />
         <p className="text-xs font-semibold text-foreground">
           Suggested bullet improvements ({suggestions.length})
         </p>

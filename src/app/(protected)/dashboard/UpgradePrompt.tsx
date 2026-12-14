@@ -2,9 +2,10 @@
 
 import type * as React from "react";
 import { useTranslations } from "next-intl";
-import { ArrowUpRight, CheckIcon } from "lucide-react";
+import { CheckIcon } from "lucide-react";
 import { UpgradeModal } from "@/components/upgrade/UpgradeModal";
 import { Button } from "@/components/ui/button";
+import { useUser } from "@/contexts/UserContext";
 import { isCommunityEdition } from "@/lib/edition";
 
 const FEATURES = [
@@ -18,8 +19,9 @@ export function UpgradePrompt(): React.JSX.Element | null {
   const t = useTranslations("dashboard");
   const tP = useTranslations("premium");
   const tC = useTranslations("common");
+  const { isPremium } = useUser();
 
-  if (isCommunityEdition()) return null;
+  if (isCommunityEdition() || isPremium) return null;
 
   const perMonthRaw = tP("perMonth");
   const perMonth = perMonthRaw.startsWith("/") ? perMonthRaw : `/${perMonthRaw}`;
@@ -55,7 +57,6 @@ export function UpgradePrompt(): React.JSX.Element | null {
             trigger={
               <Button variant="default" size="sm" className="civy-press">
                 {t("upgradeButton")}
-                <ArrowUpRight className="size-4" />
               </Button>
             }
           />

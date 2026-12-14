@@ -48,6 +48,7 @@ const INPUT_CLASS =
   "w-full rounded-lg border px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-primary/20 focus:border-primary";
 
 function SearchableComboboxField({
+  id,
   label,
   value,
   inputValue,
@@ -60,6 +61,7 @@ function SearchableComboboxField({
   onValueChange,
   onInputValueChange,
 }: {
+  id: string;
   label: string;
   value: string;
   inputValue: string;
@@ -74,14 +76,14 @@ function SearchableComboboxField({
 }): React.JSX.Element {
   return (
     <div>
-      <label className="block text-sm font-medium mb-1">{label}</label>
+      <label htmlFor={id} className="block text-sm font-medium mb-1">{label}</label>
       <Combobox
         value={value}
         onValueChange={(v) => { onValueChange(v ?? ""); }}
         inputValue={inputValue}
         onInputValueChange={onInputValueChange}
       >
-        <ComboboxInput placeholder={placeholder} className="w-full" showTrigger />
+        <ComboboxInput id={id} placeholder={placeholder} className="w-full" showTrigger />
         <ComboboxPopup className="w-[--anchor-width]">
           {options.length > 0 ? (
             <ComboboxList {...(listClassName !== undefined ? { className: listClassName } : {})}>
@@ -111,8 +113,9 @@ function ContactLinksFields({
     <>
       <div className="grid grid-cols-2 gap-4">
         <div className="col-span-2 sm:col-span-1">
-          <label className="block text-sm font-medium mb-1">{t("email")}</label>
+          <label htmlFor="onboarding-email" className="block text-sm font-medium mb-1">{t("email")}</label>
           <input
+            id="onboarding-email"
             value={state.email}
             onChange={(e) => { onPatch({ email: e.target.value }); }}
             type="email"
@@ -121,8 +124,9 @@ function ContactLinksFields({
           />
         </div>
         <div className="col-span-2 sm:col-span-1">
-          <label className="block text-sm font-medium mb-1">{t("phone")}</label>
+          <label htmlFor="onboarding-phone" className="block text-sm font-medium mb-1">{t("phone")}</label>
           <input
+            id="onboarding-phone"
             value={state.phone}
             onChange={(e) => { onPatch({ phone: e.target.value }); }}
             type="tel"
@@ -133,8 +137,9 @@ function ContactLinksFields({
       </div>
       <div className="grid grid-cols-2 gap-4">
         <div className="col-span-2 sm:col-span-1">
-          <label className="block text-sm font-medium mb-1">{t("linkedin")}</label>
+          <label htmlFor="onboarding-linkedin" className="block text-sm font-medium mb-1">{t("linkedin")}</label>
           <input
+            id="onboarding-linkedin"
             value={state.linkedin}
             onChange={(e) => { onPatch({ linkedin: e.target.value }); }}
             type="url"
@@ -143,8 +148,9 @@ function ContactLinksFields({
           />
         </div>
         <div className="col-span-2 sm:col-span-1">
-          <label className="block text-sm font-medium mb-1">{t("website")}</label>
+          <label htmlFor="onboarding-website" className="block text-sm font-medium mb-1">{t("website")}</label>
           <input
+            id="onboarding-website"
             value={state.website}
             onChange={(e) => { onPatch({ website: e.target.value }); }}
             type="url"
@@ -188,8 +194,9 @@ export function PersonalStep({
     <div className="t-page space-y-4" data-page-id="1">
       <div className="grid grid-cols-2 gap-4">
         <div className="col-span-2 sm:col-span-1">
-          <label className="block text-sm font-medium mb-1">{t("fullName")} *</label>
+          <label htmlFor="onboarding-full-name" className="block text-sm font-medium mb-1">{t("fullName")} *</label>
           <input
+            id="onboarding-full-name"
             value={state.fullName}
             onChange={(e) => { onPatch({ fullName: e.target.value }); }}
             placeholder={t("fullNamePlaceholder")}
@@ -198,6 +205,7 @@ export function PersonalStep({
         </div>
         <div className="col-span-2 sm:col-span-1">
           <SearchableComboboxField
+            id="onboarding-job-title"
             label={t("jobTitle")}
             value={state.jobTitleValue}
             inputValue={state.jobTitleSearch || state.jobTitleTyped}
@@ -214,6 +222,7 @@ export function PersonalStep({
       <ContactLinksFields state={state} onPatch={onPatch} />
 
       <SearchableComboboxField
+        id="onboarding-location"
         label={t("location")}
         value={state.locationValue}
         inputValue={state.locationSearch || state.locationTyped}
@@ -228,6 +237,7 @@ export function PersonalStep({
 
       <div>
         <SearchableComboboxField
+          id="onboarding-industry"
           label={t("industry")}
           value={state.industryValue}
           inputValue={state.industrySearch}

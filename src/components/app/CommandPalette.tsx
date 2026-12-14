@@ -126,11 +126,12 @@ function CommandPaletteDialog({
       aria-label="Command palette"
     >
       <div className="w-full max-w-lg overflow-hidden rounded-xl border border-border bg-card shadow-2xl">
-        <div className="flex items-center gap-2.5 border-b border-border px-3.5 py-2.5">
+        <div className="flex items-center gap-2.5 border-b border-border px-3.5 py-2.5 focus-within:ring-2 focus-within:ring-ring focus-within:ring-inset">
           <Search className="size-4 shrink-0 text-muted-foreground" />
           <input
             ref={inputRef}
             type="text"
+            aria-label={placeholder}
             value={query}
             onChange={(e) => { setQuery(e.target.value); setSelectedIndex(0); }}
             onKeyDown={handleKeyDown}

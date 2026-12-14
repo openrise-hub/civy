@@ -112,40 +112,45 @@ export function ResumeGrid({
   return (
     <div className="w-full">
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        {resumes.map((resume) => (
-          <div
-            key={resume.id}
-            className={`relative ${isSelectionMode ? "cursor-pointer" : ""}`}
-            onClick={isSelectionMode ? () => { toggleSelect(resume.id); } : undefined}
-          >
-            {isSelectionMode ? (
-              <div
-                className={`absolute inset-0 z-10 rounded-xl border-2 transition-colors pointer-events-none ${
-                  selectedResumes.has(resume.id)
-                    ? "border-primary bg-primary/5"
-                    : "border-transparent hover:border-muted-foreground/30"
-                }`}
-              >
-                <div className="absolute top-3 left-3">
-                  <div
-                    className={`flex size-5 items-center justify-center rounded border-2 transition-colors ${
-                      selectedResumes.has(resume.id)
-                        ? "border-primary bg-primary text-primary-foreground"
-                        : "border-muted-foreground/40 bg-background"
-                    }`}
-                  >
-                    {selectedResumes.has(resume.id) ? (
-                      <svg className="size-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3}>
-                        <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
-                      </svg>
-                    ) : null}
-                  </div>
-                </div>
+        {resumes.map((resume) => {
+          const isSelected = selectedResumes.has(resume.id);
+          return (
+            <div key={resume.id} className="relative">
+              {isSelectionMode ? (
+                <button
+                  type="button"
+                  aria-pressed={isSelected}
+                  aria-label={`${isSelected ? "Deselect" : "Select"} ${resume.title || "resume"}`}
+                  onClick={() => { toggleSelect(resume.id); }}
+                  className={`absolute inset-0 z-10 cursor-pointer rounded-xl border-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
+                    isSelected
+                      ? "border-primary bg-primary/5"
+                      : "border-transparent hover:border-muted-foreground/30"
+                  }`}
+                >
+                  <span className="absolute top-3 left-3">
+                    <span
+                      className={`flex size-5 items-center justify-center rounded border-2 transition-colors ${
+                        isSelected
+                          ? "border-primary bg-primary text-primary-foreground"
+                          : "border-muted-foreground/40 bg-background"
+                      }`}
+                    >
+                      {isSelected ? (
+                        <svg className="size-3" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={3} aria-hidden="true">
+                          <path strokeLinecap="round" strokeLinejoin="round" d="M5 13l4 4L19 7" />
+                        </svg>
+                      ) : null}
+                    </span>
+                  </span>
+                </button>
+              ) : null}
+              <div inert={isSelectionMode || undefined}>
+                <ResumeCard resume={resume} viewCount={viewCounts[resume.id] ?? 0} folders={folders} />
               </div>
-            ) : null}
-            <ResumeCard resume={resume} viewCount={viewCounts[resume.id] ?? 0} folders={folders} />
-          </div>
-        ))}
+            </div>
+          );
+        })}
         {!isSelectionMode && resumes.length < 3 ? <GridQuickActionTile /> : null}
       </div>
     </div>

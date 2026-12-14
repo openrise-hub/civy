@@ -4,8 +4,8 @@ import type * as React from "react";
 import Link from "next/link";
 import { useTranslations } from "next-intl";
 import {
-  ArrowUpRight,
   BarChart3,
+  ChevronRight,
   FileText,
   Lock,
   Menu,
@@ -123,7 +123,7 @@ function SidebarUpgradeCard({
           {resumeCount} / {maxResumes}
         </div>
       </div>
-      <ArrowUpRight className="size-3.5 shrink-0 text-primary" />
+      <ChevronRight className="size-3.5 shrink-0 text-primary" />
     </button>
   );
 }

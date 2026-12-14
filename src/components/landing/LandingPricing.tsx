@@ -136,7 +136,7 @@ function ProPlanCard({
       <CivyMonogram
         mode="ink"
         decorative
-        className="pointer-events-none absolute -right-5 -bottom-6 h-36 w-auto opacity-[0.06] transition-all duration-300 group-hover:-translate-y-1 group-hover:scale-105 group-hover:opacity-[0.14]"
+        className="pointer-events-none absolute -right-5 -bottom-6 h-36 w-auto opacity-[0.06] transition-[transform,opacity] duration-300 group-hover:-translate-y-1 group-hover:scale-105 group-hover:opacity-[0.14] motion-reduce:transition-none motion-reduce:group-hover:translate-y-0 motion-reduce:group-hover:scale-100"
       />
       <div className="relative z-10 flex items-center justify-between gap-3">
         <h3 className="text-xl font-bold text-[#F7F6F2]">Pro</h3>
