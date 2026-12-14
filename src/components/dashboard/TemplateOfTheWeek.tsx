@@ -10,7 +10,7 @@ import { hydrateResumeFromRecord } from "@/lib/resumes/hydrate";
 import { Button } from "@/components/ui/button";
 import { ResumeThumbnail } from "@/components/app/ResumeThumbnail";
 import { useUser } from "@/contexts/UserContext";
-import { PRO_TEMPLATES } from "@/constants/limits";
+import { isProTemplate } from "@/constants/limits";
 import { tryTemplate } from "@/lib/resumes/actions";
 
 export function TemplateOfTheWeek(): React.JSX.Element | null {
@@ -21,7 +21,7 @@ export function TemplateOfTheWeek(): React.JSX.Element | null {
   const template = useMemo(() => {
     let entries = Object.entries(templateRegistry);
     if (!isPremium) {
-      entries = entries.filter(([key]) => !(PRO_TEMPLATES as readonly string[]).includes(key));
+      entries = entries.filter(([key]) => !isProTemplate(key));
     }
     if (entries.length === 0) return null;
     const selected = entries[new Date().getDate() % entries.length];

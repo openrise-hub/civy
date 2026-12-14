@@ -4,6 +4,7 @@ import type * as React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
 import {
+  CrownIcon,
   Maximize2Icon,
   Minimize2Icon,
   RulerIcon,
@@ -15,6 +16,8 @@ import { ThinkingOrb } from "thinking-orbs";
 import { Button } from "@/components/ui/button";
 import { toastManager } from "@/components/ui/toast";
 import { useResumeStore } from "@/stores/useResumeStore";
+import { useUser } from "@/contexts/UserContext";
+import { isProTemplate } from "@/constants/limits";
 import { serializeResumeToText } from "@/lib/resumes/serialize";
 import { resolveTemplateConfig } from "@/lib/templates/resolver";
 import {
@@ -22,6 +25,7 @@ import {
   detectFitLevel,
 } from "@/lib/templates/layout-presets";
 import { ResumePreview } from "@/components/preview/ResumePreview";
+import { UpgradeModal } from "@/components/upgrade/UpgradeModal";
 import {
   AtsReviewDrawer,
   requestAtsAnalysis,
@@ -188,6 +192,62 @@ function runAutoFitOnePage(
   toastManager.add({ type: "success", title: `Tightened layout (level ${String(nextLevel)}/3)` });
 }
 
+function ProTemplateBanner({
+  onUpgrade,
+}: {
+  onUpgrade: () => void;
+}): React.JSX.Element {
+  return (
+    <div className="flex flex-wrap items-center justify-between gap-2 border-b border-primary/20 bg-primary/10 px-4 py-2 text-xs">
+      <div className="flex items-center gap-2 text-foreground">
+        <CrownIcon className="size-3.5 shrink-0 text-primary" />
+        <span className="font-medium">
+          Previewing a Pro template. Upgrade to export PDF or publish your live link.
+        </span>
+      </div>
+      <Button size="xs" onClick={onUpgrade} className="civy-press shrink-0">
+        Upgrade to Pro
+      </Button>
+    </div>
+  );
+}
+
+function PreviewCanvasViewport({
+  viewportRef,
+  effectiveZoom,
+  showGuides,
+  onPageCountChange,
+  onSelectSection,
+}: {
+  viewportRef: React.RefObject<HTMLDivElement | null>;
+  effectiveZoom: number;
+  showGuides: boolean;
+  onPageCountChange: (count: number) => void;
+  onSelectSection: (target: string) => void;
+}): React.JSX.Element {
+  const resume = useResumeStore((state) => state.resume);
+  const activeSectionId = useResumeStore((state) => state.activeSectionId);
+
+  return (
+    <div ref={viewportRef} className="flex-1 overflow-auto px-4 pt-6 pb-20">
+      <div className="flex justify-center" style={{ minWidth: `${String(Math.round(SHEET_WIDTH * effectiveZoom))}px` }}>
+        <div
+          className="origin-top civy-paper-shadow transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
+          style={{ width: `${String(SHEET_WIDTH)}px`, transform: `scale(${String(effectiveZoom)})` }}
+        >
+          <ResumePreview
+            resume={resume}
+            activeSectionId={activeSectionId}
+            showGuides={showGuides}
+            onPageCountChange={onPageCountChange}
+            onSelectSection={onSelectSection}
+          />
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export function PreviewPanel({
   onSwitchToEdit,
 }: {
@@ -201,13 +261,15 @@ export function PreviewPanel({
   const [analyzing, setAnalyzing] = useState(false);
   const [atsResult, setAtsResult] = useState<AtsAnalysisResult | null>(null);
   const [atsOpen, setAtsOpen] = useState(false);
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [jobDescription, setJobDescription] = useState("");
   const resume = useResumeStore((state) => state.resume);
-  const activeSectionId = useResumeStore((state) => state.activeSectionId);
   const updateMetadata = useResumeStore((state) => state.updateMetadata);
   const requestFocus = useResumeStore((state) => state.requestFocus);
+  const { isPremium } = useUser();
   const ta = useTranslations("ai");
   const locale = useLocale();
+  const isPreviewingLockedPro = !isPremium && isProTemplate(resume.metadata.template || "modern");
   const effectiveZoom = manualZoom ?? fitScale;
   useCanvasZoomShortcuts(effectiveZoom, setManualZoom);
 
@@ -230,19 +292,20 @@ export function PreviewPanel({
 
   return (
     <div className="relative flex h-full flex-col bg-[var(--civy-desk)]">
-      <div ref={viewportRef} className="flex-1 overflow-auto px-4 pt-6 pb-20">
-        <div className="flex justify-center" style={{ minWidth: `${String(Math.round(SHEET_WIDTH * effectiveZoom))}px` }}>
-          <div className="origin-top civy-paper-shadow transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]" style={{ width: `${String(SHEET_WIDTH)}px`, transform: `scale(${String(effectiveZoom)})` }}>
-            <ResumePreview
-              resume={resume}
-              activeSectionId={activeSectionId}
-              showGuides={showGuides}
-              onPageCountChange={setPageCount}
-              onSelectSection={(target) => { requestFocus(target); onSwitchToEdit?.(); }}
-            />
-          </div>
-        </div>
-      </div>
+      {isPreviewingLockedPro ? (
+        <ProTemplateBanner onUpgrade={() => { setUpgradeOpen(true); }} />
+      ) : null}
+
+      <PreviewCanvasViewport
+        viewportRef={viewportRef}
+        effectiveZoom={effectiveZoom}
+        showGuides={showGuides}
+        onPageCountChange={setPageCount}
+        onSelectSection={(target) => {
+          requestFocus(target);
+          onSwitchToEdit?.();
+        }}
+      />
 
       <FloatingCanvasDock
         effectiveZoom={effectiveZoom}
@@ -268,6 +331,8 @@ export function PreviewPanel({
         atsResult={atsResult}
         originalText={serializeResumeToText(resume)}
       />
+
+      <UpgradeModal trigger={null} open={upgradeOpen} onOpenChange={setUpgradeOpen} />
     </div>
   );
 }

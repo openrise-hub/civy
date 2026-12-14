@@ -1,10 +1,18 @@
 "use client";
 
 import type React from "react";
-import type { Item, PersonalInfo } from "@/types/resume";
+import type { PersonalInfo } from "@/types/resume";
 import type { TemplateConfig } from "@/types/template";
-import { toCssFontSize } from "@/lib/templates/metrics";
-import { PreviewItem } from "./PreviewItem";
+import { parseDimensionToPoints, toCssFontSize } from "@/lib/templates/metrics";
+import { getLayoutVariant } from "@/lib/templates/entry-layout";
+import {
+  BannerHeader,
+  HeaderAvatar,
+  HeaderConnections,
+  INTERACTIVE_HEADER_CLASS,
+  SplitExecutiveHeader,
+  withHeaderColorOverride,
+} from "./PreviewHeaderVariants";
 
 interface PreviewHeaderProps {
   personal: PersonalInfo;
@@ -12,132 +20,155 @@ interface PreviewHeaderProps {
   onSelect?: (() => void) | undefined;
 }
 
-const INTERACTIVE_CLASS =
-  "group/hdr cursor-pointer rounded-sm outline outline-1 outline-transparent transition-[outline-color,background-color] hover:outline-emerald-600/45 hover:bg-emerald-600/[0.03]";
-
-function HeaderAvatar({
-  src,
-  alt,
-  isCentered,
-  borderColor,
-}: {
-  src: string;
-  alt: string;
-  isCentered: boolean;
-  borderColor: string;
-}): React.JSX.Element {
-  return (
-    <img
-      src={src}
-      alt={alt}
-      style={{
-        width: 58,
-        height: 58,
-        borderRadius: "9999px",
-        objectFit: "cover",
-        flexShrink: 0,
-        margin: isCentered ? "0 auto 10px auto" : 0,
-        border: `1.5px solid ${borderColor}`,
-      }}
-    />
-  );
-}
-
-function HeaderConnections({
-  items,
-  config,
-  isCentered,
-}: {
-  items: Item[];
-  config: TemplateConfig;
-  isCentered: boolean;
-}): React.JSX.Element | null {
-  if (items.length === 0) return null;
-  const { colors, typography, header } = config;
-  return (
-    <div
-      style={{
-        display: "flex",
-        flexWrap: "wrap",
-        justifyContent: isCentered ? "center" : "flex-start",
-        gap: header.connections.spaceBetweenConnections,
-        fontSize: toCssFontSize(typography.fontSize.connections),
-        fontFamily: typography.fontFamily.connections,
-        color: colors.connections,
-      }}
-    >
-      {items.map((item, idx) => (
-        <span key={item.id} style={{ display: "flex", alignItems: "center", gap: 4 }}>
-          <PreviewItem item={item} config={config} />
-          {header.connections.separator && idx < items.length - 1 ? (
-            <span style={{ color: colors.connections }}>{header.connections.separator}</span>
-          ) : null}
-        </span>
-      ))}
-    </div>
-  );
-}
-
-function buildHeaderTextStyles(config: TemplateConfig): {
-  nameStyle: React.CSSProperties;
-  headlineStyle: React.CSSProperties;
-} {
-  const { colors, typography, header } = config;
+function getSidebarPalette(config: TemplateConfig): { fg: string; muted: string; accent: string } {
+  const layout = config.layout;
   return {
-    nameStyle: {
-      fontSize: toCssFontSize(typography.fontSize.name),
-      fontWeight: typography.bold.name ? 700 : 400,
-      fontFamily: typography.fontFamily.name,
-      margin: `0 0 ${header.spaceBelowName} 0`,
-      letterSpacing: "-0.02em",
-      color: colors.name,
-      fontVariant: typography.smallCaps.name ? "small-caps" : "normal",
-    },
-    headlineStyle: {
-      fontSize: toCssFontSize(typography.fontSize.headline),
-      fontWeight: typography.bold.headline ? 700 : 400,
-      fontFamily: typography.fontFamily.headline,
-      margin: `0 0 ${header.spaceBelowHeadline} 0`,
-      color: colors.headline,
-      fontVariant: typography.smallCaps.headline ? "small-caps" : "normal",
-    },
+    fg: layout?.sidebarTextColor ?? config.colors.name,
+    muted: layout?.sidebarMutedColor ?? config.colors.connections,
+    accent: layout?.accentBarColor ?? config.colors.sectionTitles,
   };
 }
 
-export function PreviewHeader({ personal, config, onSelect }: PreviewHeaderProps): React.JSX.Element {
-  const { colors, header } = config;
-  const { nameStyle, headlineStyle } = buildHeaderTextStyles(config);
+export function SidebarIdentityHeader({
+  personal,
+  config,
+  onSelect,
+}: PreviewHeaderProps): React.JSX.Element {
+  const { fg, muted, accent } = getSidebarPalette(config);
   const visibleDetails = personal.details.filter((item) => item.visible);
-  const isCentered = header.alignment === "center";
+  const inverted = withHeaderColorOverride(config, fg, muted);
   const avatarSrc = personal.avatar?.trim() ?? "";
-  const sideBySide = avatarSrc.length > 0 && !isCentered;
 
   return (
     <header
       onClick={onSelect}
-      className={onSelect ? INTERACTIVE_CLASS : undefined}
+      className={onSelect ? INTERACTIVE_HEADER_CLASS : undefined}
+      style={{ paddingBottom: 14, marginBottom: 14, borderBottom: `1px solid ${muted}35` }}
+    >
+      {avatarSrc ? (
+        <div style={{ marginBottom: 10 }}>
+          <HeaderAvatar src={avatarSrc} alt={personal.fullName || "Profile"} centered={false} borderColor={accent} size={64} />
+        </div>
+      ) : null}
+      <h1
+        style={{
+          fontSize: toCssFontSize(config.typography.fontSize.name),
+          fontWeight: 700,
+          fontFamily: config.typography.fontFamily.name,
+          margin: "0 0 4px 0",
+          lineHeight: 1.15,
+          letterSpacing: "-0.02em",
+          color: fg,
+        }}
+      >
+        {personal.fullName}
+      </h1>
+      {personal.jobTitle ? (
+        <p
+          style={{
+            fontSize: toCssFontSize(config.typography.fontSize.headline),
+            fontWeight: 500,
+            fontFamily: config.typography.fontFamily.headline,
+            margin: "0 0 12px 0",
+            lineHeight: 1.3,
+            color: accent,
+          }}
+        >
+          {personal.jobTitle}
+        </p>
+      ) : null}
+      <HeaderConnections items={visibleDetails} config={inverted} justify="flex-start" stacked />
+    </header>
+  );
+}
+
+function ClassicTitleBlock({
+  personal,
+  config,
+}: {
+  personal: PersonalInfo;
+  config: TemplateConfig;
+}): React.JSX.Element {
+  const { colors, typography } = config;
+  return (
+    <>
+      <h1
+        style={{
+          fontSize: toCssFontSize(typography.fontSize.name),
+          fontWeight: typography.bold.name ? 700 : 400,
+          fontFamily: typography.fontFamily.name,
+          margin: "0 0 3px 0",
+          lineHeight: 1.15,
+          letterSpacing: "-0.02em",
+          color: colors.name,
+          fontVariant: typography.smallCaps.name ? "small-caps" : "normal",
+        }}
+      >
+        {personal.fullName}
+      </h1>
+      {personal.jobTitle ? (
+        <p
+          style={{
+            fontSize: toCssFontSize(typography.fontSize.headline),
+            fontWeight: typography.bold.headline ? 600 : 400,
+            fontFamily: typography.fontFamily.headline,
+            margin: "0 0 6px 0",
+            lineHeight: 1.25,
+            color: colors.headline,
+            fontVariant: typography.smallCaps.headline ? "small-caps" : "normal",
+          }}
+        >
+          {personal.jobTitle}
+        </p>
+      ) : null}
+    </>
+  );
+}
+
+function ClassicHeader({ personal, config, onSelect }: PreviewHeaderProps): React.JSX.Element {
+  const { colors, header } = config;
+  const visibleDetails = personal.details.filter((item) => item.visible);
+  const isCentered = header.alignment === "center";
+  const avatarSrc = personal.avatar?.trim() ?? "";
+  const sideBySide = avatarSrc.length > 0 && !isCentered;
+  const bottomMargin = Math.min(18, Math.max(8, parseDimensionToPoints(header.spaceBelowConnections)));
+
+  return (
+    <header
+      onClick={onSelect}
+      className={onSelect ? INTERACTIVE_HEADER_CLASS : undefined}
       style={{
         textAlign: header.alignment,
-        marginBottom: header.spaceBelowConnections,
+        marginBottom: bottomMargin,
         display: sideBySide ? "flex" : "block",
         alignItems: "center",
-        gap: sideBySide ? 16 : undefined,
+        gap: sideBySide ? 14 : undefined,
       }}
     >
       {avatarSrc ? (
-        <HeaderAvatar
-          src={avatarSrc}
-          alt={personal.fullName || "Profile photo"}
-          isCentered={isCentered}
-          borderColor={colors.sectionTitles}
-        />
+        <HeaderAvatar src={avatarSrc} alt={personal.fullName || "Profile"} centered={isCentered} borderColor={colors.sectionTitles} />
       ) : null}
-
       <div style={{ flex: 1, minWidth: 0 }}>
-        <h1 style={nameStyle}>{personal.fullName}</h1>
-        {personal.jobTitle ? <p style={headlineStyle}>{personal.jobTitle}</p> : null}
-        <HeaderConnections items={visibleDetails} config={config} isCentered={isCentered} />
+        <ClassicTitleBlock personal={personal} config={config} />
+        <HeaderConnections
+          items={visibleDetails}
+          config={config}
+          justify={isCentered ? "center" : "flex-start"}
+        />
       </div>
     </header>
   );
+}
+
+export function PreviewHeader({ personal, config, onSelect }: PreviewHeaderProps): React.JSX.Element {
+  const variant = getLayoutVariant(config);
+  const visibleDetails = personal.details.filter((item) => item.visible);
+
+  if (variant === "banner-header") {
+    return <BannerHeader personal={personal} config={config} visibleDetails={visibleDetails} onSelect={onSelect} />;
+  }
+  if (variant === "two-column-header") {
+    return <SplitExecutiveHeader personal={personal} config={config} visibleDetails={visibleDetails} onSelect={onSelect} />;
+  }
+  return <ClassicHeader personal={personal} config={config} onSelect={onSelect} />;
 }

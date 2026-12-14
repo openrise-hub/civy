@@ -409,9 +409,9 @@
     "monthly": "Monthly",
     "quarterly": "3 Months",
     "yearly": "Yearly",
-    "monthlyPrice": "$3.99",
-    "quarterlyPrice": "$9.99",
-    "yearlyPrice": "$29.99",
+    "monthlyPrice": "$4.99",
+    "quarterlyPrice": "$14.99",
+    "yearlyPrice": "$39.99",
     "perMonth": "/month",
     "billed": "Billed {cycle}",
     "features": {

@@ -251,7 +251,7 @@ export function PremiumUpgradeForm({
 }: PremiumUpgradeFormProps): React.JSX.Element {
   const t = useTranslations("premium");
   const { profile: userProfile } = useUser();
-  const [selectedTier, setSelectedTier] = useState<PricingTier>("yearly");
+  const [selectedTier, setSelectedTier] = useState<PricingTier>("quarterly");
   const [pricing, setPricing] = useState<Record<PricingTier, string> | null>(null);
   const { isProcessing, handleApprove, handleChangePlan } = useUpgradeActions(selectedTier, onSuccess, t);
 

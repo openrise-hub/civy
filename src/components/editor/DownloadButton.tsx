@@ -3,10 +3,13 @@
 import type * as React from "react";
 import { useCallback, useState } from "react";
 import { pdf } from "@react-pdf/renderer";
-import { useResumeStore } from "@/stores/useResumeStore";
-import { UniversalPdf } from "@/components/pdf/UniversalPdf";
-import { DownloadIcon, LoaderIcon } from "lucide-react";
+import { CrownIcon, DownloadIcon, LoaderIcon } from "lucide-react";
 import { useTranslations } from "next-intl";
+import { useResumeStore } from "@/stores/useResumeStore";
+import { useUser } from "@/contexts/UserContext";
+import { isProTemplate } from "@/constants/limits";
+import { UniversalPdf } from "@/components/pdf/UniversalPdf";
+import { UpgradeModal } from "@/components/upgrade/UpgradeModal";
 import { Button, type ButtonProps } from "@/components/ui/button";
 import { toastManager } from "@/components/ui/toast";
 import { sanitizePdfFilename } from "@/lib/templates/layout-presets";
@@ -14,6 +17,12 @@ import { trackEvent } from "@/lib/analytics/actions";
 
 interface DownloadButtonProps extends ButtonProps {
   fileName?: string;
+}
+
+function getDownloadIcon(isGenerating: boolean, requiresUpgrade: boolean): React.JSX.Element {
+  if (isGenerating) return <LoaderIcon className="size-4 animate-spin" />;
+  if (requiresUpgrade) return <CrownIcon className="size-4" />;
+  return <DownloadIcon className="size-4" />;
 }
 
 export function DownloadButton({
@@ -26,12 +35,22 @@ export function DownloadButton({
   const t = useTranslations("editor.preview");
   const tResume = useTranslations("resume");
   const [isGenerating, setIsGenerating] = useState(false);
+  const [upgradeOpen, setUpgradeOpen] = useState(false);
+  const templateName = useResumeStore((state) => state.resume.metadata.template || "modern");
+  const { isPremium } = useUser();
+  const requiresUpgrade = !isPremium && isProTemplate(templateName);
 
   const handleDownload = useCallback(async (): Promise<void> => {
+    const resume = useResumeStore.getState().resume;
+    const activeTemplate = resume.metadata.template || "modern";
+    if (!isPremium && isProTemplate(activeTemplate)) {
+      setUpgradeOpen(true);
+      return;
+    }
+
     setIsGenerating(true);
 
     try {
-      const resume = useResumeStore.getState().resume;
       const translations = {
         present: tResume("present"),
         phone: tResume("phone"),
@@ -44,7 +63,7 @@ export function DownloadButton({
       const pdfDocument = (
         <UniversalPdf
           resume={resume}
-          templateName={resume.metadata.template || "modern"}
+          templateName={activeTemplate}
           templateConfig={resume.metadata.templateConfig}
           translations={translations}
         />
@@ -67,25 +86,26 @@ export function DownloadButton({
     } finally {
       setIsGenerating(false);
     }
-  }, [fileName, tResume]);
+  }, [fileName, isPremium, tResume]);
+
+  const icon = getDownloadIcon(isGenerating, requiresUpgrade);
 
   return (
-    <Button
-      disabled={isGenerating}
-      variant={variant}
-      size={size}
-      className={className}
-      onClick={() => {
-        void handleDownload();
-      }}
-      {...props}
-    >
-      {isGenerating ? (
-        <LoaderIcon className="size-4 animate-spin" />
-      ) : (
-        <DownloadIcon className="size-4" />
-      )}
-      {isGenerating ? "Generating..." : t("download")}
-    </Button>
+    <>
+      <Button
+        disabled={isGenerating}
+        variant={variant}
+        size={size}
+        className={className}
+        onClick={() => {
+          void handleDownload();
+        }}
+        {...props}
+      >
+        {icon}
+        {isGenerating ? "Generating..." : t("download")}
+      </Button>
+      <UpgradeModal trigger={null} open={upgradeOpen} onOpenChange={setUpgradeOpen} />
+    </>
   );
 }

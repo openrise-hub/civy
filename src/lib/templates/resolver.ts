@@ -5,6 +5,19 @@ function mergeOptional<T extends object>(base: T, override?: Partial<T>): T {
   return override ? { ...base, ...override } : base;
 }
 
+function mergeLayout(
+  base?: TemplateConfig["layout"],
+  override?: TemplateConfig["layout"],
+): { layout: NonNullable<TemplateConfig["layout"]> } | Record<string, never> {
+  if (!base && !override) return {};
+  return {
+    layout: {
+      ...(base ?? { variant: "single-classic" as const }),
+      ...(override ?? {}),
+    },
+  };
+}
+
 export function resolveTemplateConfig(
   templateName: string,
   overrides?: Partial<TemplateConfig>,
@@ -14,6 +27,7 @@ export function resolveTemplateConfig(
 
   return {
     theme: overrides.theme ?? base.theme,
+    ...mergeLayout(base.layout, overrides.layout),
     page: mergeOptional(base.page, overrides.page),
     colors: mergeOptional(base.colors, overrides.colors),
     typography: overrides.typography
