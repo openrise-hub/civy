@@ -3,7 +3,7 @@
 import type * as React from "react";
 import { useMemo, useState, useTransition } from "react";
 import { useTranslations } from "next-intl";
-import { SlidersHorizontal, Trash2, Check, Save, TriangleAlert } from "lucide-react";
+import { SlidersHorizontal, Trash2, Check, Save } from "lucide-react";
 import { ThinkingOrb } from "thinking-orbs";
 import { useResumeStore } from "@/stores/useResumeStore";
 import {
@@ -12,6 +12,7 @@ import {
   deleteCustomTemplate,
   type CustomTemplate,
 } from "@/lib/templates/actions";
+import { getTemplateConfig } from "@/lib/templates/registry";
 import { resolveTemplateConfig } from "@/lib/templates/resolver";
 import {
   applyDensityOverride,
@@ -20,7 +21,7 @@ import {
   detectDensityPreset,
 } from "@/lib/templates/layout-presets";
 import { LayoutTypographyField } from "@/components/editor/LayoutTypographyField";
-import { getContrastRatio } from "@/lib/color-utils";
+import { ColorSettingsSection } from "@/components/editor/ColorSettingsSection";
 import type { Resume } from "@/types/resume";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -35,63 +36,6 @@ import {
 } from "@/components/ui/dialog";
 import { Field, FieldLabel } from "@/components/ui/field";
 import { Switch } from "@/components/ui/switch";
-
-const COLOR_INPUT_CLASS =
-  "h-9 w-full cursor-pointer rounded-md border border-input shadow-sm transition-colors focus-visible:outline-hidden focus-visible:ring-1 focus-visible:ring-ring [&::-moz-color-swatch]:border-none [&::-webkit-color-swatch-wrapper]:p-0 [&::-webkit-color-swatch]:border-none";
-
-function ColorSettingsField({
-  colors,
-  onUpdateColors,
-}: {
-  colors: Resume["metadata"]["colors"];
-  onUpdateColors: (nextColors: Resume["metadata"]["colors"]) => void;
-}): React.JSX.Element {
-  const t = useTranslations("editor.sidebar");
-  const contrastRatio = getContrastRatio(colors.background, colors.text);
-
-  return (
-    <Field>
-      <FieldLabel>Colors</FieldLabel>
-      <div className="grid grid-cols-3 gap-4 w-full">
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="bg-color" className="text-xs text-muted-foreground font-medium cursor-pointer">
-            Background
-          </label>
-          <input id="bg-color" type="color" value={colors.background} onChange={(e) => { onUpdateColors({ ...colors, background: e.target.value }); }} className={COLOR_INPUT_CLASS} />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="text-color" className="text-xs text-muted-foreground font-medium cursor-pointer">
-            Text
-          </label>
-          <input id="text-color" type="color" value={colors.text} onChange={(e) => { onUpdateColors({ ...colors, text: e.target.value }); }} className={COLOR_INPUT_CLASS} />
-        </div>
-        <div className="flex flex-col gap-1.5">
-          <label htmlFor="accent-color" className="text-xs text-muted-foreground font-medium cursor-pointer">
-            Accent
-          </label>
-          <input
-            id="accent-color"
-            type="color"
-            value={colors.accents[0] ?? "#059669"}
-            onChange={(e) => {
-              const nextAccents = [...colors.accents];
-              nextAccents[0] = e.target.value;
-              onUpdateColors({ ...colors, accents: nextAccents });
-            }}
-            className={COLOR_INPUT_CLASS}
-          />
-        </div>
-      </div>
-
-      {contrastRatio < 4.5 ? (
-        <div className="flex items-center gap-2 mt-2 text-amber-600 bg-amber-50 dark:bg-amber-950/30 p-2 rounded border border-amber-200 dark:border-amber-900/50">
-          <TriangleAlert className="size-4 shrink-0" />
-          <p className="text-xs font-medium">{t("lowContrast", { ratio: contrastRatio.toFixed(1) })}</p>
-        </div>
-      ) : null}
-    </Field>
-  );
-}
 
 function mapSaveError(code: string, t: ReturnType<typeof useTranslations>): string {
   if (code === "LIMIT_FREE") return t("limitFree");
@@ -264,6 +208,10 @@ export function ResumeSettingsDialog({
   const updateMetadata = useResumeStore((state) => state.updateMetadata);
   const tmpl = useCustomTemplatesManager(metadata);
 
+  const baseConfig = useMemo(
+    () => getTemplateConfig(metadata.template || "modern"),
+    [metadata.template],
+  );
   const resolvedConfig = useMemo(
     () => resolveTemplateConfig(metadata.template || "modern", metadata.templateConfig),
     [metadata.template, metadata.templateConfig],
@@ -301,7 +249,15 @@ export function ResumeSettingsDialog({
               onDensityChange={(density) => { updateMetadata({ templateConfig: applyDensityOverride(resolvedConfig, metadata.templateConfig, density) }); }}
               onPageSizeChange={(size) => { updateMetadata({ templateConfig: applyPageSizeOverride(resolvedConfig, metadata.templateConfig, size) }); }}
             />
-            <ColorSettingsField colors={metadata.colors} onUpdateColors={(colors) => { updateMetadata({ colors }); }} />
+            <ColorSettingsSection
+              baseConfig={baseConfig}
+              templateConfig={metadata.templateConfig}
+              resolvedConfig={resolvedConfig}
+              colors={metadata.colors}
+              onChange={(nextTemplateConfig, nextColors) => {
+                updateMetadata({ templateConfig: nextTemplateConfig, colors: nextColors });
+              }}
+            />
             <PageOptionsField
               showTopNote={metadata.showTopNote}
               showFooter={metadata.showFooter}
