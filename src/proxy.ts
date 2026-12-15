@@ -24,6 +24,7 @@ const PUBLIC_API_PREFIXES = [
   "/api/webhooks/gumroad",
   "/api/public/",
   "/api/v1/",
+  "/api/mcp",
 ];
 const STATIC_ASSET_REGEX = /\.(svg|png|jpg|jpeg|gif|webp|ico)$/;
 
