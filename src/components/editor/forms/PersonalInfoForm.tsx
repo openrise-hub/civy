@@ -22,11 +22,11 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toastManager } from "@/components/ui/toast";
 
-const CONTACT_TYPES: { type: ItemType; label: string; icon: React.ReactNode }[] = [
-  { type: "phone", label: "Phone", icon: <PhoneIcon className="size-3.5" /> },
-  { type: "email", label: "Email", icon: <MailIcon className="size-3.5" /> },
-  { type: "location", label: "Location", icon: <MapPinIcon className="size-3.5" /> },
-  { type: "link", label: "Link", icon: <LinkIcon className="size-3.5" /> },
+const CONTACT_TYPES: { type: ItemType; labelKey: "phone" | "email" | "location" | "link"; icon: React.ReactNode }[] = [
+  { type: "phone", labelKey: "phone", icon: <PhoneIcon className="size-3.5" /> },
+  { type: "email", labelKey: "email", icon: <MailIcon className="size-3.5" /> },
+  { type: "location", labelKey: "location", icon: <MapPinIcon className="size-3.5" /> },
+  { type: "link", labelKey: "link", icon: <LinkIcon className="size-3.5" /> },
 ];
 
 async function resizeAvatarImage(file: File): Promise<string> {
@@ -53,6 +53,7 @@ function AvatarUploadRow({
   avatar: string | undefined;
   onChange: (nextAvatar: string | undefined) => void;
 }): React.JSX.Element {
+  const t = useTranslations("editor.formEditor");
   const fileRef = useRef<HTMLInputElement>(null);
 
   const handleFile = async (e: React.ChangeEvent<HTMLInputElement>): Promise<void> => {
@@ -60,14 +61,14 @@ function AvatarUploadRow({
     e.target.value = "";
     if (!file) return;
     if (!file.type.startsWith("image/") || file.size > 5 * 1024 * 1024) {
-      toastManager.add({ type: "error", title: "Please pick an image under 5 MB" });
+      toastManager.add({ type: "error", title: t("photoSizeError") });
       return;
     }
     try {
       const dataUrl = await resizeAvatarImage(file);
       onChange(dataUrl);
     } catch {
-      toastManager.add({ type: "error", title: "Could not process image" });
+      toastManager.add({ type: "error", title: t("photoProcessError") });
     }
   };
 
@@ -84,23 +85,23 @@ function AvatarUploadRow({
         type="button"
         onClick={() => { fileRef.current?.click(); }}
         className="relative flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-lg border border-border bg-muted/50 text-muted-foreground hover:border-primary/60 hover:text-foreground transition-colors"
-        title="Upload profile photo"
+        title={t("uploadPhotoTitle")}
       >
         {avatar ? (
-          <img src={avatar} alt="Profile photo" className="size-full object-cover" />
+          <img src={avatar} alt={t("photoAlt")} className="size-full object-cover" />
         ) : (
           <CameraIcon className="size-4" />
         )}
       </button>
       <div className="min-w-0 flex-1 text-xs">
-        <div className="font-medium text-foreground">Photo (optional)</div>
+        <div className="font-medium text-foreground">{t("photoLabel")}</div>
         <div className="flex items-center gap-2 mt-0.5">
           <button
             type="button"
             onClick={() => { fileRef.current?.click(); }}
             className="text-primary hover:underline"
           >
-            {avatar ? "Replace" : "Upload photo"}
+            {avatar ? t("replacePhoto") : t("uploadPhoto")}
           </button>
           {avatar ? (
             <button
@@ -109,7 +110,7 @@ function AvatarUploadRow({
               className="inline-flex items-center gap-0.5 text-muted-foreground hover:text-destructive transition-colors"
             >
               <XIcon className="size-3" />
-              Remove
+              {t("remove")}
             </button>
           ) : null}
         </div>
@@ -137,13 +138,13 @@ function PersonalDetailRow({
     return (
       <div className="space-y-1.5">
         <div className="flex items-center justify-between">
-          <Label className="text-xs text-muted-foreground">Link</Label>
+          <Label className="text-xs text-muted-foreground">{t("formEditor.link")}</Label>
           <button type="button" onClick={() => { onRemove(item.id); }} className="text-muted-foreground hover:text-destructive transition-colors">
             <TrashIcon className="size-3.5" />
           </button>
         </div>
-        <Input value={item.value.label} onChange={(e) => { onLinkChange(item.id, "label", e.target.value); }} onFocus={onFocus} placeholder="Label" maxLength={RESUME_LIMITS.MAX_TEXT_FIELD} />
-        <Input value={item.value.url} onChange={(e) => { onLinkChange(item.id, "url", e.target.value); }} onFocus={onFocus} placeholder="https://..." maxLength={RESUME_LIMITS.MAX_TEXT_FIELD} />
+        <Input value={item.value.label} onChange={(e) => { onLinkChange(item.id, "label", e.target.value); }} onFocus={onFocus} placeholder={t("formEditor.labelPlaceholder")} maxLength={RESUME_LIMITS.MAX_TEXT_FIELD} />
+        <Input value={item.value.url} onChange={(e) => { onLinkChange(item.id, "url", e.target.value); }} onFocus={onFocus} placeholder={t("placeholders.linkUrl")} maxLength={RESUME_LIMITS.MAX_TEXT_FIELD} />
       </div>
     );
   }
@@ -163,6 +164,7 @@ function PersonalDetailRow({
 }
 
 function ContactAddBar({ onAdd }: { onAdd: (type: ItemType) => void }): React.JSX.Element {
+  const t = useTranslations("editor.formEditor");
   return (
     <div className="flex flex-wrap items-center justify-center gap-1 pt-2">
       {CONTACT_TYPES.map((ct) => (
@@ -173,7 +175,7 @@ function ContactAddBar({ onAdd }: { onAdd: (type: ItemType) => void }): React.JS
           className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-md text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
         >
           {ct.icon}
-          {ct.label}
+          {t(ct.labelKey)}
         </button>
       ))}
     </div>
@@ -235,8 +237,8 @@ export function PersonalInfoForm(): React.JSX.Element {
   return (
     <Card className="t-acc min-w-0 overflow-hidden" data-open={!collapsed ? "true" : "false"}>
       <CardHeader className="py-3 px-4">
-        <button type="button" onClick={toggleCollapsed} className="flex w-full items-center justify-between text-left">
-          <CardTitle className="text-sm font-semibold">Personal Information</CardTitle>
+        <button type="button" onClick={toggleCollapsed} className="flex w-full items-center justify-between text-start">
+          <CardTitle className="text-sm font-semibold">{t("formEditor.personal")}</CardTitle>
           <span className="t-acc-chevron text-muted-foreground"><ChevronDownIcon className="size-4" /></span>
         </button>
       </CardHeader>
@@ -248,7 +250,7 @@ export function PersonalInfoForm(): React.JSX.Element {
               onChange={(nextAvatar) => { updatePersonal(nextAvatar ? { avatar: nextAvatar } : { avatar: "" }); }}
             />
             <div className="space-y-1.5">
-              <Label htmlFor="fullName" className="text-xs text-muted-foreground">Full Name</Label>
+              <Label htmlFor="fullName" className="text-xs text-muted-foreground">{t("formEditor.fullNameLabel")}</Label>
               <Input
                 ref={nameRef}
                 id="fullName"
@@ -260,7 +262,7 @@ export function PersonalInfoForm(): React.JSX.Element {
               />
             </div>
             <div className="space-y-1.5">
-              <Label htmlFor="jobTitle" className="text-xs text-muted-foreground">Job Title</Label>
+              <Label htmlFor="jobTitle" className="text-xs text-muted-foreground">{t("formEditor.jobTitleLabel")}</Label>
               <Input
                 id="jobTitle"
                 value={personal.jobTitle ?? ""}

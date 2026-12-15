@@ -2,6 +2,7 @@
 
 import type React from "react";
 import { useState } from "react";
+import { useLocale, useTranslations } from "next-intl";
 
 interface LanguageSpecimen {
   code: string;
@@ -120,7 +121,11 @@ const LANGUAGE_SPECIMENS: readonly LanguageSpecimen[] = [
 ];
 
 export function CapabilityLocaleCard(): React.JSX.Element {
-  const [activeCode, setActiveCode] = useState("en");
+  const t = useTranslations("landing.capabilities");
+  const locale = useLocale();
+  const [activeCode, setActiveCode] = useState(() =>
+    LANGUAGE_SPECIMENS.some((item) => item.code === locale) ? locale : "en",
+  );
   const specimen =
     LANGUAGE_SPECIMENS.find((item) => item.code === activeCode) ?? DEFAULT_SPECIMEN;
 
@@ -131,16 +136,16 @@ export function CapabilityLocaleCard(): React.JSX.Element {
           className="text-2xl font-extrabold tracking-[-0.03em] text-[#0B1215]"
           style={{ fontFamily: "var(--font-civy-display), 'Helvetica Neue', Arial, sans-serif" }}
         >
-          Multilingual publishing, including right-to-left Arabic.
+          {t("localeHeading")}
         </h3>
         <p className="text-sm leading-relaxed text-[#38474E]">
-          Localized section headings, dates, and typography flow naturally without breaking alignment.
+          {t("localeSubtitle")}
         </p>
 
         <div
           className="flex flex-wrap gap-x-4 gap-y-2 border-b border-[#E5E3DB] pb-3"
           role="tablist"
-          aria-label="Resume language preview"
+          aria-label={t("localeAria")}
         >
           {LANGUAGE_SPECIMENS.map((lang) => (
             <button

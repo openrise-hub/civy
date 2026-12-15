@@ -87,11 +87,11 @@ function KeywordGapsBlock({
             onClick={onAddAll}
             className="text-[11px] font-medium text-primary hover:underline"
           >
-            Add all to skills
+            {t("addAllToSkills")}
           </button>
         ) : null}
       </div>
-      <p className="text-[11px] text-muted-foreground">Click any keyword to add it directly to your Skills section.</p>
+      <p className="text-[11px] text-muted-foreground">{t("keywordHelp")}</p>
       <div className="flex flex-wrap gap-1.5">
         {keywords.map((kw) => {
           const isAdded = addedKeywords.has(kw.toLowerCase());
@@ -128,8 +128,11 @@ function TailorCopyCard({
   keywordGaps: string[];
   onLimitReached: () => void;
 }): React.JSX.Element {
+  const t = useTranslations("editor.preview");
   const router = useRouter();
-  const [targetTitle, setTargetTitle] = useState(`${defaultTitle || "Resume"} (Tailored)`);
+  const [targetTitle, setTargetTitle] = useState(
+    () => t("tailorTitle", { title: defaultTitle || t("atsOriginal") }),
+  );
   const [isPending, startTransition] = useTransition();
 
   const handleTailorCopy = (): void => {
@@ -145,7 +148,7 @@ function TailorCopyCard({
         toastManager.add({ type: "error", title: outcome.error });
         return;
       }
-      toastManager.add({ type: "success", title: "Tailored copy created" });
+      toastManager.add({ type: "success", title: t("tailorSuccess") });
       router.push(`/editor/${outcome.id}`);
     });
   };
@@ -153,9 +156,9 @@ function TailorCopyCard({
   return (
     <div className="rounded-xl border border-border bg-muted/30 p-3.5 space-y-2.5">
       <div className="space-y-0.5">
-        <p className="text-xs font-semibold text-foreground">Duplicate &amp; tailor for this role</p>
+        <p className="text-xs font-semibold text-foreground">{t("tailorHeading")}</p>
         <p className="text-[11px] text-muted-foreground">
-          Keep your master resume intact and fork a tailored copy pre-filled with missing keywords.
+          {t("tailorDescription")}
         </p>
       </div>
       <div className="flex gap-2">
@@ -164,11 +167,11 @@ function TailorCopyCard({
           onChange={(e) => { setTargetTitle(e.target.value); }}
           maxLength={100}
           className="h-8 text-xs"
-          placeholder="Target role or company"
+          placeholder={t("tailorPlaceholder")}
         />
         <Button size="sm" variant="outline" disabled={isPending || !resumeId} onClick={handleTailorCopy} className="shrink-0">
-          {isPending ? <ThinkingOrb state="working" size={20} aria-label="Creating copy" /> : <GitForkIcon className="size-3.5" />}
-          <span>Tailor copy</span>
+          {isPending ? <ThinkingOrb state="working" size={20} aria-label={t("creatingCopyAria")} /> : <GitForkIcon className="size-3.5" />}
+          <span>{t("tailorCta")}</span>
         </Button>
       </div>
     </div>
@@ -262,7 +265,7 @@ export function AtsReviewDrawer({
   const handleAddKeyword = (keyword: string): void => {
     addSkillKeyword(keyword);
     setAddedKeywords((prev) => new Set(prev).add(keyword.toLowerCase()));
-    toastManager.add({ type: "success", title: `Added "${keyword}" to Skills` });
+    toastManager.add({ type: "success", title: t("addedKeyword", { keyword }) });
   };
 
   const handleAddAll = (): void => {
@@ -275,7 +278,7 @@ export function AtsReviewDrawer({
       }
     }
     setAddedKeywords(next);
-    toastManager.add({ type: "success", title: "Added missing keywords to Skills" });
+    toastManager.add({ type: "success", title: t("addedKeywords") });
   };
 
   return (
@@ -293,7 +296,7 @@ export function AtsReviewDrawer({
                 className="w-full rounded-lg border border-input bg-background px-3 py-2 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-ring/30 focus:border-primary resize-none"
               />
               <Button onClick={onRun} disabled={analyzing} className="w-full">
-                {analyzing ? <ThinkingOrb state="searching" size={20} aria-label="Analyzing resume" /> : <SearchCheckIcon className="size-4" />}
+                {analyzing ? <ThinkingOrb state="searching" size={20} aria-label={t("analyzingAria")} /> : <SearchCheckIcon className="size-4" />}
                 {analyzing ? t("atsCheckRunning") : t("atsCheckRun")}
               </Button>
             </div>

@@ -1,7 +1,7 @@
 import { getRequestConfig } from "next-intl/server";
 import { cookies, headers } from "next/headers";
 import { getProfile } from "@/lib/profile/actions";
-import { isSupportedLocale, type Locale } from "@/lib/locales";
+import { isSupportedLocale, parseAcceptLanguage, type Locale } from "@/lib/locales";
 
 function hasSupabaseAuthCookie(allCookies: readonly { name: string }[]): boolean {
   return allCookies.some(
@@ -25,13 +25,8 @@ async function resolveLocale(): Promise<Locale> {
     }
 
     const acceptLanguage = (await headers()).get("accept-language");
-    if (acceptLanguage) {
-      const preferred = acceptLanguage
-        .split(",")
-        .map((entry) => entry.split(";")[0]?.trim().split("-")[0])
-        .find((lang): lang is Locale => isSupportedLocale(lang));
-      if (preferred) return preferred;
-    }
+    const preferred = parseAcceptLanguage(acceptLanguage);
+    if (preferred) return preferred;
   } catch (error) {
     console.warn("Falling back to default locale:", error);
   }

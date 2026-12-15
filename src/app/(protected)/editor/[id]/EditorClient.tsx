@@ -3,6 +3,7 @@
 import type * as React from "react";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
   ArrowLeft,
   FileCode2,
@@ -92,33 +93,34 @@ function useEditorCommands(
   activeTab: EditorDocumentTab,
   onTabChange: (tab: EditorDocumentTab) => void,
 ): CommandItem[] {
+  const t = useTranslations("editor.commands");
   const router = useRouter();
   const { isDark, toggleTheme } = useToggleTheme();
 
   return useMemo<CommandItem[]>(() => [
-    { id: "save", label: "Save resume", group: "Document", shortcut: "Ctrl+S", icon: Save, onSelect: () => { void saveNow(); } },
+    { id: "save", label: t("saveResume"), group: t("groupDocument"), shortcut: "Ctrl+S", icon: Save, onSelect: () => { void saveNow(); } },
     {
       id: "toggle-cover-letter",
-      label: activeTab === "resume" ? "Switch to Cover Letter" : "Switch to Resume",
-      group: "Document",
+      label: activeTab === "resume" ? t("switchCoverLetter") : t("switchResume"),
+      group: t("groupDocument"),
       keywords: "cover letter companion",
       icon: Mail,
       onSelect: () => { onTabChange(activeTab === "resume" ? "cover-letter" : "resume"); },
     },
     {
       id: "toggle-pane",
-      label: isFormCollapsed ? "Show editor form" : "Focus preview (hide form)",
-      group: "View",
+      label: isFormCollapsed ? t("showForm") : t("focusPreview"),
+      group: t("groupView"),
       shortcut: "Ctrl+\\",
       icon: isFormCollapsed ? PanelLeftOpen : PanelLeftClose,
       onSelect: onToggleCollapse,
     },
-    { id: "undo", label: "Undo last edit", group: "Edit", shortcut: "Ctrl+Z", icon: Undo2, onSelect: () => { useResumeStore.getState().undo(); } },
-    { id: "redo", label: "Redo edit", group: "Edit", shortcut: "Ctrl+Shift+Z", icon: Redo2, onSelect: () => { useResumeStore.getState().redo(); } },
+    { id: "undo", label: t("undo"), group: t("groupEdit"), shortcut: "Ctrl+Z", icon: Undo2, onSelect: () => { useResumeStore.getState().undo(); } },
+    { id: "redo", label: t("redo"), group: t("groupEdit"), shortcut: "Ctrl+Shift+Z", icon: Redo2, onSelect: () => { useResumeStore.getState().redo(); } },
     {
       id: "export-docx",
-      label: "Export resume as Word (.docx)",
-      group: "Export",
+      label: t("exportDocx"),
+      group: t("groupExport"),
       keywords: "download word docx",
       icon: FileText,
       onSelect: () => {
@@ -129,8 +131,8 @@ function useEditorCommands(
     },
     {
       id: "export-json",
-      label: "Export resume as JSON",
-      group: "Export",
+      label: t("exportJson"),
+      group: t("groupExport"),
       keywords: "download json backup",
       icon: FileJson2,
       onSelect: () => {
@@ -141,8 +143,8 @@ function useEditorCommands(
     },
     {
       id: "export-json-resume",
-      label: "Export standard JSON Resume (resume.json)",
-      group: "Export",
+      label: t("exportJsonResume"),
+      group: t("groupExport"),
       keywords: "jsonresume schema",
       icon: FileJson2,
       onSelect: () => {
@@ -153,8 +155,8 @@ function useEditorCommands(
     },
     {
       id: "export-yaml",
-      label: "Export resume as YAML",
-      group: "Export",
+      label: t("exportYaml"),
+      group: t("groupExport"),
       keywords: "download yaml yml backup",
       icon: FileCode2,
       onSelect: () => {
@@ -163,15 +165,15 @@ function useEditorCommands(
         downloadTextFile(serializeResumeToYaml(r), `${base}.yaml`, "application/yaml");
       },
     },
-    { id: "dashboard", label: "Back to My Resumes", group: "Navigate", icon: ArrowLeft, onSelect: () => { router.push("/dashboard"); } },
+    { id: "dashboard", label: t("backToResumes"), group: t("groupNavigate"), icon: ArrowLeft, onSelect: () => { router.push("/dashboard"); } },
     {
       id: "theme",
-      label: isDark ? "Switch to Light Mode" : "Switch to Dark Mode",
-      group: "Appearance",
+      label: isDark ? t("lightMode") : t("darkMode"),
+      group: t("groupAppearance"),
       icon: isDark ? Sun : Moon,
       onSelect: toggleTheme,
     },
-  ], [activeTab, isDark, isFormCollapsed, onTabChange, onToggleCollapse, router, saveNow, toggleTheme]);
+  ], [activeTab, isDark, isFormCollapsed, onTabChange, onToggleCollapse, router, saveNow, t, toggleTheme]);
 }
 
 function EditorWorkspace({
@@ -211,6 +213,7 @@ function EditorWorkspace({
 }
 
 export function EditorClient({ resumeId, initialData }: EditorClientProps): React.JSX.Element {
+  const tCommands = useTranslations("editor.commands");
   const hydrateResume = useResumeStore((state) => state.hydrateResume);
   const [activeTab, setActiveTab] = useState<EditorDocumentTab>("resume");
   const [mobilePane, setMobilePane] = useState<"edit" | "preview">("edit");
@@ -269,7 +272,7 @@ export function EditorClient({ resumeId, initialData }: EditorClientProps): Reac
         open={paletteOpen}
         onOpenChange={setPaletteOpen}
         items={commandItems}
-        placeholder="Editor commands..."
+        placeholder={tCommands("placeholder")}
       />
     </SaveProvider>
   );

@@ -2,6 +2,7 @@
 
 import type * as React from "react";
 import { useEffect, useState, useTransition } from "react";
+import { useTranslations } from "next-intl";
 import { CheckIcon, CopyIcon, KeyRoundIcon, RefreshCwIcon, Trash2Icon } from "lucide-react";
 import {
   Card,
@@ -20,13 +21,14 @@ import {
 } from "@/lib/profile/api-token-actions";
 
 function FreshTokenBanner({ token }: { token: string }): React.JSX.Element {
+  const t = useTranslations("settings.apiCard");
   const [copied, setCopied] = useState(false);
 
   return (
     <div className="rounded-lg border border-primary/40 bg-primary/5 p-3.5 space-y-2">
       <div className="flex items-center justify-between gap-2">
         <p className="text-xs font-semibold text-foreground">
-          Copy your new token now (shown once)
+          {t("tokenBanner")}
         </p>
         <Button
           size="xs"
@@ -39,15 +41,16 @@ function FreshTokenBanner({ token }: { token: string }): React.JSX.Element {
           }}
         >
           {copied ? <CheckIcon className="size-3 text-primary" /> : <CopyIcon className="size-3" />}
-          <span>{copied ? "Copied" : "Copy"}</span>
+          <span>{copied ? t("copied") : t("copy")}</span>
         </Button>
       </div>
-      <p className="font-mono text-xs break-all text-foreground">{token}</p>
+      <p className="font-mono text-xs break-all text-foreground" dir="ltr">{token}</p>
     </div>
   );
 }
 
 function SyncCommandSnippet({ token }: { token: string | null }): React.JSX.Element {
+  const t = useTranslations("settings.apiCard");
   const [copied, setCopied] = useState(false);
   const origin = typeof window !== "undefined" ? window.location.origin : "https://civy.live";
   const curlExample = `curl -X PUT "${origin}/api/v1/resumes/<RESUME_ID>/sync" \\\n  -H "Authorization: Bearer ${token ?? "cvy_your_token"}" \\\n  -H "Content-Type: application/yaml" \\\n  --data-binary @resume.yaml`;
@@ -55,7 +58,7 @@ function SyncCommandSnippet({ token }: { token: string | null }): React.JSX.Elem
   return (
     <div className="space-y-2">
       <div className="flex items-center justify-between">
-        <span className="text-xs font-medium text-muted-foreground">Sync command example</span>
+        <span className="text-xs font-medium text-muted-foreground">{t("snippetLabel")}</span>
         <Button
           size="xs"
           variant="ghost"
@@ -67,10 +70,10 @@ function SyncCommandSnippet({ token }: { token: string | null }): React.JSX.Elem
           }}
         >
           {copied ? <CheckIcon className="size-3 text-primary" /> : <CopyIcon className="size-3" />}
-          <span>{copied ? "Copied" : "Copy curl"}</span>
+          <span>{copied ? t("copied") : t("copyCurl")}</span>
         </Button>
       </div>
-      <pre className="overflow-x-auto rounded-lg border border-border bg-muted/40 p-3 font-mono text-[11px] leading-relaxed text-foreground">
+      <pre dir="ltr" className="overflow-x-auto rounded-lg border border-border bg-muted/40 p-3 font-mono text-[11px] leading-relaxed text-foreground">
         {curlExample}
       </pre>
     </div>
@@ -78,6 +81,7 @@ function SyncCommandSnippet({ token }: { token: string | null }): React.JSX.Elem
 }
 
 export function DeveloperApiCard(): React.JSX.Element {
+  const t = useTranslations("settings.apiCard");
   const [status, setStatus] = useState<ApiTokenStatus | null>(null);
   const [freshToken, setFreshToken] = useState<string | null>(null);
   const [pending, startTransition] = useTransition();
@@ -95,7 +99,7 @@ export function DeveloperApiCard(): React.JSX.Element {
       }
       setFreshToken(res.token);
       setStatus({ hasToken: true, preview: res.preview, createdAt: res.createdAt });
-      toastManager.add({ type: "success", title: "Personal API token generated" });
+      toastManager.add({ type: "success", title: t("tokenGenerated") });
     });
   };
 
@@ -103,12 +107,12 @@ export function DeveloperApiCard(): React.JSX.Element {
     startTransition(async () => {
       const res = await revokeApiTokenAction();
       if (!res.ok) {
-        toastManager.add({ type: "error", title: res.error ?? "Failed to revoke token" });
+        toastManager.add({ type: "error", title: res.error ?? t("revokeFailed") });
         return;
       }
       setFreshToken(null);
       setStatus({ hasToken: false, preview: null, createdAt: null });
-      toastManager.add({ type: "success", title: "API token revoked" });
+      toastManager.add({ type: "success", title: t("tokenRevoked") });
     });
   };
 
@@ -119,32 +123,31 @@ export function DeveloperApiCard(): React.JSX.Element {
       <CardHeader>
         <div className="flex items-center gap-2">
           <KeyRoundIcon className="size-5 text-primary" />
-          <CardTitle>Personal API &amp; Git Sync</CardTitle>
+          <CardTitle>{t("title")}</CardTitle>
         </div>
         <CardDescription>
-          Sync a Civy YAML, RenderCV YAML, or JSON Resume file from your terminal or GitHub Actions
-          directly to your live resume URL.
+          {t("description")}
         </CardDescription>
       </CardHeader>
       <CardContent className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-lg border border-border bg-muted/30 p-3.5 text-sm">
           <div className="space-y-0.5">
             <p className="font-medium text-foreground">
-              {hasToken ? "Active personal token" : "No active token"}
+              {hasToken ? t("activeToken") : t("noToken")}
             </p>
             <p className="font-mono text-xs text-muted-foreground">
-              {hasToken ? (status?.preview ?? "Active") : "Generate a token to enable CLI sync."}
+              {hasToken ? (status?.preview ?? t("activeBadge")) : t("inactiveHelper")}
             </p>
           </div>
           <div className="flex items-center gap-2">
             <Button size="sm" onClick={handleRotate} disabled={pending}>
               <RefreshCwIcon className="size-3.5" />
-              <span>{hasToken ? "Rotate token" : "Generate token"}</span>
+              <span>{hasToken ? t("rotateToken") : t("generateToken")}</span>
             </Button>
             {hasToken ? (
               <Button size="sm" variant="outline" onClick={handleRevoke} disabled={pending}>
                 <Trash2Icon className="size-3.5" />
-                <span>Revoke</span>
+                <span>{t("revoke")}</span>
               </Button>
             ) : null}
           </div>

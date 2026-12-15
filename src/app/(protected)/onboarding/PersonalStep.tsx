@@ -245,7 +245,7 @@ export function PersonalStep({
           options={filteredIndustries}
           showEmpty={Boolean(state.industrySearch)}
           emptyLabel={t("noResults")}
-          formatOption={(ind) => (ind === "Other" ? "Other" : tInd(ind))}
+          formatOption={(ind) => (ind === "Other" ? t("otherIndustry") : tInd(ind))}
           onValueChange={(v) => { onPatch({ industryValue: v }); }}
           onInputValueChange={(v) => { onPatch({ industrySearch: v }); }}
         />

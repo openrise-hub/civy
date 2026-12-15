@@ -1,7 +1,8 @@
 "use client";
 
 import type React from "react";
-import { useState } from "react";
+import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { layerSrc, layerSrcSet } from "./layer-src";
 import { useParallaxTrack } from "./useParallaxScene";
 import { useScrollReveal } from "./useScrollReveal";
@@ -19,46 +20,8 @@ interface SnapshotSpec {
   metaLine: string;
 }
 
-const DEFAULT_SNAPSHOT: SnapshotSpec = {
-  id: "v3",
-  label: "Final",
-  summary: "Quantified outcomes across key markets and tightened typographic hierarchy.",
-  source: "Tailored for Principal Role",
-  change: "Impact verified",
-  removedLine: "Built design systems for global teams and helped improve product onboarding.",
-  addedLine: "Architected multi-brand design systems across 14 global markets, lifting activation by 38%.",
-  metaLine: "Template: Executive · Reading order: Experience first",
-};
-
-const VERSION_SNAPSHOTS: readonly SnapshotSpec[] = [
-  DEFAULT_SNAPSHOT,
-  {
-    id: "v2",
-    label: "Tailored",
-    summary: "Reordered Core Craft skills above Leadership for architecture applications.",
-    source: "Manual revision",
-    change: "Skills prioritized",
-    removedLine: "Leadership listed ahead of technical stack.",
-    addedLine: "Skills (Design Systems, TypeScript, React) prioritized directly under summary.",
-    metaLine: "Template: Modern · Section order synced",
-  },
-  {
-    id: "v1",
-    label: "Initial draft",
-    summary: "Structured 6 years of work history imported cleanly from PDF and YAML.",
-    source: "Imported baseline",
-    change: "Baseline draft",
-    removedLine: "Unstructured multi-column PDF text blocks",
-    addedLine: "Parsed into clean headings, date ranges, and editable experience bullets.",
-    metaLine: "Source: resume-export.yaml · Zero layout errors",
-  },
-];
-
-const IMPORT_ROWS = [
-  { source: "PDF / YAML / JSON", field: "Career timeline", mapped: "2 roles · Verified dates" },
-  { source: "Header metadata", field: "Identity & links", mapped: "Clara Lindqvist · Zurich" },
-  { source: "Skills array", field: "Structured tags", mapped: "Design Systems · React · TS" },
-] as const;
+const SNAPSHOT_IDS = ["v3", "v2", "v1"] as const;
+const IMPORT_ROW_KEYS = ["timeline", "identity", "skills"] as const;
 
 function InspectorModeTabs({
   tab,
@@ -67,16 +30,18 @@ function InspectorModeTabs({
   tab: InspectorTab;
   onSelectTab: (next: InspectorTab) => void;
 }): React.JSX.Element {
+  const t = useTranslations("landing.capabilities");
+
   return (
     <div
       className="relative grid grid-cols-2 rounded-lg bg-[#EDEAE1] p-0.5"
       role="tablist"
-      aria-label="Vault inspector mode"
+      aria-label={t("vaultModeAria")}
     >
       <span
         aria-hidden="true"
-        className={`pointer-events-none absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-md bg-white shadow-xs transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
-          tab === "import" ? "translate-x-full" : "translate-x-0"
+        className={`pointer-events-none absolute inset-y-0.5 start-0.5 w-[calc(50%-2px)] rounded-md bg-white shadow-xs transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+          tab === "import" ? "translate-x-full rtl:-translate-x-full" : "translate-x-0"
         }`}
       />
       <button
@@ -88,7 +53,7 @@ function InspectorModeTabs({
           tab === "diff" ? "text-[#0B1215]" : "text-[#38474E]"
         }`}
       >
-        Revision diff
+        {t("tabDiff")}
       </button>
       <button
         type="button"
@@ -99,7 +64,7 @@ function InspectorModeTabs({
           tab === "import" ? "text-[#0B1215]" : "text-[#38474E]"
         }`}
       >
-        Import preview
+        {t("tabImport")}
       </button>
     </div>
   );
@@ -107,13 +72,16 @@ function InspectorModeTabs({
 
 function RevisionDiffInspector({
   snapshot,
+  importRows,
   tab,
   onSelectTab,
 }: {
   snapshot: SnapshotSpec;
+  importRows: readonly { source: string; field: string; mapped: string }[];
   tab: InspectorTab;
   onSelectTab: (next: InspectorTab) => void;
 }): React.JSX.Element {
+  const t = useTranslations("landing.capabilities");
   const { containerRef, mediaRef } = useParallaxTrack<HTMLDivElement, HTMLImageElement>(24, 1.06);
 
   return (
@@ -126,7 +94,7 @@ function RevisionDiffInspector({
         src={layerSrc("s4-scene.webp")}
         srcSet={layerSrcSet("s4-scene.webp")}
         sizes="(min-width: 1024px) 58vw, 100vw"
-        alt="Walnut archival flat-file drawers inside sunlit studio"
+        alt={t("vaultAlt")}
         loading="eager"
         className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
       />
@@ -134,7 +102,9 @@ function RevisionDiffInspector({
 
       <div className="relative z-10 w-full max-w-lg rounded-2xl border border-[#E5E3DB] bg-white p-5 text-[#0B1215] shadow-2xl sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-[#E5E3DB] pb-3.5">
-          <span className="text-sm font-bold text-[#0B1215]">{snapshot.label} snapshot</span>
+          <span className="text-sm font-bold text-[#0B1215]">
+            {t("snapshotLabel", { label: snapshot.label })}
+          </span>
           <InspectorModeTabs tab={tab} onSelectTab={onSelectTab} />
         </div>
 
@@ -150,7 +120,7 @@ function RevisionDiffInspector({
           </div>
         ) : (
           <div key="import-preview" className="civy-price-pop mt-4 space-y-2.5">
-            {IMPORT_ROWS.map((row) => (
+            {importRows.map((row) => (
               <div
                 key={row.field}
                 className="flex items-center justify-between gap-3 rounded-xl border border-[#E5E3DB] bg-[#F7F6F2] px-3.5 py-2.5 text-sm"
@@ -169,13 +139,44 @@ function RevisionDiffInspector({
   );
 }
 
+function useVaultInspectorData(t: ReturnType<typeof useTranslations>) {
+  const snapshots = useMemo<SnapshotSpec[]>(
+    () =>
+      SNAPSHOT_IDS.map((id) => ({
+        id,
+        label: t(`snapshots.${id}Label`),
+        summary: t(`snapshots.${id}Summary`),
+        source: t(`snapshots.${id}Source`),
+        change: t(`snapshots.${id}Change`),
+        removedLine: t(`snapshots.${id}Removed`),
+        addedLine: t(`snapshots.${id}Added`),
+        metaLine: t(`snapshots.${id}Meta`),
+      })),
+    [t],
+  );
+
+  const importRows = useMemo(
+    () =>
+      IMPORT_ROW_KEYS.map((key) => ({
+        field: t(`importRows.${key}Field`),
+        source: t(`importRows.${key}Source`),
+        mapped: t(`importRows.${key}Mapped`),
+      })),
+    [t],
+  );
+
+  return { snapshots, importRows };
+}
+
 export function ArchivalVaultSpread(): React.JSX.Element {
+  const t = useTranslations("landing.capabilities");
   const { ref, revealed } = useScrollReveal<HTMLDivElement>();
   const [activeVersion, setActiveVersion] = useState<string>("v3");
   const [inspectorTab, setInspectorTab] = useState<InspectorTab>("diff");
+  const { snapshots, importRows } = useVaultInspectorData(t);
 
-  const snapshot =
-    VERSION_SNAPSHOTS.find((item) => item.id === activeVersion) ?? DEFAULT_SNAPSHOT;
+  const snapshot = snapshots.find((item) => item.id === activeVersion) ?? snapshots[0];
+  if (!snapshot) return <div ref={ref} />;
 
   return (
     <div
@@ -189,16 +190,16 @@ export function ArchivalVaultSpread(): React.JSX.Element {
             className="text-3xl font-extrabold tracking-[-0.035em] text-[#0B1215] sm:text-4xl"
             style={{ fontFamily: "var(--font-civy-display), 'Helvetica Neue', Arial, sans-serif" }}
           >
-            Every revision preserved. Import in seconds.
+            {t("vaultHeading")}
           </h2>
           <p className="text-base leading-relaxed text-[#38474E]">
-            Bring your existing career history from PDF, YAML, or JSON, organize tailored variants in folders, and restore any prior snapshot without losing a strong rewrite.
+            {t("vaultSubtitle")}
           </p>
         </div>
 
         <div className="space-y-3 border-t border-[#E5E3DB] pt-5">
-          <div className="space-y-2" role="tablist" aria-label="Version snapshot history">
-            {VERSION_SNAPSHOTS.map((item) => {
+          <div className="space-y-2" role="tablist" aria-label={t("vaultHistoryAria")}>
+            {snapshots.map((item) => {
               const selected = activeVersion === item.id;
               return (
                 <button
@@ -210,14 +211,14 @@ export function ArchivalVaultSpread(): React.JSX.Element {
                     setActiveVersion(item.id);
                     setInspectorTab("diff");
                   }}
-                  className={`flex w-full items-center justify-between gap-3 rounded-xl px-4 py-2.5 text-left text-sm transition-colors duration-150 ${
+                  className={`flex w-full items-center justify-between gap-3 rounded-xl px-4 py-2.5 text-start text-sm transition-colors duration-150 ${
                     selected
                       ? "bg-[#0B1215] font-semibold text-[#F7F6F2]"
                       : "bg-[#F7F6F2] font-medium text-[#38474E] hover:bg-[#EDEAE1] hover:text-[#0B1215]"
                   }`}
                 >
                   <span>{item.label}</span>
-                  <span className={`text-xs font-semibold ${selected ? "text-[#059669]" : "text-[#059669]"}`}>
+                  <span className="text-xs font-semibold text-[#059669]">
                     {item.change}
                   </span>
                 </button>
@@ -234,6 +235,7 @@ export function ArchivalVaultSpread(): React.JSX.Element {
 
       <RevisionDiffInspector
         snapshot={snapshot}
+        importRows={importRows}
         tab={inspectorTab}
         onSelectTab={setInspectorTab}
       />

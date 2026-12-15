@@ -2,6 +2,7 @@
 
 import type React from "react";
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { Check, Copy } from "lucide-react";
 import { CivyMonogram } from "@/components/brand/CivyLogo";
 import { ArchivalVaultSpread } from "./ArchivalVaultSpread";
@@ -16,18 +17,19 @@ function FloatingRecruiterPreview({
 }: {
   title: string;
 }): React.JSX.Element {
-  const displayRole = title.trim() || "Principal Product Architect";
+  const t = useTranslations("landing.capabilities");
+  const displayRole = title.trim() || t("roleFallback");
 
   return (
     <div className="relative z-10 w-full max-w-[330px] rounded-2xl border border-white/70 bg-[#F7F6F2]/94 p-4 text-[#0B1215] shadow-[0_24px_60px_-20px_rgba(11,18,21,0.58)] backdrop-blur-md">
       <div className="flex items-center justify-between gap-2 border-b border-[#E5E3DB] pb-2.5 text-xs">
         <div className="flex min-w-0 items-center gap-2">
           <CivyMonogram mode="paper" className="h-3.5 w-auto shrink-0" decorative />
-          <span className="truncate font-semibold text-[#38474E]">civy.live/p/clara</span>
+          <span dir="ltr" className="truncate font-semibold text-[#38474E]">civy.live/p/clara</span>
         </div>
         <span className="inline-flex shrink-0 items-center gap-1.5 font-semibold text-[#059669]">
           <span aria-hidden="true" className="size-1.5 bg-[#059669]" />
-          <span>Live</span>
+          <span>{t("live")}</span>
         </span>
       </div>
 
@@ -40,7 +42,7 @@ function FloatingRecruiterPreview({
             {displayRole}
           </div>
           <div className="mt-1.5 text-[11px] text-[#38474E]">
-            Zurich · Permanent web &amp; print PDF
+            {t("floatingSubtitle")}
           </div>
         </div>
         <DemoQrCode className="size-16 shrink-0" />
@@ -56,6 +58,7 @@ function LiveSyncSpreadCard({
   title: string;
   onChangeTitle: (next: string) => void;
 }): React.JSX.Element {
+  const t = useTranslations("landing.capabilities");
   const [copied, setCopied] = useState(false);
 
   const handleCopy = (): void => {
@@ -69,7 +72,7 @@ function LiveSyncSpreadCard({
   return (
     <div className="rounded-xl bg-white p-5 text-[#0B1215] shadow-xl">
       <div className="flex items-center justify-between gap-2 border-b border-[#E5E3DB] pb-3">
-        <span className="truncate text-sm font-semibold text-[#38474E]">
+        <span dir="ltr" className="truncate text-sm font-semibold text-[#38474E]">
           civy.live/p/clara
         </span>
         <button
@@ -78,14 +81,14 @@ function LiveSyncSpreadCard({
           className="civy-press inline-flex shrink-0 items-center gap-1.5 text-[13px] font-semibold text-[#059669] hover:text-[#047857]"
         >
           {copied ? <Check className="size-3.5" /> : <Copy className="size-3.5" />}
-          <span>{copied ? "Copied" : "Copy link"}</span>
+          <span>{copied ? t("copied") : t("copyLink")}</span>
         </button>
       </div>
 
       <label className="mt-3.5 block space-y-1.5" htmlFor="spread-live-title">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[13px] font-medium text-[#38474E]">Edit public role title</span>
-          <span className="text-xs font-semibold text-[#059669]">Live synced</span>
+          <span className="text-[13px] font-medium text-[#38474E]">{t("editRoleLabel")}</span>
+          <span className="text-xs font-semibold text-[#059669]">{t("liveSynced")}</span>
         </div>
         <input
           id="spread-live-title"
@@ -98,16 +101,17 @@ function LiveSyncSpreadCard({
       </label>
 
       <p className="mt-3 truncate text-sm font-semibold text-[#0B1215]">
-        Clara Lindqvist · <span className="text-[#059669]">{title.trim() || "Product Architect"}</span>
+        Clara Lindqvist · <span className="text-[#059669]">{title.trim() || t("roleFallback")}</span>
       </p>
     </div>
   );
 }
 
 function VillaWindowLiveSpread(): React.JSX.Element {
+  const t = useTranslations("landing.capabilities");
   const { ref, revealed } = useScrollReveal<HTMLDivElement>();
   const { containerRef, mediaRef } = useParallaxTrack<HTMLDivElement, HTMLImageElement>(24, 1.06);
-  const [title, setTitle] = useState("Principal Product Architect");
+  const [title, setTitle] = useState(() => t("roleFallback"));
 
   return (
     <div
@@ -119,28 +123,30 @@ function VillaWindowLiveSpread(): React.JSX.Element {
         ref={containerRef}
         className="relative flex min-h-[260px] w-full items-end justify-start overflow-hidden bg-[#101C1F] p-5 sm:min-h-[300px] sm:p-7 lg:static lg:col-span-6 lg:min-h-0"
       >
-        <img
-          ref={mediaRef}
-          src={layerSrc("s3-scene.webp")}
-          srcSet={layerSrcSet("s3-scene.webp")}
-          sizes="(min-width: 1024px) 1280px, 100vw"
-          alt="Sunlit arched architectural window overlooking the city"
-          loading="eager"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-left"
-        />
-        <div className="civy-window-scrim pointer-events-none hidden lg:block lg:absolute lg:inset-0" aria-hidden="true" />
+        <div className="pointer-events-none absolute inset-0 rtl:-scale-x-100" aria-hidden="true">
+          <img
+            ref={mediaRef}
+            src={layerSrc("s3-scene.webp")}
+            srcSet={layerSrcSet("s3-scene.webp")}
+            sizes="(min-width: 1024px) 1280px, 100vw"
+            alt={t("windowAlt")}
+            loading="eager"
+            className="h-full w-full object-cover object-left"
+          />
+        </div>
+        <div className="civy-window-scrim pointer-events-none hidden lg:block lg:absolute lg:inset-0 rtl:-scale-x-100" aria-hidden="true" />
         <FloatingRecruiterPreview title={title} />
       </div>
 
-      <div className="relative z-10 flex flex-col justify-center space-y-6 p-6 text-[#F7F6F2] sm:p-9 lg:col-span-6 lg:py-12 lg:pr-12">
+      <div className="relative z-10 flex flex-col justify-center space-y-6 p-6 text-[#F7F6F2] sm:p-9 lg:col-span-6 lg:py-12 lg:pe-12">
         <h2
           className="text-3xl font-extrabold tracking-[-0.035em] text-[#F7F6F2] sm:text-4xl"
           style={{ fontFamily: "var(--font-civy-display), 'Helvetica Neue', Arial, sans-serif" }}
         >
-          One link that never goes stale.
+          {t("oneLinkHeading")}
         </h2>
         <p className="text-base leading-relaxed text-[#E5E3DB]/90">
-          Static attachments expire the moment you spot a typo or ship a new milestone. Edit once in Civy and keep every recruiter link synchronized alongside crisp PDF exports.
+          {t("oneLinkSubtitle")}
         </p>
         <LiveSyncSpreadCard title={title} onChangeTitle={setTitle} />
       </div>
@@ -149,6 +155,7 @@ function VillaWindowLiveSpread(): React.JSX.Element {
 }
 
 function RefinementCard(): React.JSX.Element {
+  const t = useTranslations("landing.capabilities");
   const [refined, setRefined] = useState(true);
 
   return (
@@ -159,17 +166,17 @@ function RefinementCard(): React.JSX.Element {
             className="text-2xl font-extrabold tracking-[-0.03em] text-[#0B1215]"
             style={{ fontFamily: "var(--font-civy-display), 'Helvetica Neue', Arial, sans-serif" }}
           >
-            Clearer writing, clean PDFs.
+            {t("clearerHeading")}
           </h3>
           <div
             className="relative grid grid-cols-2 rounded-lg bg-[#EDEAE1] p-0.5"
             role="tablist"
-            aria-label="Writing refinement state"
+            aria-label={t("refinementAria")}
           >
             <span
               aria-hidden="true"
-              className={`pointer-events-none absolute inset-y-0.5 left-0.5 w-[calc(50%-2px)] rounded-md bg-white shadow-xs transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
-                refined ? "translate-x-full" : "translate-x-0"
+              className={`pointer-events-none absolute inset-y-0.5 start-0.5 w-[calc(50%-2px)] rounded-md bg-white shadow-xs transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+                refined ? "translate-x-full rtl:-translate-x-full" : "translate-x-0"
               }`}
             />
             <button
@@ -181,7 +188,7 @@ function RefinementCard(): React.JSX.Element {
                 !refined ? "text-[#0B1215]" : "text-[#38474E]"
               }`}
             >
-              Draft
+              {t("tabDraft")}
             </button>
             <button
               type="button"
@@ -192,32 +199,30 @@ function RefinementCard(): React.JSX.Element {
                 refined ? "text-[#0B1215]" : "text-[#38474E]"
               }`}
             >
-              Refined
+              {t("tabRefined")}
             </button>
           </div>
         </div>
 
         <div className="rounded-xl border border-[#E5E3DB] bg-[#F7F6F2] p-4">
           <p key={refined ? "refined" : "draft"} className="civy-price-pop text-sm leading-relaxed text-[#0B1215]">
-            {refined ? (
-              <>
-                Architected multi-brand design systems across{" "}
-                <span className="font-semibold underline decoration-[#059669] decoration-2 underline-offset-4">
-                  14 global markets, lifting activation by 38%
-                </span>
-                .
-              </>
-            ) : (
-              "Built design systems for global teams and helped improve product onboarding."
-            )}
+            {refined
+              ? t.rich("refinedBullet", {
+                  highlight: (chunks) => (
+                    <span className="font-semibold underline decoration-[#059669] decoration-2 underline-offset-4">
+                      {chunks}
+                    </span>
+                  ),
+                })
+              : t("draftBullet")}
           </p>
         </div>
       </div>
 
       <ul className="space-y-2.5 border-t border-[#E5E3DB] pt-4 text-sm text-[#38474E]">
-        <li>Selectable vector text, never flattened page images</li>
-        <li>Deterministic heading and date order for ATS parsers</li>
-        <li>Single-click rewrite tightening built into every bullet</li>
+        <li>{t("bullet1")}</li>
+        <li>{t("bullet2")}</li>
+        <li>{t("bullet3")}</li>
       </ul>
     </div>
   );

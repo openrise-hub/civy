@@ -1,15 +1,17 @@
 import type * as React from "react";
 import type { Metadata } from "next";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getMessages } from "next-intl/server";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { UserProvider } from "@/contexts/UserContext";
 import { SandboxEditorClient } from "./SandboxEditorClient";
 
-export const metadata: Metadata = {
-  title: "Try Civy Live Editor - civy.live",
-  description:
-    "Edit your resume with a real-time PDF preview, switch templates, and export PDF or Word files directly in your browser without creating an account.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("sandbox");
+  return {
+    title: t("metaTitle"),
+    description: t("metaDescription"),
+  };
+}
 
 export default async function TrySandboxPage(): Promise<React.JSX.Element> {
   const [locale, messages] = await Promise.all([getLocale(), getMessages()]);

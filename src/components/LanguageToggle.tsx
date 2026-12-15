@@ -1,6 +1,7 @@
 "use client";
 
 import type * as React from "react";
+import { useTranslations } from "next-intl";
 import { useUser } from "@/contexts/UserContext";
 import { LOCALE_LABELS, type Locale } from "@/lib/locales";
 import { Languages } from "lucide-react";
@@ -19,6 +20,7 @@ function persistLocaleCookie(locale: Locale): void {
 }
 
 export function LanguageToggle(): React.JSX.Element {
+  const t = useTranslations("common");
   const { profile } = useUser();
 
   const handleLanguageChange = async (locale: Locale): Promise<void> => {
@@ -30,7 +32,7 @@ export function LanguageToggle(): React.JSX.Element {
 
   return (
     <DropdownMenu>
-      <DropdownMenuTrigger render={<Button variant="ghost" size="icon" />}>
+      <DropdownMenuTrigger render={<Button variant="ghost" size="icon" aria-label={t("selectLanguage")} />}>
         <Languages className="size-4" />
       </DropdownMenuTrigger>
       <DropdownMenuContent align="end" sideOffset={8}>

@@ -55,10 +55,10 @@ async function AnalyticsBreakdownTable({
     <div className="overflow-x-auto">
       <table className="w-full text-sm">
         <thead>
-          <tr className="border-b border-border text-left text-xs font-medium text-muted-foreground">
+          <tr className="border-b border-border text-start text-xs font-medium text-muted-foreground">
             <th className="py-3 px-5">{t("resumeName")}</th>
-            <th className="py-3 px-5 text-right">{t("views")}</th>
-            <th className="py-3 px-5 text-right">{t("downloads")}</th>
+            <th className="py-3 px-5 text-end">{t("views")}</th>
+            <th className="py-3 px-5 text-end">{t("downloads")}</th>
           </tr>
         </thead>
         <tbody>
@@ -85,10 +85,10 @@ async function AnalyticsBreakdownTable({
                     </div>
                   </div>
                 </td>
-                <td className="py-3.5 px-5 text-right font-medium tabular-nums">
+                <td className="py-3.5 px-5 text-end font-medium tabular-nums">
                   {row.views.toLocaleString()}
                 </td>
-                <td className="py-3.5 px-5 text-right font-medium tabular-nums text-muted-foreground">
+                <td className="py-3.5 px-5 text-end font-medium tabular-nums text-muted-foreground">
                   {row.downloads.toLocaleString()}
                 </td>
               </tr>
@@ -142,7 +142,7 @@ export default async function AnalyticsPage(): Promise<React.JSX.Element> {
         <div className="p-5">
           <div className="flex items-center gap-2 text-xs font-medium text-muted-foreground">
             <BarChart3 className="size-3.5 text-primary" />
-            <span>Download rate</span>
+            <span>{t("downloadRate")}</span>
           </div>
           <div className="mt-2 font-display text-3xl font-bold tracking-tight tabular-nums">
             {downloadRate}

@@ -113,7 +113,7 @@ function SectionCardActions({
         data-tooltip={t("formEditor.improveSection")}
       >
         {improving ? (
-          <ThinkingOrb state="solving" size={20} aria-label="Improving section" />
+          <ThinkingOrb state="solving" size={20} aria-label={t("formEditor.improvingSectionAria")} />
         ) : (
           <WandIcon className="size-4" />
         )}
@@ -224,7 +224,7 @@ export function SortableSectionCard({
               className="cursor-grab active:cursor-grabbing shrink-0 text-muted-foreground hover:text-foreground transition-colors p-1 rounded hover:bg-muted"
               role="button"
               tabIndex={0}
-              aria-label="Drag to reorder section"
+              aria-label={t("a11y.dragReorderSection")}
             >
               <GripVertical className="size-4" />
             </div>

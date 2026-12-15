@@ -188,8 +188,8 @@ export function SectionManager(): React.JSX.Element {
     removeSection(sectionId);
     toastManager.add({
       type: "info",
-      title: "Section removed",
-      actionProps: { children: "Undo", onClick: () => { useResumeStore.getState().undo(); } },
+      title: tEditor("formEditor.sectionRemoved"),
+      actionProps: { children: tEditor("formEditor.undo"), onClick: () => { useResumeStore.getState().undo(); } },
     });
   };
 

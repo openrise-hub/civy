@@ -62,7 +62,7 @@ function PricingTierGrid({
               onSelectTier(tier);
             }}
             className={cn(
-              "relative rounded-xl border p-4 text-left transition-[border-color,background-color,box-shadow,opacity] duration-150",
+              "relative rounded-xl border p-4 text-start transition-[border-color,background-color,box-shadow,opacity] duration-150",
               selectedTier === tier
                 ? "border-primary bg-primary/5 ring-2 ring-primary"
                 : "border-border hover:border-primary/50",
@@ -75,7 +75,7 @@ function PricingTierGrid({
               </span>
             ) : null}
             {isChangingPlan && tier === currentTier ? (
-              <span className="absolute -top-2.5 right-2 rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium">
+              <span className="absolute -top-2.5 end-2 rounded-full bg-muted px-2 py-0.5 text-[10px] font-medium">
                 {currentTierLabel}
               </span>
             ) : null}
@@ -105,6 +105,7 @@ function CheckoutOptions({
   payWithCardLabel,
   paymentErrorLabel,
   tryAgainLabel,
+  paypalNotConfiguredLabel,
 }: {
   selectedTier: PricingTier;
   pricing: Record<PricingTier, string> | null;
@@ -117,6 +118,7 @@ function CheckoutOptions({
   payWithCardLabel: string;
   paymentErrorLabel: string;
   tryAgainLabel: string;
+  paypalNotConfiguredLabel: string;
 }): React.JSX.Element {
   const productUrl = isGumroadConfigured() ? getGumroadProductUrl(selectedTier) : null;
   const origin = typeof window !== "undefined" ? window.location.origin : "";
@@ -170,7 +172,7 @@ function CheckoutOptions({
         </PayPalScriptProvider>
       ) : (
         <div className="rounded-lg border border-dashed bg-muted/30 p-4 text-center text-sm text-muted-foreground">
-          PayPal not configured. Set NEXT_PUBLIC_PAYPAL_CLIENT_ID in .env.local
+          {paypalNotConfiguredLabel}
         </div>
       )}
     </>
@@ -320,6 +322,7 @@ export function PremiumUpgradeForm({
           payWithCardLabel={t("payWithCard")}
           paymentErrorLabel={t("paymentError")}
           tryAgainLabel={t("tryAgain")}
+          paypalNotConfiguredLabel={t("paypalNotConfigured")}
         />
       )}
     </div>

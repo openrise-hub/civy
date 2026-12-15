@@ -1,7 +1,7 @@
 "use client";
 
 import type React from "react";
-import { useEffect, useMemo, useState } from "react";
+import { useMemo, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -13,16 +13,23 @@ import { Button } from "@/components/ui/button";
 import { CivyHorizontalLockup } from "@/components/brand/CivyLogo";
 import { ResumeThumbnail } from "@/components/app/ResumeThumbnail";
 import { createOnboardingResume, type OnboardingPayload } from "./actions";
-import { PersonalStep, type PersonalStepState } from "./PersonalStep";
-import { ExperienceStep, type ExpEntry } from "./ExperienceStep";
-import { EducationStep, SkillsStep, type EduEntry } from "./EducationStep";
+import type { PersonalStepState } from "./PersonalStep";
+import type { ExpEntry } from "./ExperienceStep";
+import type { EduEntry } from "./EducationStep";
+import {
+  buildOnboardingPreviewLabels,
+  CURRENT_MONTH,
+  OnboardingStepBody,
+  resolveOnboardingError,
+  useOnboardingLookups,
+  useRotatingTip,
+} from "./OnboardingStepBody";
 import {
   buildGeneratedPayload,
   buildLivePreviewResume,
   buildSkippedPayload,
 } from "./preview-builder";
 
-const CURRENT_MONTH = new Date().toISOString().slice(0, 7);
 const TOTAL_STEPS = 4;
 
 const INITIAL_PERSONAL: PersonalStepState = {
@@ -41,30 +48,17 @@ const INITIAL_PERSONAL: PersonalStepState = {
   locationTyped: "",
 };
 
-async function fetchStringList(url: string): Promise<string[]> {
-  try {
-    const response = await fetch(url);
-    if (!response.ok) return [];
-    const data: unknown = await response.json();
-    return Array.isArray(data)
-      ? data.filter((entry): entry is string => typeof entry === "string")
-      : [];
-  } catch {
-    return [];
-  }
-}
-
 function GeneratingScreen({ currentTip }: { currentTip: string | undefined }): React.JSX.Element {
   const t = useTranslations("onboarding");
   return (
     <div className="min-h-dvh flex items-center justify-center bg-background p-6">
       <div className="w-full max-w-md text-center space-y-5">
         <div className="flex justify-center">
-          <ThinkingOrb state="composing" size={64} aria-label="Generating CV" />
+          <ThinkingOrb state="composing" size={64} aria-label={t("generatingAria")} />
         </div>
         <h2 className="font-display text-xl font-bold tracking-tight">{t("generating")}</h2>
         {currentTip ? (
-          <div className="rounded-xl border border-border bg-card p-5 text-left">
+          <div className="rounded-xl border border-border bg-card p-5 text-start">
             <p className="text-sm text-muted-foreground leading-relaxed">{currentTip}</p>
           </div>
         ) : null}
@@ -100,14 +94,14 @@ function OnboardingFooterNav({
       <div className="flex gap-2">
         {step > 1 ? (
           <Button variant="outline" size="sm" onClick={onBack}>
-            <ChevronLeftIcon className="size-4" />
+            <ChevronLeftIcon className="size-4 rtl:rotate-180" />
             {t("back")}
           </Button>
         ) : null}
         {step < TOTAL_STEPS ? (
           <Button size="sm" onClick={onNext} disabled={!canProceed}>
             {t("next")}
-            <ChevronRightIcon className="size-4" />
+            <ChevronRightIcon className="size-4 rtl:rotate-180" />
           </Button>
         ) : null}
       </div>
@@ -128,30 +122,6 @@ function isStepReady(
   return true;
 }
 
-function useOnboardingLookups() {
-  const [cities, setCities] = useState<string[]>([]);
-  const [citiesLoaded, setCitiesLoaded] = useState(false);
-  const [jobTitles, setJobTitles] = useState<string[]>([]);
-  const [titlesLoaded, setTitlesLoaded] = useState(false);
-
-  useEffect(() => {
-    void fetchStringList("/data/cities.json").then((list) => { setCities(list); setCitiesLoaded(true); });
-    void fetchStringList("/data/job-titles.json").then((list) => { setJobTitles(list); setTitlesLoaded(true); });
-  }, []);
-
-  return { cities, citiesLoaded, jobTitles, titlesLoaded };
-}
-
-function useRotatingTip(active: boolean, tips: string[]): string | undefined {
-  const [index, setIndex] = useState(0);
-  useEffect(() => {
-    if (!active || tips.length === 0) return;
-    const interval = setInterval(() => { setIndex((prev) => (prev + 1) % tips.length); }, 4000);
-    return () => { clearInterval(interval); };
-  }, [active, tips.length]);
-  return tips.length > 0 ? tips[index % tips.length] : undefined;
-}
-
 function OnboardingTopBar({ step }: { step: number }): React.JSX.Element {
   const t = useTranslations("onboarding");
   return (
@@ -160,7 +130,7 @@ function OnboardingTopBar({ step }: { step: number }): React.JSX.Element {
         href="/dashboard?skipOnboarding=true"
         className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
       >
-        <ArrowLeft className="size-4" />
+        <ArrowLeft className="size-4 rtl:rotate-180" />
         <span className="inline-flex dark:hidden">
           <CivyHorizontalLockup mode="paper" markClassName="h-4.5 w-auto" textClassName="text-base" />
         </span>
@@ -193,7 +163,18 @@ function OnboardingHeading({ step }: { step: number }): React.JSX.Element {
   );
 }
 
+function OnboardingDesktopPreview({ resume }: { resume: ReturnType<typeof buildLivePreviewResume> }): React.JSX.Element {
+  return (
+    <div className="hidden lg:flex flex-col border-s border-border bg-[var(--civy-desk)] p-8">
+      <div className="h-full min-h-[640px] w-full">
+        <ResumeThumbnail resume={resume} className="h-full w-full" insetPadding={32} />
+      </div>
+    </div>
+  );
+}
+
 export default function OnboardingPage(): React.JSX.Element {
+  const t = useTranslations("onboarding");
   const td = useTranslations("dashboard");
   const ta = useTranslations("ai");
   const locale = useLocale();
@@ -213,22 +194,30 @@ export default function OnboardingPage(): React.JSX.Element {
   const [generating, setGenerating] = useState(false);
 
   const industries = useMemo(() => [...getAllIndustries(), "Other"], []);
-  const tips = useMemo(() => {
-    const raw: unknown = td.raw("tips");
-    return Array.isArray(raw) ? raw.filter((item): item is string => typeof item === "string") : [];
-  }, [td]);
-  const currentTip = useRotatingTip(generating, tips);
+  const currentTip = useRotatingTip(generating, td);
+  const previewLabels = useMemo(() => buildOnboardingPreviewLabels(t), [t]);
 
   const previewResume = useMemo(
-    () => buildLivePreviewResume({ personal, noExperience, experience, projectDescription, education, keySkills }),
-    [personal, noExperience, experience, projectDescription, education, keySkills],
+    () => buildLivePreviewResume({
+      personal,
+      noExperience,
+      experience,
+      projectDescription,
+      education,
+      keySkills,
+      labels: previewLabels,
+    }),
+    [personal, noExperience, experience, projectDescription, education, keySkills, previewLabels],
   );
 
   const submitOnboarding = async (payload: OnboardingPayload): Promise<void> => {
     setGenerating(true);
     const result = await createOnboardingResume(payload);
     setGenerating(false);
-    if (result.error) { toastManager.add({ type: "error", title: ta(result.error) || result.error }); return; }
+    if (result.error) {
+      toastManager.add({ type: "error", title: resolveOnboardingError(result.error, t, ta) });
+      return;
+    }
     if (result.editorId) router.push(`/editor/${result.editorId}`);
   };
 
@@ -241,49 +230,39 @@ export default function OnboardingPage(): React.JSX.Element {
         <div className="mx-auto flex w-full max-w-lg flex-1 flex-col justify-center">
           <OnboardingHeading step={step} />
           <div className="rounded-xl border border-border bg-card p-6">
-            <div className="t-page-slide" data-page={step}>
-              {step === 1 ? (
-                <PersonalStep state={personal} onPatch={(patch) => { setPersonal((prev) => ({ ...prev, ...patch })); }} industries={industries} {...lookups} />
-              ) : null}
-              {step === 2 ? (
-                <ExperienceStep
-                  experience={experience}
-                  setExperience={setExperience}
-                  noExperience={noExperience}
-                  setNoExperience={setNoExperience}
-                  projectDescription={projectDescription}
-                  setProjectDescription={setProjectDescription}
-                  currentMonth={CURRENT_MONTH}
-                />
-              ) : null}
-              {step === 3 ? <EducationStep education={education} setEducation={setEducation} /> : null}
-              {step === 4 ? (
-                <SkillsStep
-                  keySkills={keySkills}
-                  setKeySkills={setKeySkills}
-                  onGenerate={() => {
-                    void submitOnboarding(
-                      buildGeneratedPayload({ personal, locale, noExperience, experience, projectDescription, education, keySkills }),
-                    );
-                  }}
-                />
-              ) : null}
-            </div>
+            <OnboardingStepBody
+              step={step}
+              personal={personal}
+              onPatchPersonal={(patch) => { setPersonal((prev) => ({ ...prev, ...patch })); }}
+              industries={industries}
+              lookups={lookups}
+              experience={experience}
+              setExperience={setExperience}
+              noExperience={noExperience}
+              setNoExperience={setNoExperience}
+              projectDescription={projectDescription}
+              setProjectDescription={setProjectDescription}
+              education={education}
+              setEducation={setEducation}
+              keySkills={keySkills}
+              setKeySkills={setKeySkills}
+              onGenerate={() => {
+                void submitOnboarding(
+                  buildGeneratedPayload({ personal, locale, noExperience, experience, projectDescription, education, keySkills }),
+                );
+              }}
+            />
             <OnboardingFooterNav
               step={step}
               canProceed={isStepReady(step, personal.fullName, noExperience, experience)}
-              onSkip={() => { void submitOnboarding(buildSkippedPayload(personal.fullName)); }}
+              onSkip={() => { void submitOnboarding(buildSkippedPayload(personal.fullName, t("preview.untitled"))); }}
               onBack={() => { setStep((s) => s - 1); }}
               onNext={() => { setStep((s) => s + 1); }}
             />
           </div>
         </div>
       </div>
-      <div className="hidden lg:flex flex-col border-s border-border bg-[var(--civy-desk)] p-8">
-        <div className="h-full min-h-[640px] w-full">
-          <ResumeThumbnail resume={previewResume} className="h-full w-full" insetPadding={32} />
-        </div>
-      </div>
+      <OnboardingDesktopPreview resume={previewResume} />
     </div>
   );
 }

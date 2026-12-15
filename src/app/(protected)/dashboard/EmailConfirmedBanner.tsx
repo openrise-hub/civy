@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 
 export function EmailConfirmedBanner() {
   const t = useTranslations("dashboard");
+  const tCommon = useTranslations("common");
   const [dismissed, setDismissed] = useState(false);
 
   if (dismissed) return null;
@@ -19,7 +20,7 @@ export function EmailConfirmedBanner() {
       <button
         onClick={() => setDismissed(true)}
         className="shrink-0 rounded-md p-1 hover:bg-green-200 dark:hover:bg-green-900/50"
-        aria-label="Dismiss"
+        aria-label={tCommon("dismiss")}
       >
         <X className="size-4" />
       </button>

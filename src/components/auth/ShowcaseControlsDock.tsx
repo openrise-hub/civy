@@ -7,12 +7,12 @@ import { SHOWCASE_TEMPLATES } from "@/components/landing/demo-resume-data";
 
 type ShowcaseTemplateId = (typeof SHOWCASE_TEMPLATES)[number]["id"];
 
-const TEMPLATE_DETAILS: Record<ShowcaseTemplateId, { swatch: string; note: string }> = {
-  modern: { swatch: "#2563EB", note: "Clean hierarchy, structured grid" },
-  executive: { swatch: "#0B1215", note: "Leadership serif, generous margins" },
-  classic: { swatch: "#1E3A5F", note: "Editorial serif, crisp dividers" },
-  creative: { swatch: "#059669", note: "Bold accent, expressive balance" },
-  minimal: { swatch: "#52626A", note: "Pure whitespace, Swiss restraint" },
+const TEMPLATE_SWATCHES: Record<ShowcaseTemplateId, string> = {
+  modern: "#2563EB",
+  executive: "#0B1215",
+  classic: "#1E3A5F",
+  creative: "#059669",
+  minimal: "#52626A",
 };
 
 export function ShowcaseControlsDock({
@@ -24,22 +24,22 @@ export function ShowcaseControlsDock({
   onSelect: (idx: number) => void;
   onStep: (delta: number) => void;
 }): React.JSX.Element {
-  const t = useTranslations("landing");
+  const t = useTranslations("auth.showcase");
+  const tTpl = useTranslations("templates.names");
   const activeTemplate = SHOWCASE_TEMPLATES[activeIndex] ?? SHOWCASE_TEMPLATES[0];
-  const detail = TEMPLATE_DETAILS[activeTemplate.id];
 
   return (
     <div className="civy-auth-dock">
       <div className="space-y-1">
-        <p className="civy-auth-showcase-quote">{t("featuresSubtitle")}</p>
+        <p className="civy-auth-showcase-quote">{t("subtitle")}</p>
         <p className="whitespace-nowrap text-xs font-medium leading-5 text-[#52626A]">
-          {activeTemplate.label} · {detail.note}
+          {tTpl(activeTemplate.id)} · {t(`notes.${activeTemplate.id}`)}
         </p>
       </div>
       <div
         className="flex flex-nowrap items-center justify-center gap-1"
         role="group"
-        aria-label="Choose resume template preview"
+        aria-label={t("chooseTemplateAria")}
       >
         <button
           type="button"
@@ -47,40 +47,37 @@ export function ShowcaseControlsDock({
           onClick={() => {
             onStep(-1);
           }}
-          aria-label="Previous template"
+          aria-label={t("prevTemplateAria")}
         >
-          <ChevronLeft className="size-3.5" aria-hidden="true" />
+          <ChevronLeft className="size-3.5 rtl:rotate-180" aria-hidden="true" />
         </button>
-        {SHOWCASE_TEMPLATES.map((tpl, idx) => {
-          const tplDetail = TEMPLATE_DETAILS[tpl.id];
-          return (
-            <button
-              key={tpl.id}
-              type="button"
-              className="civy-auth-pill inline-flex items-center gap-1.5"
-              data-active={idx === activeIndex}
-              onClick={() => {
-                onSelect(idx);
-              }}
-            >
-              <span
-                aria-hidden="true"
-                className="size-2 rounded-full border border-black/10"
-                style={{ backgroundColor: tplDetail.swatch }}
-              />
-              <span>{tpl.label}</span>
-            </button>
-          );
-        })}
+        {SHOWCASE_TEMPLATES.map((tpl, idx) => (
+          <button
+            key={tpl.id}
+            type="button"
+            className="civy-auth-pill inline-flex items-center gap-1.5"
+            data-active={idx === activeIndex}
+            onClick={() => {
+              onSelect(idx);
+            }}
+          >
+            <span
+              aria-hidden="true"
+              className="size-2 rounded-full border border-black/10"
+              style={{ backgroundColor: TEMPLATE_SWATCHES[tpl.id] }}
+            />
+            <span>{tTpl(tpl.id)}</span>
+          </button>
+        ))}
         <button
           type="button"
           className="civy-auth-pill inline-flex items-center justify-center px-2.5"
           onClick={() => {
             onStep(1);
           }}
-          aria-label="Next template"
+          aria-label={t("nextTemplateAria")}
         >
-          <ChevronRight className="size-3.5" aria-hidden="true" />
+          <ChevronRight className="size-3.5 rtl:rotate-180" aria-hidden="true" />
         </button>
       </div>
     </div>

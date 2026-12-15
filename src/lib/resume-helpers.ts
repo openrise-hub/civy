@@ -79,18 +79,36 @@ export function formatDateRange(
   return `${start} - ${end}`;
 }
 
-export function formatRelativeTime(dateString: string): string {
+export interface RelativeTimeUnits {
+  justNow: string;
+  mAgo: string;
+  hAgo: string;
+  dAgo: string;
+}
+
+const DEFAULT_RELATIVE_UNITS: RelativeTimeUnits = {
+  justNow: "just now",
+  mAgo: "m ago",
+  hAgo: "h ago",
+  dAgo: "d ago",
+};
+
+export function formatRelativeTime(
+  dateString: string,
+  units: RelativeTimeUnits = DEFAULT_RELATIVE_UNITS,
+  locale?: string,
+): string {
   const date = new Date(dateString);
   const diffMs = Date.now() - date.getTime();
   const diffMins = Math.floor(diffMs / 60_000);
   const diffHours = Math.floor(diffMins / 60);
   const diffDays = Math.floor(diffHours / 24);
 
-  if (diffDays > 7) return date.toLocaleDateString();
-  if (diffDays > 0) return `${String(diffDays)}d ago`;
-  if (diffHours > 0) return `${String(diffHours)}h ago`;
-  if (diffMins > 0) return `${String(diffMins)}m ago`;
-  return "just now";
+  if (diffDays > 7) return date.toLocaleDateString(locale);
+  if (diffDays > 0) return `${String(diffDays)}${units.dAgo}`;
+  if (diffHours > 0) return `${String(diffHours)}${units.hAgo}`;
+  if (diffMins > 0) return `${String(diffMins)}${units.mAgo}`;
+  return units.justNow;
 }
 
 export function getItemTypeLabel(
@@ -117,27 +135,63 @@ export function parseDateValue(value: string): Date | null {
   return null;
 }
 
-function validateSingleBound(dateStr: string, label: "Start" | "End"): { date?: Date; error?: string } {
-  if (!dateStr) return { error: `${label} date is required` };
+export type DateValidationErrorKey =
+  | "requiredStart"
+  | "requiredEnd"
+  | "invalidStart"
+  | "invalidEnd"
+  | "minYear"
+  | "futureStart"
+  | "futureEnd"
+  | "endBeforeStart";
+
+const DATE_VALIDATION_ENGLISH: Record<DateValidationErrorKey, string> = {
+  requiredStart: "Start date is required",
+  requiredEnd: "End date is required",
+  invalidStart: "Invalid start date format",
+  invalidEnd: "Invalid end date format",
+  minYear: "Date must be 1935 or later",
+  futureStart: "Start date cannot be in the future",
+  futureEnd: "End date cannot be in the future",
+  endBeforeStart: "End date must be after start date",
+};
+
+function validateSingleBoundKey(
+  dateStr: string,
+  bound: "Start" | "End",
+): { date?: Date; errorKey?: DateValidationErrorKey } {
+  if (!dateStr) return { errorKey: bound === "Start" ? "requiredStart" : "requiredEnd" };
   const parsed = parseDateValue(dateStr);
-  if (!parsed) return { error: `Invalid ${label.toLowerCase()} date format` };
-  if (parsed.getFullYear() < 1935) return { error: "Date must be 1935 or later" };
-  if (parsed > new Date()) return { error: `${label} date cannot be in the future` };
+  if (!parsed) return { errorKey: bound === "Start" ? "invalidStart" : "invalidEnd" };
+  if (parsed.getFullYear() < 1935) return { errorKey: "minYear" };
+  if (parsed > new Date()) return { errorKey: bound === "Start" ? "futureStart" : "futureEnd" };
   return { date: parsed };
 }
 
-export function validateDateRange(start: string, end: string | undefined): string | null {
-  const startCheck = validateSingleBound(start, "Start");
-  if (startCheck.error || !startCheck.date) return startCheck.error ?? "Invalid start date format";
+export function validateDateRangeKey(
+  start: string,
+  end: string | undefined,
+): DateValidationErrorKey | null {
+  const startCheck = validateSingleBoundKey(start, "Start");
+  if (startCheck.errorKey || !startCheck.date) {
+    return startCheck.errorKey ?? "invalidStart";
+  }
 
   if (end === undefined) return null;
 
-  const endCheck = validateSingleBound(end, "End");
-  if (endCheck.error || !endCheck.date) return endCheck.error ?? "Invalid end date format";
+  const endCheck = validateSingleBoundKey(end, "End");
+  if (endCheck.errorKey || !endCheck.date) {
+    return endCheck.errorKey ?? "invalidEnd";
+  }
 
   if (endCheck.date.getTime() <= startCheck.date.getTime()) {
-    return "End date must be after start date";
+    return "endBeforeStart";
   }
 
   return null;
+}
+
+export function validateDateRange(start: string, end: string | undefined): string | null {
+  const key = validateDateRangeKey(start, end);
+  return key ? DATE_VALIDATION_ENGLISH[key] : null;
 }

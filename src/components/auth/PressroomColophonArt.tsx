@@ -2,12 +2,9 @@
 
 import type * as React from "react";
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 
-const WHISPER_NOTES = [
-  "Ink's dry.",
-  "Fresh off the press.",
-  "Zero Word margins harmed.",
-] as const;
+const WHISPER_KEYS = ["note1", "note2", "note3"] as const;
 
 function markClass(active: boolean): string {
   const tone = active
@@ -59,6 +56,7 @@ function DraftingMarksRow({ activeMarkIndex }: { activeMarkIndex: number }): Rea
 }
 
 export function PressroomColophonArt(): React.JSX.Element {
+  const t = useTranslations("auth.colophon");
   const [pulseCount, setPulseCount] = useState(0);
   const [noteVisible, setNoteVisible] = useState(false);
   const timerRef = useRef<number | null>(null);
@@ -82,7 +80,8 @@ export function PressroomColophonArt(): React.JSX.Element {
     }, 2200);
   };
 
-  const note = WHISPER_NOTES[(Math.max(pulseCount, 1) - 1) % WHISPER_NOTES.length];
+  const noteKey = WHISPER_KEYS[(Math.max(pulseCount, 1) - 1) % WHISPER_KEYS.length] ?? "note1";
+  const note = t(noteKey);
   const activeMarkIndex = noteVisible ? (pulseCount - 1) % 3 : -1;
 
   return (
@@ -90,7 +89,7 @@ export function PressroomColophonArt(): React.JSX.Element {
       {noteVisible ? (
         <span
           aria-live="polite"
-          className="pointer-events-none absolute -top-6 left-0 whitespace-nowrap text-[11px] font-medium text-[#52626A] transition-opacity duration-200"
+          className="pointer-events-none absolute -top-6 start-0 whitespace-nowrap text-[11px] font-medium text-[#52626A] transition-opacity duration-200"
         >
           {note}
         </span>
@@ -99,7 +98,7 @@ export function PressroomColophonArt(): React.JSX.Element {
       <button
         type="button"
         onClick={triggerEasterEgg}
-        aria-label="Pressroom colophon marks"
+        aria-label={t("aria")}
         className="group inline-flex min-h-[28px] cursor-pointer items-center gap-3 border-0 bg-transparent p-0 focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#059669]"
       >
         <DraftingMarksRow activeMarkIndex={activeMarkIndex} />

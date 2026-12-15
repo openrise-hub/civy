@@ -6,7 +6,7 @@ import { useTranslations } from "next-intl";
 import { Check, CrownIcon, LayoutTemplateIcon } from "lucide-react";
 import { templateRegistry, getAllIndustries, type TemplateEntry } from "@/lib/templates/registry";
 import { resolveTemplateConfig } from "@/lib/templates/resolver";
-import { getLayoutBadgeLabel, getLayoutVariant } from "@/lib/templates/entry-layout";
+import { getLayoutVariant } from "@/lib/templates/entry-layout";
 import { createJohnDoeResume } from "@/lib/sample-data";
 import { hydrateResumeFromRecord } from "@/lib/resumes/hydrate";
 import { useResumeStore } from "@/stores/useResumeStore";
@@ -40,6 +40,7 @@ function TemplateCard({
   isLocked,
   onSelect,
   tInd,
+  tTmpl,
 }: {
   entry: TemplateEntry;
   previewResume: Resume;
@@ -47,37 +48,38 @@ function TemplateCard({
   isLocked: boolean;
   onSelect: () => void;
   tInd: (key: string) => string;
+  tTmpl: (key: string, values?: Record<string, string | number>) => string;
 }): React.JSX.Element {
-  const layoutBadge = getLayoutBadgeLabel(getLayoutVariant(entry.config));
+  const layoutBadge = tTmpl(`layouts.${getLayoutVariant(entry.config)}`);
 
   return (
     <button
       type="button"
       onClick={onSelect}
-      className={`group relative flex flex-col overflow-hidden rounded-xl border text-left transition-[border-color,box-shadow] duration-150 hover:border-foreground/30 hover:shadow-md ${
+      className={`group relative flex flex-col overflow-hidden rounded-xl border text-start transition-[border-color,box-shadow] duration-150 hover:border-foreground/30 hover:shadow-md ${
         isActive ? "border-primary ring-2 ring-primary/20" : "border-border bg-card"
       }`}
     >
-      <div className="pointer-events-none absolute top-2.5 left-2.5 z-10 rounded-md bg-background/90 px-2 py-0.5 text-[10px] font-medium text-foreground/80 shadow-xs backdrop-blur-xs border border-border/60">
+      <div className="pointer-events-none absolute top-2.5 start-2.5 z-10 rounded-md bg-background/90 px-2 py-0.5 text-[10px] font-medium text-foreground/80 shadow-xs backdrop-blur-xs border border-border/60">
         {layoutBadge}
       </div>
 
       {isActive ? (
-        <div className="absolute top-2.5 right-2.5 z-10 flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xs">
+        <div className="absolute top-2.5 end-2.5 z-10 flex size-6 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-xs">
           <Check className="size-3.5" />
         </div>
       ) : null}
 
       {!isActive && entry.isPro ? (
         <div
-          className={`absolute top-2.5 right-2.5 z-10 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide shadow-xs ${
+          className={`absolute top-2.5 end-2.5 z-10 inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold tracking-wide shadow-xs ${
             isLocked
               ? "bg-foreground text-background"
               : "bg-primary/15 text-primary border border-primary/30"
           }`}
         >
           <CrownIcon className="size-2.5" />
-          <span>PRO</span>
+          <span>{tTmpl("proBadge")}</span>
         </div>
       ) : null}
 
@@ -94,16 +96,16 @@ function TemplateCard({
       <div className="p-3.5 space-y-1.5">
         <div className="flex items-center justify-between gap-2">
           <span className="font-display font-semibold text-sm text-foreground truncate">
-            {entry.name}
+            {tTmpl(`names.${entry.id}`)}
           </span>
           {entry.isPro && isLocked ? (
             <span className="text-[10px] font-medium text-primary shrink-0">
-              Preview live
+              {tTmpl("previewLive")}
             </span>
           ) : null}
         </div>
         <p className="text-xs text-muted-foreground leading-relaxed line-clamp-2">
-          {entry.description}
+          {tTmpl(`descriptions.${entry.id}`)}
         </p>
         <div className="flex flex-wrap gap-1 pt-0.5">
           {entry.industries.slice(0, 3).map((ind) => (
@@ -123,15 +125,17 @@ function TemplateCard({
 function TierFilterTabs({
   tier,
   onChange,
+  tTmpl,
 }: {
   tier: TierFilter;
   onChange: (next: TierFilter) => void;
+  tTmpl: (key: string, values?: Record<string, string | number>) => string;
 }): React.JSX.Element {
   const totalCount = FREE_TEMPLATES.length + PRO_TEMPLATES.length;
   const options: { id: TierFilter; label: string }[] = [
-    { id: "all", label: `All (${totalCount})` },
-    { id: "free", label: `Free (${FREE_TEMPLATES.length})` },
-    { id: "pro", label: `Pro (${PRO_TEMPLATES.length})` },
+    { id: "all", label: tTmpl("tiers.all", { count: totalCount }) },
+    { id: "free", label: tTmpl("tiers.free", { count: FREE_TEMPLATES.length }) },
+    { id: "pro", label: tTmpl("tiers.pro", { count: PRO_TEMPLATES.length }) },
   ];
 
   return (
@@ -205,6 +209,7 @@ function TemplateTriggerButton({
   iconOnly,
   label,
   ariaLabel,
+  proBadgeLabel,
   accentDotColor,
   showProPill,
   onClick,
@@ -212,6 +217,7 @@ function TemplateTriggerButton({
   iconOnly: boolean;
   label: string;
   ariaLabel: string;
+  proBadgeLabel: string;
   accentDotColor: string;
   showProPill: boolean;
   onClick: () => void;
@@ -236,7 +242,7 @@ function TemplateTriggerButton({
           <span className="truncate max-w-32 font-medium">{label}</span>
           {showProPill ? (
             <span className="rounded bg-primary/15 px-1 py-0.5 text-[9px] font-semibold text-primary">
-              PRO
+              {proBadgeLabel}
             </span>
           ) : null}
         </>
@@ -255,6 +261,7 @@ export function TemplatePicker({
 }): React.JSX.Element {
   const t = useTranslations("editor.sidebar");
   const tInd = useTranslations("industries");
+  const tTmpl = useTranslations("templates");
   const [open, setOpen] = useState(false);
   const [tier, setTier] = useState<TierFilter>("all");
   const [filter, setFilter] = useState<string | null>(null);
@@ -268,16 +275,16 @@ export function TemplatePicker({
     () =>
       hydrateResumeFromRecord({
         id: "template-picker-sample",
-        title: "Sample Resume",
+        title: tTmpl("sampleResume"),
         isPublic: false,
         data: { ...createJohnDoeResume("modern") },
       }),
-    [],
+    [tTmpl],
   );
   const previewResume = hasResumeContent(resume) ? resume : sampleResume;
   const templates = useMemo(() => filterTemplates(tier, filter), [filter, tier]);
   const activeEntry = Object.values(templateRegistry).find((entry) => entry.id === currentTemplate);
-  const activeName = activeEntry?.name ?? currentTemplate;
+  const activeName = activeEntry ? tTmpl(`names.${activeEntry.id}`) : currentTemplate;
   const accentDotColor = useMemo(() => {
     const resolved = resolveTemplateConfig(currentTemplate, resume.metadata.templateConfig);
     return resolved.colors.sectionTitles.trim() || (resume.metadata.colors.accents[0] ?? "#059669");
@@ -289,6 +296,7 @@ export function TemplatePicker({
         iconOnly={iconOnly}
         label={triggerLabel ?? activeName}
         ariaLabel={t("templates")}
+        proBadgeLabel={tTmpl("proBadge")}
         accentDotColor={accentDotColor}
         showProPill={Boolean(activeEntry?.isPro && !isPremium)}
         onClick={() => { setOpen(true); }}
@@ -296,12 +304,12 @@ export function TemplatePicker({
 
       <DialogContent className="sm:max-w-[920px] max-h-[88vh]">
         <DialogHeader>
-          <div className="flex flex-wrap items-center justify-between gap-3 pr-6">
+          <div className="flex flex-wrap items-center justify-between gap-3 pe-6">
             <div>
               <DialogTitle>{t("chooseTemplate")}</DialogTitle>
               <DialogDescription>{t("chooseTemplateDesc")}</DialogDescription>
             </div>
-            <TierFilterTabs tier={tier} onChange={setTier} />
+            <TierFilterTabs tier={tier} onChange={setTier} tTmpl={tTmpl} />
           </div>
         </DialogHeader>
         <DialogPanel>
@@ -325,6 +333,7 @@ export function TemplatePicker({
                   setOpen(false);
                 }}
                 tInd={tInd}
+                tTmpl={tTmpl}
               />
             ))}
           </div>

@@ -41,5 +41,5 @@ export async function GET(request: Request): Promise<NextResponse> {
     return NextResponse.redirect(`${origin}${safeNext}`);
   }
 
-  return NextResponse.redirect(`${origin}/login?error=Could%20not%20authenticate`);
+  return NextResponse.redirect(`${origin}/login?error=auth_failed`);
 }

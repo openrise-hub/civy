@@ -25,7 +25,7 @@ function AuthModeSwitcher({
 }): React.JSX.Element {
   const t = useTranslations("auth");
   return (
-    <div className="civy-auth-tabs" role="tablist" aria-label="Authentication mode">
+    <div className="civy-auth-tabs" role="tablist" aria-label={t("modeAria")}>
       <button
         type="button"
         role="tab"
@@ -55,18 +55,19 @@ function AuthModeSwitcher({
 }
 
 function LoginFooterBar(): React.JSX.Element {
+  const t = useTranslations("auth");
   return (
     <footer className="relative z-10 flex flex-wrap items-center justify-between gap-3 pt-2">
       <PressroomColophonArt />
-      <nav aria-label="Legal" className="flex items-center gap-3 text-xs text-[#52626A]">
+      <nav aria-label={t("legalNavAria")} className="flex items-center gap-3 text-xs text-[#52626A]">
         <Link href="/privacy" className="transition-colors hover:text-[#0B1215]">
-          Privacy
+          {t("legalLinks.privacy")}
         </Link>
         <Link href="/terms" className="transition-colors hover:text-[#0B1215]">
-          Terms
+          {t("legalLinks.terms")}
         </Link>
         <Link href="/refunds" className="transition-colors hover:text-[#0B1215]">
-          Refunds
+          {t("legalLinks.refunds")}
         </Link>
       </nav>
     </footer>
@@ -209,9 +210,11 @@ function LoginWorkspace(): React.JSX.Element {
   const [displayName, setDisplayName] = useState("");
   const [confirmPassword, setConfirmPassword] = useState("");
 
+  const rawError = searchParams.get("error");
+  const initialError = rawError === "auth_failed" ? t("errors.authFailed") : rawError;
   const actions = useLoginActions(
     next,
-    searchParams.get("error"),
+    initialError,
     messageParam ? t(messageParam as "alreadyRegistered") : null,
   );
 
@@ -223,9 +226,9 @@ function LoginWorkspace(): React.JSX.Element {
         <StudioTransitionLink
           href="/"
           className="civy-auth-brand-link relative z-10"
-          aria-label="Back to civy.live home"
+          aria-label={t("backToHomeAria")}
         >
-          <ArrowLeft className="size-4 text-[#38474E]" aria-hidden="true" />
+          <ArrowLeft className="size-4 text-[#38474E] rtl:rotate-180" aria-hidden="true" />
           <CivyHorizontalLockup mode="paper" markClassName="h-5 w-auto" textClassName="text-lg" />
         </StudioTransitionLink>
 

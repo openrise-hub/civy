@@ -1,6 +1,7 @@
 "use client";
 
 import type * as React from "react";
+import { useTranslations } from "next-intl";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
 import {
@@ -25,10 +26,17 @@ export function LayoutTypographyField({
   onDensityChange: (density: DensityPreset) => void;
   onPageSizeChange: (size: PageSize) => void;
 }): React.JSX.Element {
+  const t = useTranslations("editor.sidebar");
+  const densityLabelKey = (key: DensityPreset): "densityCompact" | "densityBalanced" | "densitySpacious" => {
+    if (key === "compact") return "densityCompact";
+    if (key === "spacious") return "densitySpacious";
+    return "densityBalanced";
+  };
+
   return (
     <div className="space-y-4">
       <Field>
-        <FieldLabel>Font family</FieldLabel>
+        <FieldLabel>{t("fontFamily")}</FieldLabel>
         <div className="grid grid-cols-2 gap-1.5 w-full">
           {RESUME_FONT_OPTIONS.map((option) => (
             <Button
@@ -38,14 +46,14 @@ export function LayoutTypographyField({
               onClick={() => { onFontChange(option.value); }}
               className="justify-center"
             >
-              {option.label}
+              {option.value === "Times New Roman" ? t("fontTimesSerif") : option.label}
             </Button>
           ))}
         </div>
       </Field>
 
       <Field>
-        <FieldLabel>Spacing density</FieldLabel>
+        <FieldLabel>{t("spacingDensity")}</FieldLabel>
         <div className="grid grid-cols-3 gap-1.5 w-full">
           {(Object.keys(DENSITY_PRESETS) as DensityPreset[]).map((key) => (
             <Button
@@ -55,28 +63,28 @@ export function LayoutTypographyField({
               onClick={() => { onDensityChange(key); }}
               className="justify-center"
             >
-              {DENSITY_PRESETS[key].label}
+              {t(densityLabelKey(key))}
             </Button>
           ))}
         </div>
       </Field>
 
       <Field>
-        <FieldLabel>Paper size</FieldLabel>
+        <FieldLabel>{t("paperSize")}</FieldLabel>
         <div className="grid grid-cols-2 gap-1.5 w-full">
           <Button
             size="xs"
             variant={pageSize === "a4" ? "default" : "outline"}
             onClick={() => { onPageSizeChange("a4"); }}
           >
-            A4 (International)
+            {t("paperA4")}
           </Button>
           <Button
             size="xs"
             variant={pageSize === "us-letter" ? "default" : "outline"}
             onClick={() => { onPageSizeChange("us-letter"); }}
           >
-            US Letter
+            {t("paperLetter")}
           </Button>
         </div>
       </Field>

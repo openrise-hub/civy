@@ -2,6 +2,7 @@
 
 import type React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Pause, Play, X } from "lucide-react";
 import type { Resume } from "@/types/resume";
 import {
@@ -10,6 +11,7 @@ import {
   SHOWCASE_PERSONAS,
   SHOWCASE_TEMPLATES,
   type ShowcasePersonaPreset,
+  type ShowcaseSectionLabels,
 } from "@/components/landing/demo-resume-data";
 import { ScaledRealResume } from "@/components/landing/ScaledRealResume";
 import { layerSrc, layerSrcSet } from "@/components/landing/layer-src";
@@ -67,6 +69,7 @@ function buildShowcaseDeckEntries(params: {
   detectedFullName: string | null;
   dismissedName: string | null;
   liveEmail: string;
+  sectionLabels: ShowcaseSectionLabels;
 }): DeckEntry[] {
   const copy = resolvePersonaCopy(params.personaId);
   const personalizedName =
@@ -88,6 +91,7 @@ function buildShowcaseDeckEntries(params: {
         experienceBullet: copy.bullet,
         template: tpl.id,
         reversedSections: false,
+        labels: params.sectionLabels,
         ...(safeEmail ? { email: safeEmail } : {}),
       },
       params.personaId,
@@ -106,6 +110,9 @@ function ShowcaseDeck({
   activeIndex: number;
   onSelect: (idx: number) => void;
 }): React.JSX.Element {
+  const t = useTranslations("auth.showcase");
+  const tTpl = useTranslations("templates.names");
+
   return (
     <div className="civy-auth-deck-stage">
       <div ref={deckRef} className="civy-auth-deck">
@@ -119,7 +126,7 @@ function ShowcaseDeck({
               data-slot={slot}
               role={isSide ? "button" : undefined}
               tabIndex={isSide ? 0 : undefined}
-              aria-label={isSide ? `Preview ${tpl.label} template` : undefined}
+              aria-label={isSide ? t("previewTemplateAria", { template: tTpl(tpl.id) }) : undefined}
               onClick={() => {
                 if (isSide) onSelect(idx);
               }}
@@ -151,12 +158,15 @@ function ShowcaseHeader({
   autoCycle: boolean;
   onToggleAuto: () => void;
 }): React.JSX.Element {
+  const t = useTranslations("auth.showcase");
+  const tPersonas = useTranslations("landing.hero.personas");
+
   return (
     <div className="relative z-10 flex items-center justify-between gap-2">
       <div
         className="inline-flex items-center gap-1 rounded-full border border-[#E5E3DB] bg-white/90 p-1 shadow-xs backdrop-blur-md"
         role="group"
-        aria-label="Switch sample role"
+        aria-label={t("switchRoleAria")}
       >
         {SHOWCASE_PERSONAS.map((persona) => (
           <button
@@ -171,7 +181,7 @@ function ShowcaseHeader({
                 : "text-[#52626A] hover:text-[#0B1215]"
             }`}
           >
-            {persona.label}
+            {tPersonas(persona.id)}
           </button>
         ))}
       </div>
@@ -180,10 +190,10 @@ function ShowcaseHeader({
         type="button"
         className="civy-auth-pill inline-flex shrink-0 items-center gap-1.5 bg-white/90 backdrop-blur-md"
         onClick={onToggleAuto}
-        aria-label={autoCycle ? "Pause template rotation" : "Play template rotation"}
+        aria-label={autoCycle ? t("pauseRotationAria") : t("playRotationAria")}
       >
         {autoCycle ? <Pause className="size-3" aria-hidden="true" /> : <Play className="size-3" aria-hidden="true" />}
-        <span>{autoCycle ? "Pause" : "Auto"}</span>
+        <span>{autoCycle ? t("pause") : t("auto")}</span>
       </button>
     </div>
   );
@@ -196,15 +206,16 @@ function LiveProofBadge({
   detectedFullName: string | null;
   onDismissPersonalized: () => void;
 }): React.JSX.Element | null {
+  const t = useTranslations("auth.showcase");
   if (!detectedFullName) return null;
   return (
     <div className="pointer-events-auto absolute top-[5.25rem] left-1/2 z-20 inline-flex -translate-x-1/2 items-center gap-2 whitespace-nowrap rounded-full border border-[#E5E3DB] bg-white/95 px-3 py-1 text-xs font-semibold text-[#0B1215] shadow-xs backdrop-blur-md">
       <span className="size-2 shrink-0 bg-[#059669]" aria-hidden="true" />
-      <span>Live proof · {detectedFullName}</span>
+      <span>{t("liveProof", { name: detectedFullName })}</span>
       <button
         type="button"
         onClick={onDismissPersonalized}
-        aria-label="Reset live proof name to sample persona"
+        aria-label={t("resetLiveProofAria")}
         className="inline-flex size-4 items-center justify-center rounded-full text-[#52626A] transition-colors hover:bg-[#F7F6F2] hover:text-[#0B1215]"
       >
         <X className="size-3" aria-hidden="true" />
@@ -237,11 +248,26 @@ function useTemplateAutoCycle(
   }, [autoCycle, setActiveIndex, setAutoCycle]);
 }
 
+function useShowcaseSectionLabels(): ShowcaseSectionLabels {
+  const tHero = useTranslations("landing.hero.sections");
+  return useMemo(
+    () => ({
+      experience: tHero("experience"),
+      skills: tHero("skills"),
+      coreCraft: tHero("coreCraft"),
+      leadership: tHero("leadership"),
+      education: tHero("education"),
+    }),
+    [tHero],
+  );
+}
+
 export function LoginStudioShowcase({
   activeTab,
   liveName,
   liveEmail,
 }: LoginStudioShowcaseProps): React.JSX.Element {
+  const t = useTranslations("auth.showcase");
   const [activeIndex, setActiveIndex] = useState(0);
   const [autoCycle, setAutoCycle] = useState(true);
   const [personaId, setPersonaId] = useState<PersonaId>("architect");
@@ -262,13 +288,22 @@ export function LoginStudioShowcase({
   const visibleBadgeName =
     detectedFullName !== null && dismissedName !== detectedFullName ? detectedFullName : null;
 
+  const sectionLabels = useShowcaseSectionLabels();
+
   const entries = useMemo(
-    () => buildShowcaseDeckEntries({ personaId, detectedFullName, dismissedName, liveEmail }),
-    [detectedFullName, dismissedName, liveEmail, personaId],
+    () =>
+      buildShowcaseDeckEntries({
+        personaId,
+        detectedFullName,
+        dismissedName,
+        liveEmail,
+        sectionLabels,
+      }),
+    [detectedFullName, dismissedName, liveEmail, personaId, sectionLabels],
   );
 
   return (
-    <section ref={containerRef} className="civy-auth-showcase" aria-label="Live Civy resume gallery">
+    <section ref={containerRef} className="civy-auth-showcase" aria-label={t("galleryAria")}>
       <img
         ref={backdropRef}
         src={layerSrc("s3-scene.webp")}

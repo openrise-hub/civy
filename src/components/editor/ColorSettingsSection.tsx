@@ -2,6 +2,7 @@
 
 import type * as React from "react";
 import { useMemo, useState } from "react";
+import { useTranslations } from "next-intl";
 import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Field, FieldLabel } from "@/components/ui/field";
@@ -26,30 +27,34 @@ interface RoleSpec {
   mode: ContrastPickerMode;
 }
 
-function buildRoleSpecs(resolved: TemplateConfig, surfaces: TemplateSurfaces): RoleSpec[] {
+function buildRoleSpecs(
+  resolved: TemplateConfig,
+  surfaces: TemplateSurfaces,
+  t: (key: string) => string,
+): RoleSpec[] {
   const roles: RoleSpec[] = [
     {
       id: "accent",
-      label: "Accent",
+      label: t("colorRoleAccent"),
       value: resolved.colors.sectionTitles,
       surfaces: [surfaces.pageBg],
-      surfaceLabel: surfaces.sidebarBg ? "Page (sidebar auto-paired)" : "Page",
+      surfaceLabel: surfaces.sidebarBg ? t("surfacePageAuto") : t("surfacePage"),
       mode: "foreground",
     },
     {
       id: "text",
-      label: "Text",
+      label: t("colorRoleText"),
       value: resolved.colors.body,
       surfaces: [surfaces.pageBg, surfaces.badgeSurfaceOnPage],
-      surfaceLabel: "Page & badge",
+      surfaceLabel: t("surfacePageAndBadge"),
       mode: "foreground",
     },
     {
       id: "page",
-      label: "Page",
+      label: t("colorRolePage"),
       value: surfaces.pageBg,
       surfaces: [resolved.colors.body],
-      surfaceLabel: "Text & badge ink",
+      surfaceLabel: t("surfaceTextAndBadge"),
       mode: "surface",
     },
   ];
@@ -57,10 +62,10 @@ function buildRoleSpecs(resolved: TemplateConfig, surfaces: TemplateSurfaces): R
   if (surfaces.sidebarBg) {
     roles.push({
       id: "sidebar",
-      label: "Sidebar",
+      label: t("colorRoleSidebar"),
       value: surfaces.sidebarBg,
       surfaces: [resolved.layout?.sidebarTextColor ?? resolved.colors.body],
-      surfaceLabel: "Sidebar text & badges",
+      surfaceLabel: t("surfaceSidebarText"),
       mode: "surface",
     });
   }
@@ -70,14 +75,16 @@ function buildRoleSpecs(resolved: TemplateConfig, surfaces: TemplateSurfaces): R
 function ColorRoleTabBar({
   roleSpecs,
   currentRole,
+  ariaLabel,
   onSelectRole,
 }: {
   roleSpecs: RoleSpec[];
   currentRole: ColorRole;
+  ariaLabel: string;
   onSelectRole: (role: ColorRole) => void;
 }): React.JSX.Element {
   return (
-    <div className="grid w-full grid-cols-3 gap-1.5 sm:grid-cols-4" role="tablist" aria-label="Color target">
+    <div className="grid w-full grid-cols-3 gap-1.5 sm:grid-cols-4" role="tablist" aria-label={ariaLabel}>
       {roleSpecs.map((role) => {
         const active = role.id === currentRole;
         return (
@@ -124,10 +131,11 @@ export function ColorSettingsSection({
     nextColors: Resume["metadata"]["colors"],
   ) => void;
 }): React.JSX.Element {
+  const t = useTranslations("editor.sidebar");
   const roleSpecs = useMemo(() => {
     const surfaces = resolveTemplateSurfaces(resolvedConfig);
-    return buildRoleSpecs(resolvedConfig, surfaces);
-  }, [resolvedConfig]);
+    return buildRoleSpecs(resolvedConfig, surfaces, t);
+  }, [resolvedConfig, t]);
   const [selectedRole, setSelectedRole] = useState<ColorRole>("accent");
   const activeSpec = roleSpecs.find((r) => r.id === selectedRole) ?? roleSpecs[0];
   const currentRole = activeSpec?.id ?? "accent";
@@ -160,14 +168,14 @@ export function ColorSettingsSection({
   return (
     <Field>
       <div className="flex w-full items-center justify-between gap-2">
-        <FieldLabel>Colors</FieldLabel>
+        <FieldLabel>{t("colorsHeading")}</FieldLabel>
         <Button type="button" variant="ghost" size="xs" onClick={handleReset} className="h-6 px-2 text-xs">
           <RotateCcw className="size-3" aria-hidden="true" />
-          <span>Reset</span>
+          <span>{t("reset")}</span>
         </Button>
       </div>
 
-      <ColorRoleTabBar roleSpecs={roleSpecs} currentRole={currentRole} onSelectRole={setSelectedRole} />
+      <ColorRoleTabBar roleSpecs={roleSpecs} currentRole={currentRole} ariaLabel={t("colorTargetAria")} onSelectRole={setSelectedRole} />
 
       {activeSpec ? (
         <div className="w-full rounded-lg border border-border/80 bg-card/50 p-3">

@@ -82,11 +82,11 @@ export function DownloadButton({
 
       void trackEvent("download", resume.id);
     } catch {
-      toastManager.add({ type: "error", title: "Failed to generate PDF" });
+      toastManager.add({ type: "error", title: t("failedPdf") });
     } finally {
       setIsGenerating(false);
     }
-  }, [fileName, isPremium, tResume]);
+  }, [fileName, isPremium, t, tResume]);
 
   const icon = getDownloadIcon(isGenerating, requiresUpgrade);
 
@@ -103,7 +103,7 @@ export function DownloadButton({
         {...props}
       >
         {icon}
-        {isGenerating ? "Generating..." : t("download")}
+        {isGenerating ? t("generating") : t("download")}
       </Button>
       <UpgradeModal trigger={null} open={upgradeOpen} onOpenChange={setUpgradeOpen} />
     </>

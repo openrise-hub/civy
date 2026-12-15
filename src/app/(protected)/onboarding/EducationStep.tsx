@@ -37,9 +37,9 @@ function EducationEntryCard({
       {canRemove ? (
         <button
           type="button"
-          aria-label="Remove education"
+          aria-label={t("removeEducationAria")}
           onClick={onRemove}
-          className="absolute top-2 right-2 text-muted-foreground hover:text-destructive"
+          className="absolute top-2 end-2 text-muted-foreground hover:text-destructive"
         >
           <Trash2Icon size={14} />
         </button>
@@ -54,7 +54,7 @@ function EducationEntryCard({
           className={`${INPUT_CLASS} bg-white`}
         >
           {DEGREES.map((degree) => (
-            <option key={degree} value={degree}>{degree}</option>
+            <option key={degree} value={degree}>{t(`degrees.${degree}`)}</option>
           ))}
         </select>
       </div>

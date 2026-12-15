@@ -22,12 +22,12 @@ interface SectionEditorProps {
   section: Section;
 }
 
-const TOOLBAR_ITEMS: { type: ItemType; tooltip: string; label: string; isDate?: boolean }[] = [
-  { type: "heading", tooltip: "Heading", label: "Heading" },
-  { type: "sub-heading", tooltip: "Subtitle", label: "Subtitle" },
-  { type: "description", tooltip: "Description", label: "Text" },
-  { type: "date-range", tooltip: "Date Range", label: "Dates", isDate: true },
-  { type: "tags", tooltip: "Tags", label: "Tags" },
+const TOOLBAR_ITEMS: { type: ItemType; labelKey: string; isDate?: boolean }[] = [
+  { type: "heading", labelKey: "toolbarHeading" },
+  { type: "sub-heading", labelKey: "toolbarSubtitle" },
+  { type: "description", labelKey: "toolbarText" },
+  { type: "date-range", labelKey: "toolbarDates", isDate: true },
+  { type: "tags", labelKey: "toolbarTags" },
 ];
 
 function detectEntryPreset(title: string): "experience" | "education" | null {
@@ -91,10 +91,12 @@ function AddItemToolbar({
   onAddGrouped: (kind: "experience" | "education") => void;
   disabled?: boolean;
 }): React.JSX.Element {
+  const t = useTranslations("editor.formEditor");
+
   if (disabled) {
     return (
       <div className="p-3 rounded-lg border border-dashed border-border bg-muted/30 text-center text-xs text-muted-foreground">
-        Maximum {RESUME_LIMITS.MAX_ITEMS_PER_SECTION} items reached
+        {t("maxItemsReached", { max: RESUME_LIMITS.MAX_ITEMS_PER_SECTION })}
       </div>
     );
   }
@@ -108,7 +110,7 @@ function AddItemToolbar({
           className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-primary/35 bg-primary/5 px-3 py-2 text-xs font-medium text-primary hover:bg-primary/10 transition-colors"
         >
           {entryPreset === "education" ? <GraduationCapIcon className="size-3.5" /> : <BriefcaseIcon className="size-3.5" />}
-          {entryPreset === "education" ? "+ Add degree / school" : "+ Add role / position"}
+          {entryPreset === "education" ? t("addDegreeSchool") : t("addRolePosition")}
         </button>
       ) : null}
       <div className="flex flex-wrap items-center justify-center gap-1 p-1.5 rounded-lg border border-dashed border-border bg-muted/25 add-item-toolbar">
@@ -120,7 +122,7 @@ function AddItemToolbar({
             className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium text-muted-foreground hover:bg-muted hover:text-foreground transition-colors"
           >
             {entry.isDate ? <CalendarIcon className="size-3.5" /> : <TypeIcon className="size-3.5" />}
-            {entry.label}
+            {t(entry.labelKey)}
           </button>
         ))}
       </div>
@@ -162,9 +164,9 @@ export function SectionEditor({ section }: SectionEditorProps): React.JSX.Elemen
     removeItem(section.id, itemId);
     toastManager.add({
       type: "info",
-      title: "Item removed",
+      title: tEditor("formEditor.itemRemoved"),
       actionProps: {
-        children: "Undo",
+        children: tEditor("formEditor.undo"),
         onClick: () => { useResumeStore.getState().undo(); },
       },
     });

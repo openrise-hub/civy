@@ -1,18 +1,24 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import { useTranslations } from "next-intl";
 import { ThinkingOrb } from "thinking-orbs";
+
+function EditorLoadingFallback() {
+  const t = useTranslations("editor.header");
+  return (
+    <div className="flex items-center justify-center h-dvh bg-background">
+      <ThinkingOrb state="working" size={64} aria-label={t("loadingEditorAria")} />
+    </div>
+  );
+}
 
 const EditorClient = dynamic(
   () => import("./EditorClient").then((mod) => ({ default: mod.EditorClient })),
   {
     ssr: false,
-    loading: () => (
-      <div className="flex items-center justify-center h-dvh bg-background">
-        <ThinkingOrb state="working" size={64} aria-label="Loading editor" />
-      </div>
-    ),
-  }
+    loading: () => <EditorLoadingFallback />,
+  },
 );
 
 interface EditorClientWrapperProps {

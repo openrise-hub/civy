@@ -1,6 +1,7 @@
 "use client";
 
 import type React from "react";
+import { useTranslations } from "next-intl";
 import { ArrowUpDown } from "lucide-react";
 import { SHOWCASE_DEFAULTS, SHOWCASE_TEMPLATES } from "./demo-resume-data";
 import type { LiveDemoState } from "./useLiveDemoLoop";
@@ -12,6 +13,8 @@ function IdentityFieldsRow({
   state: LiveDemoState;
   onUpdate: (patch: Partial<LiveDemoState>) => void;
 }): React.JSX.Element {
+  const t = useTranslations("landing.hero");
+
   return (
     <div className="grid grid-cols-1 gap-3.5">
       <label className="block space-y-1.5" htmlFor="hero-full-name">
@@ -20,7 +23,7 @@ function IdentityFieldsRow({
             state.activeField === "name" ? "text-[#059669]" : "text-[#38474E]"
           }`}
         >
-          Full name
+          {t("fieldFullName")}
         </span>
         <input
           id="hero-full-name"
@@ -42,7 +45,7 @@ function IdentityFieldsRow({
             state.activeField === "role" ? "text-[#059669]" : "text-[#38474E]"
           }`}
         >
-          Role
+          {t("fieldRole")}
         </span>
         <input
           id="hero-job-title"
@@ -68,6 +71,8 @@ function BulletRefineSection({
   state: LiveDemoState;
   onUpdate: (patch: Partial<LiveDemoState>) => void;
 }): React.JSX.Element {
+  const t = useTranslations("landing.hero");
+
   return (
     <div className="space-y-1.5 border-t border-[#E5E3DB] pt-4">
       <div className="flex items-center justify-between gap-2">
@@ -77,7 +82,7 @@ function BulletRefineSection({
             state.activeField === "bullet" ? "text-[#059669]" : "text-[#38474E]"
           }`}
         >
-          Experience
+          {t("fieldExperience")}
         </label>
         <button
           type="button"
@@ -94,7 +99,7 @@ function BulletRefineSection({
           }}
           className="civy-press text-[13px] font-semibold text-[#059669] hover:text-[#047857]"
         >
-          {state.aiPolished ? "Revert" : "Improve"}
+          {state.aiPolished ? t("btnRevert") : t("btnImprove")}
         </button>
       </div>
       <textarea
@@ -127,8 +132,11 @@ export function StudioEditorControls({
   state: LiveDemoState;
   onUpdate: (patch: Partial<LiveDemoState>) => void;
 }): React.JSX.Element {
+  const t = useTranslations("landing.hero");
+  const tTpl = useTranslations("templates.names");
+
   return (
-    <div className="flex h-full flex-col justify-between gap-5 border-b border-[#E5E3DB] bg-white p-4 sm:p-6 lg:border-b-0 lg:border-r">
+    <div className="flex h-full flex-col justify-between gap-5 border-b border-[#E5E3DB] bg-white p-4 sm:p-6 lg:border-b-0 lg:border-e">
       <div className="space-y-4">
         <IdentityFieldsRow state={state} onUpdate={onUpdate} />
         <BulletRefineSection state={state} onUpdate={onUpdate} />
@@ -136,7 +144,7 @@ export function StudioEditorControls({
 
       <div className="space-y-3 border-t border-[#E5E3DB] pt-4">
         <div className="flex items-center justify-between gap-2">
-          <span className="text-[13px] font-medium text-[#38474E]">Template</span>
+          <span className="text-[13px] font-medium text-[#38474E]">{t("fieldTemplate")}</span>
           <button
             type="button"
             onClick={() => {
@@ -149,14 +157,14 @@ export function StudioEditorControls({
             className="civy-press inline-flex items-center gap-1.5 text-[13px] font-medium text-[#38474E] hover:text-[#0B1215]"
           >
             <ArrowUpDown className="size-3.5" aria-hidden="true" />
-            <span>{state.reversedSections ? "Experience first" : "Skills first"}</span>
+            <span>{state.reversedSections ? t("orderExpFirst") : t("orderSkillsFirst")}</span>
           </button>
         </div>
 
         <div
           className="civy-no-scrollbar flex items-center gap-1 overflow-x-auto rounded-lg bg-[#EDEAE1] p-1 sm:grid sm:grid-cols-5 sm:gap-0.5"
           role="tablist"
-          aria-label="Switch live resume template"
+          aria-label={t("switchTemplateAria")}
         >
           {SHOWCASE_TEMPLATES.map((tpl) => (
             <button
@@ -171,7 +179,7 @@ export function StudioEditorControls({
                   : "text-[#38474E] hover:text-[#0B1215]"
               }`}
             >
-              {tpl.label}
+              {tTpl(tpl.id)}
             </button>
           ))}
         </div>

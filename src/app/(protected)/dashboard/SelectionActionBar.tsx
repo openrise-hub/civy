@@ -23,6 +23,7 @@ export function SelectionActionBar({
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const t = useTranslations("dashboard");
+  const tCommon = useTranslations("common");
 
   if (selectedResumes.size === 0) return null;
 
@@ -33,7 +34,7 @@ export function SelectionActionBar({
 
   const runBulkAction = (
     action: (ids: string[]) => Promise<{ error?: string; count?: number }>,
-    successKey: "bulkDuplicatedSuccess" | "bulkDeletedSuccess",
+    successKey: "bulkDuplicateSuccess" | "bulkDeleteSuccess",
     errorTitle: string,
   ): void => {
     startTransition(async () => {
@@ -62,7 +63,7 @@ export function SelectionActionBar({
         <span className="text-sm font-medium whitespace-nowrap px-2">
           {t("itemsSelected", { count: selectedResumes.size })}
         </span>
-        <Button variant="ghost" size="icon-sm" aria-label="Clear selection" onClick={handleClearSelection} className="rounded-full h-6 w-6">
+        <Button variant="ghost" size="icon-sm" aria-label={t("clearSelectionAria")} onClick={handleClearSelection} className="rounded-full h-6 w-6">
           <X className="h-4 w-4" />
         </Button>
       </div>
@@ -71,19 +72,19 @@ export function SelectionActionBar({
         <Button
           variant="secondary"
           size="sm"
-          onClick={() => { runBulkAction(bulkDuplicateResumes, "bulkDuplicatedSuccess", "Error duplicating resumes"); }}
+          onClick={() => { runBulkAction(bulkDuplicateResumes, "bulkDuplicateSuccess", tCommon("errorDuplicating")); }}
           disabled={isPending}
         >
-          <Copy className="h-4 w-4 mr-2" />
+          <Copy className="h-4 w-4 me-2" />
           {t("bulkDuplicate")}
         </Button>
         <Button
           variant="destructive"
           size="sm"
-          onClick={() => { runBulkAction(bulkDeleteResumes, "bulkDeletedSuccess", "Error deleting resumes"); }}
+          onClick={() => { runBulkAction(bulkDeleteResumes, "bulkDeleteSuccess", tCommon("errorDeleting")); }}
           disabled={isPending}
         >
-          <Trash2 className="h-4 w-4 mr-2" />
+          <Trash2 className="h-4 w-4 me-2" />
           {t("bulkDelete")}
         </Button>
       </div>

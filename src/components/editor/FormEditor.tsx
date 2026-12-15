@@ -54,7 +54,7 @@ function AddSectionPopover({
             className="civy-press shrink-0 add-section-btn"
           >
             <PlusIcon className="size-3.5" />
-            <span>Add section</span>
+            <span>{t("addSection")}</span>
           </Button>
         }
       />
@@ -70,7 +70,7 @@ function AddSectionPopover({
                   onAdd(key, t(key));
                   setOpen(false);
                 }}
-                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left text-xs font-medium text-foreground transition-colors hover:bg-muted"
+                className="flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-start text-xs font-medium text-foreground transition-colors hover:bg-muted"
               >
                 <span className="flex size-6 shrink-0 items-center justify-center rounded-md border border-border bg-card text-primary">
                   <Icon className="size-3.5" />
@@ -86,6 +86,7 @@ function AddSectionPopover({
 }
 
 function MobileFormQuickTools(): React.JSX.Element {
+  const t = useTranslations("editor.formEditor");
   const canUndo = useResumeStore((s) => s.past.length > 0);
   const canRedo = useResumeStore((s) => s.future.length > 0);
   const undo = useResumeStore((s) => s.undo);
@@ -95,10 +96,10 @@ function MobileFormQuickTools(): React.JSX.Element {
     <div className="flex md:hidden items-center justify-between gap-2 border-b border-border bg-card/50 px-3 py-1.5">
       <ReadinessPill compact />
       <div className="flex items-center gap-1">
-        <Button variant="ghost" size="icon-xs" disabled={!canUndo} onClick={undo} aria-label="Undo">
+        <Button variant="ghost" size="icon-xs" disabled={!canUndo} onClick={undo} aria-label={t("undo")}>
           <Undo2 className="size-3.5" />
         </Button>
-        <Button variant="ghost" size="icon-xs" disabled={!canRedo} onClick={redo} aria-label="Redo">
+        <Button variant="ghost" size="icon-xs" disabled={!canRedo} onClick={redo} aria-label={t("redo")}>
           <Redo2 className="size-3.5" />
         </Button>
       </div>
@@ -107,6 +108,7 @@ function MobileFormQuickTools(): React.JSX.Element {
 }
 
 export function FormEditor(): React.JSX.Element {
+  const t = useTranslations("editor.formEditor");
   const sections = useResumeStore((s) => s.resume.sections);
   const activeSectionId = useResumeStore((s) => s.activeSectionId);
   const addSection = useResumeStore((s) => s.addSection);
@@ -130,7 +132,7 @@ export function FormEditor(): React.JSX.Element {
             )}
           >
             <UserIcon className="size-3" />
-            <span>Personal</span>
+            <span>{t("personalShort")}</span>
           </button>
 
           {sections.map((section) => {
@@ -147,13 +149,13 @@ export function FormEditor(): React.JSX.Element {
                     : "text-muted-foreground hover:bg-muted hover:text-foreground",
                 )}
               >
-                {section.title || "Untitled"}
+                {section.title || t("untitled")}
               </button>
             );
           })}
         </div>
 
-        <div className="shrink-0 border-l border-border pl-2">
+        <div className="shrink-0 border-s border-border ps-2">
           <AddSectionPopover disabled={atSectionLimit} onAdd={addSection} />
         </div>
       </div>

@@ -2,6 +2,7 @@
 
 import type * as React from "react";
 import { useMemo } from "react";
+import { useTranslations } from "next-intl";
 import { resolveTemplateConfig } from "@/lib/templates/resolver";
 import type { CoverLetterData, Item, Resume } from "@/types/resume";
 
@@ -27,11 +28,17 @@ function RecipientHeaderBlock({
   );
 }
 
-function CoverLetterBodyBlock({ paragraphs }: { paragraphs: string[] }): React.JSX.Element {
+function CoverLetterBodyBlock({
+  paragraphs,
+  emptyText,
+}: {
+  paragraphs: string[];
+  emptyText: string;
+}): React.JSX.Element {
   if (paragraphs.length === 0) {
     return (
       <p className="text-sm italic text-slate-400">
-        Start writing on the left or draft a tailored letter from your resume.
+        {emptyText}
       </p>
     );
   }
@@ -49,6 +56,7 @@ export function CoverLetterPreviewSheet({
   resume: Resume;
   letter: CoverLetterData;
 }): React.JSX.Element {
+  const t = useTranslations("editor.coverLetter");
   const config = useMemo(
     () => resolveTemplateConfig(resume.metadata.template || "modern", resume.metadata.templateConfig),
     [resume.metadata.template, resume.metadata.templateConfig],
@@ -56,7 +64,7 @@ export function CoverLetterPreviewSheet({
   const accent = config.colors.sectionTitles || "#059669";
   const contacts = resume.personal.details.filter((item) => item.visible).map(formatContactDetail).filter(Boolean);
   const paragraphs = letter.body.split(/\n{2,}/).map((p) => p.trim()).filter(Boolean);
-  const displayName = resume.personal.fullName || resume.title || "Your Name";
+  const displayName = resume.personal.fullName || resume.title || t("yourNameFallback");
 
   return (
     <div className="mx-auto w-full max-w-[740px] rounded-sm bg-white p-10 text-[#1E293B] civy-paper-shadow sm:p-14" style={{ fontFamily: config.typography.fontFamily.body }}>
@@ -67,10 +75,10 @@ export function CoverLetterPreviewSheet({
       </div>
       {letter.date ? <p className="mb-5 text-xs text-slate-500">{letter.date}</p> : null}
       <RecipientHeaderBlock letter={letter} accent={accent} />
-      <p className="mb-4 text-sm">{letter.salutation || "Dear Hiring Team,"}</p>
-      <CoverLetterBodyBlock paragraphs={paragraphs} />
+      <p className="mb-4 text-sm">{letter.salutation || t("defaultSalutation")}</p>
+      <CoverLetterBodyBlock paragraphs={paragraphs} emptyText={t("previewEmpty")} />
       <div className="mt-8 space-y-1 text-sm">
-        <p>{letter.signOff || "Sincerely,"}</p>
+        <p>{letter.signOff || t("defaultSignOff")}</p>
         <p className="font-semibold text-[#0B1215]">{displayName}</p>
       </div>
     </div>

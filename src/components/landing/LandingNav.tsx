@@ -3,7 +3,7 @@
 import type React from "react";
 import { useEffect, useState } from "react";
 import { Globe, Menu, X } from "lucide-react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { CivyHorizontalLockup } from "@/components/brand/CivyLogo";
 import { StudioTransitionLink } from "@/components/navigation/StudioTransitionProvider";
 import { getLocaleLabel, LOCALE_LABELS, SUPPORTED_LOCALES, type Locale } from "@/lib/locales";
@@ -16,10 +16,10 @@ import {
 } from "@/components/ui/menu";
 
 const NAV_LINKS = [
-  { href: "#workbench", label: "Workbench" },
-  { href: "#templates", label: "Templates" },
-  { href: "#capabilities", label: "Features" },
-  { href: "#pricing", label: "Pricing" },
+  { href: "#workbench", key: "workbench" },
+  { href: "#templates", key: "templates" },
+  { href: "#capabilities", key: "features" },
+  { href: "#pricing", key: "pricing" },
 ] as const;
 
 function switchLocaleCookie(locale: Locale): void {
@@ -33,6 +33,7 @@ export function LandingLocalePicker({
   tone?: "paper" | "ink";
 }): React.JSX.Element {
   const currentLocale = useLocale();
+  const tCommon = useTranslations("common");
   const label = getLocaleLabel(currentLocale);
   const textTone =
     tone === "ink"
@@ -42,7 +43,7 @@ export function LandingLocalePicker({
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label="Select language"
+        aria-label={tCommon("selectLanguage")}
         className={`civy-press inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm font-medium transition-colors ${textTone}`}
       >
         <Globe className="size-4" aria-hidden="true" />
@@ -69,6 +70,7 @@ function MobileNavDrawer({
   open: boolean;
   onClose: () => void;
 }): React.JSX.Element | null {
+  const t = useTranslations("landing.nav");
   if (!open) return null;
 
   return (
@@ -81,7 +83,7 @@ function MobileNavDrawer({
             onClick={onClose}
             className="rounded-lg px-3 py-2.5 text-base font-medium text-[#0B1215] hover:bg-[#EDEAE1]"
           >
-            {item.label}
+            {t(item.key)}
           </a>
         ))}
       </div>
@@ -91,14 +93,14 @@ function MobileNavDrawer({
           onClick={onClose}
           className="civy-press inline-flex items-center justify-center rounded-xl border border-[#0B1215] px-4 py-2.5 text-sm font-semibold text-[#0B1215]"
         >
-          Log in
+          {t("logIn")}
         </StudioTransitionLink>
         <StudioTransitionLink
           href="/dashboard"
           onClick={onClose}
           className="civy-press inline-flex items-center justify-center rounded-xl bg-[#059669] px-4 py-2.5 text-sm font-semibold text-[#F7F6F2]"
         >
-          Start free
+          {t("startFree")}
         </StudioTransitionLink>
       </div>
     </div>
@@ -147,6 +149,7 @@ function detectNavSurfaceMode(mobileOpen: boolean): NavSurfaceMode {
 }
 
 export function LandingNav(): React.JSX.Element {
+  const t = useTranslations("landing.nav");
   const [navMode, setNavMode] = useState<NavSurfaceMode>("top");
   const [mobileOpen, setMobileOpen] = useState(false);
   const progressRef = useScrollProgressBar<HTMLDivElement>();
@@ -184,7 +187,7 @@ export function LandingNav(): React.JSX.Element {
           type="button"
           onClick={() => { window.scrollTo({ top: 0, behavior: "smooth" }); }}
           className="civy-press inline-flex items-center rounded-md py-1"
-          aria-label="civy.live home"
+          aria-label={t("homeAria")}
         >
           <CivyHorizontalLockup
             mode={lightSurface ? "paper" : "ink"}
@@ -193,10 +196,10 @@ export function LandingNav(): React.JSX.Element {
           />
         </button>
 
-        <nav className="hidden md:flex items-center gap-8" aria-label="Primary sections">
+        <nav className="hidden md:flex items-center gap-8" aria-label={t("primaryAria")}>
           {NAV_LINKS.map((item) => (
             <a key={item.href} href={item.href} className={`text-sm font-medium transition-colors ${linkTone}`}>
-              {item.label}
+              {t(item.key)}
             </a>
           ))}
         </nav>
@@ -207,18 +210,18 @@ export function LandingNav(): React.JSX.Element {
             href="/login"
             className={`hidden sm:inline-flex text-sm font-medium transition-colors ${linkTone}`}
           >
-            Log in
+            {t("logIn")}
           </StudioTransitionLink>
           <StudioTransitionLink
             href="/dashboard"
             className={`civy-press hidden sm:inline-flex items-center rounded-lg px-4 py-2 text-sm font-semibold transition-colors ${ctaTone}`}
           >
-            Start free
+            {t("startFree")}
           </StudioTransitionLink>
           <button
             type="button"
             className={`civy-press inline-flex size-9 items-center justify-center rounded-lg md:hidden ${linkTone}`}
-            aria-label={mobileOpen ? "Close menu" : "Open menu"}
+            aria-label={mobileOpen ? t("closeMenuAria") : t("openMenuAria")}
             aria-expanded={mobileOpen}
             onClick={() => { setMobileOpen((prev) => !prev); }}
           >

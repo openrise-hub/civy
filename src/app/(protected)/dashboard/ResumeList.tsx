@@ -1,9 +1,9 @@
 "use client";
 
 import type * as React from "react";
-import { useState, useTransition } from "react";
+import { useMemo, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import Link from "next/link";
 import { Trash2, Copy, Pencil, MoreHorizontal, Folder as FolderIcon, EyeIcon, Globe } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -70,23 +70,23 @@ function ResumeRowMenu({
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button size="icon-xs" variant="ghost" disabled={isPending} aria-label="More options">
+            <Button size="icon-xs" variant="ghost" disabled={isPending} aria-label={t("moreOptionsAria")}>
               <MoreHorizontal className="size-4" />
             </Button>
           }
         />
         <DropdownMenuContent align="end" className="w-48 z-50">
-          <DropdownMenuItem onClick={onEdit}><Pencil className="mr-2 size-4" />{t("edit")}</DropdownMenuItem>
-          <DropdownMenuItem onClick={onDuplicate}><Copy className="mr-2 size-4" />{t("duplicate")}</DropdownMenuItem>
+          <DropdownMenuItem onClick={onEdit}><Pencil className="me-2 size-4" />{t("edit")}</DropdownMenuItem>
+          <DropdownMenuItem onClick={onDuplicate}><Copy className="me-2 size-4" />{t("duplicate")}</DropdownMenuItem>
           <DropdownMenuSub>
             <DropdownMenuSubTrigger>
-              <FolderIcon className="mr-2 size-4" />
-              {t("moveToFolder") || "Move to Folder"}
+              <FolderIcon className="me-2 size-4" />
+              {t("moveToFolder")}
             </DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
               <DropdownMenuGroup>
                 <DropdownMenuItem onClick={() => { onAssignFolder(null); }}>
-                  {t("noFolder") || "No Folder"}
+                  {t("noFolder")}
                 </DropdownMenuItem>
                 {folders.length > 0 ? <DropdownMenuSeparator /> : null}
                 {folders.map((f) => (
@@ -129,10 +129,12 @@ function ResumeRowMeta({
   resume,
   viewCount,
   isSelectionMode,
+  editedTime,
 }: {
   resume: ResumeListItem;
   viewCount: number;
   isSelectionMode: boolean;
+  editedTime: string;
 }): React.JSX.Element {
   const t = useTranslations("dashboard");
   return (
@@ -165,7 +167,7 @@ function ResumeRowMeta({
         ) : null}
       </div>
       <span className="text-xs text-muted-foreground mt-0.5">
-        {t("editedAgo", { time: formatRelativeTime(resume.updated_at) })}
+        {t("editedAgo", { time: editedTime })}
       </span>
     </div>
   );
@@ -179,6 +181,7 @@ function ResumeListRow({
   isSelectionMode,
   isSelected,
   isPending,
+  editedTime,
   onToggleSelect,
   onEdit,
   onDuplicate,
@@ -192,12 +195,16 @@ function ResumeListRow({
   isSelectionMode: boolean;
   isSelected: boolean;
   isPending: boolean;
+  editedTime: string;
   onToggleSelect: () => void;
   onEdit: () => void;
   onDuplicate: () => void;
   onAssignFolder: (folderId: string | null) => void;
   onDelete: () => void;
 }): React.JSX.Element {
+  const t = useTranslations("dashboard");
+  const resumeLabel = resume.title || t("resumeFallback");
+
   return (
     <div
       className={`relative group flex items-center gap-3.5 px-4 py-3 transition-colors hover:bg-muted/50 ${
@@ -208,7 +215,7 @@ function ResumeListRow({
         <button
           type="button"
           aria-pressed={isSelected}
-          aria-label={`${isSelected ? "Deselect" : "Select"} ${resume.title || "resume"}`}
+          aria-label={isSelected ? t("deselectResumeAria", { title: resumeLabel }) : t("selectResumeAria", { title: resumeLabel })}
           onClick={onToggleSelect}
           className="absolute inset-0 z-10 cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring"
         />
@@ -221,7 +228,7 @@ function ResumeListRow({
           insetPadding={2}
         />
       </div>
-      <ResumeRowMeta resume={resume} viewCount={viewCount} isSelectionMode={isSelectionMode} />
+      <ResumeRowMeta resume={resume} viewCount={viewCount} isSelectionMode={isSelectionMode} editedTime={editedTime} />
       {!isSelectionMode ? (
         <ResumeRowMenu
           resumeId={resume.id}
@@ -237,6 +244,15 @@ function ResumeListRow({
   );
 }
 
+function buildListTimeUnits(tCommon: (key: string) => string) {
+  return {
+    justNow: tCommon("justNow"),
+    mAgo: tCommon("mAgo"),
+    hAgo: tCommon("hAgo"),
+    dAgo: tCommon("dAgo"),
+  };
+}
+
 export function ResumeList({
   resumes,
   viewCounts,
@@ -246,9 +262,13 @@ export function ResumeList({
   setSelectedResumes,
 }: ResumeListProps): React.JSX.Element {
   const t = useTranslations("dashboard");
+  const tCommon = useTranslations("common");
+  const locale = useLocale();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [pendingDelete, setPendingDelete] = useState<ResumeListItem | null>(null);
+
+  const timeUnits = useMemo(() => buildListTimeUnits(tCommon), [tCommon]);
 
   const runAction = (action: () => Promise<{ error?: string }>, successTitle: string): void => {
     startTransition(async () => {
@@ -281,10 +301,11 @@ export function ResumeList({
             isSelectionMode={isSelectionMode}
             isSelected={selectedResumes.has(resume.id)}
             isPending={isPending}
+            editedTime={formatRelativeTime(resume.updated_at, timeUnits, locale)}
             onToggleSelect={() => { toggleSelect(resume.id); }}
             onEdit={() => { router.push(`/editor/${resume.id}`); }}
-            onDuplicate={() => { runAction(() => duplicateResume(resume.id), t("duplicateSuccess") || "Duplicated"); }}
-            onAssignFolder={(folderId) => { runAction(() => assignResumeToFolder(resume.id, folderId), "Moved to folder"); }}
+            onDuplicate={() => { runAction(() => duplicateResume(resume.id), t("duplicateSuccess")); }}
+            onAssignFolder={(folderId) => { runAction(() => assignResumeToFolder(resume.id, folderId), tCommon("movedToFolder")); }}
             onDelete={() => { setPendingDelete(resume); }}
           />
         ))}
@@ -301,7 +322,7 @@ export function ResumeList({
           </DialogHeader>
           <DialogPanel className="flex justify-end gap-2">
             <Button variant="ghost" onClick={() => { setPendingDelete(null); }}>
-              Cancel
+              {tCommon("cancel")}
             </Button>
             <Button
               variant="destructive"
@@ -310,7 +331,7 @@ export function ResumeList({
                 if (!pendingDelete) return;
                 const id = pendingDelete.id;
                 setPendingDelete(null);
-                runAction(() => deleteResume(id), t("deleteSuccess") || "Deleted");
+                runAction(() => deleteResume(id), t("deleteSuccess"));
               }}
             >
               {t("delete")}

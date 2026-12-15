@@ -69,7 +69,7 @@ function ShellNavList({
   ];
 
   return (
-    <nav className="space-y-0.5 px-2.5" aria-label="Workspace navigation">
+    <nav className="space-y-0.5 px-2.5" aria-label={t("navAria")}>
       {navItems.map((item) => {
         const active = isNavActive(pathname, item);
         const Icon = item.icon;
@@ -86,7 +86,7 @@ function ShellNavList({
             )}
           >
             {active ? (
-              <span className="absolute left-0 top-1.5 bottom-1.5 w-[3px] rounded-full bg-primary" />
+              <span className="absolute start-0 top-1.5 bottom-1.5 w-[3px] rounded-full bg-primary" />
             ) : null}
             <Icon className={cn("size-4 shrink-0", active ? "text-primary" : "opacity-75")} />
             <span className="truncate">{item.label}</span>
@@ -115,7 +115,7 @@ function SidebarUpgradeCard({
     <button
       type="button"
       onClick={onOpenUpgrade}
-      className="flex w-full items-center justify-between rounded-lg border border-border bg-card px-3 py-2 text-left text-xs font-medium text-foreground transition-colors hover:border-primary/60"
+      className="flex w-full items-center justify-between rounded-lg border border-border bg-card px-3 py-2 text-start text-xs font-medium text-foreground transition-colors hover:border-primary/60"
     >
       <div className="min-w-0">
         <div className="truncate">{tSettings("upgradeToPro")}</div>
@@ -123,13 +123,13 @@ function SidebarUpgradeCard({
           {resumeCount} / {maxResumes}
         </div>
       </div>
-      <ChevronRight className="size-3.5 shrink-0 text-primary" />
+      <ChevronRight className="size-3.5 shrink-0 text-primary rtl:rotate-180" />
     </button>
   );
 }
 
-function renderCreateIcon(isCreating: boolean, isAtLimit: boolean): React.JSX.Element {
-  if (isCreating) return <ThinkingOrb state="solving" size={20} aria-label="Creating resume" />;
+function renderCreateIcon(isCreating: boolean, isAtLimit: boolean, creatingAria: string): React.JSX.Element {
+  if (isCreating) return <ThinkingOrb state="solving" size={20} aria-label={creatingAria} />;
   if (isAtLimit) return <Lock className="size-4" />;
   return <Plus className="size-4" />;
 }
@@ -153,7 +153,7 @@ export function CreateResumeButton({
       onClick={onCreate}
       className={fullWidth ? "w-full justify-center" : undefined}
     >
-      {renderCreateIcon(isCreating, isAtLimit)}
+      {renderCreateIcon(isCreating, isAtLimit, t("creatingResumeAria"))}
       <span>{isAtLimit ? t("limitReached") : t("createNew")}</span>
     </Button>
   );
@@ -178,7 +178,7 @@ function SidebarActions({
       <CreateResumeButton isAtLimit={isAtLimit} isCreating={isCreating} onCreate={onCreate} fullWidth />
       <Button variant="outline" size="sm" onClick={onOpenImport} className="w-full justify-center text-xs">
         <Upload className="size-3.5" />
-        <span>Import PDF / YAML / JSON</span>
+        <span>{t("importButton")}</span>
       </Button>
       {!isAtLimit ? (
         <Button
@@ -221,6 +221,7 @@ export function SidebarBody({
   onOpenUpgrade: () => void;
   onNavigate?: () => void;
 }): React.JSX.Element {
+  const t = useTranslations("dashboard");
   return (
     <div className="flex h-full flex-col">
       <div className="flex h-14 shrink-0 items-center justify-between px-4 border-b border-sidebar-border">
@@ -229,7 +230,7 @@ export function SidebarBody({
           type="button"
           onClick={onOpenPalette}
           className="hidden md:inline-flex items-center gap-1 rounded-md border border-border bg-card px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground hover:text-foreground transition-colors"
-          title="Quick actions (Ctrl+K)"
+          title={t("quickActionsTitle")}
         >
           <Search className="size-2.5" />
           <span>Ctrl+K</span>
@@ -273,10 +274,11 @@ export function MobileShellBar({
   onOpenMenu: () => void;
   onCreate: () => void;
 }): React.JSX.Element {
+  const t = useTranslations("dashboard");
   return (
     <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-border bg-background/95 backdrop-blur px-4 md:hidden">
       <div className="flex items-center gap-2">
-        <Button variant="ghost" size="icon-sm" onClick={onOpenMenu} aria-label="Open navigation">
+        <Button variant="ghost" size="icon-sm" onClick={onOpenMenu} aria-label={t("openNavAria")}>
           <Menu className="size-4" />
         </Button>
         <ShellBrandLink />

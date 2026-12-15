@@ -22,6 +22,8 @@ function DiffCard({
   onAccept: (diff: BulletDiffSuggestion) => void;
   onDismiss: (id: string) => void;
 }): React.JSX.Element {
+  const t = useTranslations("editor.preview");
+
   return (
     <div className="rounded-xl border border-border bg-card p-3 space-y-2">
       <div className="flex items-center justify-between gap-2">
@@ -34,7 +36,7 @@ function DiffCard({
             size="xs"
             variant="ghost"
             onClick={() => { onDismiss(diff.id); }}
-            aria-label="Dismiss suggestion"
+            aria-label={t("dismissSuggestionAria")}
           >
             <XIcon className="size-3" />
           </Button>
@@ -45,7 +47,7 @@ function DiffCard({
             onClick={() => { onAccept(diff); }}
           >
             <CheckIcon className="size-3" />
-            <span>Apply</span>
+            <span>{t("apply")}</span>
           </Button>
         </div>
       </div>
@@ -64,6 +66,7 @@ export function AtsBulletDiffList({
 }: {
   rewrittenResume: string;
 }): React.JSX.Element | null {
+  const t = useTranslations("editor.preview");
   const resume = useResumeStore((s) => s.resume);
   const updateItem = useResumeStore((s) => s.updateItem);
   const [resolvedIds, setResolvedIds] = useState<Set<string>>(() => new Set());
@@ -82,7 +85,7 @@ export function AtsBulletDiffList({
     const nextValue = applyBulletDiffLine(item.value, diff.lineIndex, diff.suggested);
     updateItem(diff.sectionId, diff.itemId, { value: nextValue });
     setResolvedIds((prev) => new Set(prev).add(diff.id));
-    toastManager.add({ type: "success", title: "Bullet updated in resume" });
+    toastManager.add({ type: "success", title: t("bulletUpdated") });
   };
 
   const handleDismiss = (id: string): void => {
@@ -94,7 +97,7 @@ export function AtsBulletDiffList({
       <div className="flex items-center gap-1.5">
         <PenLineIcon className="size-3.5 text-primary" />
         <p className="text-xs font-semibold text-foreground">
-          Suggested bullet improvements ({suggestions.length})
+          {t("suggestedBullets", { count: suggestions.length })}
         </p>
       </div>
       <div className="space-y-2">
@@ -119,7 +122,7 @@ export function AtsRewriteBlock({
   const handleCopyRewrite = (): void => {
     void navigator.clipboard.writeText(rewrittenResume).then(() => {
       setCopiedRewrite(true);
-      toastManager.add({ type: "success", title: "Rewritten resume copied" });
+      toastManager.add({ type: "success", title: t("rewriteCopied") });
       setTimeout(() => { setCopiedRewrite(false); }, 2000);
     });
   };
@@ -130,7 +133,7 @@ export function AtsRewriteBlock({
         <p className="text-xs font-semibold text-foreground">{t("atsRewritten")}</p>
         <Button size="xs" variant="ghost" onClick={handleCopyRewrite}>
           {copiedRewrite ? <CheckIcon className="size-3 text-primary" /> : <CopyIcon className="size-3" />}
-          <span>{copiedRewrite ? "Copied" : "Copy rewrite"}</span>
+          <span>{copiedRewrite ? t("copied") : t("copyRewrite")}</span>
         </Button>
       </div>
       <p className="text-xs text-muted-foreground">{t("atsPreviewNote")}</p>

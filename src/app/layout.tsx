@@ -2,7 +2,7 @@ import type * as React from "react";
 import type { Metadata } from "next";
 import { Bricolage_Grotesque, Geist, Geist_Mono, Plus_Jakarta_Sans } from "next/font/google";
 import { NextIntlClientProvider } from "next-intl";
-import { getLocale, getMessages } from "next-intl/server";
+import { getLocale, getMessages, getTranslations } from "next-intl/server";
 import { cookies } from "next/headers";
 import { Analytics } from "@vercel/analytics/next";
 import { ToastProvider } from "@/components/ui/toast";
@@ -37,11 +37,14 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   display: "swap",
 });
 
-export const metadata: Metadata = {
-  metadataBase: new URL(getAppUrl()),
-  title: "civy.live - Resume Builder",
-  description: "Turn static resumes into verifiable web documents and press-grade A4 PDFs from a single source of truth.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("common");
+  return {
+    metadataBase: new URL(getAppUrl()),
+    title: t("metaTitle"),
+    description: t("metaDescription"),
+  };
+}
 
 async function resolveInitialTheme(): Promise<"light" | "dark" | "system"> {
   try {

@@ -4,6 +4,7 @@ import type * as React from "react";
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { ClockIcon, LockIcon, MessageSquareIcon, SendIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -19,6 +20,7 @@ export function PublicPasscodeGate({
   slug: string;
   title: string;
 }): React.JSX.Element {
+  const t = useTranslations("publicShare");
   const router = useRouter();
   const [passcode, setPasscode] = useState("");
   const [submitting, setSubmitting] = useState(false);
@@ -36,12 +38,12 @@ export function PublicPasscodeGate({
       });
       const body = (await res.json()) as { error?: string };
       if (!res.ok) {
-        setError(body.error ?? "Incorrect passcode");
+        setError(body.error ?? t("incorrectPasscode"));
         return;
       }
       router.refresh();
     } catch {
-      setError("Could not verify passcode");
+      setError(t("verifyPasscodeError"));
     } finally {
       setSubmitting(false);
     }
@@ -61,28 +63,28 @@ export function PublicPasscodeGate({
         <div className="space-y-1">
           <div className="inline-flex items-center gap-1.5 text-xs font-medium text-primary">
             <LockIcon className="size-3.5" />
-            <span>Passcode protected</span>
+            <span>{t("passcodeProtected")}</span>
           </div>
           <h1 className="font-display text-xl font-bold tracking-tight">{title}</h1>
           <p className="text-xs text-muted-foreground">
-            Enter the passcode shared by the owner to view this resume.
+            {t("passcodeDescription")}
           </p>
         </div>
         <form onSubmit={(e) => { void handleUnlock(e); }} className="space-y-3">
           <div className="space-y-1.5">
-            <Label htmlFor="gate-passcode" className="text-xs">Passcode</Label>
+            <Label htmlFor="gate-passcode" className="text-xs">{t("passcodeLabel")}</Label>
             <Input
               id="gate-passcode"
               type="password"
               value={passcode}
               onChange={(e) => { setPasscode(e.target.value); }}
-              placeholder="Enter passcode"
+              placeholder={t("passcodePlaceholder")}
               autoFocus
             />
           </div>
           {error ? <p className="text-xs text-destructive">{error}</p> : null}
           <Button type="submit" className="w-full" disabled={submitting || passcode.length === 0}>
-            {submitting ? "Checking..." : "Unlock resume"}
+            {submitting ? t("checking") : t("unlockResume")}
           </Button>
         </form>
       </div>
@@ -91,6 +93,8 @@ export function PublicPasscodeGate({
 }
 
 export function PublicExpiredNotice({ title }: { title: string }): React.JSX.Element {
+  const t = useTranslations("publicShare");
+
   return (
     <div className="min-h-dvh flex flex-col items-center justify-center bg-background px-4 text-foreground">
       <div className="w-full max-w-md rounded-2xl border border-border bg-card p-8 text-center space-y-4">
@@ -99,10 +103,10 @@ export function PublicExpiredNotice({ title }: { title: string }): React.JSX.Ele
         </div>
         <h1 className="font-display text-xl font-bold tracking-tight">{title}</h1>
         <p className="text-sm text-muted-foreground leading-relaxed">
-          This shared resume link has expired. Reach out to the owner if you need an updated link.
+          {t("expiredDescription")}
         </p>
         <Button variant="outline" render={<Link href="/" />}>
-          Go to civy.live
+          {t("goToCivy")}
         </Button>
       </div>
     </div>
@@ -110,10 +114,11 @@ export function PublicExpiredNotice({ title }: { title: string }): React.JSX.Ele
 }
 
 function ReviewNotesList({ notes }: { notes: ReviewNote[] }): React.JSX.Element | null {
+  const t = useTranslations("publicShare");
   if (notes.length === 0) return null;
   return (
     <div className="space-y-2 border-t border-border pt-3">
-      <p className="text-xs font-semibold text-foreground">Notes ({notes.length})</p>
+      <p className="text-xs font-semibold text-foreground">{t("notesHeading", { count: notes.length })}</p>
       <div className="space-y-2 max-h-64 overflow-y-auto">
         {notes.map((note) => (
           <div key={note.id} className="rounded-lg border border-border bg-muted/30 p-2.5 text-xs space-y-1">
@@ -152,41 +157,43 @@ function ReviewFeedbackForm({
   onCommentChange: (val: string) => void;
   onSubmit: (e: React.SyntheticEvent) => void;
 }): React.JSX.Element {
+  const t = useTranslations("publicShare");
+
   return (
     <form onSubmit={onSubmit} className="space-y-2.5">
       <div className="space-y-1">
-        <Label htmlFor="review-section" className="text-xs">Section</Label>
+        <Label htmlFor="review-section" className="text-xs">{t("sectionLabel")}</Label>
         <select
           id="review-section"
           value={sectionTitle}
           onChange={(e) => { onSectionChange(e.target.value); }}
           className="h-9 w-full rounded-lg border border-input bg-background px-2.5 text-xs text-foreground"
         >
-          <option value="General">General</option>
+          <option value="General">{t("generalSection")}</option>
           {sectionTitles.map((title) => (
             <option key={title} value={title}>{title}</option>
           ))}
         </select>
       </div>
       <div className="space-y-1">
-        <Label htmlFor="review-author" className="text-xs">Your name</Label>
+        <Label htmlFor="review-author" className="text-xs">{t("yourNameLabel")}</Label>
         <Input
           id="review-author"
           value={authorName}
           onChange={(e) => { onAuthorChange(e.target.value); }}
-          placeholder="Alex (Recruiter / Mentor)"
+          placeholder={t("yourNamePlaceholder")}
           maxLength={60}
           className="h-8 text-xs"
         />
       </div>
       <div className="space-y-1">
-        <Label htmlFor="review-comment" className="text-xs">Note</Label>
+        <Label htmlFor="review-comment" className="text-xs">{t("noteLabel")}</Label>
         <textarea
           id="review-comment"
           rows={3}
           value={comment}
           onChange={(e) => { onCommentChange(e.target.value); }}
-          placeholder="Suggest a stronger metric, clarify a role, or flag formatting..."
+          placeholder={t("notePlaceholder")}
           maxLength={400}
           className="w-full rounded-lg border border-input bg-background px-2.5 py-2 text-xs text-foreground resize-none"
         />
@@ -198,7 +205,7 @@ function ReviewFeedbackForm({
         disabled={submitting || !authorName.trim() || comment.trim().length < 2}
       >
         <SendIcon className="size-3.5" />
-        <span>{submitting ? "Sending..." : "Post note"}</span>
+        <span>{submitting ? t("sending") : t("postNote")}</span>
       </Button>
     </form>
   );
@@ -215,6 +222,7 @@ export function PublicReviewSidebar({
   sectionTitles: string[];
   initialNotes: ReviewNote[];
 }): React.JSX.Element {
+  const t = useTranslations("publicShare");
   const [notes, setNotes] = useState<ReviewNote[]>(initialNotes);
   const [sectionTitle, setSectionTitle] = useState(sectionTitles[0] ?? "General");
   const [authorName, setAuthorName] = useState("");
@@ -233,14 +241,14 @@ export function PublicReviewSidebar({
       const body = (await res.json()) as { note?: ReviewNote; error?: string };
       const savedNote = body.note;
       if (!res.ok || !savedNote) {
-        toastManager.add({ type: "error", title: body.error ?? "Failed to post feedback" });
+        toastManager.add({ type: "error", title: body.error ?? t("failedFeedback") });
         return;
       }
       setNotes((prev) => [savedNote, ...prev]);
       setComment("");
-      toastManager.add({ type: "success", title: "Feedback sent to resume owner" });
+      toastManager.add({ type: "success", title: t("feedbackSent") });
     } catch {
-      toastManager.add({ type: "error", title: "Failed to post feedback" });
+      toastManager.add({ type: "error", title: t("failedFeedback") });
     } finally {
       setSubmitting(false);
     }
@@ -251,10 +259,10 @@ export function PublicReviewSidebar({
       <div className="space-y-1">
         <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary">
           <MessageSquareIcon className="size-3.5" />
-          <span>Review feedback mode</span>
+          <span>{t("reviewMode")}</span>
         </div>
         <p className="text-xs text-muted-foreground">
-          Leave section-specific notes for the owner. No account required.
+          {t("reviewHelper")}
         </p>
       </div>
       <ReviewFeedbackForm

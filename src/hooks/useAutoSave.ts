@@ -4,7 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations } from "next-intl";
 import { useResumeStore } from "@/stores/useResumeStore";
 import { saveResume } from "@/lib/resumes/actions";
-import { validateDateRange } from "@/lib/resume-helpers";
+import { validateDateRangeKey } from "@/lib/resume-helpers";
 import { toastManager } from "@/components/ui/toast";
 import { useAriaLive } from "@/components/AriaLiveRegion";
 import type { SaveStatus } from "@/contexts/SaveContext";
@@ -40,12 +40,12 @@ function serializeResumePayload(resume: Resume): SerializedPayload {
   return { payload, serialized: JSON.stringify(payload) };
 }
 
-function findDateRangeError(sections: Section[]): string | null {
+function findDateRangeError(sections: Section[], tDate: (key: string) => string): string | null {
   for (const section of sections) {
     for (const item of section.content.items) {
       if (item.type !== "date-range") continue;
-      const err = validateDateRange(item.value.startDate, item.value.endDate);
-      if (err) return `"${section.title}": ${err}`;
+      const errKey = validateDateRangeKey(item.value.startDate, item.value.endDate);
+      if (errKey) return `"${section.title}": ${tDate(errKey)}`;
     }
   }
   return null;
@@ -82,14 +82,16 @@ function prepareSaveCandidate(
   resumeId: string,
   lastSaved: string,
   mode: SaveMode,
+  alreadySavedLabel: string,
+  tDate: (key: string) => string,
 ): { status: "skip" } | { status: "error"; message: string } | { status: "ready"; data: SerializedPayload } {
   const latest = useResumeStore.getState().resume;
   if (latest.id !== resumeId) return { status: "skip" };
-  const dateError = findDateRangeError(latest.sections);
+  const dateError = findDateRangeError(latest.sections, tDate);
   if (dateError) return { status: "error", message: dateError };
   const candidate = serializeResumePayload(latest);
   if (candidate.serialized === lastSaved) {
-    if (mode === "manual") toastManager.add({ type: "info", title: "Already saved" });
+    if (mode === "manual") toastManager.add({ type: "info", title: alreadySavedLabel });
     return { status: "skip" };
   }
   return { status: "ready", data: candidate };
@@ -102,6 +104,7 @@ export function useAutoSave(resumeId: string): {
   lastSavedAt: Date | null;
 } {
   const t = useTranslations("editor.a11y");
+  const tDate = useTranslations("editor.dateValidation");
   const resume = useResumeStore((state) => state.resume);
   const announce = useAriaLive((state) => state.announce);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -126,11 +129,11 @@ export function useAutoSave(resumeId: string): {
   const persist = useCallback(
     async (mode: SaveMode) => {
       if (mode !== "manual" && isSavingRef.current) return;
-      const prep = prepareSaveCandidate(resumeId, lastSavedRef.current, mode);
+      const prep = prepareSaveCandidate(resumeId, lastSavedRef.current, mode, t("alreadySaved"), tDate);
       if (prep.status === "skip") return;
       if (prep.status === "error") {
         setHasError(true);
-        notifySaveError(mode, "Cannot save", prep.message);
+        notifySaveError(mode, t("cannotSave"), prep.message);
         return;
       }
 
@@ -141,7 +144,7 @@ export function useAutoSave(resumeId: string): {
         const result = await saveResume(resumeId, prep.data.payload);
         if (result.error) {
           setHasError(true);
-          notifySaveError(mode, "Failed to save", result.error);
+          notifySaveError(mode, t("failedToSave"), result.error);
           return;
         }
         lastSavedRef.current = prep.data.serialized;
@@ -152,13 +155,13 @@ export function useAutoSave(resumeId: string): {
         if (mode === "manual") toastManager.add({ type: "success", title: label });
       } catch {
         setHasError(true);
-        notifySaveError(mode, "Failed to save");
+        notifySaveError(mode, t("failedToSave"));
       } finally {
         isSavingRef.current = false;
         setIsSaving(false);
       }
     },
-    [resumeId, announce, t],
+    [resumeId, announce, t, tDate],
   );
 
   const saveNow = useCallback(async () => {

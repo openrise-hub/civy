@@ -54,6 +54,7 @@ export function CivyWordmark({
   const colors = SURFACE_PALETTE[mode];
   return (
     <span
+      dir="ltr"
       className={cn(
         "inline-flex items-baseline font-extrabold leading-none tracking-[-0.035em]",
         className,
