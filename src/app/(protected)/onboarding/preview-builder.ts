@@ -1,5 +1,6 @@
+import { isLinkItem, isStringItem } from "@/lib/resume-helpers";
 import { DEFAULT_TEMPLATE } from "@/constants/limits";
-import type { Resume, Section } from "@/types/resume";
+import type { PersonalInfo, Resume, Section } from "@/types/resume";
 import type { OnboardingPayload } from "./actions";
 import type { PersonalStepState } from "./PersonalStep";
 import type { ExpEntry } from "./ExperienceStep";
@@ -41,6 +42,55 @@ export interface OnboardingDraftInput {
   education: EduEntry[];
   keySkills: string;
   labels?: OnboardingPreviewLabels;
+}
+
+function pickText(current: string, fallback: string | undefined): string {
+  if (current.length > 0) return current;
+  return fallback ?? "";
+}
+
+function findContactValue(
+  details: PersonalInfo["details"],
+  kind: "email" | "phone" | "location",
+): string {
+  for (const item of details) {
+    if (item.type === kind && isStringItem(item)) return item.value;
+  }
+  return "";
+}
+
+function findSocialUrls(details: PersonalInfo["details"]): { linkedin: string; website: string } {
+  const links = details.filter(isLinkItem);
+  const linkedin = links.find((item) => item.value.url.toLowerCase().includes("linkedin"));
+  const website = links.find((item) => item !== linkedin);
+  return {
+    linkedin: linkedin?.value.url ?? "",
+    website: website?.value.url ?? "",
+  };
+}
+
+export function mergeSavedProfileIntoOnboarding(
+  prev: PersonalStepState,
+  profile: PersonalInfo,
+): PersonalStepState {
+  if (prev.fullName.trim().length > 0) return prev;
+  const email = findContactValue(profile.details, "email");
+  const phone = findContactValue(profile.details, "phone");
+  const location = findContactValue(profile.details, "location");
+  const social = findSocialUrls(profile.details);
+
+  return {
+    ...prev,
+    fullName: pickText(prev.fullName, profile.fullName),
+    jobTitleSearch: pickText(prev.jobTitleSearch, profile.jobTitle),
+    jobTitleTyped: pickText(prev.jobTitleTyped, profile.jobTitle),
+    email: pickText(prev.email, email),
+    phone: pickText(prev.phone, phone),
+    locationSearch: pickText(prev.locationSearch, location),
+    locationTyped: pickText(prev.locationTyped, location),
+    linkedin: pickText(prev.linkedin, social.linkedin),
+    website: pickText(prev.website, social.website),
+  };
 }
 
 export function resolveOnboardingField(selected: string, searchText: string, typed?: string): string {

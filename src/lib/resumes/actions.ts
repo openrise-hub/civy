@@ -6,6 +6,7 @@ import { createClient } from "@/lib/supabase/server";
 import { getAuthContext } from "@/lib/auth/session";
 import { trackEvent } from "@/lib/analytics/actions";
 import { ALL_TEMPLATES, DEFAULT_TEMPLATE, isProTemplate } from "@/constants/limits";
+import { resolvePersonalDefaults } from "@/lib/profile/personal-profile-store";
 import { createDefaultResumeData, isShareSlug, isUuid } from "./defaults";
 import { sanitizePublicResumeData } from "./public-sanitizer";
 import {
@@ -95,14 +96,21 @@ export async function createResumeSafe(): Promise<CreateResumeOutcome> {
   const auth = await getAuthContext();
   if (!auth.ok) return { ok: false, code: "AUTH_REQUIRED", error: "Unauthorized" };
 
-  const quota = await checkResumeQuota(auth.supabase, auth.user.id, 1);
+  const [quota, savedPersonal] = await Promise.all([
+    checkResumeQuota(auth.supabase, auth.user.id, 1),
+    resolvePersonalDefaults(auth.supabase, auth.user.id),
+  ]);
   if (!quota.allowed) {
     return { ok: false, code: "LIMIT_REACHED", error: quota.error };
   }
 
   const { data, error } = await auth.supabase
     .from("resumes")
-    .insert({ user_id: auth.user.id, title: "My First Resume", data: createDefaultResumeData() })
+    .insert({
+      user_id: auth.user.id,
+      title: "My First Resume",
+      data: createDefaultResumeData(DEFAULT_TEMPLATE, savedPersonal),
+    })
     .select("id")
     .single();
 
@@ -140,12 +148,13 @@ export async function tryTemplate(formData: FormData): Promise<void> {
   }
 
   if (quota.allowed) {
+    const savedPersonal = await resolvePersonalDefaults(auth.supabase, auth.user.id);
     const { data, error } = await auth.supabase
       .from("resumes")
       .insert({
         user_id: auth.user.id,
         title: "My First Resume",
-        data: createDefaultResumeData(template),
+        data: createDefaultResumeData(template, savedPersonal),
       })
       .select("id")
       .single();

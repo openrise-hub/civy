@@ -21,6 +21,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toastManager } from "@/components/ui/toast";
+import { SavedProfileBar } from "./SavedProfileBar";
 
 const CONTACT_TYPES: { type: ItemType; labelKey: "phone" | "email" | "location" | "link"; icon: React.ReactNode }[] = [
   { type: "phone", labelKey: "phone", icon: <PhoneIcon className="size-3.5" /> },
@@ -206,7 +207,11 @@ function usePersonalFocus(nameRef: React.RefObject<HTMLInputElement | null>): {
   return { collapsed, toggleCollapsed: () => { setCollapsed((prev) => !prev); } };
 }
 
-export function PersonalInfoForm(): React.JSX.Element {
+export function PersonalInfoForm({
+  enableSavedProfile = false,
+}: {
+  enableSavedProfile?: boolean;
+} = {}): React.JSX.Element {
   const nameRef = useRef<HTMLInputElement>(null);
   const { collapsed, toggleCollapsed } = usePersonalFocus(nameRef);
   const t = useTranslations("editor");
@@ -286,6 +291,7 @@ export function PersonalInfoForm(): React.JSX.Element {
             {personal.details.length < RESUME_LIMITS.MAX_PERSONAL_DETAILS ? (
               <ContactAddBar onAdd={(type) => { updatePersonal({ details: [...personal.details, createDefaultItem(type)] }); }} />
             ) : null}
+            {enableSavedProfile ? <SavedProfileBar /> : null}
           </CardContent>
         </div>
       </div>

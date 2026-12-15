@@ -728,7 +728,14 @@
         "education3": "Descripción para cursos relevantes, honores o actividades",
         "skills1": "Etiquetas mostradas como fichas (cápsula, insignia, contorno, etc.)",
         "summary1": "Descripción en texto libre para tu trayectoria y metas profesionales"
-      }
+      },
+      "useSavedProfile": "Aplicar contacto guardado",
+      "saveAsDefaultProfile": "Guardar como predeterminado",
+      "savingProfile": "Guardando...",
+      "savedProfileMatched": "Sincronizado con contacto predeterminado",
+      "savedProfileApplied": "Contacto guardado aplicado",
+      "savedProfileSaved": "Guardado como contacto predeterminado",
+      "savedProfileError": "No se pudieron guardar los datos de contacto"
     },
     "placeholders": {
       "fullName": "Juan Pérez",
@@ -1397,6 +1404,27 @@
       "tokenStoredHint": "Reemplaza cvy_your_token por tu token guardado o rota el token arriba para rellenarlo automáticamente.",
       "tokenMissingHint": "Genera primero un token personal de API arriba y pégalo en el encabezado Authorization.",
       "capabilitiesSummary": "Incluye 10 herramientas (plantillas, edición, preparación, publicación, exportación PDF, YAML a PDF, adaptación a ofertas), recursos y prompts guiados."
+    },
+    "personalProfileCard": {
+      "title": "Contacto predeterminado del CV",
+      "description": "Se guarda una vez y se rellena automáticamente en cada nuevo currículum.",
+      "fullName": "Nombre completo",
+      "fullNamePlaceholder": "María García",
+      "jobTitle": "Puesto objetivo",
+      "jobTitlePlaceholder": "Ingeniera de Producto Senior",
+      "contactDetails": "Datos de contacto y enlaces",
+      "addPhone": "Teléfono",
+      "addEmail": "Correo",
+      "addLocation": "Ubicación",
+      "addLink": "Enlace",
+      "linkLabelPlaceholder": "Etiqueta (ej. GitHub)",
+      "linkUrlPlaceholder": "https://...",
+      "removeDetailAria": "Eliminar dato de contacto",
+      "saveButton": "Guardar contacto predeterminado",
+      "saving": "Guardando...",
+      "savedToast": "Contacto predeterminado guardado",
+      "invalidToast": "Ingresa datos de contacto o enlaces válidos",
+      "emptyHint": "Agrega tu teléfono, correo, ubicación o enlaces para reutilizarlos en tus CVs."
     }
   },
   "analytics": {

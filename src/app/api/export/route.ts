@@ -12,7 +12,7 @@ async function fetchUserExportData(supabase: SupabaseClient, userId: string): Pr
   const [profileRes, resumesRes, historyRes, eventsRes] = await Promise.all([
     supabase
       .from("profiles")
-      .select("id, is_premium, premium_tier, premium_until, locale, theme, updated_at")
+      .select("id, is_premium, premium_tier, premium_until, locale, theme, personal_profile, updated_at")
       .eq("id", userId)
       .maybeSingle(),
     supabase

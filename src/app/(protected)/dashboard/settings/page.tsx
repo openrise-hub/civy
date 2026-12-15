@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import { Code2, CreditCard, Shield, SlidersHorizontal, User } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { EmailChangeCard, PasswordCard, ProfileCard } from "./AccountCards";
+import { PersonalProfileCard } from "./PersonalProfileCard";
 import { PreferencesCard } from "./PreferencesCard";
 import { DangerZoneCard, DataExportCard, SubscriptionCard } from "./BillingAndDangerCards";
 import { DeveloperSettingsPanel } from "./DeveloperSettingsPanel";
@@ -32,6 +33,7 @@ function SettingsTabPanel({ activeTab }: { activeTab: SettingsTab }): React.JSX.
       return (
         <div className="space-y-5">
           <ProfileCard />
+          <PersonalProfileCard />
           <EmailChangeCard />
         </div>
       );

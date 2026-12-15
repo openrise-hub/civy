@@ -728,7 +728,14 @@
         "education3": "प्रासंगिक पाठ्यक्रम, सम्मान या गतिविधियों का विवरण",
         "skills1": "चिप्स (पिल, बैज, आउटलाइन आदि) के रूप में प्रदर्शित टैग",
         "summary1": "आपकी पेशेवर पृष्ठभूमि और लक्ष्यों के लिए मुक्त-पाठ विवरण"
-      }
+      },
+      "useSavedProfile": "सेव किया संपर्क लागू करें",
+      "saveAsDefaultProfile": "डिफ़ॉल्ट के रूप में सेव करें",
+      "savingProfile": "सेव हो रहा है...",
+      "savedProfileMatched": "डिफ़ॉल्ट संपर्क से सिंक है",
+      "savedProfileApplied": "सेव किया गया संपर्क लागू हुआ",
+      "savedProfileSaved": "डिफ़ॉल्ट संपर्क के रूप में सेव हुआ",
+      "savedProfileError": "संपर्क विवरण सेव नहीं हो सके"
     },
     "placeholders": {
       "fullName": "राहुल शर्मा",
@@ -1397,6 +1404,27 @@
       "tokenStoredHint": "cvy_your_token को अपने सहेजे गए टोकन से बदलें, या एक बार ऑटो-फ़िल करने के लिए ऊपर टोकन रोटेट करें।",
       "tokenMissingHint": "पहले ऊपर एक व्यक्तिगत API टोकन बनाएँ, फिर उसे Authorization हेडर में पेस्ट करें।",
       "capabilitiesSummary": "इसमें 10 टूल (टेम्पलेट्स, संपादन, रेडीनेस, प्रकाशन, PDF निर्यात, YAML से PDF, जॉब टेलरिंग), संसाधन और निर्देशित प्रॉम्प्ट शामिल हैं।"
+    },
+    "personalProfileCard": {
+      "title": "डिफ़ॉल्ट रिज्यूमे संपर्क",
+      "description": "एक बार सेव करें और हर नए रिज्यूमे में अपने आप भरें।",
+      "fullName": "पूरा नाम",
+      "fullNamePlaceholder": "आदित्य शर्मा",
+      "jobTitle": "लक्ष्य पद",
+      "jobTitlePlaceholder": "सीनियर प्रोडक्ट इंजीनियर",
+      "contactDetails": "संपर्क विवरण और लिंक",
+      "addPhone": "फ़ोन",
+      "addEmail": "ईमेल",
+      "addLocation": "स्थान",
+      "addLink": "लिंक",
+      "linkLabelPlaceholder": "लेबल (उदा. GitHub)",
+      "linkUrlPlaceholder": "https://...",
+      "removeDetailAria": "संपर्क हटाएं",
+      "saveButton": "डिफ़ॉल्ट संपर्क सेव करें",
+      "saving": "सेव हो रहा है...",
+      "savedToast": "डिफ़ॉल्ट रिज्यूमे संपर्क सेव हुआ",
+      "invalidToast": "कृपया मान्य संपर्क विवरण या लिंक दर्ज करें",
+      "emptyHint": "रिज्यूमे में दोबारा उपयोग के लिए फ़ोन, ईमेल, स्थान या लिंक जोड़ें।"
     }
   },
   "analytics": {

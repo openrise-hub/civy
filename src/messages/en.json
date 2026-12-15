@@ -728,7 +728,14 @@
         "education3": "Description for relevant coursework, honors, or activities",
         "skills1": "Tags displayed as chips (pill, badge, outline, etc.)",
         "summary1": "Free-text description for your professional background and goals"
-      }
+      },
+      "useSavedProfile": "Apply saved contact",
+      "saveAsDefaultProfile": "Save as default",
+      "savingProfile": "Saving...",
+      "savedProfileMatched": "Synced with default contact",
+      "savedProfileApplied": "Saved contact details applied",
+      "savedProfileSaved": "Saved as your default contact",
+      "savedProfileError": "Could not save contact details"
     },
     "placeholders": {
       "fullName": "John Doe",
@@ -1397,6 +1404,27 @@
       "tokenStoredHint": "Replace cvy_your_token with your saved token, or rotate your token above to auto-fill it once.",
       "tokenMissingHint": "Generate a personal API token above first, then paste it into the Authorization header.",
       "capabilitiesSummary": "Includes 10 tools (templates, CRUD, readiness, publish, PDF export, YAML-to-PDF rendering, job tailoring), resources, and guided workflow prompts."
+    },
+    "personalProfileCard": {
+      "title": "Default Resume Contact",
+      "description": "Saved once and automatically filled into every new resume you create.",
+      "fullName": "Full Name",
+      "fullNamePlaceholder": "Jane Doe",
+      "jobTitle": "Target Job Title",
+      "jobTitlePlaceholder": "Senior Product Engineer",
+      "contactDetails": "Contact Details & Links",
+      "addPhone": "Phone",
+      "addEmail": "Email",
+      "addLocation": "Location",
+      "addLink": "Link",
+      "linkLabelPlaceholder": "Label (e.g. GitHub)",
+      "linkUrlPlaceholder": "https://...",
+      "removeDetailAria": "Remove contact detail",
+      "saveButton": "Save Default Contact",
+      "saving": "Saving...",
+      "savedToast": "Default resume contact saved",
+      "invalidToast": "Please enter valid contact details or links",
+      "emptyHint": "Add your phone, email, location, or links to reuse them across resumes."
     }
   },
   "analytics": {

@@ -728,7 +728,14 @@
         "education3": "Descrição para disciplinas relevantes, honras ou atividades",
         "skills1": "Tags exibidas como fichas (pílula, selo, contorno etc.)",
         "summary1": "Descrição em texto livre para sua trajetória e objetivos profissionais"
-      }
+      },
+      "useSavedProfile": "Aplicar contato salvo",
+      "saveAsDefaultProfile": "Salvar como padrão",
+      "savingProfile": "Salvando...",
+      "savedProfileMatched": "Sincronizado com contato padrão",
+      "savedProfileApplied": "Contato salvo aplicado",
+      "savedProfileSaved": "Salvo como contato padrão",
+      "savedProfileError": "Não foi possível salvar os dados de contato"
     },
     "placeholders": {
       "fullName": "João Silva",
@@ -1397,6 +1404,27 @@
       "tokenStoredHint": "Substitua cvy_your_token pelo seu token salvo ou gere um novo token acima para preenchê-lo automaticamente.",
       "tokenMissingHint": "Gere um token pessoal de API acima primeiro e cole-o no cabeçalho Authorization.",
       "capabilitiesSummary": "Inclui 10 ferramentas (modelos, edição, prontidão, publicação, exportação PDF, YAML para PDF, adaptação a vagas), recursos e prompts guiados."
+    },
+    "personalProfileCard": {
+      "title": "Contato padrão do currículo",
+      "description": "Salvo uma vez e preenchido automaticamente em cada novo currículo criado.",
+      "fullName": "Nome completo",
+      "fullNamePlaceholder": "Marina Silva",
+      "jobTitle": "Cargo desejado",
+      "jobTitlePlaceholder": "Engenheira de Produto Sênior",
+      "contactDetails": "Contatos e links",
+      "addPhone": "Telefone",
+      "addEmail": "E-mail",
+      "addLocation": "Localização",
+      "addLink": "Link",
+      "linkLabelPlaceholder": "Rótulo (ex. GitHub)",
+      "linkUrlPlaceholder": "https://...",
+      "removeDetailAria": "Remover detalhe de contato",
+      "saveButton": "Salvar contato padrão",
+      "saving": "Salvando...",
+      "savedToast": "Contato padrão salvo",
+      "invalidToast": "Informe dados de contato ou links válidos",
+      "emptyHint": "Adicione telefone, e-mail, localização ou links para reutilizar em seus currículos."
     }
   },
   "analytics": {
