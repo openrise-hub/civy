@@ -60,6 +60,10 @@ export const SHOWCASE_TEMPLATES = [
   { id: "minimal", label: "Minimal" },
 ] as const;
 
+export const PHONE_SHOWCASE_TEMPLATE_IDS = ["modern", "executive", "classic", "minimal"] as const;
+
+export const PHONE_COMPARE_TEMPLATE_IDS = ["modern", "executive", "classic", "minimal", "carbon"] as const;
+
 export const SHOWCASE_PERSONAS: readonly ShowcasePersonaPreset[] = [
   {
     id: "architect",

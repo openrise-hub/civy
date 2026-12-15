@@ -3,8 +3,20 @@
 import type React from "react";
 import { useTranslations } from "next-intl";
 import { ArrowUpDown } from "lucide-react";
-import { SHOWCASE_DEFAULTS, SHOWCASE_TEMPLATES } from "./demo-resume-data";
+import { PHONE_SHOWCASE_TEMPLATE_IDS, SHOWCASE_DEFAULTS, SHOWCASE_TEMPLATES } from "./demo-resume-data";
 import type { LiveDemoState } from "./useLiveDemoLoop";
+
+const PHONE_TEMPLATE_SET: ReadonlySet<string> = new Set(PHONE_SHOWCASE_TEMPLATE_IDS);
+const DESKTOP_TEMPLATE_SET: ReadonlySet<string> = new Set(SHOWCASE_TEMPLATES.map((tpl) => tpl.id));
+const EDITOR_TEMPLATE_IDS: readonly string[] = [
+  ...new Set<string>(["modern", ...SHOWCASE_TEMPLATES.map((tpl) => tpl.id), ...PHONE_SHOWCASE_TEMPLATE_IDS]),
+];
+
+function templateVisibilityClass(id: string): string {
+  if (!PHONE_TEMPLATE_SET.has(id)) return "max-md:hidden";
+  if (!DESKTOP_TEMPLATE_SET.has(id)) return "md:hidden";
+  return "";
+}
 
 function IdentityFieldsRow({
   state,
@@ -162,24 +174,24 @@ export function StudioEditorControls({
         </div>
 
         <div
-          className="civy-no-scrollbar flex items-center gap-1 overflow-x-auto rounded-lg bg-[#EDEAE1] p-1 sm:grid sm:grid-cols-5 sm:gap-0.5"
+          className="civy-no-scrollbar grid grid-cols-4 items-center gap-0.5 overflow-hidden rounded-lg bg-[#EDEAE1] p-1 max-md:touch-pan-y md:grid-cols-5 md:overflow-x-auto"
           role="tablist"
           aria-label={t("switchTemplateAria")}
         >
-          {SHOWCASE_TEMPLATES.map((tpl) => (
+          {EDITOR_TEMPLATE_IDS.map((id) => (
             <button
-              key={tpl.id}
+              key={id}
               type="button"
               role="tab"
-              aria-selected={state.template === tpl.id}
-              onClick={() => { onUpdate({ template: tpl.id, activeField: "templates", activeSectionId: null }); }}
-              className={`shrink-0 rounded-md px-3 py-1.5 text-[13px] font-medium transition-[background-color,color,box-shadow] duration-150 sm:px-1 ${
-                state.template === tpl.id
+              aria-selected={state.template === id}
+              onClick={() => { onUpdate({ template: id, activeField: "templates", activeSectionId: null }); }}
+              className={`min-w-0 truncate rounded-md px-1 py-1.5 text-[13px] font-medium transition-[background-color,color,box-shadow] duration-150 max-md:min-h-11 ${templateVisibilityClass(id)} ${
+                state.template === id
                   ? "bg-white text-[#0B1215] shadow-xs"
                   : "text-[#38474E] hover:text-[#0B1215]"
               }`}
             >
-              {tTpl(tpl.id)}
+              {tTpl(id)}
             </button>
           ))}
         </div>

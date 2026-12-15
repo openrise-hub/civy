@@ -2,6 +2,8 @@ import { describe, expect, it } from "vitest";
 import { templateRegistry } from "@/lib/templates/registry";
 import {
   buildShowcaseResume,
+  PHONE_COMPARE_TEMPLATE_IDS,
+  PHONE_SHOWCASE_TEMPLATE_IDS,
   SHOWCASE_DEFAULTS,
   SHOWCASE_PERSONAS,
   SHOWCASE_TEMPLATES,
@@ -13,7 +15,7 @@ import {
 } from "../liquid-bubble-physics";
 import { getCellEasterGlyph } from "../paper-grid-canvas";
 import { clampScrubPercent, computePointerPercent } from "../template-scrubber";
-import { computeDemoTick } from "../useLiveDemoLoop";
+import { computeDemoTick, resolveStaticDemoState } from "../useLiveDemoLoop";
 
 describe("landing demo and showcase data", () => {
   it("progresses through typing, AI polish, template swap, and section reorder cleanly", () => {
@@ -74,6 +76,23 @@ describe("landing demo and showcase data", () => {
       }),
     );
     expect(skillDisplays.size).toBeGreaterThanOrEqual(8);
+  });
+
+  it("keeps phone template pickers to a short list of registered templates", () => {
+    expect([...PHONE_SHOWCASE_TEMPLATE_IDS]).toEqual(["modern", "executive", "classic", "minimal"]);
+    expect(PHONE_COMPARE_TEMPLATE_IDS.length).toBeLessThanOrEqual(5);
+    for (const id of [...PHONE_SHOWCASE_TEMPLATE_IDS, ...PHONE_COMPARE_TEMPLATE_IDS]) {
+      expect(Object.keys(templateRegistry)).toContain(id);
+    }
+  });
+
+  it("pins the static phone demo to a template the phone picker can display", () => {
+    const frame = computeDemoTick(124);
+    expect(frame.template).toBe(SHOWCASE_DEFAULTS.template);
+    expect(resolveStaticDemoState(frame, PHONE_SHOWCASE_TEMPLATE_IDS).template).toBe("modern");
+    const executive = { ...frame, template: "executive" };
+    expect(resolveStaticDemoState(executive, PHONE_SHOWCASE_TEMPLATE_IDS)).toBe(executive);
+    expect(resolveStaticDemoState(frame, [])).toBe(frame);
   });
 
   it("clamps template comparison scrub percentages safely within bounds", () => {

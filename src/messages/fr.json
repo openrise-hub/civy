@@ -97,7 +97,7 @@
       }
     },
     "showcase": {
-      "heading": "Un même parcours. Des voix éditoriales distinctes.",
+      "heading": "Un même parcours, <accent>des voix éditoriales distinctes.</accent>",
       "subtitle": "Vos données restent structurées en arrière-plan : changer de modèle ajuste instantanément la typographie, les espacements et la hiérarchie sans jamais casser la mise en page.",
       "viewModeAria": "Mode d'affichage",
       "tabCompare": "Comparer",

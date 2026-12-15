@@ -25,6 +25,7 @@ export function ShowcaseBackdrop({
             className="h-full w-full object-cover object-right-bottom"
           />
           <div className="civy-gallery-scrim civy-dark-grid absolute inset-0" />
+          <div className="absolute inset-0 bg-[#0B1215]/70 md:hidden" />
         </div>
         <div
           className={`absolute inset-0 bg-[#0B1215] transition-opacity duration-500 ${

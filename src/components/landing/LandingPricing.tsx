@@ -29,31 +29,32 @@ const STARTER_FEATURE_KEYS = [
   "starterFeature4",
   "starterFeature5",
 ] as const;
+const STARTER_PHONE_FEATURE_COUNT = 3;
 const EASTER_NOTE_KEYS = ["easterNote1", "easterNote2", "easterNote3"] as const;
 
 function StarterPlanCard(): React.JSX.Element {
   const t = useTranslations("landing.pricing");
 
   return (
-    <div className="civy-card-lift flex flex-col rounded-2xl border border-[#E5E3DB] bg-white p-7 sm:p-8">
-      <h3 className="text-xl font-bold text-[#0B1215]">{t("starterTitle")}</h3>
-      <p className="mt-2 min-h-12 text-base text-[#38474E]">
+    <div className="civy-card-lift flex flex-col rounded-2xl border border-[#E5E3DB] bg-white p-7 max-md:order-last max-md:bg-[#F7F6F2] max-md:p-5 sm:p-8">
+      <h3 className="text-xl font-bold text-[#0B1215] max-md:text-lg">{t("starterTitle")}</h3>
+      <p className="mt-2 min-h-12 text-base text-[#38474E] max-md:mt-1 max-md:min-h-0 max-md:text-sm">
         {t("starterDesc")}
       </p>
-      <div className="my-6 flex items-baseline gap-2 tabular-nums">
-        <span dir="ltr" className="text-4xl font-extrabold text-[#0B1215]">$0</span>
+      <div className="my-6 flex items-baseline gap-2 tabular-nums max-md:my-4">
+        <span dir="ltr" className="text-4xl font-extrabold text-[#0B1215] max-md:text-2xl">$0</span>
         <span className="text-sm text-[#38474E]">{t("foreverPeriod")}</span>
       </div>
       <StudioTransitionLink
         href="/dashboard"
-        className="civy-press mb-7 inline-flex w-full items-center justify-center rounded-xl border border-[#0B1215] bg-white px-5 py-3 text-sm font-semibold text-[#0B1215] transition-colors hover:bg-[#F7F6F2]"
+        className="civy-press mb-7 inline-flex w-full items-center justify-center rounded-xl border border-[#0B1215] bg-white px-5 py-3 text-sm font-semibold text-[#0B1215] transition-colors hover:bg-[#F7F6F2] max-md:mb-4 max-md:min-h-11"
       >
         {t("starterCta")}
       </StudioTransitionLink>
-      <ul className="space-y-3 text-base text-[#38474E]">
-        {STARTER_FEATURE_KEYS.map((key) => (
-          <li key={key} className="flex items-start gap-2.5">
-            <Check className="mt-1 size-4 shrink-0 text-[#059669]" aria-hidden="true" />
+      <ul className="space-y-3 text-base text-[#38474E] max-md:space-y-2 max-md:text-sm">
+        {STARTER_FEATURE_KEYS.map((key, idx) => (
+          <li key={key} className={`flex items-start gap-2.5 ${idx >= STARTER_PHONE_FEATURE_COUNT ? "max-md:hidden" : ""}`}>
+            <Check className="mt-1 size-4 shrink-0 text-[#059669] max-md:mt-0.5" aria-hidden="true" />
             <span>{t(key)}</span>
           </li>
         ))}
@@ -240,7 +241,7 @@ export function LandingPricing(): React.JSX.Element {
         </p>
       </div>
 
-      <div className="relative mx-auto mt-10 grid max-w-4xl grid-cols-1 gap-8 md:grid-cols-2">
+      <div className="relative mx-auto mt-10 grid max-w-4xl grid-cols-1 gap-8 max-md:mt-8 max-md:gap-5 md:grid-cols-2">
         <span aria-hidden="true" className="pointer-events-none absolute -top-3 -start-3 hidden size-3 border-t border-s border-[#C8C3B6] sm:block" />
         <span aria-hidden="true" className="pointer-events-none absolute -top-3 -end-3 hidden size-3 border-t border-e border-[#C8C3B6] sm:block" />
         <span aria-hidden="true" className="pointer-events-none absolute -bottom-3 -start-3 hidden size-3 border-b border-s border-[#C8C3B6] sm:block" />

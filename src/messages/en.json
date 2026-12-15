@@ -97,7 +97,7 @@
       }
     },
     "showcase": {
-      "heading": "Same career. Distinct editorial voices.",
+      "heading": "Same career, <accent>distinct editorial voices.</accent>",
       "subtitle": "Your career data stays structured underneath, so changing templates shifts typography, spacing, and hierarchy instantly without breaking layout rules.",
       "viewModeAria": "View mode",
       "tabCompare": "Compare",

@@ -143,7 +143,19 @@ export interface LiveDemoController {
   updateField: (patch: Partial<LiveDemoState>) => void;
 }
 
-export function useLiveDemoLoop(active: boolean): LiveDemoController {
+export function resolveStaticDemoState(
+  manual: LiveDemoState,
+  staticTemplates: readonly string[],
+): LiveDemoState {
+  const fallback = staticTemplates[0];
+  if (fallback === undefined || staticTemplates.includes(manual.template)) return manual;
+  return { ...manual, template: fallback };
+}
+
+export function useLiveDemoLoop(
+  active: boolean,
+  staticTemplates: readonly string[] | null = null,
+): LiveDemoController {
   const [autoPlay, setAutoPlay] = useState(true);
   const [tick, setTick] = useState(124);
   const [manual, setManual] = useState<LiveDemoState>(() => computeDemoTick(124));
@@ -157,16 +169,19 @@ export function useLiveDemoLoop(active: boolean): LiveDemoController {
         window.clearTimeout(id);
       };
     }
-    if (!autoPlay || !active) return;
+    if (!autoPlay || !active || staticTemplates !== null) return;
     const id = window.setInterval(() => {
       setTick((prev) => (prev + 1) % LOOP_LENGTH);
     }, 65);
     return () => {
       window.clearInterval(id);
     };
-  }, [active, autoPlay]);
+  }, [active, autoPlay, staticTemplates]);
 
-  const activeState = autoPlay ? computeDemoTick(tick) : manual;
+  const looping = autoPlay && staticTemplates === null;
+  const activeState = looping
+    ? computeDemoTick(tick)
+    : resolveStaticDemoState(manual, staticTemplates ?? []);
 
   const updateField = (patch: Partial<LiveDemoState>): void => {
     setAutoPlay(false);
@@ -175,7 +190,7 @@ export function useLiveDemoLoop(active: boolean): LiveDemoController {
 
   return {
     state: activeState,
-    autoPlay,
+    autoPlay: looping,
     setAutoPlay: (next) => {
       if (next) setTick(0);
       setAutoPlay(next);

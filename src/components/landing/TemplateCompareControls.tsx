@@ -4,8 +4,19 @@ import type React from "react";
 import { useTranslations } from "next-intl";
 import { ArrowLeftRight, ArrowRight, Grid2x2 } from "lucide-react";
 import { StudioTransitionLink } from "@/components/navigation/StudioTransitionProvider";
+import {
+  Select,
+  SelectItem,
+  SelectPopup,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import type { TemplateEntry } from "@/lib/templates/registry";
-import { SHOWCASE_PERSONAS, type ShowcasePersonaPreset } from "./demo-resume-data";
+import {
+  PHONE_COMPARE_TEMPLATE_IDS,
+  SHOWCASE_PERSONAS,
+  type ShowcasePersonaPreset,
+} from "./demo-resume-data";
 
 const COMPARE_PRESETS = [
   { left: "carbon", right: "executive", key: "modernExecutive" },
@@ -25,7 +36,7 @@ function ToolbarPersonaTabs({
 
   return (
     <div
-      className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-[#EDEAE1] p-1"
+      className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-[#EDEAE1] p-1 max-md:hidden"
       role="tablist"
       aria-label={t("personaTabAria")}
     >
@@ -78,7 +89,7 @@ export function ProofingToolbar({
       <ToolbarPersonaTabs personaId={personaId} onSelectPersona={onSelectPersona} />
 
       <div className="flex flex-wrap items-center gap-2">
-        <div className="hidden items-center gap-1.5 sm:flex">
+        <div className="hidden items-center gap-1.5 md:flex">
           {COMPARE_PRESETS.map((pair) => {
             const active = leftTemplate === pair.left && rightTemplate === pair.right;
             return (
@@ -217,6 +228,114 @@ export function TemplateRailColumn({
       </div>
 
       {selectedEntry ? <TemplateSpecBox entry={selectedEntry} /> : null}
+    </div>
+  );
+}
+
+function buildPhoneOptions(entries: [string, TemplateEntry][], selectedId: string): string[] {
+  const available = new Set(entries.map(([key]) => key));
+  const options: string[] = PHONE_COMPARE_TEMPLATE_IDS.filter((id) => available.has(id));
+  if (!options.includes(selectedId) && available.has(selectedId)) options.push(selectedId);
+  return options;
+}
+
+function PhoneSheetSelect({
+  id,
+  label,
+  entries,
+  selectedId,
+  onSelect,
+}: {
+  id: string;
+  label: string;
+  entries: [string, TemplateEntry][];
+  selectedId: string;
+  onSelect: (nextId: string) => void;
+}): React.JSX.Element {
+  const tTpl = useTranslations("templates.names");
+  const options = buildPhoneOptions(entries, selectedId);
+  const accent = entries.find(([key]) => key === selectedId)?.[1].config.colors.name ?? "#0B1215";
+
+  return (
+    <div className="flex min-w-0 flex-col gap-1.5">
+      <label htmlFor={id} className="text-xs font-semibold text-[#38474E]">
+        {label}
+      </label>
+      <Select
+        value={selectedId}
+        onValueChange={(next: string | null) => {
+          if (next) onSelect(next);
+        }}
+        modal={false}
+      >
+        <SelectTrigger
+          id={id}
+          aria-label={label}
+          className="h-11 min-w-0 w-full justify-between rounded-lg border-[#E5E3DB] bg-white px-2.5 text-sm font-semibold text-[#0B1215] shadow-none"
+        >
+          <span className="flex min-w-0 items-center gap-2">
+            <span
+              aria-hidden="true"
+              className="size-2 shrink-0 rounded-[2px]"
+              style={{ backgroundColor: accent }}
+            />
+            <SelectValue className="truncate">{tTpl(selectedId)}</SelectValue>
+          </span>
+        </SelectTrigger>
+        <SelectPopup>
+          {options.map((optionId) => {
+            const optionAccent =
+              entries.find(([key]) => key === optionId)?.[1].config.colors.name ?? "#0B1215";
+            return (
+              <SelectItem key={optionId} value={optionId}>
+                <span className="flex items-center gap-2">
+                  <span
+                    aria-hidden="true"
+                    className="size-2 shrink-0 rounded-[2px]"
+                    style={{ backgroundColor: optionAccent }}
+                  />
+                  <span>{tTpl(optionId)}</span>
+                </span>
+              </SelectItem>
+            );
+          })}
+        </SelectPopup>
+      </Select>
+    </div>
+  );
+}
+
+export function PhoneSheetSelectors({
+  entries,
+  leftTemplate,
+  rightTemplate,
+  onSelectLeft,
+  onSelectRight,
+}: {
+  entries: [string, TemplateEntry][];
+  leftTemplate: string;
+  rightTemplate: string;
+  onSelectLeft: (nextId: string) => void;
+  onSelectRight: (nextId: string) => void;
+}): React.JSX.Element {
+  const t = useTranslations("landing.showcase");
+
+  return (
+    <div className="grid grid-cols-2 gap-3 border-b border-[#E5E3DB] bg-[#F7F6F2] p-4 md:hidden">
+      <PhoneSheetSelect
+        id="compare-left-sheet"
+        label={t("leftSheet")}
+        entries={entries}
+        selectedId={leftTemplate}
+        onSelect={onSelectLeft}
+      />
+      <PhoneSheetSelect
+        id="compare-right-sheet"
+        label={t("rightSheet")}
+        entries={entries}
+        selectedId={rightTemplate}
+        onSelect={onSelectRight}
+      />
     </div>
   );
 }
