@@ -107,7 +107,11 @@ function MobileFormQuickTools(): React.JSX.Element {
   );
 }
 
-export function FormEditor(): React.JSX.Element {
+export function FormEditor({
+  enableSavedProfile = false,
+}: {
+  enableSavedProfile?: boolean;
+} = {}): React.JSX.Element {
   const t = useTranslations("editor.formEditor");
   const sections = useResumeStore((s) => s.resume.sections);
   const activeSectionId = useResumeStore((s) => s.activeSectionId);
@@ -162,7 +166,7 @@ export function FormEditor(): React.JSX.Element {
 
       <div className="flex-1 min-h-0 min-w-0 overflow-y-auto overflow-x-hidden">
         <div className="mx-auto w-full min-w-0 max-w-2xl space-y-3.5 p-3 sm:p-4 pb-16">
-          <PersonalInfoForm />
+          <PersonalInfoForm enableSavedProfile={enableSavedProfile} />
           <SectionManager />
         </div>
       </div>

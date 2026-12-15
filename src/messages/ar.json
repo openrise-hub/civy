@@ -728,7 +728,14 @@
         "education3": "وصف للمقررات ذات الصلة أو مرتبة الشرف أو الأنشطة",
         "skills1": "وسوم تُعرض كشرائح (كبسولة، شارة، مخطط، إلخ)",
         "summary1": "وصف نصي حر لخلفيتك المهنية وأهدافك"
-      }
+      },
+      "useSavedProfile": "تطبيق التواصل المحفوظ",
+      "saveAsDefaultProfile": "حفظ كافتراضي",
+      "savingProfile": "جار الحفظ...",
+      "savedProfileMatched": "متزامن مع التواصل الافتراضي",
+      "savedProfileApplied": "تم تطبيق بيانات التواصل المحفوظة",
+      "savedProfileSaved": "تم الحفظ كبيانات تواصل افتراضية",
+      "savedProfileError": "تعذر حفظ بيانات التواصل"
     },
     "placeholders": {
       "fullName": "سارة أحمد",
@@ -1397,6 +1404,27 @@
       "tokenStoredHint": "استبدل cvy_your_token برمزك المحفوظ أو قم بتدوير الرمز أعلاه لملئه تلقائيا مرة واحدة.",
       "tokenMissingHint": "أنشئ رمز API شخصيا أعلاه أولا ثم الصقه في ترويسة Authorization.",
       "capabilitiesSummary": "يتضمن 10 أدوات (القوالب، التحرير، الجاهزية، النشر، تصدير PDF، تحويل YAML إلى PDF، التخصيص للوظائف) وموارد وموجهات إرشادية."
+    },
+    "personalProfileCard": {
+      "title": "بيانات التواصل الافتراضية للسيرة",
+      "description": "تحفظ مرة واحدة وتتم تعبئتها تلقائيا في كل سيرة ذاتية جديدة.",
+      "fullName": "الاسم الكامل",
+      "fullNamePlaceholder": "ليلى منصور",
+      "jobTitle": "المسمى الوظيفي المستهدف",
+      "jobTitlePlaceholder": "مهندسة منتجات اولى",
+      "contactDetails": "تفاصيل التواصل والروابط",
+      "addPhone": "الهاتف",
+      "addEmail": "البريد",
+      "addLocation": "الموقع",
+      "addLink": "رابط",
+      "linkLabelPlaceholder": "التسمية (مثل GitHub)",
+      "linkUrlPlaceholder": "https://...",
+      "removeDetailAria": "ازالة وسيلة التواصل",
+      "saveButton": "حفظ التواصل الافتراضي",
+      "saving": "جار الحفظ...",
+      "savedToast": "تم حفظ بيانات التواصل الافتراضية",
+      "invalidToast": "يرجى ادخال بيانات تواصل او روابط صالحة",
+      "emptyHint": "اضف الهاتف او البريد او الموقع او الروابط لاعادة استخدامها عبر السير الذاتية."
     }
   },
   "analytics": {

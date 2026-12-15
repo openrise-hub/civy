@@ -728,7 +728,14 @@
         "education3": "填写主修课程、荣誉奖项或校园经历",
         "skills1": "以标签形式展示（胶囊、徽章、描边等样式）",
         "summary1": "自由文本描述您的职业背景与求职目标"
-      }
+      },
+      "useSavedProfile": "应用已保存信息",
+      "saveAsDefaultProfile": "设为默认",
+      "savingProfile": "正在保存...",
+      "savedProfileMatched": "已与默认信息同步",
+      "savedProfileApplied": "已应用保存的联系信息",
+      "savedProfileSaved": "已设为默认联系信息",
+      "savedProfileError": "无法保存联系信息"
     },
     "placeholders": {
       "fullName": "张三",
@@ -1397,6 +1404,27 @@
       "tokenStoredHint": "请将 cvy_your_token 替换为您保存的令牌，或在上方轮换令牌以自动填入一次。",
       "tokenMissingHint": "请先在上方生成个人 API 令牌，然后将其粘贴到 Authorization 请求头中。",
       "capabilitiesSummary": "包含 10 个工具（模板、编辑、就绪度检查、发布、PDF 导出、YAML 转 PDF、职位定制）、简历资源及引导式工作流提示词。"
+    },
+    "personalProfileCard": {
+      "title": "默认简历联系信息",
+      "description": "保存一次后，每次新建简历都会自动填入。",
+      "fullName": "姓名",
+      "fullNamePlaceholder": "林思远",
+      "jobTitle": "目标职位",
+      "jobTitlePlaceholder": "高级产品工程师",
+      "contactDetails": "联系方式与链接",
+      "addPhone": "电话",
+      "addEmail": "邮箱",
+      "addLocation": "所在地",
+      "addLink": "链接",
+      "linkLabelPlaceholder": "名称 (例如 GitHub)",
+      "linkUrlPlaceholder": "https://...",
+      "removeDetailAria": "删除联系方式",
+      "saveButton": "保存默认联系信息",
+      "saving": "正在保存...",
+      "savedToast": "已保存默认简历联系信息",
+      "invalidToast": "请输入有效的联系方式或链接",
+      "emptyHint": "添加电话、邮箱、所在地或链接，以便在不同简历间复用。"
     }
   },
   "analytics": {

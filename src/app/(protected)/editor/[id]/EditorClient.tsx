@@ -190,7 +190,11 @@ function EditorWorkspace({
   onExpandForm: () => void;
 }): React.JSX.Element {
   if (isMobile) {
-    return mobilePane === "edit" ? <FormEditor /> : <PreviewPanel onSwitchToEdit={onSwitchToEdit} />;
+    return mobilePane === "edit" ? (
+      <FormEditor enableSavedProfile />
+    ) : (
+      <PreviewPanel onSwitchToEdit={onSwitchToEdit} />
+    );
   }
 
   if (isFormCollapsed) {
@@ -200,7 +204,7 @@ function EditorWorkspace({
   return (
     <Group orientation="horizontal" style={{ height: "100%" }}>
       <Panel id="form-editor" defaultSize="40%" minSize="320px" maxSize="56%" className="min-w-0 overflow-hidden">
-        <FormEditor />
+        <FormEditor enableSavedProfile />
       </Panel>
       <Separator className="group relative flex w-2 items-center justify-center bg-border/60 transition-colors hover:bg-primary/25 active:bg-primary/35 cursor-col-resize">
         <span className="h-8 w-0.5 rounded-full bg-muted-foreground/40 transition-colors group-hover:bg-primary" />

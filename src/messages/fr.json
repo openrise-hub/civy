@@ -728,7 +728,14 @@
         "education3": "Description des cours pertinents, mentions ou activités",
         "skills1": "Mots-clés affichés en pastilles (pilule, badge, contour, etc.)",
         "summary1": "Description libre pour votre parcours et vos objectifs professionnels"
-      }
+      },
+      "useSavedProfile": "Appliquer le contact enregistré",
+      "saveAsDefaultProfile": "Définir par défaut",
+      "savingProfile": "Enregistrement...",
+      "savedProfileMatched": "Synchronisé avec le contact par défaut",
+      "savedProfileApplied": "Coordonnées enregistrées appliquées",
+      "savedProfileSaved": "Défini comme contact par défaut",
+      "savedProfileError": "Impossible d'enregistrer les coordonnées"
     },
     "placeholders": {
       "fullName": "Jean Dupont",
@@ -1397,6 +1404,27 @@
       "tokenStoredHint": "Remplacez cvy_your_token par votre jeton enregistré ou renouvelez votre jeton ci-dessus pour le préremplir.",
       "tokenMissingHint": "Générez d'abord un jeton API personnel ci-dessus, puis collez-le dans l'en-tête Authorization.",
       "capabilitiesSummary": "Inclut 10 outils (modèles, édition, préparation, publication, export PDF, YAML vers PDF, adaptation d'offre), des ressources et des prompts guidés."
+    },
+    "personalProfileCard": {
+      "title": "Contact CV par défaut",
+      "description": "Enregistré une fois et prérempli automatiquement dans chaque nouveau CV.",
+      "fullName": "Nom complet",
+      "fullNamePlaceholder": "Camille Laurent",
+      "jobTitle": "Poste visé",
+      "jobTitlePlaceholder": "Ingénieure Produit Senior",
+      "contactDetails": "Coordonnées et liens",
+      "addPhone": "Téléphone",
+      "addEmail": "E-mail",
+      "addLocation": "Localisation",
+      "addLink": "Lien",
+      "linkLabelPlaceholder": "Libellé (ex. GitHub)",
+      "linkUrlPlaceholder": "https://...",
+      "removeDetailAria": "Supprimer la coordonnée",
+      "saveButton": "Enregistrer le contact par défaut",
+      "saving": "Enregistrement...",
+      "savedToast": "Contact par défaut enregistré",
+      "invalidToast": "Veuillez saisir des coordonnées ou liens valides",
+      "emptyHint": "Ajoutez votre téléphone, e-mail, ville ou liens pour les réutiliser sur vos CV."
     }
   },
   "analytics": {

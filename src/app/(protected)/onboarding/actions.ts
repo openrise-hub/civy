@@ -1,12 +1,14 @@
 "use server";
 
+import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { getAuthContext } from "@/lib/auth/session";
 import { getTemplateList } from "@/lib/templates/registry";
 import { DEFAULT_TEMPLATE, FREE_TEMPLATES } from "@/constants/limits";
 import { checkResumeQuota } from "@/lib/resumes/queries";
 import { createDefaultMetadata, createResumeId } from "@/lib/resumes/defaults";
-import type { Item, Section } from "@/types/resume";
+import { persistPersonalProfile } from "@/lib/profile/personal-profile-store";
+import type { Item, PersonalInfo, Section } from "@/types/resume";
 import { generateResume, type ResumeInput, type ResumeOutput } from "@/lib/ai";
 
 export interface OnboardingPayload {
@@ -152,6 +154,18 @@ function buildContactDetails(payload: OnboardingPayload, labels: DefaultSectionL
   return details;
 }
 
+function buildPersonalInfo(
+  payload: OnboardingPayload,
+  labels: DefaultSectionLabels,
+): PersonalInfo {
+  const trimmedTitle = payload.jobTitle.trim();
+  return {
+    fullName: payload.fullName.trim(),
+    ...(trimmedTitle ? { jobTitle: trimmedTitle } : {}),
+    details: buildContactDetails(payload, labels),
+  };
+}
+
 export async function createOnboardingResume(
   payload: OnboardingPayload,
 ): Promise<{ editorId?: string; error?: string }> {
@@ -196,6 +210,8 @@ export async function createOnboardingResume(
     sections = buildSections(aiOutput, defaultLabels);
   }
 
+  const personal = buildPersonalInfo(payload, defaultLabels);
+
   const { data, error } = await auth.supabase
     .from("resumes")
     .insert({
@@ -203,11 +219,7 @@ export async function createOnboardingResume(
       title: tDefaults("resumeTitle", { name: payload.fullName }),
       data: {
         metadata: createDefaultMetadata(suggestTemplate(payload.industry)),
-        personal: {
-          fullName: payload.fullName,
-          jobTitle: payload.jobTitle,
-          details: buildContactDetails(payload, defaultLabels),
-        },
+        personal,
         sections,
       },
     })
@@ -216,6 +228,11 @@ export async function createOnboardingResume(
 
   if (error) {
     return { error: "dbError" };
+  }
+
+  if (!payload.skipAi) {
+    await persistPersonalProfile(auth.supabase, auth.user.id, personal);
+    revalidatePath("/dashboard/settings");
   }
 
   return { editorId: String(data.id) };

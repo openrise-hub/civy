@@ -1,7 +1,7 @@
 "use client";
 
 import type React from "react";
-import { useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useLocale, useTranslations } from "next-intl";
 import { useRouter } from "next/navigation";
@@ -12,6 +12,7 @@ import { toastManager } from "@/components/ui/toast";
 import { Button } from "@/components/ui/button";
 import { CivyHorizontalLockup } from "@/components/brand/CivyLogo";
 import { ResumeThumbnail } from "@/components/app/ResumeThumbnail";
+import { getSavedPersonalProfile } from "@/lib/profile/personal-profile-actions";
 import { createOnboardingResume, type OnboardingPayload } from "./actions";
 import type { PersonalStepState } from "./PersonalStep";
 import type { ExpEntry } from "./ExperienceStep";
@@ -28,6 +29,7 @@ import {
   buildGeneratedPayload,
   buildLivePreviewResume,
   buildSkippedPayload,
+  mergeSavedProfileIntoOnboarding,
 } from "./preview-builder";
 
 const TOTAL_STEPS = 4;
@@ -173,6 +175,19 @@ function OnboardingDesktopPreview({ resume }: { resume: ReturnType<typeof buildL
   );
 }
 
+function usePrefillOnboardingPersonal(
+  setPersonal: React.Dispatch<React.SetStateAction<PersonalStepState>>,
+): void {
+  useEffect(() => {
+    let cancelled = false;
+    void getSavedPersonalProfile().then((saved) => {
+      if (cancelled || !saved) return;
+      setPersonal((prev) => mergeSavedProfileIntoOnboarding(prev, saved));
+    });
+    return () => { cancelled = true; };
+  }, [setPersonal]);
+}
+
 export default function OnboardingPage(): React.JSX.Element {
   const t = useTranslations("onboarding");
   const td = useTranslations("dashboard");
@@ -192,6 +207,8 @@ export default function OnboardingPage(): React.JSX.Element {
   ]);
   const [keySkills, setKeySkills] = useState("");
   const [generating, setGenerating] = useState(false);
+
+  usePrefillOnboardingPersonal(setPersonal);
 
   const industries = useMemo(() => [...getAllIndustries(), "Other"], []);
   const currentTip = useRotatingTip(generating, td);

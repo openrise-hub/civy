@@ -78,14 +78,17 @@ export function createDefaultMetadata(template: string = DEFAULT_TEMPLATE): Resu
   };
 }
 
-export function createDefaultResumeData(template: string = DEFAULT_TEMPLATE): {
+export function createDefaultResumeData(
+  template: string = DEFAULT_TEMPLATE,
+  personal?: Resume["personal"] | null,
+): {
   metadata: Resume["metadata"];
   personal: Resume["personal"];
   sections: Resume["sections"];
 } {
   return {
     metadata: createDefaultMetadata(template),
-    personal: {
+    personal: personal ?? {
       fullName: "",
       details: [],
     },

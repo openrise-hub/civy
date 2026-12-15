@@ -142,7 +142,7 @@ const sectionSchema = z.object({
   content: sectionContentSchema,
 });
 
-const personalInfoSchema = z.object({
+export const personalInfoSchema = z.object({
   fullName: z.string().max(RESUME_LIMITS.MAX_FULL_NAME),
   jobTitle: z.string().max(RESUME_LIMITS.MAX_JOB_TITLE).optional(),
   avatar: safeAvatarSchema.optional(),
