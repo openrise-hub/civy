@@ -115,7 +115,7 @@
       "scrubberAria": "Compare left and right resume templates",
       "scrubberHint": "Drag divider, press arrow keys, or double-click to recenter",
       "presets": {
-        "modernExecutive": "Modern / Executive",
+        "modernExecutive": "Carbon / Executive",
         "creativeClassic": "Creative / Classic",
         "minimalAcademic": "Minimal / Academic"
       }
@@ -301,6 +301,7 @@
       "timeline": "Timeline"
     },
     "names": {
+      "carbon": "Carbon",
       "modern": "Modern",
       "classic": "Classic",
       "minimal": "Minimal",
@@ -325,6 +326,7 @@
       "dark": "Obsidian Dark"
     },
     "descriptions": {
+      "carbon": "High-contrast obsidian typography, split engineering header, and crisp hairline section dividers built for technical precision.",
       "modern": "Crisp single-column layout with cobalt accents, paired heading and date rows, and clean ATS parsing.",
       "classic": "Traditional serif typography with double-rule section dividers, justified copy, and US Letter proportions.",
       "minimal": "Monochrome ink, left-aligned masthead, and borderless section headers for maximum content clarity.",
@@ -971,6 +973,7 @@
       "nextTemplateAria": "Next template",
       "subtitle": "One profile, tailored editorial typography across every print template.",
       "notes": {
+        "carbon": "Obsidian precision, engineering grid",
         "modern": "Clean hierarchy, structured grid",
         "executive": "Leadership serif, generous margins",
         "classic": "Editorial serif, crisp dividers",
@@ -1163,7 +1166,7 @@
     },
     "importDialog": {
       "title": "Import resume",
-      "description": "Bring in an existing PDF, YAML (Civy or RenderCV), JSON Resume, or CSV file.",
+      "description": "Bring in an existing PDF, YAML (Civy YAML), JSON Resume, or CSV file.",
       "readingAria": "Reading file",
       "reading": "Reading your file...",
       "dropPrompt": "Drop a file here, or click to browse",
@@ -1361,7 +1364,7 @@
     "developerApi": "Developer API",
     "apiCard": {
       "title": "Personal API & Git Sync",
-      "description": "Sync a Civy YAML, RenderCV YAML, or JSON Resume file from your terminal or GitHub Actions directly to your live resume URL.",
+      "description": "Sync a Civy YAML or JSON Resume file from your terminal or GitHub Actions directly to your live resume URL.",
       "activeToken": "Active personal token",
       "noToken": "No active token",
       "activeBadge": "Active",
@@ -1393,7 +1396,7 @@
       "tokenReadyHint": "Your newly generated token above has been inserted into this snippet.",
       "tokenStoredHint": "Replace cvy_your_token with your saved token, or rotate your token above to auto-fill it once.",
       "tokenMissingHint": "Generate a personal API token above first, then paste it into the Authorization header.",
-      "capabilitiesSummary": "Includes 9 tools (templates, CRUD, readiness, publish, PDF export, job tailoring), resume resources, and guided workflow prompts."
+      "capabilitiesSummary": "Includes 10 tools (templates, CRUD, readiness, publish, PDF export, YAML-to-PDF rendering, job tailoring), resources, and guided workflow prompts."
     }
   },
   "analytics": {

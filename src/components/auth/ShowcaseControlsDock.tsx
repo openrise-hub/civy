@@ -8,8 +8,8 @@ import { SHOWCASE_TEMPLATES } from "@/components/landing/demo-resume-data";
 type ShowcaseTemplateId = (typeof SHOWCASE_TEMPLATES)[number]["id"];
 
 const TEMPLATE_SWATCHES: Record<ShowcaseTemplateId, string> = {
-  modern: "#2563EB",
-  executive: "#0B1215",
+  carbon: "#0B1215",
+  executive: "#1E293B",
   classic: "#1E3A5F",
   creative: "#059669",
   minimal: "#52626A",

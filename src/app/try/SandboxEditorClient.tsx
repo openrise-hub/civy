@@ -28,6 +28,7 @@ import { ThemeSwitcher } from "@/components/app/ThemeSwitcher";
 import { SaveProvider } from "@/contexts/SaveContext";
 import { useResumeStore } from "@/stores/useResumeStore";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { DEFAULT_TEMPLATE } from "@/constants/limits";
 import { createJohnDoeResume } from "@/lib/sample-data";
 import { clearSandboxResume, loadSandboxResume, saveSandboxResume } from "@/lib/sandbox";
 import {
@@ -41,18 +42,18 @@ import { sanitizePdfFilename } from "@/lib/templates/layout-presets";
 import type { Resume } from "@/types/resume";
 
 function buildDefaultSandboxResume(defaultTitle: string): Resume {
-  const sample = createJohnDoeResume("modern");
+  const sample = createJohnDoeResume(DEFAULT_TEMPLATE);
   return {
     id: "sandbox",
     userId: "",
     title: defaultTitle,
     isPublic: false,
     metadata: sample.metadata ?? {
-      template: "modern",
+      template: DEFAULT_TEMPLATE,
       showFooter: false,
       showTopNote: false,
       typography: { fontFamily: "Inter", fontSize: "md" },
-      colors: { background: "#ffffff", text: "#0B1215", accents: ["#059669"] },
+      colors: { background: "#ffffff", text: "#1E293B", accents: ["#0B1215"] },
     },
     personal: sample.personal ?? { fullName: "", details: [] },
     sections: sample.sections ?? [],

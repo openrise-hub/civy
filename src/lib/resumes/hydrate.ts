@@ -63,7 +63,7 @@ interface RawResumeBlob {
 }
 
 function hydrateMetadata(rawMeta: Partial<Resume["metadata"]>): Resume["metadata"] {
-  const defaults = createDefaultMetadata(rawMeta.template ?? "modern");
+  const defaults = createDefaultMetadata(rawMeta.template);
   return {
     template: rawMeta.template ?? defaults.template,
     ...(rawMeta.templateConfig !== undefined ? { templateConfig: rawMeta.templateConfig } : {}),

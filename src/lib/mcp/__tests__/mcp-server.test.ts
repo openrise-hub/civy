@@ -273,6 +273,7 @@ describe("Civy remote MCP server", () => {
       "update_resume",
       "publish_resume",
       "tailor_resume_for_job",
+      "render_yaml_to_pdf",
     ]);
   });
 
@@ -292,12 +293,16 @@ describe("Civy remote MCP server", () => {
     expect(state.eqFilters.user_id).toBe(USER_ID);
   });
 
-  it("redacts passcodeHash and reviewToken from get_resume JSON and YAML", async () => {
+  it("redacts passcodeHash and reviewToken and returns clean zero-UUID YAML", async () => {
     const res = await callTool("get_resume", { resumeId: RESUME_ID, format: "yaml" });
     const text = res.json.result?.content[0]?.text ?? "";
     expect(text).not.toContain("supersecrethash");
     expect(text).not.toContain("secret-review-token");
     expect(text).toContain("Ada Lovelace");
+    const parsed = JSON.parse(text) as { serialized: string };
+    expect(parsed.serialized).toContain("cv:");
+    expect(parsed.serialized).toContain("design:");
+    expect(parsed.serialized).not.toContain("visible: true");
   });
 
   it("creates resumes, enforces 50-resume cap, rejects javascript URLs, and hides internal DB errors", async () => {

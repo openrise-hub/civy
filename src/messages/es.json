@@ -115,7 +115,7 @@
       "scrubberAria": "Comparar plantillas izquierda y derecha",
       "scrubberHint": "Arrastra el divisor, usa las flechas o haz doble clic para centrar",
       "presets": {
-        "modernExecutive": "Moderna / Ejecutiva",
+        "modernExecutive": "Carbon / Ejecutiva",
         "creativeClassic": "Creativa / Clásica",
         "minimalAcademic": "Minimalista / Académica"
       }
@@ -301,6 +301,7 @@
       "timeline": "Línea temporal"
     },
     "names": {
+      "carbon": "Carbon",
       "modern": "Moderna",
       "classic": "Clásica",
       "minimal": "Minimalista",
@@ -325,6 +326,7 @@
       "dark": "Obsidiana Oscura"
     },
     "descriptions": {
+      "carbon": "Tipografía obsidiana de alto contraste, encabezado dividido para ingeniería y líneas finas diseñadas para máxima precisión técnica.",
       "modern": "Diseño nítido de una sola columna con acentos cobalto, filas emparejadas de título y fecha, y lectura ATS limpia.",
       "classic": "Tipografía serif tradicional con divisores de doble línea, texto justificado y proporciones US Letter.",
       "minimal": "Tinta monocromática, cabecera alineada a la izquierda y encabezados sin bordes para máxima claridad del contenido.",
@@ -971,6 +973,7 @@
       "nextTemplateAria": "Siguiente plantilla",
       "subtitle": "Un solo perfil, tipografía editorial adaptada en cada plantilla de imprenta.",
       "notes": {
+        "carbon": "Precisión obsidiana, enfoque técnico",
         "modern": "Jerarquía limpia, cuadrícula estructurada",
         "executive": "Serif de liderazgo, márgenes generosos",
         "classic": "Serif editorial, divisores definidos",
@@ -1163,7 +1166,7 @@
     },
     "importDialog": {
       "title": "Importar currículum",
-      "description": "Importa un archivo PDF, YAML (Civy o RenderCV), JSON Resume o CSV existente.",
+      "description": "Importa un archivo PDF, YAML (Civy YAML), JSON Resume o CSV existente.",
       "readingAria": "Leyendo archivo",
       "reading": "Leyendo tu archivo...",
       "dropPrompt": "Suelta un archivo aquí o haz clic para explorar",
@@ -1361,7 +1364,7 @@
     "developerApi": "API para desarrolladores",
     "apiCard": {
       "title": "API personal y sincronización con Git",
-      "description": "Sincroniza un archivo Civy YAML, RenderCV YAML o JSON Resume desde tu terminal o GitHub Actions directamente con la URL de tu currículum en vivo.",
+      "description": "Sincroniza un archivo Civy YAML o JSON Resume desde tu terminal o GitHub Actions directamente con la URL de tu currículum en vivo.",
       "activeToken": "Token personal activo",
       "noToken": "Sin token activo",
       "activeBadge": "Activo",
@@ -1393,7 +1396,7 @@
       "tokenReadyHint": "El token recién generado arriba se ha insertado en este fragmento.",
       "tokenStoredHint": "Reemplaza cvy_your_token por tu token guardado o rota el token arriba para rellenarlo automáticamente.",
       "tokenMissingHint": "Genera primero un token personal de API arriba y pégalo en el encabezado Authorization.",
-      "capabilitiesSummary": "Incluye 9 herramientas (plantillas, edición, preparación, publicación, exportación PDF, adaptación a ofertas), recursos y prompts guiados."
+      "capabilitiesSummary": "Incluye 10 herramientas (plantillas, edición, preparación, publicación, exportación PDF, YAML a PDF, adaptación a ofertas), recursos y prompts guiados."
     }
   },
   "analytics": {

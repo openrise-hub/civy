@@ -115,7 +115,7 @@
       "scrubberAria": "左右对比简历模板",
       "scrubberHint": "拖动分隔线、按方向键或双击居中对齐",
       "presets": {
-        "modernExecutive": "现代 / 高管",
+        "modernExecutive": "Carbon / 高管",
         "creativeClassic": "创意 / 经典",
         "minimalAcademic": "极简 / 学术"
       }
@@ -301,6 +301,7 @@
       "timeline": "时间轴"
     },
     "names": {
+      "carbon": "Carbon 曜石",
       "modern": "现代",
       "classic": "经典",
       "minimal": "极简",
@@ -325,6 +326,7 @@
       "dark": "曜石暗黑"
     },
     "descriptions": {
+      "carbon": "高对比度曜石黑排版、工程双栏页眉与利落分割线，专为技术与研发履历打造。",
       "modern": "利落的单栏布局搭配钴蓝点缀、左右对齐的标题与日期行，提供干净的 ATS 解析体验。",
       "classic": "传统衬线字体配双细线板块分隔符、两端对齐正文与标准公文比例。",
       "minimal": "单色墨黑、左对齐报头与无边框板块标题，让内容清晰度达到极致。",
@@ -971,6 +973,7 @@
       "nextTemplateAria": "下一个模板",
       "subtitle": "同一份个人履历，在每套印刷级模板中呈现精准定制的排版气质。",
       "notes": {
+        "carbon": "曜石黑精度，工程网格",
         "modern": "层级清晰，结构化网格",
         "executive": "领导力衬线体，从容留白",
         "classic": "编辑级衬线体，利落分隔线",
@@ -1163,7 +1166,7 @@
     },
     "importDialog": {
       "title": "导入简历",
-      "description": "导入现有的 PDF、YAML（Civy 或 RenderCV）、JSON Resume 或 CSV 文件。",
+      "description": "导入现有的 PDF、YAML（Civy YAML）、JSON Resume 或 CSV 文件。",
       "readingAria": "正在读取文件",
       "reading": "正在解析您的文件...",
       "dropPrompt": "将文件拖放到此处，或点击浏览选择",
@@ -1361,7 +1364,7 @@
     "developerApi": "开发者 API",
     "apiCard": {
       "title": "个人 API 与 Git 同步",
-      "description": "从终端或 GitHub Actions 将 Civy YAML、RenderCV YAML 或 JSON Resume 文件直接同步到您的在线简历链接。",
+      "description": "从终端或 GitHub Actions 将 Civy YAML 或 JSON Resume 文件直接同步到您的在线简历链接。",
       "activeToken": "当前有效个人令牌",
       "noToken": "暂无有效令牌",
       "activeBadge": "有效",
@@ -1393,7 +1396,7 @@
       "tokenReadyHint": "上方新生成的令牌已自动填入此配置片段中。",
       "tokenStoredHint": "请将 cvy_your_token 替换为您保存的令牌，或在上方轮换令牌以自动填入一次。",
       "tokenMissingHint": "请先在上方生成个人 API 令牌，然后将其粘贴到 Authorization 请求头中。",
-      "capabilitiesSummary": "包含 9 个工具（模板、编辑、就绪度检查、发布、PDF 导出、职位定制）、简历资源及引导式工作流提示词。"
+      "capabilitiesSummary": "包含 10 个工具（模板、编辑、就绪度检查、发布、PDF 导出、YAML 转 PDF、职位定制）、简历资源及引导式工作流提示词。"
     }
   },
   "analytics": {

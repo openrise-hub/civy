@@ -126,13 +126,22 @@ export const tailorResumeShape = {
   createDraft: z.boolean().optional(),
 };
 
+export const renderYamlToPdfShape = {
+  yaml: z.string().min(1).max(150_000),
+  resumeId: z.uuid().optional(),
+  title: z.string().min(1).max(100).optional(),
+  includeBase64: z.boolean().optional(),
+};
+
 export const createResumeInputSchema = z.object(createResumeShape);
 export const updateResumeInputSchema = z.object(updateResumeShape);
 export const tailorResumeInputSchema = z.object(tailorResumeShape);
+export const renderYamlToPdfInputSchema = z.object(renderYamlToPdfShape);
 
 export type McpCreateResumeInput = z.infer<typeof createResumeInputSchema>;
 export type McpUpdateResumeInput = z.infer<typeof updateResumeInputSchema>;
 export type McpTailorResumeInput = z.infer<typeof tailorResumeInputSchema>;
+export type McpRenderYamlToPdfInput = z.infer<typeof renderYamlToPdfInputSchema>;
 export type McpStyleInput = z.infer<typeof mcpStyleInputSchema>;
 export type McpPersonalInput = z.infer<typeof mcpPersonalInputSchema>;
 export type McpEntryInput = z.infer<typeof mcpEntryInputSchema>;

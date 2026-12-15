@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { getAuthContext } from "@/lib/auth/session";
 import { trackEvent } from "@/lib/analytics/actions";
 import { isCommunityEdition } from "@/lib/edition";
-import { isProTemplate } from "@/constants/limits";
+import { DEFAULT_TEMPLATE, isProTemplate } from "@/constants/limits";
 import { isUuid } from "./defaults";
 import {
   checkResumeQuota,
@@ -73,12 +73,12 @@ export async function restoreResume(id: string): Promise<{ error?: string }> {
 }
 
 function extractTemplateFromData(data: unknown): string {
-  if (typeof data !== "object" || data === null) return "modern";
+  if (typeof data !== "object" || data === null) return DEFAULT_TEMPLATE;
   const record = data as Record<string, unknown>;
   const metadata = record.metadata;
-  if (typeof metadata !== "object" || metadata === null) return "modern";
+  if (typeof metadata !== "object" || metadata === null) return DEFAULT_TEMPLATE;
   const template = (metadata as Record<string, unknown>).template;
-  return typeof template === "string" ? template : "modern";
+  return typeof template === "string" ? template : DEFAULT_TEMPLATE;
 }
 
 async function checkPublishTemplateAccess(

@@ -34,10 +34,10 @@ function sliceProgress(text: string, step: number, totalSteps: number): string {
 }
 
 function resolveTemplateForTick(tick: number): string {
-  if (tick < 133) return "modern";
+  if (tick < 133) return SHOWCASE_DEFAULTS.template;
   const slot = Math.floor((tick - 133) / 15);
   const clamped = Math.min(SHOWCASE_TEMPLATES.length - 1, Math.max(0, slot));
-  return SHOWCASE_TEMPLATES[clamped]?.id ?? "modern";
+  return SHOWCASE_TEMPLATES[clamped]?.id ?? SHOWCASE_DEFAULTS.template;
 }
 
 function buildTemplateAndReorderFrame(t: number): LiveDemoState {
@@ -63,7 +63,7 @@ function buildPolishFrame(t: number): LiveDemoState {
     fullName: SHOWCASE_DEFAULTS.fullName,
     jobTitle: SHOWCASE_DEFAULTS.jobTitle,
     experienceBullet: polished ? SHOWCASE_DEFAULTS.polishedBullet : SHOWCASE_DEFAULTS.plainBullet,
-    template: "modern",
+    template: SHOWCASE_DEFAULTS.template,
     reversedSections: false,
     activeField: "bullet",
     activeSectionId: "sec-experience",
@@ -82,7 +82,7 @@ export function computeDemoTick(tick: number): LiveDemoState {
       fullName: sliceProgress(SHOWCASE_DEFAULTS.fullName, t, 22),
       jobTitle: "",
       experienceBullet: SHOWCASE_DEFAULTS.plainBullet,
-      template: "modern",
+      template: SHOWCASE_DEFAULTS.template,
       reversedSections: false,
       activeField: "name",
       activeSectionId: null,
@@ -98,7 +98,7 @@ export function computeDemoTick(tick: number): LiveDemoState {
       fullName: SHOWCASE_DEFAULTS.fullName,
       jobTitle: sliceProgress(SHOWCASE_DEFAULTS.jobTitle, t - 27, 28),
       experienceBullet: SHOWCASE_DEFAULTS.plainBullet,
-      template: "modern",
+      template: SHOWCASE_DEFAULTS.template,
       reversedSections: false,
       activeField: "role",
       activeSectionId: null,
@@ -114,7 +114,7 @@ export function computeDemoTick(tick: number): LiveDemoState {
       fullName: SHOWCASE_DEFAULTS.fullName,
       jobTitle: SHOWCASE_DEFAULTS.jobTitle,
       experienceBullet: sliceProgress(SHOWCASE_DEFAULTS.plainBullet, t - 61, 40),
-      template: "modern",
+      template: SHOWCASE_DEFAULTS.template,
       reversedSections: false,
       activeField: "bullet",
       activeSectionId: "sec-experience",

@@ -284,7 +284,7 @@ describe("MCP export, tailoring, resources, prompts, and client snippets", () =>
   it("exposes MCP resources (with redacted privacy tokens) and orchestration prompts", async () => {
     const resList = await rpc("resources/list");
     const resources = (resList.json.result as { resources: { uri: string }[] }).resources.map((r) => r.uri);
-    expect(resources).toEqual(["civy://templates", "civy://resumes"]);
+    expect(resources).toEqual(["civy://templates", "civy://resumes", "civy://schema/yaml"]);
 
     const tplList = await rpc("resources/templates/list");
     const templates = (tplList.json.result as { resourceTemplates: { uriTemplate: string }[] }).resourceTemplates;

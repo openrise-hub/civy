@@ -10,7 +10,6 @@ import {
   listResumesForMcp,
   publishResumeForMcp,
   updateResumeForMcp,
-  type PdfExportReport,
   type ServiceResult,
 } from "./resume-service";
 import {
@@ -21,10 +20,12 @@ import {
   listResumesShape,
   listTemplatesShape,
   publishResumeShape,
+  renderYamlToPdfShape,
   tailorResumeShape,
   updateResumeShape,
 } from "./schemas";
 import { listTemplatesForMcp } from "./template-catalog";
+import { renderYamlToPdfForMcp } from "./yaml-pdf-service";
 
 function toolSuccess(payload: unknown): CallToolResult {
   return {
@@ -43,7 +44,9 @@ function fromServiceResult<T>(result: ServiceResult<T>): CallToolResult {
   return result.ok ? toolSuccess(result.data) : toolError(result.error);
 }
 
-function buildPdfToolResult(result: ServiceResult<PdfExportReport>): CallToolResult {
+function buildPdfToolResult(
+  result: ServiceResult<{ resumeId: string; base64?: string }>,
+): CallToolResult {
   if (!result.ok) return toolError(result.error);
   const { base64, ...meta } = result.data;
   if (!base64) return toolSuccess(meta);
@@ -195,6 +198,18 @@ function registerWriteTools(server: McpServer, userId: string): void {
       annotations: WRITE_NON_IDEMPOTENT_ANNOTATIONS,
     },
     async (args) => fromServiceResult(await tailorResumeForJobForMcp(userId, args)),
+  );
+
+  server.registerTool(
+    "render_yaml_to_pdf",
+    {
+      title: "Render YAML Resume to PDF",
+      description:
+        "Parse Civy declarative YAML (cv and optional design sections), create or update a saved resume, and render a print-ready PDF in one step.",
+      inputSchema: renderYamlToPdfShape,
+      annotations: WRITE_IDEMPOTENT_ANNOTATIONS,
+    },
+    async (args) => buildPdfToolResult(await renderYamlToPdfForMcp(userId, args)),
   );
 }
 

@@ -2,7 +2,8 @@ import "server-only";
 import { revalidatePath } from "next/cache";
 import { RESUME_LIMITS } from "@/constants/limits";
 import { getAppUrl } from "@/lib/edition";
-import { serializeResumeToJson, serializeResumeToYaml } from "@/lib/resumes/import-export";
+import { serializeResumeToJson } from "@/lib/resumes/import-export";
+import { serializeResumeToDeclarativeYaml } from "./declarative-yaml";
 import { computeResumeReadiness, type ResumeReadiness } from "@/lib/resumes/readiness";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Resume } from "@/types/resume";
@@ -108,7 +109,9 @@ export async function getResumeForMcp(
   const slug = typeof data.slug === "string" ? data.slug : null;
   const { editorUrl, publicUrl } = buildUrls(resumeId, isPublic, slug);
   const serialized =
-    format === "yaml" ? serializeResumeToYaml(safeResume) : serializeResumeToJson(safeResume);
+    format === "yaml"
+      ? serializeResumeToDeclarativeYaml(safeResume)
+      : serializeResumeToJson(safeResume);
 
   return {
     ok: true,

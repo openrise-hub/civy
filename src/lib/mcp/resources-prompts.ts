@@ -143,7 +143,65 @@ function registerPrompts(server: McpServer): void {
   );
 }
 
+const CIVY_YAML_SCHEMA_DOC = [
+  "cv:",
+  "  name: Full Name",
+  "  headline: Target Job Title",
+  "  email: name@example.com",
+  "  phone: '+1 555 0100'",
+  "  location: City, Country",
+  "  website: https://example.com",
+  "  links:",
+  "    - label: GitHub",
+  "      url: https://github.com/username",
+  "  sections:",
+  "    Summary:",
+  "      - Concise engineering summary with measurable scope.",
+  "    Experience:",
+  "      - position: Senior Software Engineer",
+  "        company: Acme Corp",
+  "        location: Remote",
+  "        start_date: 2022-01",
+  "        end_date: Present",
+  "        highlights:",
+  "          - Reduced p99 latency by 42% across core services.",
+  "    Skills:",
+  "      - label: Languages",
+  "        details: TypeScript, Go, SQL",
+  "design:",
+  "  theme: carbon",
+  "  page_size: a4",
+  "  font_family: Inter",
+  "  density: balanced",
+  "  colors:",
+  "    accent: '#0B1215'",
+  "    text: '#1E293B'",
+  "    page: '#FFFFFF'",
+].join("\n");
+
+function registerSchemaResource(server: McpServer): void {
+  server.registerResource(
+    "civy-yaml-schema",
+    "civy://schema/yaml",
+    {
+      title: "Civy Declarative YAML Schema",
+      description: "Editable cv and design YAML structure supported by get_resume, update_resume, and render_yaml_to_pdf.",
+      mimeType: "text/yaml",
+    },
+    (uri) => ({
+      contents: [
+        {
+          uri: uri.href,
+          mimeType: "text/yaml",
+          text: CIVY_YAML_SCHEMA_DOC,
+        },
+      ],
+    }),
+  );
+}
+
 export function registerCivyResourcesAndPrompts(server: McpServer, userId: string): void {
   registerResources(server, userId);
+  registerSchemaResource(server);
   registerPrompts(server);
 }

@@ -1,3 +1,4 @@
+import { DEFAULT_TEMPLATE } from "@/constants/limits";
 import type { Resume, Section } from "@/types/resume";
 import type { OnboardingPayload } from "./actions";
 import type { PersonalStepState } from "./PersonalStep";
@@ -219,8 +220,8 @@ export function buildLivePreviewResume(input: OnboardingDraftInput): Resume {
     },
     sections,
     metadata: {
-      template: "modern",
-      colors: { background: "#ffffff", text: "#0b1215", accents: ["#059669"] },
+      template: DEFAULT_TEMPLATE,
+      colors: { background: "#ffffff", text: "#1e293b", accents: ["#0b1215"] },
       typography: { fontFamily: "Inter", fontSize: "md" },
       showTopNote: false,
       showFooter: false,
