@@ -157,7 +157,7 @@ function OnboardingTopBar({ step }: { step: number }): React.JSX.Element {
   return (
     <div className="flex items-center justify-between mb-8">
       <Link
-        href="/dashboard"
+        href="/dashboard?skipOnboarding=true"
         className="inline-flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground transition-colors"
       >
         <ArrowLeft className="size-4" />

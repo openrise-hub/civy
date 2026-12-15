@@ -162,14 +162,12 @@ export function CreateResumeButton({
 function SidebarActions({
   isAtLimit,
   isCreating,
-  isPremium,
   onCreate,
   onOpenImport,
   onNavigate,
 }: {
   isAtLimit: boolean;
   isCreating: boolean;
-  isPremium: boolean;
   onCreate: () => void;
   onOpenImport: () => void;
   onNavigate?: (() => void) | undefined;
@@ -182,7 +180,7 @@ function SidebarActions({
         <Upload className="size-3.5" />
         <span>Import PDF / YAML / JSON</span>
       </Button>
-      {isPremium ? (
+      {!isAtLimit ? (
         <Button
           variant="ghost"
           size="sm"
@@ -240,7 +238,6 @@ export function SidebarBody({
       <SidebarActions
         isAtLimit={isAtLimit}
         isCreating={isCreating}
-        isPremium={isPremium}
         onCreate={onCreate}
         onOpenImport={onOpenImport}
         onNavigate={onNavigate}
