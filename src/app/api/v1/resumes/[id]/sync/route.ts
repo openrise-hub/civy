@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 import { revalidatePath } from "next/cache";
 import { createAdminClient } from "@/lib/supabase/admin";
-import { parsePersonalToken, verifyTokenSecret } from "@/lib/api/personal-token";
+import { authenticateBearerUser } from "@/lib/api/bearer-auth";
 import { isUuid } from "@/lib/resumes/defaults";
 import { hydrateResumeFromRecord } from "@/lib/resumes/hydrate";
 import {
@@ -15,21 +15,6 @@ const MAX_SYNC_BYTES = 200_000;
 
 interface RouteContext {
   params: Promise<{ id: string }>;
-}
-
-async function authenticateBearerUser(request: Request): Promise<string | null> {
-  const parsed = parsePersonalToken(request.headers.get("authorization"));
-  if (!parsed) return null;
-
-  const admin = createAdminClient();
-  const { data, error } = await admin.auth.admin.getUserById(parsed.userId);
-  if (error) return null;
-
-  const storedHash = (data.user.app_metadata as { civy_api_token_hash?: unknown }).civy_api_token_hash;
-  if (typeof storedHash !== "string") return null;
-  if (!verifyTokenSecret(parsed.secret, storedHash)) return null;
-
-  return data.user.id;
 }
 
 export async function GET(request: Request, context: RouteContext): Promise<NextResponse> {
