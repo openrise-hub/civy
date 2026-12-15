@@ -97,7 +97,7 @@
       }
     },
     "showcase": {
-      "heading": "同一段履历，截然不同的版面格调。",
+      "heading": "同一段履历，<accent>截然不同的版面格调。</accent>",
       "subtitle": "底层履历数据始终保持结构化，因此切换模板时，字体、间距与视觉层级会即时重排，绝不破坏排版规则。",
       "viewModeAria": "视图模式",
       "tabCompare": "对比",

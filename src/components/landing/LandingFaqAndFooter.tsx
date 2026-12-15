@@ -9,40 +9,18 @@ import { CivyHorizontalLockup } from "@/components/brand/CivyLogo";
 import { StudioTransitionLink } from "@/components/navigation/StudioTransitionProvider";
 import { layerSrc, layerSrcSet } from "./layer-src";
 import { BackToTopLink, FooterBottomRow } from "./LandingFooterWordmark";
+import { DEFAULT_FAQ_ID, FaqAccordion, useFaqItems, type FaqItem } from "./LandingFaqAccordion";
 import { LandingLocalePicker } from "./LandingNav";
 import { useParallaxTrack } from "./useParallaxScene";
 
-interface FaqItem {
-  id: string;
-  question: string;
-  answer: string;
-  actionHref: string;
-  actionLabel: string;
-}
-
-const FAQ_DEFS = [
-  { id: "free", key: "free", href: "#workbench" },
-  { id: "ats", key: "ats", href: "#templates" },
-  { id: "switch", key: "switch", href: "#templates" },
-  { id: "live-link", key: "liveLink", href: "#capabilities" },
-  { id: "cancel", key: "cancel", href: "#pricing" },
-] as const;
-
-function FaqReadingStage(): React.JSX.Element {
+function FaqTabbedStage({ items }: { items: FaqItem[] }): React.JSX.Element {
   const t = useTranslations("landing.faq");
-  const [activeId, setActiveId] = useState<string>(FAQ_DEFS[0].id);
-  const items: FaqItem[] = FAQ_DEFS.map((def) => ({
-    id: def.id,
-    question: t(`${def.key}Q`),
-    answer: t(`${def.key}A`),
-    actionHref: def.href,
-    actionLabel: t(`${def.key}Action`),
-  }));
+  const [activeId, setActiveId] = useState<string>(DEFAULT_FAQ_ID);
   const activeItem = items.find((item) => item.id === activeId) ?? items[0];
   if (!activeItem) return <div />;
 
   return (
-    <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch lg:gap-10">
+    <div className="mt-10 grid grid-cols-1 gap-6 max-md:hidden lg:grid-cols-12 lg:items-stretch lg:gap-10">
       <div className="flex flex-col justify-between gap-2 lg:col-span-5" role="tablist" aria-label={t("tablistAria")}>
         {items.map((item) => {
           const active = item.id === activeId;
@@ -92,6 +70,17 @@ function FaqReadingStage(): React.JSX.Element {
         </div>
       </div>
     </div>
+  );
+}
+
+function FaqReadingStage(): React.JSX.Element {
+  const items = useFaqItems();
+
+  return (
+    <>
+      <FaqAccordion items={items} />
+      <FaqTabbedStage items={items} />
+    </>
   );
 }
 

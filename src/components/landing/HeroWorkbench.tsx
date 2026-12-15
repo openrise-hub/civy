@@ -6,7 +6,8 @@ import { useTranslations } from "next-intl";
 import { ArrowRight, Check, Copy, Pause, Play, Type } from "lucide-react";
 import { StudioTransitionLink } from "@/components/navigation/StudioTransitionProvider";
 import { CivyMonogram } from "@/components/brand/CivyLogo";
-import { buildShowcaseResume } from "./demo-resume-data";
+import { useIsMobile } from "@/hooks/use-mobile";
+import { buildShowcaseResume, PHONE_SHOWCASE_TEMPLATE_IDS } from "./demo-resume-data";
 import { layerSrc, layerSrcSet } from "./layer-src";
 import { ScaledRealResume } from "./ScaledRealResume";
 import { StudioEditorControls } from "./StudioEditorControls";
@@ -84,7 +85,7 @@ function StudioTopBar({
           type="button"
           onClick={onToggleAuto}
           aria-label={autoPlay ? t("pauseDemoAria") : t("playDemoAria")}
-          className="civy-press inline-flex items-center gap-1.5 rounded-lg border border-[#E5E3DB] bg-white px-2.5 py-1 text-[13px] font-medium text-[#38474E] hover:text-[#0B1215]"
+          className="civy-press inline-flex items-center gap-1.5 rounded-lg border border-[#E5E3DB] bg-white px-2.5 py-1 text-[13px] font-medium text-[#38474E] hover:text-[#0B1215] max-md:hidden"
         >
           {autoPlay ? <Pause className="size-3.5" aria-hidden="true" /> : <Play className="size-3.5" aria-hidden="true" />}
           <span className="hidden sm:inline">{autoPlay ? t("pause") : t("auto")}</span>
@@ -130,7 +131,7 @@ function OutputCanvasPane({
         </div>
       </div>
 
-      <div className="civy-reader-scroll min-h-0 flex-1 overflow-y-auto px-4 pt-5 sm:px-7 sm:pt-7">
+      <div className="civy-reader-scroll min-h-0 flex-1 overflow-y-auto px-4 pt-5 max-md:touch-pan-y max-md:overflow-hidden sm:px-7 sm:pt-7">
         <div className="mx-auto max-w-[440px] pb-12">
           <div
             className={`overflow-hidden bg-white shadow-[0_20px_50px_-18px_rgba(11,18,21,0.28)] ring-1 ring-black/8 ${
@@ -222,7 +223,11 @@ function useHeroSectionLabels(t: ReturnType<typeof useTranslations>) {
 
 export function HeroWorkbench(): React.JSX.Element {
   const t = useTranslations("landing.hero");
-  const { state, autoPlay, setAutoPlay, updateField } = useLiveDemoLoop(true);
+  const isPhone = useIsMobile();
+  const { state, autoPlay, setAutoPlay, updateField } = useLiveDemoLoop(
+    true,
+    isPhone ? PHONE_SHOWCASE_TEMPLATE_IDS : null,
+  );
   const [outputMode, setOutputMode] = useState<OutputMode>("pdf");
   const [copied, setCopied] = useState(false);
   const { containerRef, mediaRef } = useParallaxTrack<HTMLElement, HTMLImageElement>(24, 1.06);

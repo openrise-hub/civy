@@ -3,6 +3,7 @@
 import type React from "react";
 import { useMemo, useRef } from "react";
 import { useTranslations } from "next-intl";
+import { useIsMobile } from "@/hooks/use-mobile";
 import type { TemplateEntry } from "@/lib/templates/registry";
 import type { Resume } from "@/types/resume";
 import {
@@ -10,7 +11,7 @@ import {
   type ShowcasePersonaPreset,
 } from "./demo-resume-data";
 import { ShowcaseBackdrop } from "./ShowcaseBackdrop";
-import { ProofingToolbar, TemplateRailColumn } from "./TemplateCompareControls";
+import { PhoneSheetSelectors, ProofingToolbar, TemplateRailColumn } from "./TemplateCompareControls";
 import { TemplateModeTransition } from "./TemplateModeTransition";
 import { TemplateScrubberStage } from "./TemplateScrubberStage";
 import {
@@ -39,9 +40,11 @@ function ShowcaseControlsHeader({
           className="text-3xl font-extrabold tracking-[-0.035em] text-[#F7F6F2] sm:text-5xl"
           style={{ fontFamily: "var(--font-civy-display), 'Helvetica Neue', Arial, sans-serif" }}
         >
-          {t("heading")}
+          {t.rich("heading", {
+            accent: (chunks) => <span className="text-[#D8E5DE] max-md:block">{chunks}</span>,
+          })}
         </h2>
-        <p className="mt-3 text-base leading-relaxed text-[#E5E3DB]/85">
+        <p className="mt-3 text-base leading-relaxed text-[#E5E3DB]/85 max-md:text-[#E5E3DB]">
           {t("subtitle")}
         </p>
       </div>
@@ -95,7 +98,7 @@ function GalleryPersonaStrip({
   const tHero = useTranslations("landing.hero.personas");
 
   return (
-    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/12 bg-[#101C1F]/80 px-4 py-3 backdrop-blur-sm">
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/12 bg-[#101C1F]/80 px-4 py-3 backdrop-blur-sm max-md:hidden">
       <span className="text-xs font-medium text-[#E5E3DB]/80">
         {t("galleryPersonaLabel")}
       </span>
@@ -174,7 +177,14 @@ function ProofingTableGrid({
 
   return (
     <div dir="ltr" className="grid grid-cols-1 lg:grid-cols-12">
-      <div className="border-b border-[#E5E3DB] lg:col-span-3 lg:border-e lg:border-b-0">
+      <PhoneSheetSelectors
+        entries={entries}
+        leftTemplate={leftTemplate}
+        rightTemplate={rightTemplate}
+        onSelectLeft={onSelectLeft}
+        onSelectRight={onSelectRight}
+      />
+      <div className="border-b border-[#E5E3DB] max-md:hidden lg:col-span-3 lg:border-e lg:border-b-0">
         <div ref={leftRailRef} className="h-full">
           <TemplateRailColumn sideLabel={t("leftSheet")} entries={entries} selectedId={leftTemplate} onSelect={onSelectLeft} />
         </div>
@@ -195,7 +205,7 @@ function ProofingTableGrid({
         />
       </div>
 
-      <div className="border-t border-[#E5E3DB] lg:col-span-3 lg:border-t-0 lg:border-s">
+      <div className="border-t border-[#E5E3DB] max-md:hidden lg:col-span-3 lg:border-t-0 lg:border-s">
         <div ref={rightRailRef} className="h-full">
           <TemplateRailColumn sideLabel={t("rightSheet")} entries={entries} selectedId={rightTemplate} onSelect={onSelectRight} />
         </div>
@@ -251,7 +261,9 @@ export function TemplateCompareShowcase(): React.JSX.Element {
   const cornerTicksRef = useRef<HTMLDivElement | null>(null);
   const s = useShowcaseWorkbenchState({ sectionRef, stageCardRef, leftRailRef, rightRailRef, cornerTicksRef });
   const entries = useMemo(() => getLandingTemplateEntries(), []);
-  const activePersona = SHOWCASE_PERSONAS.find((p) => p.id === s.personaId) ?? SHOWCASE_PERSONAS[0];
+  const isPhone = useIsMobile();
+  const personaId: ShowcasePersonaPreset["id"] = isPhone ? "architect" : s.personaId;
+  const activePersona = SHOWCASE_PERSONAS.find((p) => p.id === personaId) ?? SHOWCASE_PERSONAS[0];
   const sectionLabels = useMemo(
     () => ({
       experience: tHero("experience"),
@@ -296,7 +308,7 @@ export function TemplateCompareShowcase(): React.JSX.Element {
           {s.renderedMode === "compare" ? (
             <CompareStageCard
               entries={entries}
-              personaId={s.personaId}
+              personaId={personaId}
               leftTemplate={s.leftTemplate}
               rightTemplate={s.rightTemplate}
               leftResume={leftResume}
@@ -317,7 +329,7 @@ export function TemplateCompareShowcase(): React.JSX.Element {
             />
           ) : (
             <div>
-              <GalleryPersonaStrip personaId={s.personaId} onSelectPersona={s.onSelectPersona} />
+              <GalleryPersonaStrip personaId={personaId} onSelectPersona={s.onSelectPersona} />
               <TemplateSpecimenGallery persona={activePersona} />
             </div>
           )}
