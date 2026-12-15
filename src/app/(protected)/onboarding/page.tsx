@@ -165,9 +165,9 @@ function OnboardingHeading({ step }: { step: number }): React.JSX.Element {
 
 function OnboardingDesktopPreview({ resume }: { resume: ReturnType<typeof buildLivePreviewResume> }): React.JSX.Element {
   return (
-    <div className="hidden lg:flex flex-col border-s border-border bg-[var(--civy-desk)] p-8">
-      <div className="h-full min-h-[640px] w-full">
-        <ResumeThumbnail resume={resume} className="h-full w-full" insetPadding={32} />
+    <div className="hidden lg:flex items-center justify-center border-s border-border bg-[var(--civy-desk)] p-8">
+      <div className="w-full max-w-[min(100%,calc((100dvh-4rem)*210/297))] aspect-[210/297]">
+        <ResumeThumbnail resume={resume} className="h-full w-full" insetPadding={12} />
       </div>
     </div>
   );
