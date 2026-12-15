@@ -5,9 +5,9 @@ import { memo, useEffect, useMemo, useRef, useState } from "react";
 import { hydrateResumeFromRecord } from "@/lib/resumes/hydrate";
 import { computeResumeReadiness } from "@/lib/resumes/readiness";
 import { ResumePreview } from "@/components/preview/ResumePreview";
+import { PAGE_DIMENSIONS } from "@/lib/templates/metrics";
+import { resolveTemplateConfig } from "@/lib/templates/resolver";
 import type { Resume } from "@/types/resume";
-
-const SHEET_WIDTH = 794;
 
 interface ResumeThumbnailProps {
   resume?: Resume;
@@ -23,9 +23,17 @@ interface ResumeThumbnailProps {
   hoverLift?: boolean;
 }
 
-function BlankSheetWireframe({ templateName }: { templateName: string }): React.JSX.Element {
+function BlankSheetWireframe({
+  templateName,
+  width,
+  minHeight,
+}: {
+  templateName: string;
+  width: number;
+  minHeight: number;
+}): React.JSX.Element {
   return (
-    <div className="flex flex-col gap-8 bg-white px-14 pt-16 pb-20 text-[#0b1215]" style={{ width: SHEET_WIDTH, minHeight: 1123 }}>
+    <div className="flex flex-col gap-8 bg-white px-14 pt-16 pb-20 text-[#0b1215] civy-paper-shadow" style={{ width, minHeight }}>
       <div className="space-y-3 border-b border-[#e5e3db] pb-8">
         <div className="h-7 w-72 rounded bg-[#0b1215]/12" />
         <div className="h-4 w-48 rounded bg-[#059669]/25" />
@@ -83,21 +91,6 @@ export const ResumeThumbnail = memo(function ResumeThumbnailInner({
   const hostRef = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(0.28);
 
-  useEffect(() => {
-    const el = hostRef.current;
-    if (!el) return;
-
-    const update = (): void => {
-      const available = Math.max(80, el.clientWidth - insetPadding * 2);
-      setScale(available / SHEET_WIDTH);
-    };
-
-    update();
-    const observer = new ResizeObserver(update);
-    observer.observe(el);
-    return () => { observer.disconnect(); };
-  }, [insetPadding]);
-
   const hydrated = useMemo<Resume | null>(() => {
     const base =
       resume ??
@@ -118,6 +111,27 @@ export const ResumeThumbnail = memo(function ResumeThumbnailInner({
     };
   }, [resume, record, templateOverride]);
 
+  const pageDims = useMemo(() => {
+    if (!hydrated) return PAGE_DIMENSIONS.a4;
+    const cfg = resolveTemplateConfig(hydrated.metadata.template || "modern", hydrated.metadata.templateConfig);
+    return PAGE_DIMENSIONS[cfg.page.size];
+  }, [hydrated]);
+
+  useEffect(() => {
+    const el = hostRef.current;
+    if (!el) return;
+
+    const update = (): void => {
+      const available = Math.max(80, el.clientWidth - insetPadding * 2);
+      setScale(available / pageDims.width);
+    };
+
+    update();
+    const observer = new ResizeObserver(update);
+    observer.observe(el);
+    return () => { observer.disconnect(); };
+  }, [insetPadding, pageDims.width]);
+
   const isBlank = useMemo(() => (hydrated ? computeResumeReadiness(hydrated).isBlank : false), [hydrated]);
 
   return (
@@ -128,14 +142,14 @@ export const ResumeThumbnail = memo(function ResumeThumbnailInner({
       {hydrated ? (
         <div className={`absolute top-3 left-1/2 -translate-x-1/2 ${hoverLift ? "civy-sheet-glide" : ""}`}>
           <div
-            className="origin-top civy-paper-shadow"
+            className="origin-top"
             style={{
-              width: `${String(SHEET_WIDTH)}px`,
+              width: `${String(pageDims.width)}px`,
               transform: `scale(${String(scale)})`,
             }}
           >
             {isBlank ? (
-              <BlankSheetWireframe templateName={hydrated.metadata.template || "Modern"} />
+              <BlankSheetWireframe templateName={hydrated.metadata.template || "Modern"} width={pageDims.width} minHeight={pageDims.height} />
             ) : (
               <div className="-mt-4">
                 <ResumePreview resume={hydrated} />

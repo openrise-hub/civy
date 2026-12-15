@@ -151,7 +151,10 @@ export async function tryTemplate(formData: FormData): Promise<void> {
       .select("id")
       .single();
 
-    if (error) throw new Error(error.message);
+    if (error) {
+      console.error("Failed to apply template:", error.message);
+      throw new Error("Could not create resume. Please try again.");
+    }
     const newId = String(data.id);
     void trackEvent("create", newId);
     redirect(`/editor/${newId}`);
@@ -175,10 +178,11 @@ export async function deleteResume(id: string): Promise<{ error?: string }> {
 
   if (error) {
     console.error("Failed to delete resume:", error.message);
-    return { error: error.message };
+    return { error: "Could not delete resume. Please try again." };
   }
 
   revalidatePath("/dashboard");
+  revalidatePath("/dashboard/trash");
   return {};
 }
 
@@ -227,7 +231,7 @@ export async function saveResume(
 
   if (error) {
     console.error("Failed to save resume:", error.message);
-    return { error: error.message };
+    return { error: "Could not save resume changes. Please try again." };
   }
 
   return {};

@@ -67,7 +67,7 @@ export async function restoreResume(id: string): Promise<{ error?: string }> {
 
   if (error) {
     console.error("Failed to restore resume:", error.message);
-    return { error: error.message };
+    return { error: "Could not restore resume. Please try again." };
   }
 
   revalidatePath("/dashboard");
@@ -133,7 +133,8 @@ export async function toggleResumeVisibility(
     .eq("user_id", auth.user.id);
 
   if (updateError) {
-    return { isPublic: currentIsPublic, slug: currentSlug, error: updateError.message };
+    console.error("Failed to toggle visibility:", updateError.message);
+    return { isPublic: currentIsPublic, slug: currentSlug, error: "Could not update sharing visibility. Please try again." };
   }
 
   revalidatePath("/dashboard");
@@ -153,7 +154,10 @@ export async function regenerateSlug(id: string): Promise<{ slug: string | null;
     .eq("id", id)
     .eq("user_id", auth.user.id);
 
-  if (error) return { slug: null, error: error.message };
+  if (error) {
+    console.error("Failed to regenerate slug:", error.message);
+    return { slug: null, error: "Could not generate a new share link. Please try again." };
+  }
   revalidatePath("/dashboard");
   return { slug: newSlug };
 }
@@ -205,7 +209,7 @@ export async function restoreVersion(
 
   if (updateError) {
     console.error("Failed to restore version:", updateError.message);
-    return { error: updateError.message };
+    return { error: "Could not restore that version. Please try again." };
   }
 
   revalidatePath(`/editor/${resumeId}`);
@@ -250,7 +254,7 @@ export async function bulkDuplicateResumes(
 
   if (insertError) {
     console.error("Bulk duplicate failed:", insertError.message);
-    return { error: insertError.message };
+    return { error: "Could not duplicate the selected resumes. Please try again." };
   }
 
   revalidatePath("/dashboard");
@@ -267,7 +271,8 @@ export async function bulkDeleteResumes(
   const auth = await getAuthContext();
   if (!auth.ok) return { error: auth.error };
 
-  const { data, error } = await auth.supabase
+  const admin = createAdminClient();
+  const { data, error } = await admin
     .from("resumes")
     .update({ deleted_at: new Date().toISOString() })
     .eq("user_id", auth.user.id)
@@ -277,10 +282,11 @@ export async function bulkDeleteResumes(
 
   if (error) {
     console.error("Bulk delete failed:", error.message);
-    return { error: error.message };
+    return { error: "Could not delete the selected resumes. Please try again." };
   }
 
   revalidatePath("/dashboard");
+  revalidatePath("/dashboard/trash");
   return { count: data.length };
 }
 
@@ -313,7 +319,7 @@ export async function assignResumeToFolder(
 
   if (error) {
     console.error("Failed to assign folder:", error.message);
-    return { error: error.message };
+    return { error: "Could not move resume to that folder. Please try again." };
   }
 
   revalidatePath("/dashboard");

@@ -3,16 +3,7 @@
 import type * as React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useTranslations, useLocale } from "next-intl";
-import {
-  CrownIcon,
-  Maximize2Icon,
-  Minimize2Icon,
-  RulerIcon,
-  SearchCheckIcon,
-  ZoomInIcon,
-  ZoomOutIcon,
-} from "lucide-react";
-import { ThinkingOrb } from "thinking-orbs";
+import { CrownIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toastManager } from "@/components/ui/toast";
 import { useResumeStore } from "@/stores/useResumeStore";
@@ -20,11 +11,13 @@ import { useUser } from "@/contexts/UserContext";
 import { isProTemplate } from "@/constants/limits";
 import { serializeResumeToText } from "@/lib/resumes/serialize";
 import { resolveTemplateConfig } from "@/lib/templates/resolver";
+import { PAGE_DIMENSIONS } from "@/lib/templates/metrics";
 import {
   applyAutoFitStep,
   detectFitLevel,
 } from "@/lib/templates/layout-presets";
 import { ResumePreview } from "@/components/preview/ResumePreview";
+import { FloatingCanvasDock } from "@/components/editor/FloatingCanvasDock";
 import { UpgradeModal } from "@/components/upgrade/UpgradeModal";
 import {
   AtsReviewDrawer,
@@ -32,120 +25,38 @@ import {
   type AtsAnalysisResult,
 } from "@/components/editor/AtsReviewDrawer";
 
-const SHEET_WIDTH = 794;
-
-function FloatingCanvasDock({
-  effectiveZoom,
-  isFitMode,
-  showGuides,
-  pageCount,
-  analyzing,
-  onZoomOut,
-  onZoomFit,
-  onZoomIn,
-  onToggleGuides,
-  onFitOnePage,
-  onOpenAts,
-}: {
-  effectiveZoom: number;
-  isFitMode: boolean;
-  showGuides: boolean;
-  pageCount: number;
-  analyzing: boolean;
-  onZoomOut: () => void;
-  onZoomFit: () => void;
-  onZoomIn: () => void;
-  onToggleGuides: () => void;
-  onFitOnePage: () => void;
-  onOpenAts: () => void;
-}): React.JSX.Element {
-  const t = useTranslations("editor.preview");
-
-  return (
-    <div className="pointer-events-none absolute inset-x-0 bottom-4 z-20 flex justify-center px-4">
-      <div className="pointer-events-auto inline-flex flex-wrap items-center justify-center gap-1 rounded-xl border border-border bg-card/95 p-1 shadow-lg backdrop-blur-md">
-        <Button size="icon-xs" variant="ghost" onClick={onZoomOut} disabled={effectiveZoom <= 0.4} aria-label={t("zoom")}>
-          <ZoomOutIcon className="size-3.5" />
-        </Button>
-        <button
-          type="button"
-          onClick={onZoomFit}
-          className="inline-flex items-center gap-1 rounded-md px-2 py-1 text-xs font-medium tabular-nums text-foreground hover:bg-muted transition-colors"
-          title={`${t("resetZoom")} (Ctrl+0)`}
-        >
-          <Maximize2Icon className={`size-3 ${isFitMode ? "text-primary" : "opacity-60"}`} />
-          <span>{Math.round(effectiveZoom * 100)}%</span>
-        </button>
-        <Button size="icon-xs" variant="ghost" onClick={onZoomIn} disabled={effectiveZoom >= 1.8} aria-label={t("zoom")}>
-          <ZoomInIcon className="size-3.5" />
-        </Button>
-
-        <span className="mx-0.5 h-4 w-px bg-border" />
-
-        <span
-          className={`px-2 py-0.5 text-[11px] font-medium tabular-nums ${
-            pageCount > 1 ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground"
-          }`}
-        >
-          {pageCount} {pageCount === 1 ? "page" : "pages"}
-          {pageCount > 1 ? " (overflow)" : ""}
-        </span>
-
-        {pageCount > 1 ? (
-          <Button
-            size="xs"
-            variant="ghost"
-            onClick={onFitOnePage}
-            className="text-xs font-medium text-primary"
-            title="Tighten spacing to fit 1 page"
-          >
-            <Minimize2Icon className="size-3" />
-            <span>Fit 1 page</span>
-          </Button>
-        ) : null}
-
-        <span className="mx-0.5 h-4 w-px bg-border" />
-
-        <Button
-          size="icon-xs"
-          variant={showGuides ? "secondary" : "ghost"}
-          onClick={onToggleGuides}
-          aria-label={t("showGuides")}
-          title={t("showGuides")}
-        >
-          <RulerIcon className={`size-3.5 ${showGuides ? "text-primary" : ""}`} />
-        </Button>
-
-        <span className="mx-0.5 h-4 w-px bg-border" />
-
-        <Button size="xs" variant="ghost" onClick={onOpenAts} disabled={analyzing} className="text-xs font-medium">
-          {analyzing ? (
-            <ThinkingOrb state="searching" size={20} aria-label="Analyzing resume" />
-          ) : (
-            <SearchCheckIcon className="size-3.5 text-primary" />
-          )}
-          <span>{t("atsCheck")}</span>
-        </Button>
-      </div>
-    </div>
-  );
-}
-
-function useCanvasFitScale(ref: React.RefObject<HTMLDivElement | null>): number {
-  const [fitScale, setFitScale] = useState(0.85);
+function useCanvasFitScale(
+  ref: React.RefObject<HTMLDivElement | null>,
+  sheetWidth: number,
+): number {
+  const [fitScale, setFitScale] = useState(1);
   useEffect(() => {
     const el = ref.current;
     if (!el) return;
     const recalc = (): void => {
       const available = Math.max(260, el.clientWidth - 48);
-      setFitScale(Math.min(1.15, Math.max(0.36, available / SHEET_WIDTH)));
+      setFitScale(Math.min(1.22, Math.max(0.42, available / sheetWidth)));
     };
     recalc();
     const observer = new ResizeObserver(recalc);
     observer.observe(el);
     return () => { observer.disconnect(); };
-  }, [ref]);
+  }, [ref, sheetWidth]);
   return fitScale;
+}
+
+function useMeasuredSheetHeight(ref: React.RefObject<HTMLDivElement | null>): number {
+  const [height, setHeight] = useState(0);
+  useEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    const measure = (): void => { setHeight(el.offsetHeight); };
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(el);
+    return () => { observer.disconnect(); };
+  }, [ref]);
+  return height;
 }
 
 function useCanvasZoomShortcuts(
@@ -214,12 +125,14 @@ function ProTemplateBanner({
 
 function PreviewCanvasViewport({
   viewportRef,
+  sheetWidth,
   effectiveZoom,
   showGuides,
   onPageCountChange,
   onSelectSection,
 }: {
   viewportRef: React.RefObject<HTMLDivElement | null>;
+  sheetWidth: number;
   effectiveZoom: number;
   showGuides: boolean;
   onPageCountChange: (count: number) => void;
@@ -227,13 +140,24 @@ function PreviewCanvasViewport({
 }): React.JSX.Element {
   const resume = useResumeStore((state) => state.resume);
   const activeSectionId = useResumeStore((state) => state.activeSectionId);
+  const sheetRef = useRef<HTMLDivElement>(null);
+  const sheetHeight = useMeasuredSheetHeight(sheetRef);
+  const scaledWidth = Math.round(sheetWidth * effectiveZoom);
+  const scaledHeight = sheetHeight > 0 ? Math.round(sheetHeight * effectiveZoom) : undefined;
 
   return (
-    <div ref={viewportRef} className="flex-1 overflow-auto px-4 pt-6 pb-20">
-      <div className="flex justify-center" style={{ minWidth: `${String(Math.round(SHEET_WIDTH * effectiveZoom))}px` }}>
+    <div ref={viewportRef} className="flex-1 overflow-auto px-4 pt-3 pb-20">
+      <div
+        className="mx-auto"
+        style={{
+          width: `${String(scaledWidth)}px`,
+          ...(scaledHeight ? { height: `${String(scaledHeight)}px` } : {}),
+        }}
+      >
         <div
-          className="origin-top civy-paper-shadow transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)]"
-          style={{ width: `${String(SHEET_WIDTH)}px`, transform: `scale(${String(effectiveZoom)})` }}
+          ref={sheetRef}
+          className="origin-top-left transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none"
+          style={{ width: `${String(sheetWidth)}px`, transform: `scale(${String(effectiveZoom)})` }}
         >
           <ResumePreview
             resume={resume}
@@ -254,7 +178,6 @@ export function PreviewPanel({
   onSwitchToEdit?: () => void;
 }): React.JSX.Element {
   const viewportRef = useRef<HTMLDivElement>(null);
-  const fitScale = useCanvasFitScale(viewportRef);
   const [manualZoom, setManualZoom] = useState<number | null>(null);
   const [showGuides, setShowGuides] = useState(false);
   const [pageCount, setPageCount] = useState(1);
@@ -269,14 +192,15 @@ export function PreviewPanel({
   const { isPremium } = useUser();
   const ta = useTranslations("ai");
   const locale = useLocale();
-  const isPreviewingLockedPro = !isPremium && isProTemplate(resume.metadata.template || "modern");
-  const effectiveZoom = manualZoom ?? fitScale;
-  useCanvasZoomShortcuts(effectiveZoom, setManualZoom);
-
   const resolvedConfig = useMemo(
     () => resolveTemplateConfig(resume.metadata.template || "modern", resume.metadata.templateConfig),
     [resume.metadata.template, resume.metadata.templateConfig],
   );
+  const sheetWidth = PAGE_DIMENSIONS[resolvedConfig.page.size].width;
+  const fitScale = useCanvasFitScale(viewportRef, sheetWidth);
+  const isPreviewingLockedPro = !isPremium && isProTemplate(resume.metadata.template || "modern");
+  const effectiveZoom = manualZoom ?? fitScale;
+  useCanvasZoomShortcuts(effectiveZoom, setManualZoom);
 
   const handleATSCheck = async (): Promise<void> => {
     setAnalyzing(true);
@@ -298,6 +222,7 @@ export function PreviewPanel({
 
       <PreviewCanvasViewport
         viewportRef={viewportRef}
+        sheetWidth={sheetWidth}
         effectiveZoom={effectiveZoom}
         showGuides={showGuides}
         onPageCountChange={setPageCount}
