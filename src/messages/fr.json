@@ -1377,6 +1377,23 @@
       "tokenGenerated": "Jeton d'API personnel généré",
       "revokeFailed": "Échec de la révocation du jeton",
       "tokenRevoked": "Jeton d'API révoqué"
+    },
+    "mcpCard": {
+      "title": "Connecter l'IA (MCP)",
+      "proBadge": "Pro",
+      "description": "Connectez Claude, Cursor, Windsurf ou tout client Model Context Protocol pour créer, adapter, valider et exporter vos CV directement dans Civy.",
+      "proRequiredTitle": "Civy Pro requis pour l'accès MCP",
+      "proRequiredDescription": "Passez à Pro pour connecter des assistants IA externes à vos modèles Civy, au score de préparation et au moteur PDF serveur.",
+      "upgradeCta": "Passer à Pro",
+      "endpointLabel": "Point de terminaison MCP distant",
+      "copyUrl": "Copier l'URL",
+      "copied": "Copié",
+      "clientTabsLabel": "Format de configuration client MCP",
+      "copyConfig": "Copier la config",
+      "tokenReadyHint": "Le nouveau jeton généré ci-dessus a été inséré dans cet extrait.",
+      "tokenStoredHint": "Remplacez cvy_your_token par votre jeton enregistré ou renouvelez votre jeton ci-dessus pour le préremplir.",
+      "tokenMissingHint": "Générez d'abord un jeton API personnel ci-dessus, puis collez-le dans l'en-tête Authorization.",
+      "capabilitiesSummary": "Inclut 9 outils (modèles, édition, préparation, publication, export PDF, adaptation d'offre), des ressources et des prompts guidés."
     }
   },
   "analytics": {

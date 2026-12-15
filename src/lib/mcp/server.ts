@@ -1,24 +1,30 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
+import { tailorResumeForJobForMcp } from "./job-tailor";
+import { registerCivyResourcesAndPrompts } from "./resources-prompts";
 import {
   checkReadinessForMcp,
   createResumeForMcp,
+  exportResumePdfForMcp,
   getResumeForMcp,
   listResumesForMcp,
   publishResumeForMcp,
   updateResumeForMcp,
+  type PdfExportReport,
   type ServiceResult,
 } from "./resume-service";
-import { listTemplatesForMcp } from "./template-catalog";
 import {
   checkReadinessShape,
   createResumeShape,
+  exportResumePdfShape,
   getResumeShape,
   listResumesShape,
   listTemplatesShape,
   publishResumeShape,
+  tailorResumeShape,
   updateResumeShape,
 } from "./schemas";
+import { listTemplatesForMcp } from "./template-catalog";
 
 function toolSuccess(payload: unknown): CallToolResult {
   return {
@@ -35,6 +41,26 @@ function toolError(message: string): CallToolResult {
 
 function fromServiceResult<T>(result: ServiceResult<T>): CallToolResult {
   return result.ok ? toolSuccess(result.data) : toolError(result.error);
+}
+
+function buildPdfToolResult(result: ServiceResult<PdfExportReport>): CallToolResult {
+  if (!result.ok) return toolError(result.error);
+  const { base64, ...meta } = result.data;
+  if (!base64) return toolSuccess(meta);
+
+  return {
+    content: [
+      { type: "text", text: JSON.stringify(meta, null, 2) },
+      {
+        type: "resource",
+        resource: {
+          uri: `civy://resumes/${meta.resumeId}/export.pdf`,
+          mimeType: "application/pdf",
+          blob: base64,
+        },
+      },
+    ],
+  };
 }
 
 const READ_ONLY_ANNOTATIONS = {
@@ -58,12 +84,7 @@ const WRITE_IDEMPOTENT_ANNOTATIONS = {
   openWorldHint: false,
 } as const;
 
-export function createCivyMcpServer(userId: string): McpServer {
-  const server = new McpServer({
-    name: "civy",
-    version: "1.0.0",
-  });
-
+function registerReadTools(server: McpServer, userId: string): void {
   server.registerTool(
     "list_templates",
     {
@@ -102,6 +123,33 @@ export function createCivyMcpServer(userId: string): McpServer {
   );
 
   server.registerTool(
+    "check_readiness",
+    {
+      title: "Check Resume Readiness",
+      description:
+        "Run Civy's deterministic resume readiness analyzer to compute score, word count, section coverage, and missing essentials.",
+      inputSchema: checkReadinessShape,
+      annotations: READ_ONLY_ANNOTATIONS,
+    },
+    async ({ resumeId }) => fromServiceResult(await checkReadinessForMcp(userId, resumeId)),
+  );
+
+  server.registerTool(
+    "export_resume_pdf",
+    {
+      title: "Export Resume PDF",
+      description:
+        "Render a Civy resume on the server into a print-ready PDF, returning file metadata, direct downloadUrl, and optional embedded PDF binary resource.",
+      inputSchema: exportResumePdfShape,
+      annotations: READ_ONLY_ANNOTATIONS,
+    },
+    async ({ resumeId, includeBase64 }) =>
+      buildPdfToolResult(await exportResumePdfForMcp(userId, resumeId, Boolean(includeBase64))),
+  );
+}
+
+function registerWriteTools(server: McpServer, userId: string): void {
+  server.registerTool(
     "create_resume",
     {
       title: "Create Resume",
@@ -126,18 +174,6 @@ export function createCivyMcpServer(userId: string): McpServer {
   );
 
   server.registerTool(
-    "check_readiness",
-    {
-      title: "Check Resume Readiness",
-      description:
-        "Run Civy's deterministic resume readiness analyzer to compute score, word count, section coverage, and missing essentials.",
-      inputSchema: checkReadinessShape,
-      annotations: READ_ONLY_ANNOTATIONS,
-    },
-    async ({ resumeId }) => fromServiceResult(await checkReadinessForMcp(userId, resumeId)),
-  );
-
-  server.registerTool(
     "publish_resume",
     {
       title: "Publish or Unpublish Resume",
@@ -148,6 +184,29 @@ export function createCivyMcpServer(userId: string): McpServer {
     },
     async (args) => fromServiceResult(await publishResumeForMcp(userId, args)),
   );
+
+  server.registerTool(
+    "tailor_resume_for_job",
+    {
+      title: "Tailor Resume for Job Description",
+      description:
+        "Analyze a Civy resume against a job description for keyword coverage and section gaps, with an option to clone a clean private draft ready for edits.",
+      inputSchema: tailorResumeShape,
+      annotations: WRITE_NON_IDEMPOTENT_ANNOTATIONS,
+    },
+    async (args) => fromServiceResult(await tailorResumeForJobForMcp(userId, args)),
+  );
+}
+
+export function createCivyMcpServer(userId: string): McpServer {
+  const server = new McpServer({
+    name: "civy",
+    version: "1.0.0",
+  });
+
+  registerReadTools(server, userId);
+  registerWriteTools(server, userId);
+  registerCivyResourcesAndPrompts(server, userId);
 
   return server;
 }

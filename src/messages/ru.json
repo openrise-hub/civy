@@ -1377,6 +1377,23 @@
       "tokenGenerated": "Персональный API-токен создан",
       "revokeFailed": "Не удалось отозвать токен",
       "tokenRevoked": "API-токен отозван"
+    },
+    "mcpCard": {
+      "title": "Подключить ИИ (MCP)",
+      "proBadge": "Pro",
+      "description": "Подключите Claude, Cursor, Windsurf или любой клиент Model Context Protocol для создания, адаптации, проверки и экспорта резюме в Civy.",
+      "proRequiredTitle": "Для доступа к MCP нужен Civy Pro",
+      "proRequiredDescription": "Перейдите на тариф Pro, чтобы подключать внешние ИИ-ассистенты к шаблонам Civy, проверке готовности и серверному экспорту PDF.",
+      "upgradeCta": "Перейти на Pro",
+      "endpointLabel": "Удалённый MCP-адрес",
+      "copyUrl": "Копировать URL",
+      "copied": "Скопировано",
+      "clientTabsLabel": "Формат конфигурации MCP-клиента",
+      "copyConfig": "Копировать конфиг",
+      "tokenReadyHint": "Только что созданный выше токен уже подставлен в этот фрагмент.",
+      "tokenStoredHint": "Замените cvy_your_token на сохранённый токен или обновите токен выше для автоподстановки.",
+      "tokenMissingHint": "Сначала создайте персональный API-токен выше и вставьте его в заголовок Authorization.",
+      "capabilitiesSummary": "Включает 9 инструментов (шаблоны, редактирование, готовность, публикация, PDF-экспорт, адаптация под вакансию), ресурсы и промпты."
     }
   },
   "analytics": {

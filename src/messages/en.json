@@ -1377,6 +1377,23 @@
       "tokenGenerated": "Personal API token generated",
       "revokeFailed": "Failed to revoke token",
       "tokenRevoked": "API token revoked"
+    },
+    "mcpCard": {
+      "title": "Connect AI (MCP)",
+      "proBadge": "Pro",
+      "description": "Connect Claude, Cursor, Windsurf, or any Model Context Protocol client to build, tailor, validate, and export your resumes directly inside Civy.",
+      "proRequiredTitle": "Civy Pro required for MCP access",
+      "proRequiredDescription": "Upgrade to Pro to connect external AI assistants directly to your Civy templates, readiness checks, and server-side PDF renderer.",
+      "upgradeCta": "Upgrade to Pro",
+      "endpointLabel": "Remote MCP endpoint",
+      "copyUrl": "Copy URL",
+      "copied": "Copied",
+      "clientTabsLabel": "MCP client configuration format",
+      "copyConfig": "Copy config",
+      "tokenReadyHint": "Your newly generated token above has been inserted into this snippet.",
+      "tokenStoredHint": "Replace cvy_your_token with your saved token, or rotate your token above to auto-fill it once.",
+      "tokenMissingHint": "Generate a personal API token above first, then paste it into the Authorization header.",
+      "capabilitiesSummary": "Includes 9 tools (templates, CRUD, readiness, publish, PDF export, job tailoring), resume resources, and guided workflow prompts."
     }
   },
   "analytics": {

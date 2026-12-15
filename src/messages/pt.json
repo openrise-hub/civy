@@ -1377,6 +1377,23 @@
       "tokenGenerated": "Token pessoal de API gerado",
       "revokeFailed": "Falha ao revogar o token",
       "tokenRevoked": "Token de API revogado"
+    },
+    "mcpCard": {
+      "title": "Conectar IA (MCP)",
+      "proBadge": "Pro",
+      "description": "Conecte o Claude, Cursor, Windsurf ou qualquer cliente Model Context Protocol para criar, adaptar, validar e exportar seus currículos diretamente no Civy.",
+      "proRequiredTitle": "Civy Pro necessário para acesso MCP",
+      "proRequiredDescription": "Faça upgrade para o Pro para conectar assistentes de IA externos aos modelos, análises de prontidão e motor PDF do Civy.",
+      "upgradeCta": "Assinar Pro",
+      "endpointLabel": "Endpoint MCP remoto",
+      "copyUrl": "Copiar URL",
+      "copied": "Copiado",
+      "clientTabsLabel": "Formato de configuração do cliente MCP",
+      "copyConfig": "Copiar config",
+      "tokenReadyHint": "O token recém-gerado acima foi inserido neste trecho.",
+      "tokenStoredHint": "Substitua cvy_your_token pelo seu token salvo ou gere um novo token acima para preenchê-lo automaticamente.",
+      "tokenMissingHint": "Gere um token pessoal de API acima primeiro e cole-o no cabeçalho Authorization.",
+      "capabilitiesSummary": "Inclui 9 ferramentas (modelos, edição, prontidão, publicação, exportação PDF, adaptação a vagas), recursos e prompts guiados."
     }
   },
   "analytics": {

@@ -1,5 +1,5 @@
 import type React from "react";
-import { Document, Page, Text, View } from "@react-pdf/renderer";
+import { Document, Page, Text, View, type DocumentProps } from "@react-pdf/renderer";
 import type { Resume } from "@/types/resume";
 import type { TemplateConfig } from "@/types/template";
 import { formatTemplateString, parseDimensionToPoints } from "@/lib/templates/metrics";
@@ -125,7 +125,7 @@ export function PdfRenderer({
   resume: Resume;
   templateConfig: TemplateConfig;
   translations: PdfTranslations;
-}): React.JSX.Element {
+}): React.ReactElement<DocumentProps> {
   const variant = getLayoutVariant(templateConfig);
   if (isSidebarLayout(variant)) {
     return (

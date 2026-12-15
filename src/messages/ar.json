@@ -1377,6 +1377,23 @@
       "tokenGenerated": "تم إنشاء رمز API الشخصي",
       "revokeFailed": "فشل إلغاء الرمز",
       "tokenRevoked": "تم إلغاء رمز API"
+    },
+    "mcpCard": {
+      "title": "ربط الذكاء الاصطناعي (MCP)",
+      "proBadge": "Pro",
+      "description": "اربط Claude أو Cursor أو Windsurf أو أي عميل Model Context Protocol لإنشاء سيرك الذاتية وتخصيصها وفحصها وتصديرها مباشرة عبر Civy.",
+      "proRequiredTitle": "يتطلب الوصول إلى MCP اشتراك Civy Pro",
+      "proRequiredDescription": "قم بالترقية إلى Pro لربط مساعدي الذكاء الاصطناعي الخارجيين مباشرة بقوالب Civy وفحص الجاهزية ومحرك PDF على الخادم.",
+      "upgradeCta": "الترقية إلى Pro",
+      "endpointLabel": "نقطة نهاية MCP البعيدة",
+      "copyUrl": "نسخ الرابط",
+      "copied": "تم النسخ",
+      "clientTabsLabel": "تنسيق إعداد عميل MCP",
+      "copyConfig": "نسخ الإعداد",
+      "tokenReadyHint": "تم إدراج الرمز الذي أنشأته للتو في الأعلى داخل هذا المقتطف.",
+      "tokenStoredHint": "استبدل cvy_your_token برمزك المحفوظ أو قم بتدوير الرمز أعلاه لملئه تلقائيا مرة واحدة.",
+      "tokenMissingHint": "أنشئ رمز API شخصيا أعلاه أولا ثم الصقه في ترويسة Authorization.",
+      "capabilitiesSummary": "يتضمن 9 أدوات (القوالب، التحرير، الجاهزية، النشر، تصدير PDF، التخصيص للوظائف) وموارد وموجهات إرشادية."
     }
   },
   "analytics": {

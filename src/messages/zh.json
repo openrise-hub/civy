@@ -1377,6 +1377,23 @@
       "tokenGenerated": "个人 API 令牌已生成",
       "revokeFailed": "吊销令牌失败",
       "tokenRevoked": "API 令牌已吊销"
+    },
+    "mcpCard": {
+      "title": "连接 AI (MCP)",
+      "proBadge": "Pro",
+      "description": "连接 Claude、Cursor、Windsurf 或任何支持 Model Context Protocol 的客户端，直接在 Civy 中创建、定制、校验并导出简历。",
+      "proRequiredTitle": "MCP 访问需要 Civy Pro 订阅",
+      "proRequiredDescription": "升级至 Pro 即可将外部 AI 助手直接连接到您的 Civy 模板、就绪度评估与服务端 PDF 渲染引擎。",
+      "upgradeCta": "升级至 Pro",
+      "endpointLabel": "远程 MCP 端点",
+      "copyUrl": "复制 URL",
+      "copied": "已复制",
+      "clientTabsLabel": "MCP 客户端配置格式",
+      "copyConfig": "复制配置",
+      "tokenReadyHint": "上方新生成的令牌已自动填入此配置片段中。",
+      "tokenStoredHint": "请将 cvy_your_token 替换为您保存的令牌，或在上方轮换令牌以自动填入一次。",
+      "tokenMissingHint": "请先在上方生成个人 API 令牌，然后将其粘贴到 Authorization 请求头中。",
+      "capabilitiesSummary": "包含 9 个工具（模板、编辑、就绪度检查、发布、PDF 导出、职位定制）、简历资源及引导式工作流提示词。"
     }
   },
   "analytics": {

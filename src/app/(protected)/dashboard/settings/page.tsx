@@ -8,7 +8,7 @@ import { cn } from "@/lib/utils";
 import { EmailChangeCard, PasswordCard, ProfileCard } from "./AccountCards";
 import { PreferencesCard } from "./PreferencesCard";
 import { DangerZoneCard, DataExportCard, SubscriptionCard } from "./BillingAndDangerCards";
-import { DeveloperApiCard } from "./DeveloperApiCard";
+import { DeveloperSettingsPanel } from "./DeveloperSettingsPanel";
 
 type SettingsTab = "profile" | "security" | "preferences" | "developer" | "billing";
 
@@ -48,11 +48,7 @@ function SettingsTabPanel({ activeTab }: { activeTab: SettingsTab }): React.JSX.
         </div>
       );
     case "developer":
-      return (
-        <div className="space-y-5">
-          <DeveloperApiCard />
-        </div>
-      );
+      return <DeveloperSettingsPanel />;
     case "billing":
       return (
         <div className="space-y-5">

@@ -1377,6 +1377,23 @@
       "tokenGenerated": "व्यक्तिगत API टोकन बनाया गया",
       "revokeFailed": "टोकन निरस्त करने में विफल",
       "tokenRevoked": "API टोकन निरस्त किया गया"
+    },
+    "mcpCard": {
+      "title": "AI कनेक्ट करें (MCP)",
+      "proBadge": "Pro",
+      "description": "Claude, Cursor, Windsurf या किसी भी Model Context Protocol क्लाइंट को कनेक्ट करके सीधे Civy में रिज़्यूमे बनाएँ, अनुकूलित करें, जांचें और PDF में निर्यात करें।",
+      "proRequiredTitle": "MCP एक्सेस के लिए Civy Pro आवश्यक है",
+      "proRequiredDescription": "बाहरी AI सहायकों को सीधे अपने Civy टेम्पलेट्स, रेडीनेस चेक और सर्वर-साइड PDF रेंडरर से जोड़ने के लिए Pro में अपग्रेड करें।",
+      "upgradeCta": "Pro में अपग्रेड करें",
+      "endpointLabel": "रिमोट MCP एंडपॉइंट",
+      "copyUrl": "URL कॉपी करें",
+      "copied": "कॉपी हो गया",
+      "clientTabsLabel": "MCP क्लाइंट कॉन्फ़िगरेशन प्रारूप",
+      "copyConfig": "कॉन्फ़िग कॉपी करें",
+      "tokenReadyHint": "ऊपर अभी बनाया गया टोकन इस स्निपेट में जोड़ दिया गया है।",
+      "tokenStoredHint": "cvy_your_token को अपने सहेजे गए टोकन से बदलें, या एक बार ऑटो-फ़िल करने के लिए ऊपर टोकन रोटेट करें।",
+      "tokenMissingHint": "पहले ऊपर एक व्यक्तिगत API टोकन बनाएँ, फिर उसे Authorization हेडर में पेस्ट करें।",
+      "capabilitiesSummary": "इसमें 9 टूल (टेम्पलेट्स, संपादन, रेडीनेस, प्रकाशन, PDF निर्यात, जॉब टेलरिंग), संसाधन और निर्देशित प्रॉम्प्ट शामिल हैं।"
     }
   },
   "analytics": {

@@ -80,15 +80,48 @@ function SyncCommandSnippet({ token }: { token: string | null }): React.JSX.Elem
   );
 }
 
-export function DeveloperApiCard(): React.JSX.Element {
-  const t = useTranslations("settings.apiCard");
-  const [status, setStatus] = useState<ApiTokenStatus | null>(null);
-  const [freshToken, setFreshToken] = useState<string | null>(null);
-  const [pending, startTransition] = useTransition();
+interface DeveloperApiCardProps {
+  controlled?: ApiTokenStatus | null | undefined;
+  freshToken?: string | null | undefined;
+  onStatusChange?: ((next: ApiTokenStatus) => void) | undefined;
+  onFreshTokenChange?: ((next: string | null) => void) | undefined;
+}
+
+function useDeveloperTokenState(props: DeveloperApiCardProps) {
+  const [localStatus, setLocalStatus] = useState<ApiTokenStatus | null>(null);
+  const [localFreshToken, setLocalFreshToken] = useState<string | null>(null);
+
+  const isControlled = props.controlled !== undefined && props.onStatusChange !== undefined;
+  const status = isControlled ? props.controlled : localStatus;
+  const freshToken = props.onFreshTokenChange ? (props.freshToken ?? null) : localFreshToken;
 
   useEffect(() => {
-    void getApiTokenStatus().then(setStatus);
-  }, []);
+    if (isControlled) return;
+    void getApiTokenStatus().then(setLocalStatus);
+  }, [isControlled]);
+
+  return {
+    status: status ?? null,
+    freshToken,
+    setStatus: props.onStatusChange ?? setLocalStatus,
+    setFreshToken: props.onFreshTokenChange ?? setLocalFreshToken,
+  };
+}
+
+export function DeveloperApiCard(input: {
+  status?: ApiTokenStatus | null;
+  freshToken?: string | null;
+  onStatusChange?: (next: ApiTokenStatus) => void;
+  onFreshTokenChange?: (next: string | null) => void;
+} = {}): React.JSX.Element {
+  const t = useTranslations("settings.apiCard");
+  const [pending, startTransition] = useTransition();
+  const { status, freshToken, setStatus, setFreshToken } = useDeveloperTokenState({
+    controlled: input.status,
+    freshToken: input.freshToken,
+    onStatusChange: input.onStatusChange,
+    onFreshTokenChange: input.onFreshTokenChange,
+  });
 
   const handleRotate = (): void => {
     startTransition(async () => {

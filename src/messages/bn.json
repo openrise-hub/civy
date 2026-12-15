@@ -1377,6 +1377,23 @@
       "tokenGenerated": "ব্যক্তিগত API টোকেন তৈরি হয়েছে",
       "revokeFailed": "টোকেন প্রত্যাহার ব্যর্থ হয়েছে",
       "tokenRevoked": "API টোকেন প্রত্যাহার করা হয়েছে"
+    },
+    "mcpCard": {
+      "title": "AI সংযুক্ত করুন (MCP)",
+      "proBadge": "Pro",
+      "description": "Claude, Cursor, Windsurf বা যেকোনো Model Context Protocol ক্লায়েন্ট সংযুক্ত করে সরাসরি Civy-তে জীবনবৃত্তান্ত তৈরি, কাস্টমাইজ, যাচাই ও রপ্তানি করুন।",
+      "proRequiredTitle": "MCP অ্যাক্সেসের জন্য Civy Pro প্রয়োজন",
+      "proRequiredDescription": "বাহ্যিক AI সহকারীদের সরাসরি আপনার Civy টেমপ্লেট, প্রস্তুতি যাচাই এবং সার্ভার-সাইড PDF রেন্ডারারের সাথে যুক্ত করতে Pro-তে আপগ্রেড করুন।",
+      "upgradeCta": "Pro-তে আপগ্রেড করুন",
+      "endpointLabel": "রিমোট MCP এন্ডপয়েন্ট",
+      "copyUrl": "URL কপি করুন",
+      "copied": "কপি হয়েছে",
+      "clientTabsLabel": "MCP ক্লায়েন্ট কনফিগারেশন ফরম্যাট",
+      "copyConfig": "কনফিগ কপি করুন",
+      "tokenReadyHint": "উপরে সদ্য তৈরি করা টোকেনটি এই স্নিপেটে যোগ করা হয়েছে।",
+      "tokenStoredHint": "cvy_your_token-এর পরিবর্তে আপনার সংরক্ষিত টোকেন বসান অথবা স্বয়ংক্রিয়ভাবে একবার পূরণ করতে উপরে টোকেন পরিবর্তন করুন।",
+      "tokenMissingHint": "প্রথমে উপরে একটি ব্যক্তিগত API টোকেন তৈরি করুন, তারপর Authorization হেডারে সেটি পেস্ট করুন।",
+      "capabilitiesSummary": "৯টি টুল (টেমপ্লেট, সম্পাদনা, প্রস্তুতি যাচাই, প্রকাশ, PDF রপ্তানি, চাকরির উপযোগীকরণ), রিসোর্স এবং গাইডেড প্রম্পট অন্তর্ভুক্ত।"
     }
   },
   "analytics": {

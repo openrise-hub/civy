@@ -267,10 +267,12 @@ describe("Civy remote MCP server", () => {
       "list_templates",
       "list_resumes",
       "get_resume",
+      "check_readiness",
+      "export_resume_pdf",
       "create_resume",
       "update_resume",
-      "check_readiness",
       "publish_resume",
+      "tailor_resume_for_job",
     ]);
   });
 
