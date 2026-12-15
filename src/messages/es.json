@@ -118,6 +118,20 @@
         "modernExecutive": "Carbon / Ejecutiva",
         "creativeClassic": "Creativa / Clásica",
         "minimalAcademic": "Minimalista / Académica"
+      },
+      "easterEggs": {
+        "cornerAria": "Alternar marca de registro",
+        "cornerProgress": "Registro {count}/4",
+        "cornersLocked": "4/4 calibrado para prensa. Listo para imprimir.",
+        "glyphA4": "A4 · 210 x 297 mm ISO 216",
+        "glyphAts": "ATS · Texto puro seleccionable, sin tablas de maquetación",
+        "glyphPdf": "PDF · Geometría vectorial determinista",
+        "glyphCv": "CV · Un historial profesional, cualquier voz editorial",
+        "glyphRatio": "1:1 · La vista previa coincide con el PDF exportado",
+        "glyphEmerald": "#059669 · Verde esmeralda exacto de Civy",
+        "glyphDimensions": "210x297 · Proporción real de papel",
+        "glyphPlus": "+ · Marca de registro oculta descubierta",
+        "matTap": "Mesa de dibujo · Prueba hacer clic en un símbolo o esquina"
       }
     },
     "discipline": {

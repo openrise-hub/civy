@@ -119,18 +119,16 @@ export function useShowcaseWorkbenchState(refs: ShowcaseScrollRefs) {
   const [rightTemplate, setRightTemplate] = useState("executive");
   const [splitPercent, setSplitPercent] = useState(50);
   const [showGuides, setShowGuides] = useState(false);
-  const [hasUserInteracted, setHasUserInteracted] = useState(false);
 
   useTemplateShowcaseScroll({
     ...refs,
     active: renderedMode === "compare",
-    caliperDriven: renderedMode === "compare" && !hasUserInteracted,
+    caliperDriven: false,
     onScrollSplit: setSplitPercent,
   });
 
   const handleModeChange = (nextMode: ShowcaseViewMode): void => {
     if (nextMode === selectedMode) return;
-    setHasUserInteracted(true);
     setSelectedMode(nextMode);
     setSweep((prev) => ({
       active: true,
@@ -152,20 +150,18 @@ export function useShowcaseWorkbenchState(refs: ShowcaseScrollRefs) {
     splitPercent,
     showGuides,
     handleModeChange,
-    onSelectPersona: (id: ShowcasePersonaPreset["id"]) => { setHasUserInteracted(true); setPersonaId(id); },
+    onSelectPersona: (id: ShowcasePersonaPreset["id"]) => { setPersonaId(id); },
     onSelectPair: (nextLeft: string, nextRight: string) => {
-      setHasUserInteracted(true);
       setLeftTemplate(nextLeft);
       setRightTemplate(nextRight);
     },
     onSwapSides: () => {
-      setHasUserInteracted(true);
       setLeftTemplate(rightTemplate);
       setRightTemplate(leftTemplate);
     },
-    onToggleGuides: () => { setHasUserInteracted(true); setShowGuides((prev) => !prev); },
-    onSelectLeft: (next: string) => { setHasUserInteracted(true); setLeftTemplate(next); },
-    onSelectRight: (next: string) => { setHasUserInteracted(true); setRightTemplate(next); },
-    onChangeSplit: (next: number) => { setHasUserInteracted(true); setSplitPercent(next); },
+    onToggleGuides: () => { setShowGuides((prev) => !prev); },
+    onSelectLeft: (next: string) => { setLeftTemplate(next); },
+    onSelectRight: (next: string) => { setRightTemplate(next); },
+    onChangeSplit: (next: number) => { setSplitPercent(next); },
   };
 }

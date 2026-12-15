@@ -118,6 +118,20 @@
         "modernExecutive": "Carbon / 高管",
         "creativeClassic": "创意 / 经典",
         "minimalAcademic": "极简 / 学术"
+      },
+      "easterEggs": {
+        "cornerAria": "切换版面定位角标",
+        "cornerProgress": "定位校准 {count}/4",
+        "cornersLocked": "4/4 印前校准完成，随时可导出。",
+        "glyphA4": "A4 · 210 x 297 mm ISO 216 标准尺寸",
+        "glyphAts": "ATS · 纯可选中矢量文本，零排版表格干扰",
+        "glyphPdf": "PDF · 确定性矢量印刷排版几何",
+        "glyphCv": "CV · 一份履历数据，自由切换多种编辑风格",
+        "glyphRatio": "1:1 · 实时预览与导出 PDF 完全一致",
+        "glyphEmerald": "#059669 · Civy 专属祖母绿",
+        "glyphDimensions": "210x297 · 真实纸张比例",
+        "glyphPlus": "+ · 发现隐藏定位十字标",
+        "matTap": "制图底板 · 试试点击高亮符号或四角定位标"
       }
     },
     "discipline": {

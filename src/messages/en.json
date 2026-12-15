@@ -118,6 +118,20 @@
         "modernExecutive": "Carbon / Executive",
         "creativeClassic": "Creative / Classic",
         "minimalAcademic": "Minimal / Academic"
+      },
+      "easterEggs": {
+        "cornerAria": "Toggle drafting registration mark",
+        "cornerProgress": "Registration {count}/4",
+        "cornersLocked": "4/4 press calibrated. Print ready.",
+        "glyphA4": "A4 · 210 x 297 mm ISO 216",
+        "glyphAts": "ATS · Pure selectable text, zero layout tables",
+        "glyphPdf": "PDF · Deterministic vector print geometry",
+        "glyphCv": "CV · One career record, any editorial voice",
+        "glyphRatio": "1:1 · Live preview matches exported PDF",
+        "glyphEmerald": "#059669 · Exact Civy emerald",
+        "glyphDimensions": "210x297 · True paper proportion",
+        "glyphPlus": "+ · Hidden registration mark found",
+        "matTap": "Drafting mat · Try clicking a highlighted glyph or corner mark"
       }
     },
     "discipline": {
