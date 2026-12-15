@@ -1,8 +1,10 @@
 import { create, type StateCreator } from "zustand";
-import type { CoverLetterData, Item, ItemType, PersonalInfo, Resume, Section, TagsItem } from "@/types/resume";
+import type { CoverLetterData, Item, ItemType, PersonalInfo, Resume, Section } from "@/types/resume";
 import { RESUME_LIMITS } from "@/constants/limits";
+import { applyLibrarySelectionsToSections, type LibraryEntry } from "@/lib/resumes/cross-cv-library";
 import { createEmptyResume, createResumeId } from "@/lib/resumes/defaults";
 import {
+  appendSkillToSections,
   createDefaultItem,
   createGroupedItems,
   mapSectionItems,
@@ -52,6 +54,7 @@ interface ResumeStore {
   reorderItems: (sectionId: string, activeId: string, overId: string) => void;
   duplicateItem: (sectionId: string, itemId: string) => void;
   addSkillKeyword: (keyword: string) => boolean;
+  importLibraryEntries: (entries: LibraryEntry[], targetSectionId?: string | null) => number;
 }
 
 type StoreSet = Parameters<StateCreator<ResumeStore>>[0];
@@ -74,48 +77,12 @@ function pushHistory(
   };
 }
 
-function appendSkillToSections(sections: Section[], keyword: string): Section[] | null {
-  const normalized = keyword.trim();
-  if (!normalized) return null;
-
-  for (const section of sections) {
-    const tagItem = section.content.items.find((item): item is TagsItem => item.type === "tags");
-    if (!tagItem) continue;
-    const exists = tagItem.value.items.some((s) => s.toLowerCase() === normalized.toLowerCase());
-    if (exists) return null;
-    return mapSectionItems(sections, section.id, (items) =>
-      items.map((item) =>
-        item.id === tagItem.id && item.type === "tags"
-          ? { ...item, value: { ...item.value, items: [...item.value.items, normalized] } }
-          : item,
-      ),
-    );
-  }
-
-  if (sections.length >= RESUME_LIMITS.MAX_SECTIONS) return null;
-  const newSection: Section = {
-    id: createResumeId(),
-    title: "Skills",
-    visible: true,
-    content: {
-      id: createResumeId(),
-      layout: "list",
-      items: [
-        {
-          id: createResumeId(),
-          visible: true,
-          type: "tags",
-          value: { items: [normalized], display: "text" },
-        },
-      ],
-    },
-  };
-  return [...sections, newSection];
-}
-
 function createSectionActions(
   set: StoreSet,
-): Pick<ResumeStore, "addSection" | "removeSection" | "reorderSections" | "updateSection"> {
+): Pick<
+  ResumeStore,
+  "addSection" | "removeSection" | "reorderSections" | "updateSection" | "importLibraryEntries"
+> {
   return {
     addSection: (type = "custom", title?: string) => {
       set((state) => {
@@ -173,6 +140,30 @@ function createSectionActions(
           true,
         ),
       );
+    },
+    importLibraryEntries: (entries, targetSectionId = null) => {
+      let inserted = 0;
+      set((state) => {
+        const result = applyLibrarySelectionsToSections(
+          state.resume.sections,
+          entries,
+          targetSectionId,
+        );
+        if (result.insertedCount === 0) return {};
+        inserted = result.insertedCount;
+        const nextResume: Resume = {
+          ...state.resume,
+          sections: result.sections,
+          updatedAt: new Date().toISOString(),
+        };
+        return {
+          ...pushHistory(state, nextResume),
+          ...(result.focusSectionId !== null
+            ? { lastAddedSectionId: result.focusSectionId, activeSectionId: result.focusSectionId }
+            : {}),
+        };
+      });
+      return inserted;
     },
   };
 }

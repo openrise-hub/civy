@@ -735,7 +735,10 @@
       "savedProfileMatched": "Synchronisé avec le contact par défaut",
       "savedProfileApplied": "Coordonnées enregistrées appliquées",
       "savedProfileSaved": "Défini comme contact par défaut",
-      "savedProfileError": "Impossible d'enregistrer les coordonnées"
+      "savedProfileError": "Impossible d'enregistrer les coordonnées",
+      "reuseShort": "Réutiliser",
+      "reuseFromOtherCvs": "Réutiliser d'autres CV",
+      "importFromOtherCvs": "Depuis d'autres CV"
     },
     "placeholders": {
       "fullName": "Jean Dupont",
@@ -904,6 +907,39 @@
       "rewriteCopied": "CV réécrit copié",
       "copied": "Copié",
       "copyRewrite": "Copier la réécriture"
+    },
+    "crossCvPicker": {
+      "title": "Réutiliser le contenu de vos autres CV",
+      "titleForSection": "Ajouter à {section}",
+      "description": "Sélectionnez des expériences, formations, compétences ou sections complètes depuis vos CV enregistrés sans ressaisir.",
+      "descriptionForSection": "Choisissez des éléments de vos autres CV à ajouter dans {section}.",
+      "searchPlaceholder": "Rechercher postes, entreprises, compétences ou titres de CV...",
+      "clearSearchAria": "Effacer la recherche",
+      "categoryAll": "Tout",
+      "categoryExperience": "Expérience",
+      "categoryEducation": "Formation",
+      "categorySkills": "Compétences",
+      "categorySummary": "Résumé",
+      "categoryOther": "Autre",
+      "allCvs": "Tous les CV",
+      "alreadyInCv": "Déjà dans le CV",
+      "moreSources": "+{count} autres",
+      "selectedCount": "{count} sélectionnés",
+      "selectAllVisible": "Tout sélectionner",
+      "clearSelection": "Effacer",
+      "cancel": "Annuler",
+      "insertIntoCv": "Ajouter au CV ({count})",
+      "insertIntoSection": "Ajouter à {section} ({count})",
+      "loading": "Chargement du contenu de vos autres CV...",
+      "errorTitle": "Impossible de charger vos CV enregistrés",
+      "retry": "Réessayer",
+      "emptyNoOtherCvsTitle": "Aucun élément réutilisable pour l'instant",
+      "emptyNoOtherCvsDesc": "Créez ou importez d'abord un autre CV pour réutiliser vos expériences, formations et compétences.",
+      "emptyNoMatchesTitle": "Aucun élément correspondant",
+      "emptyNoMatchesDesc": "Essayez de réinitialiser les filtres ou de rechercher un autre poste, une entreprise ou une compétence.",
+      "resetFilters": "Réinitialiser les filtres",
+      "insertedToast": "Ajouté ({count}) depuis vos autres CV",
+      "nothingInsertedToast": "Impossible d'ajouter : la section cible a atteint sa limite"
     }
   },
   "resume": {

@@ -735,7 +735,10 @@
       "savedProfileMatched": "متزامن مع التواصل الافتراضي",
       "savedProfileApplied": "تم تطبيق بيانات التواصل المحفوظة",
       "savedProfileSaved": "تم الحفظ كبيانات تواصل افتراضية",
-      "savedProfileError": "تعذر حفظ بيانات التواصل"
+      "savedProfileError": "تعذر حفظ بيانات التواصل",
+      "reuseShort": "إعادة استخدام",
+      "reuseFromOtherCvs": "استيراد من سير أخرى",
+      "importFromOtherCvs": "من سير أخرى"
     },
     "placeholders": {
       "fullName": "سارة أحمد",
@@ -904,6 +907,39 @@
       "rewriteCopied": "تم نسخ السيرة المعاد كتابتها",
       "copied": "تم النسخ",
       "copyRewrite": "نسخ الصياغة"
+    },
+    "crossCvPicker": {
+      "title": "إعادة استخدام المحتوى من سيرك الذاتية الأخرى",
+      "titleForSection": "إضافة عناصر إلى {section}",
+      "description": "اختر الخبرات أو التعليم أو المهارات أو أقساما كاملة من سيرك المحفوظة دون إعادة كتابة.",
+      "descriptionForSection": "اختر عناصر من سيرك الأخرى لإضافتها إلى {section}.",
+      "searchPlaceholder": "ابحث عن المسمى أو الشركة أو المهارة أو اسم السيرة...",
+      "clearSearchAria": "مسح البحث",
+      "categoryAll": "الكل",
+      "categoryExperience": "الخبرة",
+      "categoryEducation": "التعليم",
+      "categorySkills": "المهارات",
+      "categorySummary": "الملخص",
+      "categoryOther": "أخرى",
+      "allCvs": "كل السير",
+      "alreadyInCv": "موجود بالفعل",
+      "moreSources": "+{count} أخرى",
+      "selectedCount": "تم تحديد {count}",
+      "selectAllVisible": "تحديد الكل",
+      "clearSelection": "مسح",
+      "cancel": "إلغاء",
+      "insertIntoCv": "إضافة إلى السيرة ({count})",
+      "insertIntoSection": "إضافة إلى {section} ({count})",
+      "loading": "جار تحميل المحتوى من سيرك الذاتية الأخرى...",
+      "errorTitle": "تعذر تحميل السير الذاتية المحفوظة",
+      "retry": "إعادة المحاولة",
+      "emptyNoOtherCvsTitle": "لا توجد عناصر من سير أخرى بعد",
+      "emptyNoOtherCvsDesc": "أنشئ أو استورد سيرة ذاتية أخرى أولا لإعادة استخدام الخبرات والتعليم والمهارات عبر النسخ.",
+      "emptyNoMatchesTitle": "لا توجد نتائج مطابقة",
+      "emptyNoMatchesDesc": "جرب مسح الفلاتر أو البحث عن مسمى وظيفي أو شركة أو مهارة أخرى.",
+      "resetFilters": "إعادة تعيين الفلاتر",
+      "insertedToast": "تمت إضافة {count} من سيرك الأخرى",
+      "nothingInsertedToast": "تعذرت الإضافة لأن القسم المستهدف بلغ الحد الأقصى"
     }
   },
   "resume": {

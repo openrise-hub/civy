@@ -735,7 +735,10 @@
       "savedProfileMatched": "ডিফল্ট যোগাযোগের সাথে সিংক করা",
       "savedProfileApplied": "সংরক্ষিত যোগাযোগের তথ্য প্রয়োগ হয়েছে",
       "savedProfileSaved": "ডিফল্ট যোগাযোগ হিসেবে সংরক্ষিত",
-      "savedProfileError": "যোগাযোগের তথ্য সংরক্ষণ করা যায়নি"
+      "savedProfileError": "যোগাযোগের তথ্য সংরক্ষণ করা যায়নি",
+      "reuseShort": "পুনর্ব্যবহার",
+      "reuseFromOtherCvs": "অন্য CV থেকে নিন",
+      "importFromOtherCvs": "অন্য CV থেকে"
     },
     "placeholders": {
       "fullName": "তানিয়া রহমান",
@@ -904,6 +907,39 @@
       "rewriteCopied": "পুনর্লিখিত জীবনবৃত্তান্ত কপি হয়েছে",
       "copied": "কপি হয়েছে",
       "copyRewrite": "পুনর্লিখন কপি করুন"
+    },
+    "crossCvPicker": {
+      "title": "অন্যান্য CV থেকে বিষয়বস্তু পুনর্ব্যবহার করুন",
+      "titleForSection": "{section}-এ যোগ করুন",
+      "description": "পুনরায় না লিখে আপনার সংরক্ষিত জীবনবৃত্তান্ত থেকে অভিজ্ঞতা, শিক্ষা, দক্ষতা বা সম্পূর্ণ বিভাগ বেছে নিন।",
+      "descriptionForSection": "{section}-এ যোগ করতে আপনার অন্য জীবনবৃত্তান্ত থেকে এন্ট্রি নির্বাচন করুন।",
+      "searchPlaceholder": "পদ, কোম্পানি, দক্ষতা বা জীবনবৃত্তান্তের শিরোনাম খুঁজুন...",
+      "clearSearchAria": "খোঁজ মুছুন",
+      "categoryAll": "সব",
+      "categoryExperience": "অভিজ্ঞতা",
+      "categoryEducation": "শিক্ষা",
+      "categorySkills": "দক্ষতা",
+      "categorySummary": "সারসংক্ষেপ",
+      "categoryOther": "অন্যান্য",
+      "allCvs": "সব CV",
+      "alreadyInCv": "ইতিমধ্যেই CV-তে আছে",
+      "moreSources": "আরও {count}টি",
+      "selectedCount": "{count}টি নির্বাচিত",
+      "selectAllVisible": "সব নির্বাচন করুন",
+      "clearSelection": "মুছুন",
+      "cancel": "বাতিল",
+      "insertIntoCv": "CV-তে যোগ করুন ({count})",
+      "insertIntoSection": "{section}-এ যোগ করুন ({count})",
+      "loading": "অন্যান্য জীবনবৃত্তান্ত থেকে তথ্য লোড হচ্ছে...",
+      "errorTitle": "সংরক্ষিত জীবনবৃত্তান্ত লোড করা যায়নি",
+      "retry": "আবার চেষ্টা করুন",
+      "emptyNoOtherCvsTitle": "অন্য CV থেকে কোনো পুনর্ব্যবহারযোগ্য এন্ট্রি নেই",
+      "emptyNoOtherCvsDesc": "প্রথমে আরেকটি জীবনবৃত্তান্ত তৈরি বা আমদানি করুন, তারপর সংস্করণ জুড়ে অভিজ্ঞতা, শিক্ষা ও দক্ষতা ব্যবহার করুন।",
+      "emptyNoMatchesTitle": "কোনো মিল পাওয়া যায়নি",
+      "emptyNoMatchesDesc": "ফিল্টার পরিষ্কার করে বা অন্য পদ, কোম্পানি বা দক্ষতা খুঁজে দেখুন।",
+      "resetFilters": "ফিল্টার রিসেট করুন",
+      "insertedToast": "অন্যান্য CV থেকে {count}টি যোগ করা হয়েছে",
+      "nothingInsertedToast": "লক্ষ্য বিভাগ সীমায় পৌঁছে যাওয়ায় যোগ করা যায়নি"
     }
   },
   "resume": {

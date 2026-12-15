@@ -34,6 +34,7 @@ interface SortableSectionCardProps {
   onToggleVisibility: (sectionId: string) => void;
   onRemove: (sectionId: string, e: React.MouseEvent) => void;
   onFocus: (sectionId: string) => void;
+  onImportFromLibrary?: ((section: Section) => void) | undefined;
 }
 
 async function improveSummaryItem(
@@ -183,6 +184,7 @@ export function SortableSectionCard({
   onToggleVisibility,
   onRemove,
   onFocus,
+  onImportFromLibrary,
 }: SortableSectionCardProps): React.JSX.Element {
   const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({
     id: section.id,
@@ -250,7 +252,10 @@ export function SortableSectionCard({
         <div className="t-acc-panel">
           <div className="t-acc-panel-inner">
             <CardContent className="p-0 border-t">
-              <SectionEditor section={section} />
+              <SectionEditor
+                section={section}
+                onImportFromLibrary={onImportFromLibrary ? () => { onImportFromLibrary(section); } : undefined}
+              />
             </CardContent>
           </div>
         </div>

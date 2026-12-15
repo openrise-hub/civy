@@ -735,7 +735,10 @@
       "savedProfileMatched": "Sincronizado con contacto predeterminado",
       "savedProfileApplied": "Contacto guardado aplicado",
       "savedProfileSaved": "Guardado como contacto predeterminado",
-      "savedProfileError": "No se pudieron guardar los datos de contacto"
+      "savedProfileError": "No se pudieron guardar los datos de contacto",
+      "reuseShort": "Reutilizar",
+      "reuseFromOtherCvs": "Reutilizar de otros CVs",
+      "importFromOtherCvs": "De otros CVs"
     },
     "placeholders": {
       "fullName": "Juan Pérez",
@@ -904,6 +907,39 @@
       "rewriteCopied": "Currículum reescrito copiado",
       "copied": "Copiado",
       "copyRewrite": "Copiar reescritura"
+    },
+    "crossCvPicker": {
+      "title": "Reutilizar contenido de tus otros CVs",
+      "titleForSection": "Agregar elementos a {section}",
+      "description": "Elige experiencias, formación, habilidades o secciones enteras de tus currículums guardados sin volver a escribir.",
+      "descriptionForSection": "Selecciona elementos de tus otros currículums para añadirlos a {section}.",
+      "searchPlaceholder": "Buscar puestos, empresas, habilidades o títulos de CV...",
+      "clearSearchAria": "Limpiar búsqueda",
+      "categoryAll": "Todo",
+      "categoryExperience": "Experiencia",
+      "categoryEducation": "Educación",
+      "categorySkills": "Habilidades",
+      "categorySummary": "Resumen",
+      "categoryOther": "Otros",
+      "allCvs": "Todos los CVs",
+      "alreadyInCv": "Ya en este CV",
+      "moreSources": "+{count} más",
+      "selectedCount": "{count} seleccionados",
+      "selectAllVisible": "Seleccionar todo",
+      "clearSelection": "Limpiar",
+      "cancel": "Cancelar",
+      "insertIntoCv": "Agregar al CV ({count})",
+      "insertIntoSection": "Agregar a {section} ({count})",
+      "loading": "Cargando contenido de tus otros currículums...",
+      "errorTitle": "No se pudieron cargar tus currículums guardados",
+      "retry": "Reintentar",
+      "emptyNoOtherCvsTitle": "Aún no hay elementos reutilizables de otros CVs",
+      "emptyNoOtherCvsDesc": "Crea o importa otro currículum primero para reutilizar experiencias, educación y habilidades entre versiones.",
+      "emptyNoMatchesTitle": "No se encontraron coincidencias",
+      "emptyNoMatchesDesc": "Prueba quitar un filtro o buscar otro puesto, empresa o habilidad.",
+      "resetFilters": "Restablecer filtros",
+      "insertedToast": "Se agregaron {count} elementos desde tus otros CVs",
+      "nothingInsertedToast": "No se pudieron insertar porque la sección alcanzó su límite"
     }
   },
   "resume": {

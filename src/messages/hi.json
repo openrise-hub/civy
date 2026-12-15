@@ -735,7 +735,10 @@
       "savedProfileMatched": "डिफ़ॉल्ट संपर्क से सिंक है",
       "savedProfileApplied": "सेव किया गया संपर्क लागू हुआ",
       "savedProfileSaved": "डिफ़ॉल्ट संपर्क के रूप में सेव हुआ",
-      "savedProfileError": "संपर्क विवरण सेव नहीं हो सके"
+      "savedProfileError": "संपर्क विवरण सेव नहीं हो सके",
+      "reuseShort": "दोबारा उपयोग",
+      "reuseFromOtherCvs": "अन्य CV से जोड़ें",
+      "importFromOtherCvs": "अन्य CV से चुनें"
     },
     "placeholders": {
       "fullName": "राहुल शर्मा",
@@ -904,6 +907,39 @@
       "rewriteCopied": "पुनर्लिखित रिज़्यूमे कॉपी हो गया",
       "copied": "कॉपी हो गया",
       "copyRewrite": "पुनर्लेखन कॉपी करें"
+    },
+    "crossCvPicker": {
+      "title": "अन्य CV से सामग्री दोबारा उपयोग करें",
+      "titleForSection": "{section} में प्रविष्टियां जोड़ें",
+      "description": "बिना दोबारा टाइप किए अपने सेव किए गए रिज्यूमे से अनुभव, शिक्षा, कौशल या पूरे अनुभाग चुनें।",
+      "descriptionForSection": "{section} में जोड़ने के लिए अपने अन्य रिज्यूमे से प्रविष्टियां चुनें।",
+      "searchPlaceholder": "पद, कंपनी, कौशल या रिज्यूमे शीर्षक खोजें...",
+      "clearSearchAria": "खोज साफ करें",
+      "categoryAll": "सभी",
+      "categoryExperience": "अनुभव",
+      "categoryEducation": "शिक्षा",
+      "categorySkills": "कौशल",
+      "categorySummary": "सारांश",
+      "categoryOther": "अन्य",
+      "allCvs": "सभी CV",
+      "alreadyInCv": "पहले से CV में",
+      "moreSources": "+{count} और",
+      "selectedCount": "{count} चयनित",
+      "selectAllVisible": "सभी चुनें",
+      "clearSelection": "साफ करें",
+      "cancel": "रद्द करें",
+      "insertIntoCv": "CV में जोड़ें ({count})",
+      "insertIntoSection": "{section} में जोड़ें ({count})",
+      "loading": "अन्य रिज्यूमे से सामग्री लोड हो रही है...",
+      "errorTitle": "आपके सेव किए गए रिज्यूमे लोड नहीं हो सके",
+      "retry": "फिर से प्रयास करें",
+      "emptyNoOtherCvsTitle": "अन्य CV से अभी कोई प्रविष्टि उपलब्ध नहीं है",
+      "emptyNoOtherCvsDesc": "पहले एक और रिज्यूमे बनाएं या आयात करें, फिर अनुभव, शिक्षा और कौशल को सभी संस्करणों में उपयोग करें।",
+      "emptyNoMatchesTitle": "कोई मिलती-जुलती प्रविष्टि नहीं मिली",
+      "emptyNoMatchesDesc": "फ़िल्टर हटाकर देखें या कोई अन्य पद, कंपनी या कौशल खोजें।",
+      "resetFilters": "फ़िल्टर रीसेट करें",
+      "insertedToast": "अन्य CV से {count} प्रविष्टियां जोड़ी गईं",
+      "nothingInsertedToast": "लक्ष्य अनुभाग की सीमा पूरी होने के कारण जोड़ा नहीं जा सका"
     }
   },
   "resume": {

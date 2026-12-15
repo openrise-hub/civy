@@ -1,4 +1,5 @@
-import type { Item, ItemType, Section, SectionLayout } from "@/types/resume";
+import type { Item, ItemType, Section, SectionLayout, TagsItem } from "@/types/resume";
+import { RESUME_LIMITS } from "@/constants/limits";
 import { createResumeId } from "@/lib/resumes/defaults";
 
 export type SectionPresetKey = "experience" | "education" | "skills" | "summary" | "custom";
@@ -159,4 +160,43 @@ export function mapSectionItems(
 
 export function mergeItemUpdate(item: Item, data: Partial<Item>): Item {
   return Object.assign({}, item, data);
+}
+
+export function appendSkillToSections(sections: Section[], keyword: string): Section[] | null {
+  const normalized = keyword.trim();
+  if (!normalized) return null;
+
+  for (const section of sections) {
+    const tagItem = section.content.items.find((item): item is TagsItem => item.type === "tags");
+    if (!tagItem) continue;
+    const exists = tagItem.value.items.some((s) => s.toLowerCase() === normalized.toLowerCase());
+    if (exists) return null;
+    return mapSectionItems(sections, section.id, (items) =>
+      items.map((item) =>
+        item.id === tagItem.id && item.type === "tags"
+          ? { ...item, value: { ...item.value, items: [...item.value.items, normalized] } }
+          : item,
+      ),
+    );
+  }
+
+  if (sections.length >= RESUME_LIMITS.MAX_SECTIONS) return null;
+  const newSection: Section = {
+    id: createResumeId(),
+    title: "Skills",
+    visible: true,
+    content: {
+      id: createResumeId(),
+      layout: "list",
+      items: [
+        {
+          id: createResumeId(),
+          visible: true,
+          type: "tags",
+          value: { items: [normalized], display: "text" },
+        },
+      ],
+    },
+  };
+  return [...sections, newSection];
 }

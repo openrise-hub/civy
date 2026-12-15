@@ -177,12 +177,14 @@ function useEditorCommands(
 }
 
 function EditorWorkspace({
+  resumeId,
   isMobile,
   mobilePane,
   isFormCollapsed,
   onSwitchToEdit,
   onExpandForm,
 }: {
+  resumeId: string;
   isMobile: boolean;
   mobilePane: "edit" | "preview";
   isFormCollapsed: boolean;
@@ -191,7 +193,7 @@ function EditorWorkspace({
 }): React.JSX.Element {
   if (isMobile) {
     return mobilePane === "edit" ? (
-      <FormEditor enableSavedProfile />
+      <FormEditor enableSavedProfile currentResumeId={resumeId} />
     ) : (
       <PreviewPanel onSwitchToEdit={onSwitchToEdit} />
     );
@@ -204,7 +206,7 @@ function EditorWorkspace({
   return (
     <Group orientation="horizontal" style={{ height: "100%" }}>
       <Panel id="form-editor" defaultSize="40%" minSize="320px" maxSize="56%" className="min-w-0 overflow-hidden">
-        <FormEditor enableSavedProfile />
+        <FormEditor enableSavedProfile currentResumeId={resumeId} />
       </Panel>
       <Separator className="group relative flex w-2 items-center justify-center bg-border/60 transition-colors hover:bg-primary/25 active:bg-primary/35 cursor-col-resize">
         <span className="h-8 w-0.5 rounded-full bg-muted-foreground/40 transition-colors group-hover:bg-primary" />
@@ -263,6 +265,7 @@ export function EditorClient({ resumeId, initialData }: EditorClientProps): Reac
             <CoverLetterWorkspace />
           ) : (
             <EditorWorkspace
+              resumeId={resumeId}
               isMobile={isMobile}
               mobilePane={mobilePane}
               isFormCollapsed={isFormCollapsed}
