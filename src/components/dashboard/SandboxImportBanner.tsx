@@ -3,6 +3,7 @@
 import type * as React from "react";
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { CloudUploadIcon, XIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { toastManager } from "@/components/ui/toast";
@@ -31,6 +32,7 @@ export function SandboxImportBanner({
 }: {
   autoImport?: boolean;
 }): React.JSX.Element | null {
+  const t = useTranslations("dashboard.sandboxImport");
   const router = useRouter();
   const [dismissed, setDismissed] = useState(false);
   const [isPending, startTransition] = useTransition();
@@ -41,13 +43,15 @@ export function SandboxImportBanner({
     () => (rawSnapshot && !dismissed ? loadSandboxResume() : null),
     [rawSnapshot, dismissed],
   );
+  const defaultTitle = t("defaultTitle");
+  const savedToast = t("savedToast");
 
   useEffect(() => {
     if (!autoImport || !draft || autoRanRef.current) return;
     autoRanRef.current = true;
     startTransition(async () => {
       const res = await importResumeAction({
-        title: draft.title || "Imported Draft",
+        title: draft.title || defaultTitle,
         data: {
           metadata: draft.metadata,
           personal: draft.personal,
@@ -56,18 +60,18 @@ export function SandboxImportBanner({
       });
       if (res.ok) {
         clearSandboxResume();
-        toastManager.add({ type: "success", title: "Browser draft saved to your account" });
+        toastManager.add({ type: "success", title: savedToast });
         router.push(`/editor/${res.id}`);
       }
     });
-  }, [autoImport, draft, router]);
+  }, [autoImport, draft, router, defaultTitle, savedToast]);
 
   if (!draft) return null;
 
   const handleImport = (): void => {
     startTransition(async () => {
       const res = await importResumeAction({
-        title: draft.title || "Imported Draft",
+        title: draft.title || defaultTitle,
         data: {
           metadata: draft.metadata,
           personal: draft.personal,
@@ -80,7 +84,7 @@ export function SandboxImportBanner({
       }
       clearSandboxResume();
       setDismissed(true);
-      toastManager.add({ type: "success", title: "Draft imported to your workspace" });
+      toastManager.add({ type: "success", title: t("importedToast") });
       router.push(`/editor/${res.id}`);
     });
   };
@@ -89,22 +93,22 @@ export function SandboxImportBanner({
     <div className="flex flex-col gap-3 rounded-xl border border-primary/30 bg-primary/5 px-4 py-3 sm:flex-row sm:items-center sm:justify-between">
       <div className="space-y-0.5 text-sm">
         <p className="font-semibold text-foreground">
-          You have an unsaved browser draft ({draft.personal.fullName || draft.title})
+          {t("bannerTitle", { name: draft.personal.fullName || draft.title })}
         </p>
         <p className="text-xs text-muted-foreground">
-          Import it into your Civy account to keep editing and publish a live link.
+          {t("bannerDesc")}
         </p>
       </div>
       <div className="flex items-center gap-2 shrink-0">
         <Button size="sm" onClick={handleImport} disabled={isPending}>
           <CloudUploadIcon className="size-4" />
-          <span>{isPending ? "Importing..." : "Import draft"}</span>
+          <span>{isPending ? t("importing") : t("importAction")}</span>
         </Button>
         <Button
           size="icon-sm"
           variant="ghost"
           onClick={() => { clearSandboxResume(); setDismissed(true); }}
-          aria-label="Dismiss draft"
+          aria-label={t("dismissAria")}
         >
           <XIcon className="size-4" />
         </Button>

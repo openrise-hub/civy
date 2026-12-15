@@ -3,6 +3,7 @@
 import type * as React from "react";
 import { useMemo } from "react";
 import Link from "next/link";
+import { useLocale, useTranslations } from "next-intl";
 import { ArrowUpRight, CheckCircle2, EyeIcon, FolderIcon, Globe } from "lucide-react";
 import { hydrateResumeFromRecord } from "@/lib/resumes/hydrate";
 import { computeResumeReadiness } from "@/lib/resumes/readiness";
@@ -27,22 +28,24 @@ function MobileSummaryBar({
   total: number;
   totalViews: number;
 }): React.JSX.Element {
+  const t = useTranslations("dashboard.summaryStrip");
+
   return (
     <div className="flex md:hidden items-center justify-between gap-2 rounded-xl border border-border bg-card px-3.5 py-2.5 text-xs">
       <div className="flex items-center gap-3 min-w-0">
         <span className="inline-flex items-center gap-1.5 font-medium text-foreground shrink-0">
           <CheckCircle2 className="size-3.5 text-primary" />
           <span className="tabular-nums">{completed}/{total}</span>
-          <span className="text-muted-foreground font-normal">ready</span>
+          <span className="text-muted-foreground font-normal">{t("readyShort")}</span>
         </span>
         <span className="h-3.5 w-px bg-border shrink-0" />
         <span className="inline-flex items-center gap-1 text-muted-foreground tabular-nums truncate">
           <EyeIcon className="size-3.5 shrink-0" />
-          <span>{totalViews.toLocaleString()} views</span>
+          <span>{t("viewsCount", { count: totalViews.toLocaleString() })}</span>
         </span>
       </div>
       <Link href={`/editor/${latestId}`} className="font-medium text-primary shrink-0">
-        Continue
+        {t("continue")}
       </Link>
     </div>
   );
@@ -62,11 +65,13 @@ interface SummaryMetrics {
 }
 
 function DesktopSummaryBar({ metrics }: { metrics: SummaryMetrics }): React.JSX.Element {
+  const t = useTranslations("dashboard.summaryStrip");
+
   return (
     <div className="hidden md:grid grid-cols-3 divide-x divide-border overflow-hidden rounded-xl border border-border bg-card">
       <div className="flex items-center justify-between gap-3 px-4 py-3.5">
         <div className="min-w-0 space-y-1">
-          <div className="text-[11px] font-medium text-muted-foreground">Latest draft readiness</div>
+          <div className="text-[11px] font-medium text-muted-foreground">{t("latestReadiness")}</div>
           <div className="flex items-center gap-2">
             <span className="font-display text-lg font-bold tabular-nums text-foreground">
               {metrics.completed}/{metrics.total}
@@ -80,36 +85,36 @@ function DesktopSummaryBar({ metrics }: { metrics: SummaryMetrics }): React.JSX.
           </div>
         </div>
         <Link href={`/editor/${metrics.latestId}`} className="civy-press inline-flex items-center rounded-lg border border-border bg-background px-2.5 py-1.5 text-xs font-medium text-foreground hover:border-primary/50 hover:text-primary shrink-0">
-          Continue
+          {t("continue")}
         </Link>
       </div>
       <Link href="/dashboard/analytics" className="group flex items-center justify-between gap-3 px-4 py-3.5 transition-colors hover:bg-muted/40">
         <div className="min-w-0 space-y-1">
-          <div className="text-[11px] font-medium text-muted-foreground">Published &amp; views</div>
+          <div className="text-[11px] font-medium text-muted-foreground">{t("publishedAndViews")}</div>
           <div className="flex items-baseline gap-2.5">
             <span className="font-display text-lg font-bold tabular-nums text-foreground">{metrics.totalViews.toLocaleString()}</span>
             <span className="inline-flex items-center gap-1 text-xs text-muted-foreground">
               <Globe className="size-3 text-primary" />
-              {metrics.liveCount} live
+              {t("liveCount", { count: metrics.liveCount })}
             </span>
           </div>
         </div>
-        <ArrowUpRight className="size-4 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0 shrink-0" />
+        <ArrowUpRight className="size-4 text-muted-foreground transition-transform duration-150 group-hover:translate-x-0.5 group-hover:-translate-y-0.5 group-hover:text-primary motion-reduce:transition-none motion-reduce:group-hover:translate-x-0 motion-reduce:group-hover:translate-y-0 shrink-0 rtl:-scale-x-100" />
       </Link>
       <div className="flex items-center justify-between gap-3 px-4 py-3.5">
         <div className="min-w-0 space-y-1">
-          <div className="text-[11px] font-medium text-muted-foreground">Workspace library</div>
+          <div className="text-[11px] font-medium text-muted-foreground">{t("workspaceLibrary")}</div>
           <div className="flex items-center gap-2 text-xs text-muted-foreground">
             <span className="font-display text-lg font-bold tabular-nums text-foreground">{metrics.resumeCount}</span>
-            <span>{metrics.resumeCount === 1 ? "resume" : "resumes"}</span>
+            <span>{t("resumesLabel", { count: metrics.resumeCount })}</span>
             <span className="inline-flex items-center gap-1">
               <FolderIcon className="size-3 text-primary" />
               <span className="tabular-nums">{metrics.folderCount}</span>
-              <span>{metrics.folderCount === 1 ? "folder" : "folders"}</span>
+              <span>{t("foldersLabel", { count: metrics.folderCount })}</span>
             </span>
           </div>
         </div>
-        <div className="flex flex-col items-end gap-1 shrink-0 text-right">
+        <div className="flex flex-col items-end gap-1 shrink-0 text-end">
           <span className="rounded-md border border-border bg-background px-2 py-0.5 text-[11px] font-medium text-foreground">
             {metrics.templateName}
           </span>
@@ -125,6 +130,19 @@ export function WorkspaceSummaryStrip({
   viewCounts,
   folderCount = 0,
 }: WorkspaceSummaryStripProps): React.JSX.Element | null {
+  const tCommon = useTranslations("common");
+  const tTplNames = useTranslations("templates.names");
+  const locale = useLocale();
+  const timeUnits = useMemo(
+    () => ({
+      justNow: tCommon("justNow"),
+      mAgo: tCommon("mAgo"),
+      hAgo: tCommon("hAgo"),
+      dAgo: tCommon("dAgo"),
+    }),
+    [tCommon],
+  );
+
   const metrics = useMemo<SummaryMetrics | null>(() => {
     const latest = resumes[0];
     if (!latest) return null;
@@ -136,7 +154,8 @@ export function WorkspaceSummaryStrip({
     });
     const readiness = computeResumeReadiness(hydrated);
     const templateKey = hydrated.metadata.template || "modern";
-    const templateName = getTemplateEntry(templateKey)?.name ?? templateKey.charAt(0).toUpperCase() + templateKey.slice(1);
+    const entry = getTemplateEntry(templateKey);
+    const templateName = entry ? tTplNames(entry.id) : templateKey;
     const liveCount = resumes.filter((r) => r.is_public).length;
     const totalViews = Object.values(viewCounts).reduce((sum, count) => sum + count, 0);
     return {
@@ -145,13 +164,13 @@ export function WorkspaceSummaryStrip({
       total: readiness.total,
       percent: readiness.percent,
       templateName,
-      editedTime: formatRelativeTime(latest.updated_at),
+      editedTime: formatRelativeTime(latest.updated_at, timeUnits, locale),
       liveCount,
       totalViews,
       resumeCount: resumes.length,
       folderCount,
     };
-  }, [resumes, viewCounts, folderCount]);
+  }, [resumes, viewCounts, folderCount, timeUnits, locale, tTplNames]);
 
   if (!metrics) return null;
 

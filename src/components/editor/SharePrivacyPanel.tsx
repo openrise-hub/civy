@@ -2,6 +2,7 @@
 
 import type * as React from "react";
 import { useEffect, useState } from "react";
+import { useTranslations } from "next-intl";
 import { CheckIcon, CopyIcon, LockIcon, MessageSquareIcon, ShieldIcon, Trash2Icon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
@@ -24,6 +25,7 @@ function ReviewLinkCard({
   notes: SharePrivacyClientState["reviewNotes"];
   onDeleteNote: (noteId: string) => void;
 }): React.JSX.Element {
+  const t = useTranslations("share");
   const [copied, setCopied] = useState(false);
 
   return (
@@ -31,7 +33,7 @@ function ReviewLinkCard({
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground">
           <MessageSquareIcon className="size-3.5 text-primary" />
-          Review feedback link
+          {t("reviewLinkHeading")}
         </span>
         <Button
           type="button"
@@ -45,23 +47,23 @@ function ReviewLinkCard({
           }}
         >
           {copied ? <CheckIcon className="size-3 text-primary" /> : <CopyIcon className="size-3" />}
-          <span>{copied ? "Copied" : "Copy link"}</span>
+          <span>{copied ? t("copied") : t("copyLink")}</span>
         </Button>
       </div>
       <p className="font-mono text-[11px] text-muted-foreground break-all">{reviewUrl}</p>
       {notes.length > 0 ? (
         <div className="space-y-1.5 pt-1 border-t border-border/60">
-          <p className="text-[11px] font-semibold text-foreground">Feedback received ({notes.length})</p>
+          <p className="text-[11px] font-semibold text-foreground">{t("feedbackReceived", { count: notes.length })}</p>
           <div className="max-h-36 space-y-1.5 overflow-y-auto">
             {notes.map((note) => (
               <div key={note.id} className="flex items-start justify-between gap-2 rounded-md bg-card p-2 text-xs border border-border">
                 <div className="min-w-0 space-y-0.5">
                   <p className="font-medium text-foreground">
-                    {note.authorName} <span className="font-normal text-muted-foreground">on {note.sectionTitle}</span>
+                    {note.authorName} <span className="font-normal text-muted-foreground">{t("feedbackSection", { section: note.sectionTitle })}</span>
                   </p>
                   <p className="text-muted-foreground leading-relaxed">{note.comment}</p>
                 </div>
-                <Button type="button" size="icon-xs" variant="ghost" onClick={() => { onDeleteNote(note.id); }} aria-label="Delete feedback note">
+                <Button type="button" size="icon-xs" variant="ghost" onClick={() => { onDeleteNote(note.id); }} aria-label={t("deleteNoteAria")}>
                   <Trash2Icon className="size-3" />
                 </Button>
               </div>
@@ -82,18 +84,19 @@ function ContactMaskToggles({
   saving: boolean;
   onPersist: (patch: Partial<SharePrivacyClientState>) => Promise<void>;
 }): React.JSX.Element {
+  const t = useTranslations("share");
   return (
     <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
       <label className="flex items-center justify-between rounded-md border border-border bg-card px-2.5 py-2">
-        <span>Hide email</span>
+        <span>{t("hideEmail")}</span>
         <Switch checked={state.hideEmail} disabled={saving} onCheckedChange={(v) => { void onPersist({ hideEmail: v }); }} />
       </label>
       <label className="flex items-center justify-between rounded-md border border-border bg-card px-2.5 py-2">
-        <span>Hide phone</span>
+        <span>{t("hidePhone")}</span>
         <Switch checked={state.hidePhone} disabled={saving} onCheckedChange={(v) => { void onPersist({ hidePhone: v }); }} />
       </label>
       <label className="flex items-center justify-between rounded-md border border-border bg-card px-2.5 py-2">
-        <span>Hide location</span>
+        <span>{t("hideLocation")}</span>
         <Switch checked={state.hideLocation} disabled={saving} onCheckedChange={(v) => { void onPersist({ hideLocation: v }); }} />
       </label>
     </div>
@@ -117,6 +120,7 @@ function PrivacyFieldsBody({
   ) => Promise<void>;
   onDeleteNote: (noteId: string) => void;
 }): React.JSX.Element {
+  const t = useTranslations("share");
   const [passcodeInput, setPasscodeInput] = useState("");
   const reviewUrl = state.reviewEnabled && state.reviewToken ? `${shareUrl}?review=${state.reviewToken}` : "";
 
@@ -127,7 +131,7 @@ function PrivacyFieldsBody({
       <div className="space-y-1.5">
         <Label htmlFor="share-passcode" className="text-xs text-muted-foreground inline-flex items-center gap-1">
           <LockIcon className="size-3" />
-          Passcode protection {state.hasPasscode ? "(active)" : "(off)"}
+          {state.hasPasscode ? t("passcodeActive") : t("passcodeOff")}
         </Label>
         <div className="flex gap-1.5">
           <Input
@@ -135,7 +139,7 @@ function PrivacyFieldsBody({
             type="password"
             value={passcodeInput}
             onChange={(e) => { setPasscodeInput(e.target.value); }}
-            placeholder={state.hasPasscode ? "Enter new passcode" : "Set 4+ char passcode"}
+            placeholder={state.hasPasscode ? t("passcodePlaceholderNew") : t("passcodePlaceholderSet")}
             className="h-8 text-xs"
           />
           <Button
@@ -145,18 +149,18 @@ function PrivacyFieldsBody({
             disabled={saving || passcodeInput.trim().length < 4}
             onClick={() => { void onPersist({}, "set", passcodeInput).then(() => { setPasscodeInput(""); }); }}
           >
-            Set
+            {t("passcodeSetBtn")}
           </Button>
           {state.hasPasscode ? (
             <Button type="button" size="xs" variant="ghost" disabled={saving} onClick={() => { void onPersist({}, "clear"); }}>
-              Clear
+              {t("clear")}
             </Button>
           ) : null}
         </div>
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="share-expiry" className="text-xs text-muted-foreground">Link expiration date (optional)</Label>
+        <Label htmlFor="share-expiry" className="text-xs text-muted-foreground">{t("expiryLabel")}</Label>
         <div className="flex gap-1.5">
           <Input
             id="share-expiry"
@@ -170,7 +174,7 @@ function PrivacyFieldsBody({
           />
           {state.expiresAt ? (
             <Button type="button" size="xs" variant="ghost" disabled={saving} onClick={() => { void onPersist({ expiresAt: "" }); }}>
-              Remove
+              {t("remove")}
             </Button>
           ) : null}
         </div>
@@ -178,8 +182,8 @@ function PrivacyFieldsBody({
 
       <div className="flex items-center justify-between rounded-md border border-border bg-card px-2.5 py-2">
         <div>
-          <p className="font-medium text-foreground">Enable reviewer feedback link</p>
-          <p className="text-[11px] text-muted-foreground">Let mentors or recruiters leave section notes.</p>
+          <p className="font-medium text-foreground">{t("enableReviewLink")}</p>
+          <p className="text-[11px] text-muted-foreground">{t("enableReviewDesc")}</p>
         </div>
         <Switch checked={state.reviewEnabled} disabled={saving} onCheckedChange={(v) => { void onPersist({ reviewEnabled: v }); }} />
       </div>
@@ -196,6 +200,7 @@ export function SharePrivacyPanel({
   resumeId: string;
   shareUrl: string;
 }): React.JSX.Element {
+  const t = useTranslations("share");
   const [expanded, setExpanded] = useState(false);
   const [state, setState] = useState<SharePrivacyClientState | null>(null);
   const [saving, setSaving] = useState(false);
@@ -230,7 +235,7 @@ export function SharePrivacyPanel({
         return;
       }
       setState(res.state);
-      toastManager.add({ type: "success", title: "Privacy settings updated" });
+      toastManager.add({ type: "success", title: t("privacyUpdated") });
     } finally {
       setSaving(false);
     }
@@ -239,7 +244,7 @@ export function SharePrivacyPanel({
   const handleDeleteNote = (noteId: string): void => {
     void deleteReviewNoteAction(resumeId, noteId).then((res) => {
       if (!res.ok) {
-        toastManager.add({ type: "error", title: res.error ?? "Failed to delete note" });
+        toastManager.add({ type: "error", title: res.error ?? t("deleteNoteError") });
         return;
       }
       setState((prev) =>
@@ -253,10 +258,10 @@ export function SharePrivacyPanel({
       <div className="flex items-center justify-between gap-2">
         <span className="inline-flex items-center gap-1.5 text-xs font-medium text-foreground">
           <ShieldIcon className="size-3.5 text-primary" />
-          Privacy, expiry &amp; review link
+          {t("privacyHeading")}
         </span>
         <Button type="button" size="xs" variant="outline" onClick={() => { setExpanded((v) => !v); }}>
-          {expanded ? "Hide" : "Configure"}
+          {expanded ? t("hide") : t("configure")}
         </Button>
       </div>
       {expanded && state ? (

@@ -66,8 +66,8 @@ export function FloatingCanvasDock({
             pageCount > 1 ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground"
           }`}
         >
-          {pageCount} {pageCount === 1 ? "page" : "pages"}
-          {pageCount > 1 ? " (overflow)" : ""}
+          {t("pageCount", { count: pageCount })}
+          {pageCount > 1 ? ` ${t("overflowTag")}` : ""}
         </span>
 
         {pageCount > 1 ? (
@@ -76,10 +76,10 @@ export function FloatingCanvasDock({
             variant="ghost"
             onClick={onFitOnePage}
             className="text-xs font-medium text-primary"
-            title="Tighten spacing to fit 1 page"
+            title={t("fitOnePageTitle")}
           >
             <Minimize2Icon className="size-3" />
-            <span>Fit 1 page</span>
+            <span>{t("fitOnePage")}</span>
           </Button>
         ) : null}
 
@@ -99,7 +99,7 @@ export function FloatingCanvasDock({
 
         <Button size="xs" variant="ghost" onClick={onOpenAts} disabled={analyzing} className="text-xs font-medium">
           {analyzing ? (
-            <ThinkingOrb state="searching" size={20} aria-label="Analyzing resume" />
+            <ThinkingOrb state="searching" size={20} aria-label={t("analyzingAria")} />
           ) : (
             <SearchCheckIcon className="size-3.5 text-primary" />
           )}

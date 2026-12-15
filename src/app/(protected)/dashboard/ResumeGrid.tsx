@@ -3,6 +3,7 @@
 import type * as React from "react";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { Lock, Plus, Upload } from "lucide-react";
 import { ThinkingOrb } from "thinking-orbs";
 import { Button } from "@/components/ui/button";
@@ -25,6 +26,7 @@ interface ResumeGridProps {
 }
 
 function GridQuickActionTile(): React.JSX.Element {
+  const t = useTranslations("dashboard");
   const router = useRouter();
   const shell = useDashboardShell();
   const userState = useUser();
@@ -49,25 +51,25 @@ function GridQuickActionTile(): React.JSX.Element {
 
   return (
     <>
-      <div className="flex flex-row sm:flex-col items-center justify-between sm:justify-center gap-3 rounded-xl border border-dashed border-border bg-card/45 p-4 sm:p-6 text-left sm:text-center min-h-0 sm:min-h-[304px] transition-colors hover:border-primary/45 hover:bg-card/80">
+      <div className="flex flex-row sm:flex-col items-center justify-between sm:justify-center gap-3 rounded-xl border border-dashed border-border bg-card/45 p-4 sm:p-6 text-start sm:text-center min-h-0 sm:min-h-[304px] transition-colors hover:border-primary/45 hover:bg-card/80">
         <div className="flex items-center sm:flex-col gap-3 min-w-0">
           <div className="flex size-10 shrink-0 items-center justify-center rounded-xl border border-border bg-card text-primary shadow-2xs">
             {userState.isAtLimit && !userState.isPremium ? <Lock className="size-4" /> : <Plus className="size-4" />}
           </div>
           <div className="min-w-0">
             <p className="font-display text-sm font-semibold text-foreground truncate">
-              {userState.isAtLimit && !userState.isPremium ? "Unlock more resumes" : "Add another resume"}
+              {userState.isAtLimit && !userState.isPremium ? t("unlockMoreResumes") : t("addAnotherResume")}
             </p>
             <p className="hidden sm:block mt-1 text-xs text-muted-foreground max-w-[200px] leading-relaxed">
-              Start blank or import PDF, YAML, JSON, or CSV.
+              {t("startBlankOrImport")}
             </p>
           </div>
         </div>
 
         <div className="flex items-center sm:flex-col gap-2 shrink-0 sm:w-full sm:max-w-[196px] sm:pt-2">
           <Button size="xs" onClick={handleCreate} disabled={isCreating} className="civy-press sm:w-full justify-center">
-            {isCreating ? <ThinkingOrb state="solving" size={20} aria-label="Creating resume" /> : <Plus className="size-3.5" />}
-            <span>{userState.isAtLimit && !userState.isPremium ? "Go Pro" : "New"}</span>
+            {isCreating ? <ThinkingOrb state="solving" size={20} aria-label={t("creatingResumeAria")} /> : <Plus className="size-3.5" />}
+            <span>{userState.isAtLimit && !userState.isPremium ? t("goPro") : t("newResumeShort")}</span>
           </Button>
           <Button
             size="xs"
@@ -76,7 +78,7 @@ function GridQuickActionTile(): React.JSX.Element {
             className="civy-press sm:w-full justify-center"
           >
             <Upload className="size-3.5" />
-            <span>Import</span>
+            <span>{t("importShort")}</span>
           </Button>
         </div>
       </div>
@@ -100,6 +102,7 @@ export function ResumeGrid({
   selectedResumes,
   setSelectedResumes,
 }: ResumeGridProps): React.JSX.Element {
+  const t = useTranslations("dashboard");
   const toggleSelect = (id: string): void => {
     setSelectedResumes((prev: Set<string>) => {
       const next = new Set(prev);
@@ -114,13 +117,14 @@ export function ResumeGrid({
       <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {resumes.map((resume) => {
           const isSelected = selectedResumes.has(resume.id);
+          const resumeLabel = resume.title || t("resumeFallback");
           return (
             <div key={resume.id} className="relative">
               {isSelectionMode ? (
                 <button
                   type="button"
                   aria-pressed={isSelected}
-                  aria-label={`${isSelected ? "Deselect" : "Select"} ${resume.title || "resume"}`}
+                  aria-label={isSelected ? t("deselectResumeAria", { title: resumeLabel }) : t("selectResumeAria", { title: resumeLabel })}
                   onClick={() => { toggleSelect(resume.id); }}
                   className={`absolute inset-0 z-10 cursor-pointer rounded-xl border-2 text-left transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 ${
                     isSelected

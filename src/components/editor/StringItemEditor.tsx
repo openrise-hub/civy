@@ -64,18 +64,19 @@ function SuggestionDiffBox({
   onAccept: () => void;
   onDiscard: () => void;
 }): React.JSX.Element {
+  const tForm = useTranslations("editor.formEditor");
   return (
     <div className="mt-2 rounded-lg border border-primary/35 bg-primary/5 p-3 space-y-2.5">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-xs font-medium text-primary">Suggested rewrite</span>
+        <span className="text-xs font-medium text-primary">{tForm("suggestedRewrite")}</span>
         <div className="flex items-center gap-1.5">
           <Button size="xs" variant="outline" onClick={onDiscard}>
             <RotateCcwIcon className="size-3" />
-            Keep original
+            {tForm("keepOriginal")}
           </Button>
           <Button size="xs" onClick={onAccept}>
             <CheckIcon className="size-3" />
-            Apply
+            {tForm("apply")}
           </Button>
         </div>
       </div>
@@ -99,6 +100,7 @@ function DescriptionField({
   const ta = useTranslations("ai");
   const jobTitle = useResumeStore((state) => state.resume.personal.jobTitle);
 
+  const tForm = useTranslations("editor.formEditor");
   const handleImprove = async (): Promise<void> => {
     if (!value.trim()) return;
     setImproving(true);
@@ -135,7 +137,7 @@ function DescriptionField({
         value={value}
         onChange={(e) => { onChange(e.target.value); }}
         onKeyDown={(e) => { handleBulletEnter(e, value, onChange); }}
-        placeholder={"Write your achievements here.\n\n- Start a line with - for bullet points"}
+        placeholder={tForm("descriptionPlaceholder")}
         maxLength={maxChars}
         className="resize-y min-h-[108px] font-sans text-sm leading-relaxed"
       />
@@ -146,8 +148,8 @@ function DescriptionField({
           disabled={improving || !value.trim()}
           className="inline-flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-primary transition-colors disabled:opacity-45"
         >
-          {improving ? <ThinkingOrb state="solving" size={20} aria-label="Improving text" /> : <WandIcon className="size-3" />}
-          Improve
+          {improving ? <ThinkingOrb state="solving" size={20} aria-label={tForm("improvingTextAria")} /> : <WandIcon className="size-3" />}
+          {tForm("improve")}
         </button>
         <button
           type="button"
@@ -155,7 +157,7 @@ function DescriptionField({
           className="inline-flex items-center gap-1 text-xs text-muted-foreground hover:text-foreground transition-colors"
         >
           <ListIcon className="size-3" />
-          Bullet
+          {tForm("bullet")}
         </button>
       </div>
       {suggestion ? (
@@ -174,6 +176,7 @@ function DescriptionField({
 
 export function StringItemEditor({
   item,
+  t,
   onUpdate,
   onRemove,
   onDuplicate,
@@ -181,6 +184,7 @@ export function StringItemEditor({
   onMoveUp,
   onMoveDown,
 }: BaseEditorProps<StringItem>): React.JSX.Element {
+  const tForm = useTranslations("editor.formEditor");
   const isDescription = item.type === "description";
   const isLarge = item.type === "heading" || item.type === "sub-heading";
   const charCount = item.value.length;
@@ -206,13 +210,17 @@ export function StringItemEditor({
           <Input
             value={item.value}
             onChange={(e) => { onUpdate({ value: e.target.value }); }}
-            placeholder={item.type === "sub-heading" ? "Company, school, or subtitle" : `Enter ${item.type}...`}
+            placeholder={
+              item.type === "sub-heading"
+                ? tForm("subtitlePlaceholder")
+                : tForm("enterFieldPlaceholder", { type: t(`types.${item.type}`) })
+            }
             maxLength={maxChars}
             size={isLarge ? "default" : "sm"}
           />
         )}
         {showCounter ? (
-          <div className={cn("text-xs text-right tabular-nums", isNearLimit ? "text-destructive" : "text-muted-foreground")}>
+          <div className={cn("text-xs text-end tabular-nums", isNearLimit ? "text-destructive" : "text-muted-foreground")}>
             {charCount.toLocaleString()} / {maxChars.toLocaleString()}
           </div>
         ) : null}

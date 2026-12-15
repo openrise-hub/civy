@@ -26,16 +26,18 @@ interface TagsItemEditorProps {
   onAddItem?: ((type: ItemType) => void) | undefined;
 }
 
-const TAG_DISPLAY_OPTIONS: { value: TagDisplayStyle; label: string }[] = [
-  { value: "text", label: "Text" },
-  { value: "badge", label: "Badge" },
-  { value: "pill", label: "Pill" },
-  { value: "outline", label: "Outline" },
-  { value: "soft", label: "Soft" },
-  { value: "dot", label: "Dot" },
-  { value: "compact", label: "Compact" },
-  { value: "block", label: "Block" },
-  { value: "sep", label: "Separated" },
+type TagDisplayKey = "text" | "badge" | "pill" | "outline" | "soft" | "dot" | "compact" | "block" | "separated";
+
+const TAG_DISPLAY_OPTIONS: { value: TagDisplayStyle; labelKey: TagDisplayKey }[] = [
+  { value: "text", labelKey: "text" },
+  { value: "badge", labelKey: "badge" },
+  { value: "pill", labelKey: "pill" },
+  { value: "outline", labelKey: "outline" },
+  { value: "soft", labelKey: "soft" },
+  { value: "dot", labelKey: "dot" },
+  { value: "compact", labelKey: "compact" },
+  { value: "block", labelKey: "block" },
+  { value: "sep", labelKey: "separated" },
 ];
 
 function TagsChipInput({
@@ -90,7 +92,7 @@ function TagsChipInput({
         onBlur={() => {
           onAddTag(inputValue);
         }}
-        placeholder="Type skills and press Enter"
+        placeholder={useTranslations("editor.formEditor")("skillsInputPlaceholder")}
         className="flex-1 min-w-[140px] h-7 border-none bg-transparent px-0 text-xs focus-visible:ring-0"
       />
     </div>
@@ -126,14 +128,15 @@ function TagDisplaySelect({
   value: TagDisplayStyle;
   onChange: (value: TagDisplayStyle) => void;
 }): React.JSX.Element {
+  const tForm = useTranslations("editor.formEditor");
   return (
     <div className="flex items-center gap-2">
-      <Label className="text-xs text-muted-foreground shrink-0">Display</Label>
+      <Label className="text-xs text-muted-foreground shrink-0">{tForm("display")}</Label>
       <Select value={value} onValueChange={(v) => { if (v) onChange(v); }}>
         <SelectTrigger className="h-7 text-xs w-24"><SelectValue /></SelectTrigger>
         <SelectContent>
           {TAG_DISPLAY_OPTIONS.map((option) => (
-            <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+            <SelectItem key={option.value} value={option.value}>{tForm(`tagDisplays.${option.labelKey}`)}</SelectItem>
           ))}
         </SelectContent>
       </Select>
@@ -154,6 +157,7 @@ export function TagsItemEditor({
   const [inputValue, setInputValue] = useState("");
   const [suggesting, setSuggesting] = useState(false);
   const locale = useLocale();
+  const tForm = useTranslations("editor.formEditor");
   const ta = useTranslations("ai");
   const jobTitle = useResumeStore((state) => state.resume.personal.jobTitle);
   const industry = useResumeStore((state) => state.resume.metadata.template);
@@ -180,7 +184,7 @@ export function TagsItemEditor({
   return (
     <div className={cn("space-y-2 p-2.5 rounded-lg border bg-card item-container transition-opacity", !item.visible && "opacity-50")}>
       <div className="flex items-center justify-between">
-        <Label className="text-sm font-medium">Tags</Label>
+        <Label className="text-sm font-medium">{tForm("tags")}</Label>
         <ItemActions
           visible={item.visible}
           onRemove={onRemove}
@@ -197,7 +201,7 @@ export function TagsItemEditor({
           const nextName = e.target.value;
           onUpdate({ value: nextName ? { ...item.value, name: nextName } : { items: item.value.items, display: item.value.display } });
         }}
-        placeholder="Group name (optional)"
+        placeholder={tForm("groupNamePlaceholder")}
         size="sm"
       />
 
@@ -216,7 +220,7 @@ export function TagsItemEditor({
         disabled={suggesting}
         className="w-full flex items-center justify-center gap-1 py-1.5 rounded-lg border border-dashed text-xs text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-colors"
       >
-        {suggesting ? <ThinkingOrb state="solving" size={20} aria-label="Suggesting skills" /> : <WandIcon className="size-3" />}
+        {suggesting ? <ThinkingOrb state="solving" size={20} aria-label={tForm("suggestingSkillsAria")} /> : <WandIcon className="size-3" />}
         {ta("suggestSkills")}
       </button>
 
@@ -228,7 +232,7 @@ export function TagsItemEditor({
           onClick={() => { onAddItem("tags"); }}
           className="w-full rounded-lg border border-dashed py-1.5 text-xs text-muted-foreground hover:bg-muted/50 hover:text-foreground transition-colors"
         >
-          + Add group
+          {tForm("addGroup")}
         </button>
       ) : null}
     </div>

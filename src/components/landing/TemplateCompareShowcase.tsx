@@ -2,6 +2,7 @@
 
 import type React from "react";
 import { useMemo, useRef } from "react";
+import { useTranslations } from "next-intl";
 import type { TemplateEntry } from "@/lib/templates/registry";
 import type { Resume } from "@/types/resume";
 import {
@@ -29,6 +30,8 @@ function ShowcaseControlsHeader({
   mode: ViewMode;
   onSelectMode: (mode: ViewMode) => void;
 }): React.JSX.Element {
+  const t = useTranslations("landing.showcase");
+
   return (
     <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
       <div className="max-w-2xl">
@@ -36,22 +39,22 @@ function ShowcaseControlsHeader({
           className="text-3xl font-extrabold tracking-[-0.035em] text-[#F7F6F2] sm:text-5xl"
           style={{ fontFamily: "var(--font-civy-display), 'Helvetica Neue', Arial, sans-serif" }}
         >
-          Same career. Distinct editorial voices.
+          {t("heading")}
         </h2>
         <p className="mt-3 text-base leading-relaxed text-[#E5E3DB]/85">
-          Your career data stays structured underneath, so changing templates shifts typography, spacing, and hierarchy instantly without breaking layout rules.
+          {t("subtitle")}
         </p>
       </div>
 
       <div
         className="relative inline-grid grid-cols-2 self-start rounded-xl border border-white/20 bg-[#0B1215]/60 p-1 backdrop-blur-md lg:self-end"
         role="tablist"
-        aria-label="View mode"
+        aria-label={t("viewModeAria")}
       >
         <span
           aria-hidden="true"
-          className={`pointer-events-none absolute inset-y-1 left-1 w-[calc(50%-4px)] rounded-lg bg-[#F7F6F2] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
-            mode === "gallery" ? "translate-x-full" : "translate-x-0"
+          className={`pointer-events-none absolute inset-y-1 start-1 w-[calc(50%-4px)] rounded-lg bg-[#F7F6F2] transition-transform duration-200 ease-[cubic-bezier(0.23,1,0.32,1)] ${
+            mode === "gallery" ? "translate-x-full rtl:-translate-x-full" : "translate-x-0"
           }`}
         />
         <button
@@ -63,7 +66,7 @@ function ShowcaseControlsHeader({
             mode === "compare" ? "text-[#0B1215]" : "text-[#E5E3DB] hover:text-[#F7F6F2]"
           }`}
         >
-          Compare
+          {t("tabCompare")}
         </button>
         <button
           type="button"
@@ -74,7 +77,7 @@ function ShowcaseControlsHeader({
             mode === "gallery" ? "text-[#0B1215]" : "text-[#E5E3DB] hover:text-[#F7F6F2]"
           }`}
         >
-          All templates
+          {t("tabGallery")}
         </button>
       </div>
     </div>
@@ -88,12 +91,15 @@ function GalleryPersonaStrip({
   personaId: ShowcasePersonaPreset["id"];
   onSelectPersona: (id: ShowcasePersonaPreset["id"]) => void;
 }): React.JSX.Element {
+  const t = useTranslations("landing.showcase");
+  const tHero = useTranslations("landing.hero.personas");
+
   return (
     <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-white/12 bg-[#101C1F]/80 px-4 py-3 backdrop-blur-sm">
       <span className="text-xs font-medium text-[#E5E3DB]/80">
-        Sample career rendered across every print sheet
+        {t("galleryPersonaLabel")}
       </span>
-      <div className="inline-flex flex-wrap gap-1.5" role="tablist" aria-label="Sample career role">
+      <div className="inline-flex flex-wrap gap-1.5" role="tablist" aria-label={t("personaTabAria")}>
         {SHOWCASE_PERSONAS.map((persona) => {
           const active = personaId === persona.id;
           return (
@@ -109,7 +115,7 @@ function GalleryPersonaStrip({
                   : "text-[#E5E3DB]/80 hover:bg-white/10 hover:text-[#F7F6F2]"
               }`}
             >
-              {persona.label}
+              {tHero(persona.id)}
             </button>
           );
         })}
@@ -161,21 +167,23 @@ function ProofingTableGrid({
   onSelectRight,
   onChangeSplit,
 }: ProofingTableProps): React.JSX.Element {
+  const t = useTranslations("landing.showcase");
+  const tTpl = useTranslations("templates.names");
   const leftMeta = resolveTemplateDisplayMeta(entries, leftTemplate, "#2563EB");
   const rightMeta = resolveTemplateDisplayMeta(entries, rightTemplate, "#0B1215");
 
   return (
-    <div className="grid grid-cols-1 lg:grid-cols-12">
-      <div className="border-b border-[#E5E3DB] lg:col-span-3 lg:border-r lg:border-b-0">
+    <div dir="ltr" className="grid grid-cols-1 lg:grid-cols-12">
+      <div className="border-b border-[#E5E3DB] lg:col-span-3 lg:border-e lg:border-b-0">
         <div ref={leftRailRef} className="h-full">
-          <TemplateRailColumn sideLabel="Left sheet" entries={entries} selectedId={leftTemplate} onSelect={onSelectLeft} />
+          <TemplateRailColumn sideLabel={t("leftSheet")} entries={entries} selectedId={leftTemplate} onSelect={onSelectLeft} />
         </div>
       </div>
 
       <div className="lg:col-span-6">
         <TemplateScrubberStage
-          leftName={leftMeta.name}
-          rightName={rightMeta.name}
+          leftName={tTpl(leftTemplate)}
+          rightName={tTpl(rightTemplate)}
           leftAccent={leftMeta.accent}
           rightAccent={rightMeta.accent}
           leftResume={leftResume}
@@ -187,9 +195,9 @@ function ProofingTableGrid({
         />
       </div>
 
-      <div className="border-t border-[#E5E3DB] lg:col-span-3 lg:border-t-0 lg:border-l">
+      <div className="border-t border-[#E5E3DB] lg:col-span-3 lg:border-t-0 lg:border-s">
         <div ref={rightRailRef} className="h-full">
-          <TemplateRailColumn sideLabel="Right sheet" entries={entries} selectedId={rightTemplate} onSelect={onSelectRight} />
+          <TemplateRailColumn sideLabel={t("rightSheet")} entries={entries} selectedId={rightTemplate} onSelect={onSelectRight} />
         </div>
       </div>
     </div>
@@ -235,6 +243,7 @@ function CompareStageCard({
 }
 
 export function TemplateCompareShowcase(): React.JSX.Element {
+  const tHero = useTranslations("landing.hero.sections");
   const sectionRef = useRef<HTMLElement | null>(null);
   const stageCardRef = useRef<HTMLDivElement | null>(null);
   const leftRailRef = useRef<HTMLDivElement | null>(null);
@@ -243,13 +252,23 @@ export function TemplateCompareShowcase(): React.JSX.Element {
   const s = useShowcaseWorkbenchState({ sectionRef, stageCardRef, leftRailRef, rightRailRef, cornerTicksRef });
   const entries = useMemo(() => getLandingTemplateEntries(), []);
   const activePersona = SHOWCASE_PERSONAS.find((p) => p.id === s.personaId) ?? SHOWCASE_PERSONAS[0];
+  const sectionLabels = useMemo(
+    () => ({
+      experience: tHero("experience"),
+      skills: tHero("skills"),
+      coreCraft: tHero("coreCraft"),
+      leadership: tHero("leadership"),
+      education: tHero("education"),
+    }),
+    [tHero],
+  );
   const leftResume = useMemo(
-    () => (activePersona ? buildPersonaResume(activePersona, s.leftTemplate) : null),
-    [activePersona, s.leftTemplate],
+    () => (activePersona ? buildPersonaResume(activePersona, s.leftTemplate, sectionLabels) : null),
+    [activePersona, s.leftTemplate, sectionLabels],
   );
   const rightResume = useMemo(
-    () => (activePersona ? buildPersonaResume(activePersona, s.rightTemplate) : null),
-    [activePersona, s.rightTemplate],
+    () => (activePersona ? buildPersonaResume(activePersona, s.rightTemplate, sectionLabels) : null),
+    [activePersona, s.rightTemplate, sectionLabels],
   );
 
   if (!activePersona || !leftResume || !rightResume) return <></>;

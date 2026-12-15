@@ -1,6 +1,7 @@
 "use client";
 
 import type * as React from "react";
+import { useTranslations } from "next-intl";
 import { Moon, Sun } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { useTheme } from "@/components/ThemeProvider";
@@ -30,6 +31,7 @@ export function useToggleTheme(): { isDark: boolean; toggleTheme: () => void } {
 }
 
 export function ThemeSwitcher(): React.JSX.Element {
+  const t = useTranslations("common");
   const { toggleTheme } = useToggleTheme();
 
   return (
@@ -37,8 +39,8 @@ export function ThemeSwitcher(): React.JSX.Element {
       variant="ghost"
       size="icon-sm"
       onClick={toggleTheme}
-      aria-label="Toggle theme"
-      title="Toggle theme"
+      aria-label={t("toggleTheme")}
+      title={t("toggleTheme")}
       className="text-muted-foreground hover:text-foreground"
     >
       <Sun className="size-4 hidden dark:block" />

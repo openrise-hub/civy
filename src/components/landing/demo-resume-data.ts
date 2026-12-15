@@ -1,13 +1,22 @@
 import type { Resume, Section, TagDisplayStyle } from "@/types/resume";
 import { createDefaultMetadata } from "@/lib/resumes/defaults";
 
+export interface ShowcaseSectionLabels {
+  experience?: string;
+  skills?: string;
+  coreCraft?: string;
+  leadership?: string;
+  education?: string;
+}
+
 export interface ShowcaseResumeInput {
   fullName: string;
   jobTitle: string;
   experienceBullet: string;
   template: string;
   reversedSections: boolean;
-  email?: string;
+  email?: string | undefined;
+  labels?: ShowcaseSectionLabels | undefined;
 }
 
 export interface ShowcasePersonaPreset {
@@ -123,10 +132,14 @@ export const SHOWCASE_PERSONAS: readonly ShowcasePersonaPreset[] = [
   },
 ];
 
-function buildExperienceSection(experienceBullet: string, preset: ShowcasePersonaPreset): Section {
+function buildExperienceSection(
+  experienceBullet: string,
+  preset: ShowcasePersonaPreset,
+  title = "Experience",
+): Section {
   return {
     id: "sec-experience",
-    title: "Experience",
+    title,
     visible: true,
     content: {
       id: "content-exp",
@@ -190,12 +203,16 @@ const TEMPLATE_SKILL_STYLES: Record<string, TemplateSkillStyle> = {
   warm: { display: "block", layout: "grid", columns: 2 },
 };
 
-function buildSkillsSection(preset: ShowcasePersonaPreset, templateId: string): Section {
+function buildSkillsSection(
+  preset: ShowcasePersonaPreset,
+  templateId: string,
+  labels?: ShowcaseSectionLabels,
+): Section {
   const skillStyle = TEMPLATE_SKILL_STYLES[templateId] ?? DEFAULT_SKILL_STYLE;
 
   return {
     id: "sec-skills",
-    title: "Skills",
+    title: labels?.skills ?? "Skills",
     visible: true,
     content: {
       id: "content-skills",
@@ -206,23 +223,23 @@ function buildSkillsSection(preset: ShowcasePersonaPreset, templateId: string): 
           id: "sk-1",
           visible: true,
           type: "tags",
-          value: { name: "Core Craft", items: preset.skillsPrimary, display: skillStyle.display },
+          value: { name: labels?.coreCraft ?? "Core Craft", items: preset.skillsPrimary, display: skillStyle.display },
         },
         {
           id: "sk-2",
           visible: true,
           type: "tags",
-          value: { name: "Leadership", items: preset.skillsSecondary, display: skillStyle.display },
+          value: { name: labels?.leadership ?? "Leadership", items: preset.skillsSecondary, display: skillStyle.display },
         },
       ],
     },
   };
 }
 
-function buildEducationSection(preset: ShowcasePersonaPreset): Section {
+function buildEducationSection(preset: ShowcasePersonaPreset, title = "Education"): Section {
   return {
     id: "sec-education",
-    title: "Education",
+    title,
     visible: true,
     content: {
       id: "content-edu",
@@ -236,41 +253,50 @@ function buildEducationSection(preset: ShowcasePersonaPreset): Section {
   };
 }
 
+const FALLBACK_PRESET: ShowcasePersonaPreset = {
+  id: "architect",
+  label: "Product Architect",
+  fullName: SHOWCASE_DEFAULTS.fullName,
+  jobTitle: SHOWCASE_DEFAULTS.jobTitle,
+  email: "clara@lindqvist.design",
+  location: "Zurich, Switzerland",
+  slug: "civy.live/p/clara",
+  companyA: "Atelier Nord",
+  roleA: "Lead Product Designer",
+  dateA: { startDate: "2022-03" },
+  bulletA1: SHOWCASE_DEFAULTS.polishedBullet,
+  bulletA2: "Partnered with 18 engineers to cut UI release cycles from 3 weeks to 2 days",
+  companyB: "Helvetia Digital",
+  roleB: "Senior UX Engineer",
+  dateB: { startDate: "2019-06", endDate: "2022-02" },
+  bulletB1: "Designed multilingual web publishing workflows shipped across 9 locales",
+  school: "ETH Zurich",
+  degree: "M.A. Interaction Design",
+  schoolDate: { startDate: "2017-09", endDate: "2019-05" },
+  skillsPrimary: ["Design Systems", "TypeScript", "React", "Typography"],
+  skillsSecondary: ["Architecture", "ATS Strategy", "Product Vision"],
+};
+
+function resolveActivePreset(personaId: ShowcasePersonaPreset["id"]): ShowcasePersonaPreset {
+  return SHOWCASE_PERSONAS.find((p) => p.id === personaId) ?? SHOWCASE_PERSONAS[0] ?? FALLBACK_PRESET;
+}
+
 export function buildShowcaseResume(
   input: ShowcaseResumeInput,
   personaId: ShowcasePersonaPreset["id"] = "architect",
 ): Resume {
-  const preset = SHOWCASE_PERSONAS.find((p) => p.id === personaId) ?? SHOWCASE_PERSONAS[0];
-  const activePreset = preset ?? {
-    id: "architect",
-    label: "Product Architect",
-    fullName: SHOWCASE_DEFAULTS.fullName,
-    jobTitle: SHOWCASE_DEFAULTS.jobTitle,
-    email: "clara@lindqvist.design",
-    location: "Zurich, Switzerland",
-    slug: "civy.live/p/clara",
-    companyA: "Atelier Nord",
-    roleA: "Lead Product Designer",
-    dateA: { startDate: "2022-03" },
-    bulletA1: SHOWCASE_DEFAULTS.polishedBullet,
-    bulletA2: "Partnered with 18 engineers to cut UI release cycles from 3 weeks to 2 days",
-    companyB: "Helvetia Digital",
-    roleB: "Senior UX Engineer",
-    dateB: { startDate: "2019-06", endDate: "2022-02" },
-    bulletB1: "Designed multilingual web publishing workflows shipped across 9 locales",
-    school: "ETH Zurich",
-    degree: "M.A. Interaction Design",
-    schoolDate: { startDate: "2017-09", endDate: "2019-05" },
-    skillsPrimary: ["Design Systems", "TypeScript", "React", "Typography"],
-    skillsSecondary: ["Architecture", "ATS Strategy", "Product Vision"],
-  };
+  const activePreset = resolveActivePreset(personaId);
   const metadata = createDefaultMetadata(input.template);
   metadata.showFooter = false;
   metadata.showTopNote = false;
 
-  const experienceSection = buildExperienceSection(input.experienceBullet, activePreset);
-  const skillsSection = buildSkillsSection(activePreset, input.template);
-  const educationSection = buildEducationSection(activePreset);
+  const experienceSection = buildExperienceSection(
+    input.experienceBullet,
+    activePreset,
+    input.labels?.experience,
+  );
+  const skillsSection = buildSkillsSection(activePreset, input.template, input.labels);
+  const educationSection = buildEducationSection(activePreset, input.labels?.education);
   const sections = input.reversedSections
     ? [skillsSection, experienceSection, educationSection]
     : [experienceSection, skillsSection, educationSection];

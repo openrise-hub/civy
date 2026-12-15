@@ -1,50 +1,46 @@
 import type * as React from "react";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { LegalPageLayout, type LegalSection } from "@/components/legal/LegalPageLayout";
 import { getContactEmail, getLegalEntityName } from "@/lib/edition";
 
-export const metadata: Metadata = {
-  title: "Refund Policy - civy.live",
-  description: "Cancellation and refund terms for Civy Cloud subscriptions.",
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const t = await getTranslations("legal.pages.refunds");
+  return {
+    title: t("metaTitle"),
+    description: t("metaDescription"),
+  };
+}
 
-export default function RefundsPage(): React.JSX.Element {
+export default async function RefundsPage(): Promise<React.JSX.Element> {
+  const t = await getTranslations("legal.pages.refunds");
   const email = getContactEmail();
   const entity = getLegalEntityName();
 
   const sections: LegalSection[] = [
     {
-      heading: "1. 14-day refund window",
-      paragraphs: [
-        `If you are not satisfied with your paid ${entity} subscription, you may request a full refund within 14 days of your initial subscription purchase, no questions asked.`,
-      ],
+      heading: t("s1Title"),
+      paragraphs: [t("s1P1", { entity })],
     },
     {
-      heading: "2. Canceling renewals",
-      paragraphs: [
-        "You can cancel your subscription at any time from Dashboard -> Settings -> Subscription. Canceling stops future renewals immediately, and your Pro features remain active through the end of the billing period you already paid for.",
-      ],
+      heading: t("s2Title"),
+      paragraphs: [t("s2P1")],
     },
     {
-      heading: "3. Renewal charges and billing errors",
-      paragraphs: [
-        "Recurring renewal charges are generally non-refundable once a new billing period begins, except where required by local consumer protection law or in the case of a duplicate or accidental charge.",
-        "If you believe you were charged in error, email us right away and we will review and resolve it promptly.",
-      ],
+      heading: t("s3Title"),
+      paragraphs: [t("s3P1"), t("s3P2")],
     },
     {
-      heading: "4. How to request a refund",
-      paragraphs: [
-        `Send an email to ${email} from the email address associated with your Civy account and include your receipt or transaction reference. Approved refunds are returned to your original payment method and typically appear within 5 to 10 business days depending on your bank or payment provider.`,
-      ],
+      heading: t("s4Title"),
+      paragraphs: [t("s4P1", { email })],
     },
   ];
 
   return (
     <LegalPageLayout
-      title="Refund Policy"
-      subtitle="Straightforward cancellation and refund terms for Civy Cloud subscriptions."
-      lastUpdated="April 2026"
+      title={t("title")}
+      subtitle={t("subtitle")}
+      lastUpdated={t("updatedDate")}
       activePath="/refunds"
       sections={sections}
     />

@@ -1,5 +1,6 @@
 import type * as React from "react";
 import Link from "next/link";
+import { getTranslations } from "next-intl/server";
 import { ArrowLeft } from "lucide-react";
 import { CivyHorizontalLockup } from "@/components/brand/CivyLogo";
 import { getContactEmail, getLegalEntityName } from "@/lib/edition";
@@ -18,19 +19,20 @@ interface LegalPageLayoutProps {
 }
 
 const LEGAL_LINKS = [
-  { href: "/legal", label: "Legal Notice" },
-  { href: "/privacy", label: "Privacy" },
-  { href: "/terms", label: "Terms" },
-  { href: "/refunds", label: "Refunds" },
+  { href: "/legal", key: "legal" },
+  { href: "/privacy", key: "privacy" },
+  { href: "/terms", key: "terms" },
+  { href: "/refunds", key: "refunds" },
 ] as const;
 
-export function LegalPageLayout({
+export async function LegalPageLayout({
   title,
   subtitle,
   lastUpdated,
   activePath,
   sections,
-}: LegalPageLayoutProps): React.JSX.Element {
+}: LegalPageLayoutProps): Promise<React.JSX.Element> {
+  const t = await getTranslations("legal");
   const contactEmail = getContactEmail();
   const legalEntity = getLegalEntityName();
 
@@ -54,8 +56,8 @@ export function LegalPageLayout({
             href="/"
             className="inline-flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-colors hover:text-foreground"
           >
-            <ArrowLeft className="size-4" aria-hidden="true" />
-            <span>Back to home</span>
+            <ArrowLeft className="size-4 rtl:rotate-180" aria-hidden="true" />
+            <span>{t("backToHome")}</span>
           </Link>
         </div>
       </header>
@@ -66,7 +68,7 @@ export function LegalPageLayout({
           <h1 className="font-display text-3xl font-bold tracking-tight sm:text-4xl">{title}</h1>
           <p className="mt-3 text-base leading-relaxed text-muted-foreground">{subtitle}</p>
           <p className="mt-4 text-xs font-medium uppercase tracking-wider text-muted-foreground">
-            Last updated: {lastUpdated}
+            {t("lastUpdated", { date: lastUpdated })}
           </p>
         </div>
 
@@ -89,7 +91,7 @@ export function LegalPageLayout({
           <span>
             {legalEntity} ({contactEmail})
           </span>
-          <nav className="flex flex-wrap items-center gap-5" aria-label="Legal pages">
+          <nav className="flex flex-wrap items-center gap-5" aria-label={t("navAria")}>
             {LEGAL_LINKS.map((item) => (
               <Link
                 key={item.href}
@@ -101,7 +103,7 @@ export function LegalPageLayout({
                     : "transition-colors hover:text-foreground"
                 }
               >
-                {item.label}
+                {t(`links.${item.key}`)}
               </Link>
             ))}
           </nav>

@@ -128,9 +128,9 @@ function ExperienceEntryCard({
       {canRemove ? (
         <button
           type="button"
-          aria-label="Remove experience"
+          aria-label={t("removeExperienceAria")}
           onClick={onRemove}
-          className="absolute top-2 right-2 text-muted-foreground hover:text-destructive"
+          className="absolute top-2 end-2 text-muted-foreground hover:text-destructive"
         >
           <Trash2Icon size={14} />
         </button>

@@ -4,6 +4,13 @@ import { useEffect, useState } from "react";
 import { SHOWCASE_DEFAULTS, SHOWCASE_TEMPLATES } from "./demo-resume-data";
 
 export type DemoFieldFocus = "none" | "name" | "role" | "bullet" | "templates" | "reorder";
+export type DemoStatusKey =
+  | "typing"
+  | "editingExperience"
+  | "improving"
+  | "improved"
+  | "reordered"
+  | "saved";
 
 export interface LiveDemoState {
   fullName: string;
@@ -16,6 +23,7 @@ export interface LiveDemoState {
   aiPolishing: boolean;
   aiPolished: boolean;
   statusText: string;
+  statusKey: DemoStatusKey;
 }
 
 const LOOP_LENGTH = 246;
@@ -45,6 +53,7 @@ function buildTemplateAndReorderFrame(t: number): LiveDemoState {
     aiPolishing: false,
     aiPolished: true,
     statusText: reversed ? "Reordered sections" : "Saved",
+    statusKey: reversed ? "reordered" : "saved",
   };
 }
 
@@ -61,6 +70,7 @@ function buildPolishFrame(t: number): LiveDemoState {
     aiPolishing: !polished,
     aiPolished: polished,
     statusText: polished ? "Improved" : "Improving...",
+    statusKey: polished ? "improved" : "improving",
   };
 }
 
@@ -79,6 +89,7 @@ export function computeDemoTick(tick: number): LiveDemoState {
       aiPolishing: false,
       aiPolished: false,
       statusText: "Typing...",
+      statusKey: "typing",
     };
   }
 
@@ -94,6 +105,7 @@ export function computeDemoTick(tick: number): LiveDemoState {
       aiPolishing: false,
       aiPolished: false,
       statusText: "Typing...",
+      statusKey: "typing",
     };
   }
 
@@ -109,6 +121,7 @@ export function computeDemoTick(tick: number): LiveDemoState {
       aiPolishing: false,
       aiPolished: false,
       statusText: "Editing Experience...",
+      statusKey: "editingExperience",
     };
   }
 
@@ -157,7 +170,7 @@ export function useLiveDemoLoop(active: boolean): LiveDemoController {
 
   const updateField = (patch: Partial<LiveDemoState>): void => {
     setAutoPlay(false);
-    setManual({ ...activeState, ...patch, statusText: "Saved" });
+    setManual({ ...activeState, ...patch, statusText: "Saved", statusKey: "saved" });
   };
 
   return {

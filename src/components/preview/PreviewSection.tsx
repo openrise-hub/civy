@@ -1,6 +1,7 @@
 "use client";
 
 import type React from "react";
+import { useTranslations } from "next-intl";
 import type { Section } from "@/types/resume";
 import type { SectionTitleStyle, SectionTitleType, TemplateConfig } from "@/types/template";
 import { parseDimensionToPoints, toCssFontSize } from "@/lib/templates/metrics";
@@ -245,27 +246,30 @@ function SectionItemsBody({
   );
 }
 
+interface RenderedSectionProps {
+  section: Section;
+  config: TemplateConfig;
+  sectionGap: number;
+  isDimmed: boolean;
+  editLabel: string;
+  onSelect?: (() => void) | undefined;
+}
+
 function SwissGridSection({
   section,
   config,
   sectionGap,
   isDimmed,
   isFirstOnPage,
+  editLabel,
   onSelect,
-}: {
-  section: Section;
-  config: TemplateConfig;
-  sectionGap: number;
-  isDimmed: boolean;
-  isFirstOnPage: boolean;
-  onSelect?: (() => void) | undefined;
-}): React.JSX.Element {
+}: RenderedSectionProps & { isFirstOnPage: boolean }): React.JSX.Element {
   const railWidth = config.layout?.railLabelWidth ?? "126px";
   const ruleColor = config.layout?.accentBarColor ?? config.colors.sectionTitles;
 
   return (
     <section
-      {...getInteractiveElementProps(onSelect, `Edit ${section.title || "resume"} section`)}
+      {...getInteractiveElementProps(onSelect, editLabel)}
       className={onSelect ? INTERACTIVE_SECTION_CLASS : undefined}
       style={{
         display: "grid",
@@ -306,19 +310,12 @@ function StandardSection({
   isDimmed,
   inSidebar,
   timelineMode,
+  editLabel,
   onSelect,
-}: {
-  section: Section;
-  config: TemplateConfig;
-  sectionGap: number;
-  isDimmed: boolean;
-  inSidebar: boolean;
-  timelineMode: boolean;
-  onSelect?: (() => void) | undefined;
-}): React.JSX.Element {
+}: RenderedSectionProps & { inSidebar: boolean; timelineMode: boolean }): React.JSX.Element {
   return (
     <section
-      {...getInteractiveElementProps(onSelect, `Edit ${section.title || "resume"} section`)}
+      {...getInteractiveElementProps(onSelect, editLabel)}
       className={onSelect ? INTERACTIVE_SECTION_CLASS : undefined}
       style={{
         marginBottom: sectionGap,
@@ -341,10 +338,12 @@ export function PreviewSection({
   inSidebar = false,
   onSelect,
 }: PreviewSectionProps): React.JSX.Element | null {
+  const tResume = useTranslations("resume");
   if (!section.visible) return null;
 
   const variant = getLayoutVariant(config);
   const sectionGap = Math.min(16, Math.max(8, parseDimensionToPoints(config.sectionTitles.spaceAbove)));
+  const editLabel = tResume("editSection", { title: section.title || tResume("sectionFallback") });
 
   if (variant === "swiss-grid" && !inSidebar) {
     return (
@@ -354,6 +353,7 @@ export function PreviewSection({
         sectionGap={sectionGap}
         isDimmed={isDimmed}
         isFirstOnPage={isFirstOnPage}
+        editLabel={editLabel}
         onSelect={onSelect}
       />
     );
@@ -367,6 +367,7 @@ export function PreviewSection({
       isDimmed={isDimmed}
       inSidebar={inSidebar}
       timelineMode={variant === "timeline" && !inSidebar}
+      editLabel={editLabel}
       onSelect={onSelect}
     />
   );

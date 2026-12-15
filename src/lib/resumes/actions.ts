@@ -3,7 +3,6 @@
 import { redirect } from "next/navigation";
 import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { getAuthContext } from "@/lib/auth/session";
 import { trackEvent } from "@/lib/analytics/actions";
 import { ALL_TEMPLATES, isProTemplate } from "@/constants/limits";
@@ -169,12 +168,12 @@ export async function deleteResume(id: string): Promise<{ error?: string }> {
   const auth = await getAuthContext();
   if (!auth.ok) return { error: auth.error };
 
-  const admin = createAdminClient();
-  const { error } = await admin
+  const { error } = await auth.supabase
     .from("resumes")
     .update({ deleted_at: new Date().toISOString() })
     .eq("id", id)
-    .eq("user_id", auth.user.id);
+    .eq("user_id", auth.user.id)
+    .is("deleted_at", null);
 
   if (error) {
     console.error("Failed to delete resume:", error.message);
@@ -267,7 +266,7 @@ export async function duplicateResume(id: string): Promise<{ id?: string; error?
 
   if (insertError) {
     console.error("Failed to duplicate resume:", insertError.message);
-    return { error: insertError.message };
+    return { error: "Could not duplicate resume. Please try again." };
   }
 
   const newId = String(newResume.id);

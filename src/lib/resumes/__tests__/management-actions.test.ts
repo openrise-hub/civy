@@ -10,7 +10,6 @@ const FOLDER_ID = "22222222-2222-4222-8222-222222222222";
 const RAW_RLS_ERROR = 'new row violates row-level security policy for table "resumes"';
 
 const mockUserFrom = vi.fn();
-const mockAdminFrom = vi.fn();
 
 vi.mock("@/lib/auth/session", () => ({
   getAuthContext: vi.fn(() =>
@@ -20,12 +19,6 @@ vi.mock("@/lib/auth/session", () => ({
       supabase: { from: mockUserFrom },
     }),
   ),
-}));
-
-vi.mock("@/lib/supabase/admin", () => ({
-  createAdminClient: vi.fn(() => ({
-    from: mockAdminFrom,
-  })),
 }));
 
 vi.mock("@/lib/analytics/actions", () => ({
@@ -69,34 +62,31 @@ describe("Resume deletion & RLS error sanitization", () => {
     vi.clearAllMocks();
   });
 
-  it("bulkDeleteResumes uses admin client scoped strictly to user_id and returns deleted count", async () => {
-    const adminChain = createChain({ data: [{ id: RESUME_ID }], error: null });
-    mockAdminFrom.mockReturnValue(adminChain);
-    mockUserFrom.mockImplementation(() => {
-      throw new Error("Should not use user-scoped client for bulkDeleteResumes update");
-    });
+  it("bulkDeleteResumes uses user-scoped RLS client scoped to user_id and returns deleted count", async () => {
+    const userChain = createChain({ data: [{ id: RESUME_ID }], error: null });
+    mockUserFrom.mockReturnValue(userChain);
 
     const { bulkDeleteResumes } = await import("../management-actions");
     const result = await bulkDeleteResumes([RESUME_ID]);
 
     expect(result).toEqual({ count: 1 });
-    expect(mockAdminFrom).toHaveBeenCalledWith("resumes");
-    expect(adminChain.calls).toContainEqual({ method: "eq", args: ["user_id", USER_ID] });
-    expect(adminChain.calls).toContainEqual({ method: "is", args: ["deleted_at", null] });
-    expect(adminChain.calls).toContainEqual({ method: "in", args: ["id", [RESUME_ID]] });
+    expect(mockUserFrom).toHaveBeenCalledWith("resumes");
+    expect(userChain.calls).toContainEqual({ method: "eq", args: ["user_id", USER_ID] });
+    expect(userChain.calls).toContainEqual({ method: "is", args: ["deleted_at", null] });
+    expect(userChain.calls).toContainEqual({ method: "in", args: ["id", [RESUME_ID]] });
+    expect(userChain.calls).toContainEqual({ method: "select", args: ["id"] });
   });
 
   it("sanitizes raw Supabase RLS errors across resume actions", async () => {
-    const failingAdmin = createChain({ data: null, error: { message: RAW_RLS_ERROR } });
-    mockAdminFrom.mockReturnValue(failingAdmin);
-
-    const userSelectChain = {
+    const failingChain = createChain({ data: null, error: { message: RAW_RLS_ERROR } });
+    const quotaHeadChain = {
       select: vi.fn().mockReturnThis(),
       eq: vi.fn().mockReturnThis(),
+      is: vi.fn(() => Promise.resolve({ count: 0, error: null })),
       maybeSingle: vi.fn(() => Promise.resolve({ data: { id: FOLDER_ID }, error: null })),
-      update: vi.fn(() => createChain({ data: null, error: { message: RAW_RLS_ERROR } })),
+      update: vi.fn(() => failingChain),
     };
-    mockUserFrom.mockReturnValue(userSelectChain);
+    mockUserFrom.mockReturnValue(quotaHeadChain);
 
     const { bulkDeleteResumes, restoreResume, assignResumeToFolder } = await import("../management-actions");
     const { deleteResume } = await import("../actions");

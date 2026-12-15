@@ -3,6 +3,7 @@
 import type * as React from "react";
 import { useCallback, useMemo, useState, useTransition } from "react";
 import { usePathname, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import {
   BarChart3,
   FileText,
@@ -39,31 +40,32 @@ function useShellCommands({
   onCreate: () => void;
   onOpenImport: () => void;
 }): CommandItem[] {
+  const t = useTranslations("dashboard.commands");
   const router = useRouter();
   const { isDark, toggleTheme } = useToggleTheme();
 
   return useMemo<CommandItem[]>(() => [
-    { id: "new", label: "New blank resume", group: "Create", icon: Plus, onSelect: onCreate },
+    { id: "new", label: t("newBlank"), group: t("groupCreate"), icon: Plus, onSelect: onCreate },
     {
       id: "import",
-      label: "Import resume (PDF, YAML, JSON, CSV)",
-      group: "Create",
+      label: t("importResume"),
+      group: t("groupCreate"),
       keywords: "upload pdf yaml json csv rendercv",
       icon: Upload,
       onSelect: onOpenImport,
     },
-    { id: "nav-resumes", label: "Go to My Resumes", group: "Navigate", icon: FileText, onSelect: () => { router.push("/dashboard"); } },
-    { id: "nav-analytics", label: "Go to Analytics", group: "Navigate", icon: BarChart3, onSelect: () => { router.push("/dashboard/analytics"); } },
-    { id: "nav-trash", label: "Go to Trash", group: "Navigate", icon: Trash2, onSelect: () => { router.push("/dashboard/trash"); } },
-    { id: "nav-settings", label: "Go to Settings", group: "Navigate", icon: Settings, onSelect: () => { router.push("/dashboard/settings"); } },
+    { id: "nav-resumes", label: t("goResumes"), group: t("groupNavigate"), icon: FileText, onSelect: () => { router.push("/dashboard"); } },
+    { id: "nav-analytics", label: t("goAnalytics"), group: t("groupNavigate"), icon: BarChart3, onSelect: () => { router.push("/dashboard/analytics"); } },
+    { id: "nav-trash", label: t("goTrash"), group: t("groupNavigate"), icon: Trash2, onSelect: () => { router.push("/dashboard/trash"); } },
+    { id: "nav-settings", label: t("goSettings"), group: t("groupNavigate"), icon: Settings, onSelect: () => { router.push("/dashboard/settings"); } },
     {
       id: "theme",
-      label: isDark ? "Switch to Light Mode" : "Switch to Dark Mode",
-      group: "Appearance",
+      label: isDark ? t("lightMode") : t("darkMode"),
+      group: t("groupAppearance"),
       icon: isDark ? Sun : Moon,
       onSelect: toggleTheme,
     },
-  ], [isDark, onCreate, onOpenImport, router, toggleTheme]);
+  ], [isDark, onCreate, onOpenImport, router, t, toggleTheme]);
 }
 
 function useCreateResumeAction(

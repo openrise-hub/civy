@@ -9,7 +9,7 @@ export default async function PublicShareLayout({
   children: React.ReactNode;
 }): Promise<React.JSX.Element> {
   const [locale, messages] = await Promise.all([getLocale(), getMessages()]);
-  const shareMessages = pickMessages(messages, ["common", "resume"]);
+  const shareMessages = pickMessages(messages, ["common", "resume", "publicShare"]);
 
   return (
     <NextIntlClientProvider locale={locale} messages={shareMessages}>

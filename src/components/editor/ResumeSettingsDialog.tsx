@@ -107,14 +107,14 @@ function SavedTemplatesSection({
           disabled={isPending}
         />
         <Button onClick={onSave} disabled={!newTemplateName.trim() || isPending} variant="secondary">
-          {isPending ? <ThinkingOrb state="solving" size={20} aria-label="Saving" /> : <Save className="size-4" />}
+          {isPending ? <ThinkingOrb state="solving" size={20} aria-label={t("savingAria")} /> : <Save className="size-4" />}
           {t("save")}
         </Button>
       </div>
       {errorMsg ? <p className="mt-2 text-sm font-medium text-destructive">{errorMsg}</p> : null}
       {isFetching ? (
         <div className="mt-3 flex justify-center py-3 text-muted-foreground">
-          <ThinkingOrb state="solving" size={20} aria-label="Loading templates" />
+          <ThinkingOrb state="solving" size={20} aria-label={t("loadingTemplatesAria")} />
         </div>
       ) : null}
       {!isFetching && templates.length > 0 ? (

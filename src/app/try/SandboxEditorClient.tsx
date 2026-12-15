@@ -4,6 +4,7 @@ import type * as React from "react";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { CloudUploadIcon, MoreHorizontal, Redo2, RotateCcw, Undo2 } from "lucide-react";
 import { Group, Panel, Separator } from "react-resizable-panels";
 import { Button } from "@/components/ui/button";
@@ -39,12 +40,12 @@ import { downloadBlobFile, generateResumeDocxBlob } from "@/lib/resumes/docx-exp
 import { sanitizePdfFilename } from "@/lib/templates/layout-presets";
 import type { Resume } from "@/types/resume";
 
-function buildDefaultSandboxResume(): Resume {
+function buildDefaultSandboxResume(defaultTitle: string): Resume {
   const sample = createJohnDoeResume("modern");
   return {
     id: "sandbox",
     userId: "",
-    title: "My Resume Draft",
+    title: defaultTitle,
     isPublic: false,
     metadata: sample.metadata ?? {
       template: "modern",
@@ -73,18 +74,20 @@ function SandboxCenterTools({
   onExportJsonResume: () => void;
   onExportYaml: () => void;
 }): React.JSX.Element {
+  const t = useTranslations("sandbox");
+
   return (
     <div className="hidden lg:inline-flex items-center gap-0.5 rounded-xl border border-border/80 bg-muted/55 p-0.5">
       <TemplatePicker />
       <span className="h-4 w-px bg-border/80" />
       <ResumeSettingsDialog />
-      <Button variant="ghost" size="icon-sm" onClick={onReset} title="Reset sample draft" aria-label="Reset sample draft">
+      <Button variant="ghost" size="icon-sm" onClick={onReset} title={t("resetAria")} aria-label={t("resetAria")}>
         <RotateCcw className="size-3.5 text-muted-foreground" />
       </Button>
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button variant="ghost" size="icon-sm" aria-label="Export options">
+            <Button variant="ghost" size="icon-sm" aria-label={t("exportAria")}>
               <MoreHorizontal className="size-4 text-muted-foreground" />
             </Button>
           }
@@ -128,6 +131,7 @@ function SandboxHeader({
   onExportJsonResume: () => void;
   onExportYaml: () => void;
 }): React.JSX.Element {
+  const t = useTranslations("sandbox");
   const canUndo = useResumeStore((s) => s.past.length > 0);
   const canRedo = useResumeStore((s) => s.future.length > 0);
   const undo = useResumeStore((s) => s.undo);
@@ -136,7 +140,7 @@ function SandboxHeader({
   return (
     <header className="flex h-13 shrink-0 items-center justify-between gap-2 border-b border-border bg-card/95 backdrop-blur-md px-2.5 sm:px-3">
       <div className="flex items-center gap-2 min-w-0">
-        <Link href="/" className="inline-flex items-center shrink-0" aria-label="civy.live">
+        <Link href="/" className="inline-flex items-center shrink-0" aria-label={t("homeAria")}>
           <span className="inline-flex dark:hidden">
             <CivyHorizontalLockup mode="paper" markClassName="h-4 w-auto" textClassName="text-base" />
           </span>
@@ -145,13 +149,13 @@ function SandboxHeader({
           </span>
         </Link>
         <span className="hidden md:inline-flex items-center rounded-md border border-border bg-muted/60 px-2 py-0.5 text-[11px] font-medium text-muted-foreground">
-          Browser draft
+          {t("browserDraft")}
         </span>
         <div className="hidden sm:flex items-center gap-0.5">
-          <Button variant="ghost" size="icon-xs" disabled={!canUndo} onClick={undo} aria-label="Undo">
+          <Button variant="ghost" size="icon-xs" disabled={!canUndo} onClick={undo} aria-label={t("undoAria")}>
             <Undo2 className="size-3.5" />
           </Button>
-          <Button variant="ghost" size="icon-xs" disabled={!canRedo} onClick={redo} aria-label="Redo">
+          <Button variant="ghost" size="icon-xs" disabled={!canRedo} onClick={redo} aria-label={t("redoAria")}>
             <Redo2 className="size-3.5" />
           </Button>
         </div>
@@ -176,8 +180,8 @@ function SandboxHeader({
         <DownloadButton variant="outline" size="sm" />
         <Button size="sm" onClick={onSaveToCloud}>
           <CloudUploadIcon className="size-4" />
-          <span className="hidden sm:inline">Save to Cloud</span>
-          <span className="sm:hidden">Save</span>
+          <span className="hidden sm:inline">{t("saveToCloud")}</span>
+          <span className="sm:hidden">{t("saveShort")}</span>
         </Button>
         <div className="hidden sm:flex pl-1 border-l border-border">
           <ThemeSwitcher />
@@ -218,18 +222,20 @@ function SandboxWorkspaceBody({
 }
 
 export function SandboxEditorClient(): React.JSX.Element {
+  const t = useTranslations("sandbox");
   const router = useRouter();
   const isMobile = useIsMobile();
   const resume = useResumeStore((s) => s.resume);
   const hydrateResume = useResumeStore((s) => s.hydrateResume);
   const hydratedRef = useRef(false);
+  const defaultTitle = t("defaultTitle");
   const [activeTab, setActiveTab] = useState<EditorDocumentTab>("resume");
   const [mobilePane, setMobilePane] = useState<"edit" | "preview">("edit");
 
   useEffect(() => {
-    hydrateResume(loadSandboxResume() ?? buildDefaultSandboxResume());
+    hydrateResume(loadSandboxResume() ?? buildDefaultSandboxResume(defaultTitle));
     hydratedRef.current = true;
-  }, [hydrateResume]);
+  }, [defaultTitle, hydrateResume]);
 
   useEffect(() => {
     if (!hydratedRef.current) return;
@@ -240,8 +246,8 @@ export function SandboxEditorClient(): React.JSX.Element {
   const baseName = sanitizePdfFilename(resume.personal.fullName, resume.title).replace(/\.pdf$/i, "");
   const handleReset = (): void => {
     clearSandboxResume();
-    hydrateResume(buildDefaultSandboxResume());
-    toastManager.add({ type: "info", title: "Sample draft restored" });
+    hydrateResume(buildDefaultSandboxResume(defaultTitle));
+    toastManager.add({ type: "info", title: t("draftRestored") });
   };
 
   return (
@@ -269,7 +275,7 @@ export function SandboxEditorClient(): React.JSX.Element {
           onExportDocx={() => {
             void generateResumeDocxBlob(resume)
               .then((blob) => { downloadBlobFile(blob, `${baseName}.docx`); })
-              .catch(() => { toastManager.add({ type: "error", title: "Failed to export Word document" }); });
+              .catch(() => { toastManager.add({ type: "error", title: t("docxExportError") }); });
           }}
           onExportJson={() => { downloadTextFile(serializeResumeToJson(resume), `${baseName}.json`, "application/json"); }}
           onExportJsonResume={() => { downloadTextFile(serializeResumeToJsonResume(resume), `${baseName}.resume.json`, "application/json"); }}

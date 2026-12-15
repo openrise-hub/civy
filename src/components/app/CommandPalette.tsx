@@ -2,6 +2,7 @@
 
 import type * as React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 
@@ -33,8 +34,9 @@ function CommandList({
   onHover: (idx: number) => void;
   onSelect: (item: CommandItem) => void;
 }): React.JSX.Element {
+  const t = useTranslations("dashboard.commands");
   if (items.length === 0) {
-    return <p className="py-8 text-center text-xs text-muted-foreground">No matching commands</p>;
+    return <p className="py-8 text-center text-xs text-muted-foreground">{t("empty")}</p>;
   }
   return (
     <>
@@ -78,6 +80,7 @@ function CommandPaletteDialog({
   placeholder: string;
   onClose: () => void;
 }): React.JSX.Element {
+  const t = useTranslations("dashboard.commands");
   const [query, setQuery] = useState("");
   const [selectedIndex, setSelectedIndex] = useState(0);
   const inputRef = useRef<HTMLInputElement>(null);
@@ -123,7 +126,7 @@ function CommandPaletteDialog({
       onMouseDown={(e) => { if (e.target === e.currentTarget) onClose(); }}
       role="dialog"
       aria-modal="true"
-      aria-label="Command palette"
+      aria-label={t("paletteAria")}
     >
       <div className="w-full max-w-lg overflow-hidden rounded-xl border border-border bg-card shadow-2xl">
         <div className="flex items-center gap-2.5 border-b border-border px-3.5 py-2.5 focus-within:ring-2 focus-within:ring-ring focus-within:ring-inset">
@@ -139,7 +142,7 @@ function CommandPaletteDialog({
             className="w-full bg-transparent text-sm text-foreground placeholder:text-muted-foreground outline-none"
           />
           <kbd className="rounded border border-border bg-muted px-1.5 py-0.5 font-mono text-[10px] text-muted-foreground">
-            ESC
+            {t("esc")}
           </kbd>
         </div>
         <div className="max-h-72 overflow-y-auto p-1.5">
@@ -154,8 +157,9 @@ export function CommandPalette({
   open,
   onOpenChange,
   items,
-  placeholder = "Type a command or jump to...",
+  placeholder,
 }: CommandPaletteProps): React.JSX.Element | null {
+  const t = useTranslations("dashboard.commands");
   useEffect(() => {
     const onKeyDown = (event: KeyboardEvent): void => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
@@ -171,5 +175,11 @@ export function CommandPalette({
   }, [open, onOpenChange]);
 
   if (!open) return null;
-  return <CommandPaletteDialog items={items} placeholder={placeholder} onClose={() => { onOpenChange(false); }} />;
+  return (
+    <CommandPaletteDialog
+      items={items}
+      placeholder={placeholder ?? t("placeholder")}
+      onClose={() => { onOpenChange(false); }}
+    />
+  );
 }

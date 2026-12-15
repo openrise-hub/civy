@@ -14,16 +14,18 @@ export function ShowcaseBackdrop({
   return (
     <div className="pointer-events-none absolute inset-0" aria-hidden="true">
       <div ref={containerRef} className="sticky top-0 h-screen min-h-[760px] w-full overflow-hidden">
-        <img
-          ref={mediaRef}
-          src={layerSrc("s2-scene.webp")}
-          srcSet={layerSrcSet("s2-scene.webp")}
-          sizes="100vw"
-          alt=""
-          loading="eager"
-          className="h-full w-full object-cover object-right-bottom"
-        />
-        <div className="civy-gallery-scrim civy-dark-grid absolute inset-0" />
+        <div className="relative h-full w-full rtl:-scale-x-100">
+          <img
+            ref={mediaRef}
+            src={layerSrc("s2-scene.webp")}
+            srcSet={layerSrcSet("s2-scene.webp")}
+            sizes="100vw"
+            alt=""
+            loading="eager"
+            className="h-full w-full object-cover object-right-bottom"
+          />
+          <div className="civy-gallery-scrim civy-dark-grid absolute inset-0" />
+        </div>
         <div
           className={`absolute inset-0 bg-[#0B1215] transition-opacity duration-500 ${
             galleryActive ? "opacity-30" : "opacity-0"
