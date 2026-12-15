@@ -735,7 +735,10 @@
       "savedProfileMatched": "Sincronizado com contato padrão",
       "savedProfileApplied": "Contato salvo aplicado",
       "savedProfileSaved": "Salvo como contato padrão",
-      "savedProfileError": "Não foi possível salvar os dados de contato"
+      "savedProfileError": "Não foi possível salvar os dados de contato",
+      "reuseShort": "Reutilizar",
+      "reuseFromOtherCvs": "Reutilizar de outros CVs",
+      "importFromOtherCvs": "De outros CVs"
     },
     "placeholders": {
       "fullName": "João Silva",
@@ -904,6 +907,39 @@
       "rewriteCopied": "Currículo reescrito copiado",
       "copied": "Copiado",
       "copyRewrite": "Copiar reescrita"
+    },
+    "crossCvPicker": {
+      "title": "Reutilizar conteúdo dos seus outros CVs",
+      "titleForSection": "Adicionar itens em {section}",
+      "description": "Escolha experiências, formação, habilidades ou seções inteiras dos seus currículos salvos sem digitar tudo novamente.",
+      "descriptionForSection": "Selecione itens de outros currículos para adicionar em {section}.",
+      "searchPlaceholder": "Buscar cargos, empresas, habilidades ou títulos de CV...",
+      "clearSearchAria": "Limpar busca",
+      "categoryAll": "Tudo",
+      "categoryExperience": "Experiência",
+      "categoryEducation": "Formação",
+      "categorySkills": "Habilidades",
+      "categorySummary": "Resumo",
+      "categoryOther": "Outros",
+      "allCvs": "Todos os CVs",
+      "alreadyInCv": "Já está no CV",
+      "moreSources": "+{count} mais",
+      "selectedCount": "{count} selecionados",
+      "selectAllVisible": "Selecionar tudo",
+      "clearSelection": "Limpar",
+      "cancel": "Cancelar",
+      "insertIntoCv": "Adicionar ao CV ({count})",
+      "insertIntoSection": "Adicionar a {section} ({count})",
+      "loading": "Carregando conteúdo dos seus outros currículos...",
+      "errorTitle": "Não foi possível carregar seus currículos salvos",
+      "retry": "Tentar novamente",
+      "emptyNoOtherCvsTitle": "Ainda não há itens reutilizáveis de outros CVs",
+      "emptyNoOtherCvsDesc": "Crie ou importe outro currículo primeiro para reutilizar cargos, formação e habilidades entre versões.",
+      "emptyNoMatchesTitle": "Nenhum item correspondente encontrado",
+      "emptyNoMatchesDesc": "Tente limpar um filtro ou buscar outro cargo, empresa ou habilidade.",
+      "resetFilters": "Redefinir filtros",
+      "insertedToast": "Adicionado ({count}) dos seus outros CVs",
+      "nothingInsertedToast": "Não foi possível inserir porque a seção atingiu o limite"
     }
   },
   "resume": {

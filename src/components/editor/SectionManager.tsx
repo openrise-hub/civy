@@ -155,7 +155,11 @@ function useSectionExpansion() {
   return { expandedIds, toggleExpand };
 }
 
-export function SectionManager(): React.JSX.Element {
+export function SectionManager({
+  onOpenSectionLibrary,
+}: {
+  onOpenSectionLibrary?: ((section: Section) => void) | undefined;
+} = {}): React.JSX.Element {
   const isMounted = useIsMounted();
   const sections = useResumeStore((state) => state.resume.sections);
   const removeSection = useResumeStore((state) => state.removeSection);
@@ -213,6 +217,7 @@ export function SectionManager(): React.JSX.Element {
                 }}
                 onRemove={handleRemoveSection}
                 onFocus={(id) => { setActiveSectionId(id); }}
+                onImportFromLibrary={onOpenSectionLibrary}
               />
             </div>
           ))}

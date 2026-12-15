@@ -135,7 +135,7 @@ const sectionContentSchema = z.object({
   items: z.array(itemSchema).max(RESUME_LIMITS.MAX_ITEMS_PER_SECTION),
 });
 
-const sectionSchema = z.object({
+export const sectionSchema = z.object({
   id: z.string().min(1).max(50),
   title: z.string().max(RESUME_LIMITS.MAX_SECTION_TITLE),
   visible: z.boolean(),

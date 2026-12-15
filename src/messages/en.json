@@ -735,7 +735,10 @@
       "savedProfileMatched": "Synced with default contact",
       "savedProfileApplied": "Saved contact details applied",
       "savedProfileSaved": "Saved as your default contact",
-      "savedProfileError": "Could not save contact details"
+      "savedProfileError": "Could not save contact details",
+      "reuseShort": "Reuse",
+      "reuseFromOtherCvs": "Reuse from other CVs",
+      "importFromOtherCvs": "From other CVs"
     },
     "placeholders": {
       "fullName": "John Doe",
@@ -904,6 +907,39 @@
       "rewriteCopied": "Rewritten resume copied",
       "copied": "Copied",
       "copyRewrite": "Copy rewrite"
+    },
+    "crossCvPicker": {
+      "title": "Reuse content from your other CVs",
+      "titleForSection": "Add entries to {section}",
+      "description": "Pick roles, education, skills, or whole sections from your saved resumes without retyping.",
+      "descriptionForSection": "Choose entries from your other resumes to append into {section}.",
+      "searchPlaceholder": "Search roles, companies, skills, or resume titles...",
+      "clearSearchAria": "Clear search",
+      "categoryAll": "All",
+      "categoryExperience": "Experience",
+      "categoryEducation": "Education",
+      "categorySkills": "Skills",
+      "categorySummary": "Summary",
+      "categoryOther": "Other",
+      "allCvs": "All CVs",
+      "alreadyInCv": "Already in CV",
+      "moreSources": "+{count} more",
+      "selectedCount": "{count} selected",
+      "selectAllVisible": "Select all",
+      "clearSelection": "Clear",
+      "cancel": "Cancel",
+      "insertIntoCv": "Add to CV ({count})",
+      "insertIntoSection": "Add to {section} ({count})",
+      "loading": "Loading content from your other resumes...",
+      "errorTitle": "Could not load your saved resumes",
+      "retry": "Try again",
+      "emptyNoOtherCvsTitle": "No reusable entries from other CVs yet",
+      "emptyNoOtherCvsDesc": "Create or import another resume first, then reuse roles, education, and skills across versions.",
+      "emptyNoMatchesTitle": "No matching entries found",
+      "emptyNoMatchesDesc": "Try clearing a filter or searching for another role, company, or skill.",
+      "resetFilters": "Reset filters",
+      "insertedToast": "Added {count} from your other CVs",
+      "nothingInsertedToast": "Could not insert items because the target section reached its limit"
     }
   },
   "resume": {

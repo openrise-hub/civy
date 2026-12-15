@@ -735,7 +735,10 @@
       "savedProfileMatched": "Совпадает с контактом по умолчанию",
       "savedProfileApplied": "Сохраненные контакты применены",
       "savedProfileSaved": "Сохранено как контакт по умолчанию",
-      "savedProfileError": "Не удалось сохранить контакты"
+      "savedProfileError": "Не удалось сохранить контакты",
+      "reuseShort": "Из других CV",
+      "reuseFromOtherCvs": "Взять из других резюме",
+      "importFromOtherCvs": "Из других резюме"
     },
     "placeholders": {
       "fullName": "Иван Петров",
@@ -904,6 +907,39 @@
       "rewriteCopied": "Переписанное резюме скопировано",
       "copied": "Скопировано",
       "copyRewrite": "Копировать текст"
+    },
+    "crossCvPicker": {
+      "title": "Использовать опыт и разделы из других резюме",
+      "titleForSection": "Добавить записи в {section}",
+      "description": "Выберите места работы, образование, навыки или целые разделы из сохраненных резюме без повторного ввода.",
+      "descriptionForSection": "Выберите записи из других резюме, чтобы добавить их в раздел {section}.",
+      "searchPlaceholder": "Поиск по должностям, компаниям, навыкам или названиям...",
+      "clearSearchAria": "Очистить поиск",
+      "categoryAll": "Все",
+      "categoryExperience": "Опыт",
+      "categoryEducation": "Образование",
+      "categorySkills": "Навыки",
+      "categorySummary": "О себе",
+      "categoryOther": "Другое",
+      "allCvs": "Все резюме",
+      "alreadyInCv": "Уже в резюме",
+      "moreSources": "+{count} еще",
+      "selectedCount": "Выбрано: {count}",
+      "selectAllVisible": "Выбрать все",
+      "clearSelection": "Сбросить",
+      "cancel": "Отмена",
+      "insertIntoCv": "Добавить в резюме ({count})",
+      "insertIntoSection": "Добавить в {section} ({count})",
+      "loading": "Загрузка записей из других резюме...",
+      "errorTitle": "Не удалось загрузить сохраненные резюме",
+      "retry": "Повторить",
+      "emptyNoOtherCvsTitle": "Пока нет записей из других резюме",
+      "emptyNoOtherCvsDesc": "Создайте или импортируйте еще одно резюме, чтобы переиспользовать опыт, образование и навыки между версиями.",
+      "emptyNoMatchesTitle": "Совпадений не найдено",
+      "emptyNoMatchesDesc": "Попробуйте сбросить фильтры или изменить запрос поиска.",
+      "resetFilters": "Сбросить фильтры",
+      "insertedToast": "Добавлено из других резюме: {count}",
+      "nothingInsertedToast": "Не удалось добавить записи: достигнут лимит раздела"
     }
   },
   "resume": {

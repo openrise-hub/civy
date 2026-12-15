@@ -2,7 +2,7 @@
 
 import type React from "react";
 import { useTranslations } from "next-intl";
-import { BriefcaseIcon, CalendarIcon, GraduationCapIcon, TypeIcon } from "lucide-react";
+import { BookCopy, BriefcaseIcon, CalendarIcon, GraduationCapIcon, TypeIcon } from "lucide-react";
 import { useResumeStore } from "@/stores/useResumeStore";
 import { RESUME_LIMITS } from "@/constants/limits";
 import { isStringItem } from "@/lib/resume-helpers";
@@ -20,6 +20,7 @@ import { TagsItemEditor } from "./TagsItemEditor";
 
 interface SectionEditorProps {
   section: Section;
+  onImportFromLibrary?: (() => void) | undefined;
 }
 
 const TOOLBAR_ITEMS: { type: ItemType; labelKey: string; isDate?: boolean }[] = [
@@ -84,11 +85,13 @@ function AddItemToolbar({
   entryPreset,
   onAdd,
   onAddGrouped,
+  onImportFromLibrary,
   disabled,
 }: {
   entryPreset: "experience" | "education" | null;
   onAdd: (type: ItemType) => void;
   onAddGrouped: (kind: "experience" | "education") => void;
+  onImportFromLibrary?: (() => void) | undefined;
   disabled?: boolean;
 }): React.JSX.Element {
   const t = useTranslations("editor.formEditor");
@@ -125,6 +128,16 @@ function AddItemToolbar({
             {t(entry.labelKey)}
           </button>
         ))}
+        {onImportFromLibrary ? (
+          <button
+            type="button"
+            onClick={onImportFromLibrary}
+            className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md text-xs font-medium text-primary hover:bg-primary/10 transition-colors"
+          >
+            <BookCopy className="size-3.5" />
+            {t("importFromOtherCvs")}
+          </button>
+        ) : null}
       </div>
     </div>
   );
@@ -147,7 +160,7 @@ function restoreFocusAfterItemRemoval(target: HTMLElement): void {
   if (toolbarBtn) setTimeout(() => { toolbarBtn.focus(); }, 0);
 }
 
-export function SectionEditor({ section }: SectionEditorProps): React.JSX.Element {
+export function SectionEditor({ section, onImportFromLibrary }: SectionEditorProps): React.JSX.Element {
   const tEditor = useTranslations("editor");
   const addItem = useResumeStore((state) => state.addItem);
   const addGroupedEntry = useResumeStore((state) => state.addGroupedEntry);
@@ -200,6 +213,7 @@ export function SectionEditor({ section }: SectionEditorProps): React.JSX.Elemen
         entryPreset={entryPreset}
         onAdd={(type) => { addItem(section.id, type); }}
         onAddGrouped={(kind) => { addGroupedEntry(section.id, kind); }}
+        onImportFromLibrary={onImportFromLibrary}
         disabled={!canAdd}
       />
     </div>
