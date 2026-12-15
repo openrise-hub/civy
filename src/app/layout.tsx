@@ -37,12 +37,41 @@ const plusJakartaSans = Plus_Jakarta_Sans({
   display: "swap",
 });
 
+const OG_LOCALE_MAP: Record<string, string> = {
+  en: "en_US",
+  es: "es_ES",
+  fr: "fr_FR",
+  pt: "pt_BR",
+  ru: "ru_RU",
+  zh: "zh_CN",
+  hi: "hi_IN",
+  ar: "ar_AR",
+  bn: "bn_BD",
+};
+
 export async function generateMetadata(): Promise<Metadata> {
-  const t = await getTranslations("common");
+  const [locale, t] = await Promise.all([getLocale(), getTranslations("common")]);
+  const title = t("metaTitle");
+  const description = t("metaDescription");
+  const ogLocale = OG_LOCALE_MAP[locale] ?? "en_US";
+
   return {
     metadataBase: new URL(getAppUrl()),
-    title: t("metaTitle"),
-    description: t("metaDescription"),
+    title,
+    description,
+    openGraph: {
+      type: "website",
+      siteName: "civy.live",
+      url: "/",
+      locale: ogLocale,
+      title,
+      description,
+    },
+    twitter: {
+      card: "summary_large_image",
+      title,
+      description,
+    },
   };
 }
 

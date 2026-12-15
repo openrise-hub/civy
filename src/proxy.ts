@@ -15,6 +15,8 @@ const PUBLIC_ROUTES = new Set([
   "/refunds",
   "/robots.txt",
   "/sitemap.xml",
+  "/opengraph-image",
+  "/twitter-image",
 ]);
 const IGNORED_PREFIXES = ["/_next", "/_vercel", "/favicon.ico"];
 const PUBLIC_API_PREFIXES = [
@@ -25,10 +27,11 @@ const PUBLIC_API_PREFIXES = [
 ];
 const STATIC_ASSET_REGEX = /\.(svg|png|jpg|jpeg|gif|webp|ico)$/;
 
-function isPublicPath(pathname: string): boolean {
+export function isPublicPath(pathname: string): boolean {
   if (IGNORED_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return true;
   if (PUBLIC_API_PREFIXES.some((prefix) => pathname.startsWith(prefix))) return true;
   if (STATIC_ASSET_REGEX.test(pathname)) return true;
+  if (pathname.startsWith("/opengraph-image") || pathname.startsWith("/twitter-image")) return true;
   if (PUBLIC_ROUTES.has(pathname) || pathname.startsWith("/p/")) return true;
   return false;
 }
