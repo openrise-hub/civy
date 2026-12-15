@@ -2,12 +2,15 @@
 
 import type React from "react";
 import { useEffect, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { ArrowUp, Check } from "lucide-react";
 
 const LEFT_CHARS = ["c", "i", "v", "y"] as const;
 const RIGHT_CHARS = ["l", "i", "v", "e"] as const;
 
 export function BackToTopLink(): React.JSX.Element {
+  const t = useTranslations("landing.footer");
+
   return (
     <button
       type="button"
@@ -16,7 +19,7 @@ export function BackToTopLink(): React.JSX.Element {
       }}
       className="group inline-flex items-center gap-1.5 text-sm text-[#96A7AF] transition-colors hover:text-[#F7F6F2]"
     >
-      <span>Back to top</span>
+      <span>{t("backToTop")}</span>
       <ArrowUp
         className="size-3.5 text-[#059669] transition-transform duration-200 group-hover:-translate-y-0.5"
         aria-hidden="true"
@@ -26,6 +29,7 @@ export function BackToTopLink(): React.JSX.Element {
 }
 
 export function FooterBottomRow(): React.JSX.Element {
+  const t = useTranslations("landing.footer");
   const [copied, setCopied] = useState(false);
   const timerRef = useRef<number | null>(null);
 
@@ -47,19 +51,20 @@ export function FooterBottomRow(): React.JSX.Element {
   return (
     <div className="mt-8 flex flex-col-reverse items-start justify-between gap-6 border-t border-[#1E2C33] pt-5 sm:mt-10 sm:flex-row sm:items-end">
       <div className="flex flex-wrap items-center gap-3 pb-4 text-sm text-[#96A7AF] sm:pb-6">
-        <span>2026 Civy. All rights reserved.</span>
+        <span>{t("copyright")}</span>
         {copied ? (
           <span
             role="status"
             className="civy-price-pop inline-flex items-center gap-1.5 text-xs font-semibold text-[#059669]"
           >
             <Check className="size-3.5" aria-hidden="true" />
-            <span>Link copied.</span>
+            <span>{t("linkCopied")}</span>
           </span>
         ) : null}
       </div>
 
       <div
+        dir="ltr"
         className="flex select-none items-baseline self-end overflow-visible pt-3 pb-4 sm:pb-6"
         style={{ fontFamily: "var(--font-civy-display), 'Helvetica Neue', Arial, sans-serif" }}
       >
@@ -77,7 +82,7 @@ export function FooterBottomRow(): React.JSX.Element {
         <button
           type="button"
           onClick={handleCopyBrandUrl}
-          aria-label="Copy civy.live link"
+          aria-label={t("copyLinkAria")}
           className={`mx-1.5 inline-block shrink-0 cursor-pointer self-center rounded-[0.18rem] bg-[#059669] transition-transform duration-300 hover:rotate-45 hover:scale-110 active:rotate-90 motion-reduce:transition-none motion-reduce:hover:rotate-0 motion-reduce:hover:scale-100 sm:mx-2.5 ${
             copied ? "rotate-90 scale-110" : ""
           } size-[clamp(0.95rem,2.4vw,1.9rem)]`}

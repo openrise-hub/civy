@@ -2,6 +2,7 @@
 
 import type React from "react";
 import { useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { ChevronLeft, ChevronRight } from "lucide-react";
 import type { Resume } from "@/types/resume";
 import { ScaledRealResume } from "./ScaledRealResume";
@@ -23,6 +24,8 @@ function DraftingCornerTicks({
 }
 
 function PrintGuidesOverlay(): React.JSX.Element {
+  const t = useTranslations("landing.showcase");
+
   return (
     <div className="pointer-events-none absolute inset-0 z-10" aria-hidden="true">
       <div className="grid h-full w-full grid-cols-12 px-[6%]">
@@ -35,7 +38,7 @@ function PrintGuidesOverlay(): React.JSX.Element {
       </div>
       <div className="absolute inset-[6%] border border-dashed border-[#059669]/55" />
       <span className="civy-price-pop absolute top-2 right-2 rounded bg-[#059669] px-1.5 py-0.5 text-[10px] font-semibold tracking-wide text-[#F7F6F2]">
-        A4 · 210 x 297 mm
+        {t("paperSpec")}
       </span>
     </div>
   );
@@ -56,6 +59,8 @@ function SpecimenRulerHeader({
   splitPercent: number;
   onResetSplit: () => void;
 }): React.JSX.Element {
+  const t = useTranslations("landing.showcase");
+
   return (
     <div className="mb-3 flex w-full max-w-[440px] items-center justify-between gap-2 text-xs">
       <span className="inline-flex items-center gap-1.5 rounded-full border border-[#D8D3C6] bg-white px-2.5 py-1 font-semibold text-[#0B1215] shadow-2xs">
@@ -70,7 +75,7 @@ function SpecimenRulerHeader({
       <button
         type="button"
         onClick={onResetSplit}
-        title="Reset split to 50%"
+        title={t("resetSplitTitle")}
         className="civy-press rounded-full border border-[#D8D3C6] bg-white px-2.5 py-1 text-[11px] font-semibold text-[#38474E] tabular-nums transition-colors hover:border-[#0B1215] hover:text-[#0B1215]"
       >
         {splitPercent}% / {100 - splitPercent}%
@@ -159,6 +164,7 @@ function ScrubberSliderViewport({
   showGuides: boolean;
   onChangeSplit: (next: number) => void;
 }): React.JSX.Element {
+  const t = useTranslations("landing.showcase");
   const stageRef = useRef<HTMLDivElement | null>(null);
   const draggingRef = useRef(false);
   const [isDragging, setIsDragging] = useState(false);
@@ -196,11 +202,12 @@ function ScrubberSliderViewport({
       onPointerCancel={stopDrag}
       onDoubleClick={() => { onChangeSplit(50); }}
       role="slider"
-      aria-label="Compare left and right resume templates"
+      aria-label={t("scrubberAria")}
       aria-valuemin={8}
       aria-valuemax={92}
       aria-valuenow={splitPercent}
       tabIndex={0}
+      dir="ltr"
       onKeyDown={handleKeyDown}
       className="relative w-full max-w-[440px] cursor-ew-resize select-none touch-none overflow-hidden bg-white shadow-[0_24px_64px_-24px_rgba(11,18,21,0.38)] ring-1 ring-[#0B1215]/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#059669]"
     >
@@ -239,6 +246,8 @@ export function TemplateScrubberStage({
   cornerTicksRef?: React.RefObject<HTMLDivElement | null>;
   onChangeSplit: (next: number) => void;
 }): React.JSX.Element {
+  const t = useTranslations("landing.showcase");
+
   return (
     <div className="civy-drafting-mat relative flex flex-col items-center justify-center overflow-hidden p-5 sm:p-7">
       <DraftingCornerTicks ticksRef={cornerTicksRef} />
@@ -258,7 +267,7 @@ export function TemplateScrubberStage({
         onChangeSplit={onChangeSplit}
       />
       <p className="mt-3 text-center text-[11px] font-medium text-[#5A676D]">
-        Drag divider, press arrow keys, or double-click to recenter
+        {t("scrubberHint")}
       </p>
     </div>
   );

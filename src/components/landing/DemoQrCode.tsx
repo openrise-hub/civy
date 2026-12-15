@@ -1,4 +1,5 @@
 import type React from "react";
+import { useTranslations } from "next-intl";
 import QRCode from "qrcode";
 
 export const DEMO_QR_URL = "https://youtu.be/dQw4w9WgXcQ";
@@ -38,12 +39,14 @@ export function DemoQrCode({
 }: {
   className?: string;
 }): React.JSX.Element {
+  const t = useTranslations("landing.hero");
+
   return (
     <svg
       viewBox={`0 0 ${String(CANONICAL_DEMO_QR.viewBoxSize)} ${String(CANONICAL_DEMO_QR.viewBoxSize)}`}
       shapeRendering="crispEdges"
       role="img"
-      aria-label="Scannable QR code"
+      aria-label={t("qrAria")}
       className={`rounded-md bg-white ring-1 ring-[#E5E3DB] transition-transform duration-200 hover:scale-110 ${className}`}
     >
       <rect

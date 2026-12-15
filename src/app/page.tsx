@@ -7,7 +7,7 @@ import "@/components/landing/landing.css";
 
 export default async function Home(): Promise<React.JSX.Element> {
   const [locale, messages] = await Promise.all([getLocale(), getMessages()]);
-  const landingMessages = pickMessages(messages, ["common", "landing", "resume"]);
+  const landingMessages = pickMessages(messages, ["common", "landing", "resume", "templates"]);
 
   return (
     <NextIntlClientProvider locale={locale} messages={landingMessages}>

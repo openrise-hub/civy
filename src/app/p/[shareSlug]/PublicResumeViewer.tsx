@@ -67,6 +67,8 @@ function PublicViewerHeader({
   onPrint: () => void;
   onDownload: () => void;
 }): React.JSX.Element {
+  const t = useTranslations("publicShare");
+
   return (
     <header className="sticky top-0 z-20 border-b border-border bg-card/90 backdrop-blur-md print:hidden">
       <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-3 px-4">
@@ -84,7 +86,7 @@ function PublicViewerHeader({
 
         <div className="flex items-center gap-1.5 shrink-0">
           <div className="hidden sm:inline-flex items-center gap-0.5 rounded-lg border border-border bg-background p-0.5">
-            <Button size="icon-xs" variant="ghost" onClick={onZoomOut} disabled={zoom <= 0.4} aria-label="Zoom out">
+            <Button size="icon-xs" variant="ghost" onClick={onZoomOut} disabled={zoom <= 0.4} aria-label={t("zoomOut")}>
               <ZoomOutIcon className="size-3.5" />
             </Button>
             <button
@@ -95,24 +97,24 @@ function PublicViewerHeader({
               <Maximize2Icon className={`size-3 ${isFitMode ? "text-primary" : "opacity-60"}`} />
               {Math.round(zoom * 100)}%
             </button>
-            <Button size="icon-xs" variant="ghost" onClick={onZoomIn} disabled={zoom >= 1.8} aria-label="Zoom in">
+            <Button size="icon-xs" variant="ghost" onClick={onZoomIn} disabled={zoom >= 1.8} aria-label={t("zoomIn")}>
               <ZoomInIcon className="size-3.5" />
             </Button>
           </div>
 
-          <Button size="icon-sm" variant="outline" onClick={onCopyLink} aria-label="Copy link">
+          <Button size="icon-sm" variant="outline" onClick={onCopyLink} aria-label={t("copyLink")}>
             {copied ? <CheckIcon className="size-4 text-primary" /> : <Link2Icon className="size-4" />}
           </Button>
-          <Button size="icon-sm" variant="outline" onClick={onPrint} aria-label="Print" className="hidden sm:inline-flex">
+          <Button size="icon-sm" variant="outline" onClick={onPrint} aria-label={t("print")} className="hidden sm:inline-flex">
             <PrinterIcon className="size-4" />
           </Button>
           <Button size="sm" onClick={onDownload} disabled={downloading}>
             {downloading ? (
-              <ThinkingOrb state="working" size={20} aria-label="Generating PDF" />
+              <ThinkingOrb state="working" size={20} aria-label={t("generatingPdf")} />
             ) : (
               <DownloadIcon className="size-4" />
             )}
-            <span>{downloading ? "Generating..." : downloadLabel}</span>
+            <span>{downloading ? t("generating") : downloadLabel}</span>
           </Button>
         </div>
       </div>
@@ -224,6 +226,7 @@ export function PublicResumeViewer({
   reviewToken,
   initialReviewNotes = [],
 }: Props): React.JSX.Element {
+  const t = useTranslations("publicShare");
   const translations = usePublicPdfTranslations();
   const viewportRef = useRef<HTMLDivElement>(null);
   const sheetRef = useRef<HTMLDivElement>(null);
@@ -253,7 +256,7 @@ export function PublicResumeViewer({
     try {
       await downloadPublicResumePdf(resumeData, translations);
     } catch {
-      toastManager.add({ type: "error", title: "Failed to generate PDF" });
+      toastManager.add({ type: "error", title: t("failedPdf") });
     } finally {
       setDownloading(false);
     }
@@ -262,7 +265,7 @@ export function PublicResumeViewer({
   const handleCopyLink = (): void => {
     void navigator.clipboard.writeText(window.location.href).then(() => {
       setCopied(true);
-      toastManager.add({ type: "success", title: "Link copied" });
+      toastManager.add({ type: "success", title: t("linkCopied") });
       setTimeout(() => { setCopied(false); }, 2000);
     });
   };

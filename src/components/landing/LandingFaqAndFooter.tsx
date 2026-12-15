@@ -3,6 +3,7 @@
 import type React from "react";
 import { useState } from "react";
 import Link from "next/link";
+import { useTranslations } from "next-intl";
 import { ArrowRight } from "lucide-react";
 import { CivyHorizontalLockup } from "@/components/brand/CivyLogo";
 import { StudioTransitionLink } from "@/components/navigation/StudioTransitionProvider";
@@ -19,59 +20,31 @@ interface FaqItem {
   actionLabel: string;
 }
 
-const DEFAULT_FAQ: FaqItem = {
-  id: "free",
-  question: "Is Civy really free to start?",
-  answer:
-    "Yes. You can create, share, and download an ATS-readable resume for free with zero watermarks or expiry. Upgrade to Pro only if you want tailored multi-resume folders, AI refinement, or version history.",
-  actionHref: "#workbench",
-  actionLabel: "Try the workbench above",
-};
-
-const FAQ_ITEMS: readonly FaqItem[] = [
-  DEFAULT_FAQ,
-  {
-    id: "ats",
-    question: "Will Applicant Tracking Systems read my exported PDF cleanly?",
-    answer:
-      "Yes. Every template exports real selectable vector text in deterministic reading order rather than flattened images or tangled text boxes, so parsers extract headings, dates, and bullets reliably.",
-    actionHref: "#templates",
-    actionLabel: "Inspect real print sheets",
-  },
-  {
-    id: "switch",
-    question: "Can I switch templates without rewriting anything?",
-    answer:
-      "Yes. Your career history is stored as structured sections and entries independent of presentation, so changing templates updates typography and layout immediately without manual spacing fixes.",
-    actionHref: "#templates",
-    actionLabel: "Compare layouts live",
-  },
-  {
-    id: "live-link",
-    question: "Do shared links update automatically after I edit?",
-    answer:
-      "Yes. Once you publish a share link, any revision you save reflects live on your public URL so recruiters always see your current roles, metrics, and contact details.",
-    actionHref: "#capabilities",
-    actionLabel: "Test live URL sync",
-  },
-  {
-    id: "cancel",
-    question: "Can I cancel a Pro subscription anytime?",
-    answer:
-      "Yes. You can cancel in one click from Settings, keep Pro access through the end of your current billing period, and export your resume data anytime.",
-    actionHref: "#pricing",
-    actionLabel: "Review pricing plans",
-  },
-];
+const FAQ_DEFS = [
+  { id: "free", key: "free", href: "#workbench" },
+  { id: "ats", key: "ats", href: "#templates" },
+  { id: "switch", key: "switch", href: "#templates" },
+  { id: "live-link", key: "liveLink", href: "#capabilities" },
+  { id: "cancel", key: "cancel", href: "#pricing" },
+] as const;
 
 function FaqReadingStage(): React.JSX.Element {
-  const [activeId, setActiveId] = useState<string>(DEFAULT_FAQ.id);
-  const activeItem = FAQ_ITEMS.find((item) => item.id === activeId) ?? DEFAULT_FAQ;
+  const t = useTranslations("landing.faq");
+  const [activeId, setActiveId] = useState<string>(FAQ_DEFS[0].id);
+  const items: FaqItem[] = FAQ_DEFS.map((def) => ({
+    id: def.id,
+    question: t(`${def.key}Q`),
+    answer: t(`${def.key}A`),
+    actionHref: def.href,
+    actionLabel: t(`${def.key}Action`),
+  }));
+  const activeItem = items.find((item) => item.id === activeId) ?? items[0];
+  if (!activeItem) return <div />;
 
   return (
     <div className="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12 lg:items-stretch lg:gap-10">
-      <div className="flex flex-col justify-between gap-2 lg:col-span-5" role="tablist" aria-label="Frequently asked questions">
-        {FAQ_ITEMS.map((item) => {
+      <div className="flex flex-col justify-between gap-2 lg:col-span-5" role="tablist" aria-label={t("tablistAria")}>
+        {items.map((item) => {
           const active = item.id === activeId;
           return (
             <button
@@ -80,7 +53,7 @@ function FaqReadingStage(): React.JSX.Element {
               role="tab"
               aria-selected={active}
               onClick={() => { setActiveId(item.id); }}
-              className={`civy-press flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3.5 text-left text-sm font-semibold transition-colors duration-150 sm:text-base ${
+              className={`civy-press flex w-full items-center justify-between gap-3 rounded-xl px-4 py-3.5 text-start text-sm font-semibold transition-colors duration-150 sm:text-base ${
                 active
                   ? "bg-[#0B1215] text-[#F7F6F2]"
                   : "bg-[#F7F6F2] text-[#38474E] hover:bg-[#EDEAE1] hover:text-[#0B1215]"
@@ -88,8 +61,8 @@ function FaqReadingStage(): React.JSX.Element {
             >
               <span>{item.question}</span>
               <ArrowRight
-                className={`size-4 shrink-0 transition-transform duration-150 ${
-                  active ? "translate-x-0 text-[#059669]" : "-translate-x-1 opacity-40"
+                className={`size-4 shrink-0 transition-transform duration-150 rtl:rotate-180 ${
+                  active ? "translate-x-0 text-[#059669]" : "-translate-x-1 rtl:translate-x-1 opacity-40"
                 }`}
                 aria-hidden="true"
               />
@@ -123,6 +96,7 @@ function FaqReadingStage(): React.JSX.Element {
 }
 
 function ClosingTerraceBand(): React.JSX.Element {
+  const t = useTranslations("landing.closing");
   const { containerRef, mediaRef } = useParallaxTrack<HTMLDivElement, HTMLImageElement>(24, 1.06);
 
   return (
@@ -145,24 +119,24 @@ function ClosingTerraceBand(): React.JSX.Element {
           className="text-3xl font-extrabold tracking-[-0.035em] text-[#F7F6F2] sm:text-5xl lg:text-[3.5rem]"
           style={{ fontFamily: "var(--font-civy-display), 'Helvetica Neue', Arial, sans-serif" }}
         >
-          Your next chapter deserves better typesetting.
+          {t("heading")}
         </h2>
         <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-[#E5E3DB]">
-          Open the workbench, choose a layout built for your field, and publish your link and PDF in minutes.
+          {t("subtitle")}
         </p>
         <div className="mt-8 flex flex-wrap items-center justify-center gap-5">
           <StudioTransitionLink
             href="/dashboard"
             className="civy-press inline-flex items-center gap-2 rounded-xl bg-[#059669] px-7 py-3.5 text-sm font-semibold text-[#F7F6F2] transition-colors hover:bg-[#047857]"
           >
-            <span>Create your resume free</span>
-            <ArrowRight className="size-4" aria-hidden="true" />
+            <span>{t("ctaPrimary")}</span>
+            <ArrowRight className="size-4 rtl:rotate-180" aria-hidden="true" />
           </StudioTransitionLink>
           <StudioTransitionLink
             href="/login"
             className="text-sm font-medium text-[#F7F6F2]/90 underline-offset-4 hover:text-[#F7F6F2] hover:underline"
           >
-            Sign in
+            {t("ctaSecondary")}
           </StudioTransitionLink>
         </div>
       </div>
@@ -171,6 +145,9 @@ function ClosingTerraceBand(): React.JSX.Element {
 }
 
 function LandingFooter(): React.JSX.Element {
+  const tFooter = useTranslations("landing.footer");
+  const tNav = useTranslations("landing.nav");
+
   return (
     <footer className="overflow-x-clip border-t border-[#1E2C33] bg-[#0B1215] pt-12 pb-0 text-[#96A7AF]">
       <div className="mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8">
@@ -178,7 +155,7 @@ function LandingFooter(): React.JSX.Element {
           <div className="md:col-span-5">
             <CivyHorizontalLockup mode="ink" markClassName="h-5 w-auto" textClassName="text-lg" />
             <p className="mt-3 max-w-sm text-sm leading-relaxed text-[#96A7AF]">
-              Structured resume publishing for live web profiles and clean, ATS-readable PDFs.
+              {tFooter("tagline")}
             </p>
             <div className="mt-4">
               <LandingLocalePicker tone="ink" />
@@ -187,27 +164,27 @@ function LandingFooter(): React.JSX.Element {
 
           <div className="grid grid-cols-2 gap-6 text-sm sm:grid-cols-3 md:col-span-7">
             <div>
-              <h3 className="font-semibold text-[#F7F6F2]">Product</h3>
+              <h3 className="font-semibold text-[#F7F6F2]">{tFooter("product")}</h3>
               <ul className="mt-3 space-y-2">
-                <li><a href="#workbench" className="hover:text-[#F7F6F2]">Workbench</a></li>
-                <li><a href="#templates" className="hover:text-[#F7F6F2]">Templates</a></li>
-                <li><a href="#capabilities" className="hover:text-[#F7F6F2]">Features</a></li>
-                <li><a href="#pricing" className="hover:text-[#F7F6F2]">Pricing</a></li>
+                <li><a href="#workbench" className="hover:text-[#F7F6F2]">{tNav("workbench")}</a></li>
+                <li><a href="#templates" className="hover:text-[#F7F6F2]">{tNav("templates")}</a></li>
+                <li><a href="#capabilities" className="hover:text-[#F7F6F2]">{tNav("features")}</a></li>
+                <li><a href="#pricing" className="hover:text-[#F7F6F2]">{tNav("pricing")}</a></li>
               </ul>
             </div>
 
             <div>
-              <h3 className="font-semibold text-[#F7F6F2]">Legal</h3>
+              <h3 className="font-semibold text-[#F7F6F2]">{tFooter("legal")}</h3>
               <ul className="mt-3 space-y-2">
-                <li><Link href="/legal" className="hover:text-[#F7F6F2]">Legal Notice</Link></li>
-                <li><Link href="/privacy" className="hover:text-[#F7F6F2]">Privacy Policy</Link></li>
-                <li><Link href="/terms" className="hover:text-[#F7F6F2]">Terms of Service</Link></li>
-                <li><Link href="/refunds" className="hover:text-[#F7F6F2]">Refund Policy</Link></li>
+                <li><Link href="/legal" className="hover:text-[#F7F6F2]">{tFooter("legalNotice")}</Link></li>
+                <li><Link href="/privacy" className="hover:text-[#F7F6F2]">{tFooter("privacyPolicy")}</Link></li>
+                <li><Link href="/terms" className="hover:text-[#F7F6F2]">{tFooter("termsOfService")}</Link></li>
+                <li><Link href="/refunds" className="hover:text-[#F7F6F2]">{tFooter("refundPolicy")}</Link></li>
               </ul>
             </div>
 
             <div>
-              <h3 className="font-semibold text-[#F7F6F2]">Contact</h3>
+              <h3 className="font-semibold text-[#F7F6F2]">{tFooter("contact")}</h3>
               <ul className="mt-3 space-y-2">
                 <li>
                   <a href="mailto:hello@civy.live" className="text-[#F7F6F2] hover:underline">
@@ -234,7 +211,7 @@ function LandingFooter(): React.JSX.Element {
                     GitHub
                   </a>
                 </li>
-                <li><a href="#faq" className="hover:text-[#F7F6F2]">FAQ</a></li>
+                <li><a href="#faq" className="hover:text-[#F7F6F2]">{tFooter("faqLink")}</a></li>
                 <li><BackToTopLink /></li>
               </ul>
             </div>
@@ -248,6 +225,8 @@ function LandingFooter(): React.JSX.Element {
 }
 
 export function LandingFaqAndFooter(): React.JSX.Element {
+  const t = useTranslations("landing.faq");
+
   return (
     <>
       <section
@@ -261,10 +240,10 @@ export function LandingFaqAndFooter(): React.JSX.Element {
               className="text-3xl font-extrabold tracking-[-0.035em] text-[#0B1215] sm:text-4xl"
               style={{ fontFamily: "var(--font-civy-display), 'Helvetica Neue', Arial, sans-serif" }}
             >
-              Common questions.
+              {t("heading")}
             </h2>
             <p className="mt-2.5 text-base leading-relaxed text-[#38474E]">
-              Select any question below to read the details before you start.
+              {t("subtitle")}
             </p>
           </div>
 

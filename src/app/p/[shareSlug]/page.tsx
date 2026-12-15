@@ -1,5 +1,6 @@
 import type * as React from "react";
 import type { Metadata } from "next";
+import { getTranslations } from "next-intl/server";
 import { cookies, headers } from "next/headers";
 import { notFound } from "next/navigation";
 import { getPublicResumeAccess } from "@/lib/resumes/actions";
@@ -15,10 +16,10 @@ interface PageProps {
 }
 
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
-  const { shareSlug } = await params;
+  const [{ shareSlug }, t] = await Promise.all([params, getTranslations("publicShare")]);
   const access = await getPublicResumeAccess({ slug: shareSlug });
   if (access.status === "not_found") {
-    return { title: "Resume not found | civy.live" };
+    return { title: t("notFoundMetaTitle") };
   }
   if (access.status === "locked" || access.status === "expired") {
     return { title: `${access.title} | civy.live` };
@@ -39,8 +40,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   }
   const title = `${headline} | civy.live`;
   const description = role
-    ? `View ${name || "this"} live resume (${role}) on civy.live.`
-    : `View ${headline} live resume on civy.live.`;
+    ? t("descriptionWithRole", { name: name || t("defaultOwner"), role })
+    : t("descriptionDefault", { headline });
 
   return {
     title,
