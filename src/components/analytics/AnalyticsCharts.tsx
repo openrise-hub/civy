@@ -1,4 +1,7 @@
+"use client";
+
 import type * as React from "react";
+import { useTranslations } from "next-intl";
 import { Globe2Icon, Link2Icon, TrendingUpIcon } from "lucide-react";
 import type { DailyAnalyticsPoint, DimensionCount } from "@/lib/analytics/actions";
 
@@ -7,6 +10,7 @@ export function AnalyticsActivityChart({
 }: {
   daily: DailyAnalyticsPoint[];
 }): React.JSX.Element {
+  const t = useTranslations("analytics");
   const maxVal = Math.max(1, ...daily.map((d) => d.views + d.downloads));
   const totalRecent = daily.reduce((acc, d) => acc + d.views + d.downloads, 0);
 
@@ -16,11 +20,11 @@ export function AnalyticsActivityChart({
         <div className="flex items-center gap-2">
           <TrendingUpIcon className="size-4 text-primary" />
           <h2 className="font-display text-base font-semibold tracking-tight">
-            14-day activity
+            {t("activityHeading")}
           </h2>
         </div>
         <span className="text-xs font-medium tabular-nums text-muted-foreground">
-          {totalRecent.toLocaleString()} events
+          {t("eventsCount", { count: totalRecent.toLocaleString() })}
         </span>
       </div>
 
@@ -33,7 +37,7 @@ export function AnalyticsActivityChart({
               <div
                 key={point.date}
                 className="group relative flex flex-1 flex-col items-center justify-end h-full"
-                title={`${point.label}: ${String(point.views)} views, ${String(point.downloads)} downloads`}
+                title={t("dayTooltip", { label: point.label, views: point.views, downloads: point.downloads })}
               >
                 <div className="w-full flex items-end justify-center h-full">
                   <div
@@ -116,17 +120,19 @@ export function AnalyticsDimensionGrid({
   referrers: DimensionCount[];
   countries: DimensionCount[];
 }): React.JSX.Element {
+  const t = useTranslations("analytics");
+
   return (
     <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
       <DimensionBreakdownCard
-        title="Top traffic sources"
-        emptyText="Share your link or QR code to see where visits come from."
+        title={t("topSources")}
+        emptyText={t("sourcesEmpty")}
         items={referrers}
         icon={Link2Icon}
       />
       <DimensionBreakdownCard
-        title="Top locations"
-        emptyText="Country insights appear automatically once public views arrive."
+        title={t("topLocations")}
+        emptyText={t("locationsEmpty")}
         items={countries}
         icon={Globe2Icon}
       />

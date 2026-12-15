@@ -37,6 +37,7 @@ export function EditableTitle({
   title: string;
   onSaveTitle: (nextTitle: string) => void;
 }): React.JSX.Element {
+  const t = useTranslations("editor.header");
   const [editing, setEditing] = useState(false);
   const [draft, setDraft] = useState("");
   const inputRef = useRef<HTMLInputElement>(null);
@@ -78,9 +79,9 @@ export function EditableTitle({
         setDraft(title);
         setEditing(true);
       }}
-      className="group flex items-center gap-1.5 min-w-0 max-w-44 sm:max-w-64 rounded-md px-1.5 py-1 text-left font-display text-sm font-semibold tracking-tight text-foreground hover:bg-muted transition-colors"
+      className="group flex items-center gap-1.5 min-w-0 max-w-44 sm:max-w-64 rounded-md px-1.5 py-1 text-start font-display text-sm font-semibold tracking-tight text-foreground hover:bg-muted transition-colors"
     >
-      <span className="truncate">{title || "Untitled Resume"}</span>
+      <span className="truncate">{title || t("untitledResume")}</span>
       <Pencil className="size-3 shrink-0 opacity-0 group-hover:opacity-60 transition-opacity" />
     </button>
   );
@@ -97,17 +98,20 @@ export function UnsavedLeaveDialog({
   onDiscard: () => void;
   onSaveAndLeave: () => void;
 }): React.JSX.Element {
+  const t = useTranslations("editor.header");
+  const tCommon = useTranslations("common");
+
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!next) onClose(); }}>
       <DialogContent className="sm:max-w-[400px]">
         <DialogHeader>
-          <DialogTitle>Unsaved changes</DialogTitle>
-          <DialogDescription>You have unsaved changes. What would you like to do?</DialogDescription>
+          <DialogTitle>{t("unsavedTitle")}</DialogTitle>
+          <DialogDescription>{t("unsavedDesc")}</DialogDescription>
         </DialogHeader>
         <DialogPanel className="flex justify-end gap-2">
-          <Button variant="ghost" onClick={onClose}>Cancel</Button>
-          <Button variant="outline" onClick={onDiscard}>Discard</Button>
-          <Button onClick={onSaveAndLeave}>Save &amp; leave</Button>
+          <Button variant="ghost" onClick={onClose}>{tCommon("cancel")}</Button>
+          <Button variant="outline" onClick={onDiscard}>{t("discard")}</Button>
+          <Button onClick={onSaveAndLeave}>{t("saveAndLeave")}</Button>
         </DialogPanel>
       </DialogContent>
     </Dialog>
@@ -121,6 +125,8 @@ export function MobilePaneSwitcher({
   mobilePane: "edit" | "preview";
   onChange: (pane: "edit" | "preview") => void;
 }): React.JSX.Element {
+  const t = useTranslations("editor.header");
+
   return (
     <div className="inline-flex items-center rounded-lg border border-border bg-muted/60 p-0.5">
       <button
@@ -134,7 +140,7 @@ export function MobilePaneSwitcher({
         )}
       >
         <PenLine className="size-3" />
-        Edit
+        {t("editTab")}
       </button>
       <button
         type="button"
@@ -147,7 +153,7 @@ export function MobilePaneSwitcher({
         )}
       >
         <Eye className="size-3" />
-        Preview
+        {t("previewTab")}
       </button>
     </div>
   );
@@ -160,11 +166,13 @@ export function SaveStatusButton({
   status: SaveStatus;
   onSave: () => void;
 }): React.JSX.Element {
+  const t = useTranslations("editor.header");
+
   if (status === "saving") {
     return (
       <span className="hidden sm:inline-flex items-center gap-1.5 px-2 py-1 text-xs text-muted-foreground">
         <Loader2 className="size-3.5 animate-spin text-primary" />
-        <span>Saving...</span>
+        <span>{t("saving")}</span>
       </span>
     );
   }
@@ -175,10 +183,10 @@ export function SaveStatusButton({
         size="xs"
         onClick={onSave}
         className="hidden sm:inline-flex text-xs text-destructive hover:text-destructive"
-        title="Retry save (Ctrl+S)"
+        title={t("retrySaveTitle")}
       >
         <AlertCircle className="size-3.5" />
-        <span>Retry save</span>
+        <span>{t("retrySave")}</span>
       </Button>
     );
   }
@@ -189,10 +197,10 @@ export function SaveStatusButton({
       size="xs"
       onClick={onSave}
       className="hidden sm:inline-flex text-xs text-muted-foreground hover:text-foreground"
-      title="Save (Ctrl+S)"
+      title={t("saveTitle")}
     >
       {dirty ? <Save className="size-3.5 text-primary" /> : <Check className="size-3.5 text-primary" />}
-      <span>{dirty ? "Save" : "Saved"}</span>
+      <span>{dirty ? t("save") : t("saved")}</span>
     </Button>
   );
 }
@@ -206,6 +214,8 @@ export function DocumentTabSwitcher({
   activeTab: EditorDocumentTab;
   onTabChange: (tab: EditorDocumentTab) => void;
 }): React.JSX.Element {
+  const t = useTranslations("editor.header");
+
   return (
     <div className="inline-flex items-center rounded-lg border border-border bg-muted/60 p-0.5 text-xs">
       <button
@@ -217,7 +227,7 @@ export function DocumentTabSwitcher({
             : "text-muted-foreground hover:text-foreground"
         }`}
       >
-        Resume
+        {t("resumeTab")}
       </button>
       <button
         type="button"
@@ -228,7 +238,7 @@ export function DocumentTabSwitcher({
             : "text-muted-foreground hover:text-foreground"
         }`}
       >
-        Cover Letter
+        {t("coverLetterTab")}
       </button>
     </div>
   );
@@ -251,23 +261,23 @@ export function EditorExportMenuItems({
   return (
     <>
       <DropdownMenuItem onClick={onExportDocx}>
-        <FileText className="mr-2 size-4" />
-        Export Word (.docx)
+        <FileText className="me-2 size-4" />
+        {tSidebar("exportDocx")}
       </DropdownMenuItem>
       <DropdownMenuItem onClick={onExportJson}>
-        <FileJson2 className="mr-2 size-4" />
-        Export JSON
+        <FileJson2 className="me-2 size-4" />
+        {tSidebar("exportJson")}
       </DropdownMenuItem>
       <DropdownMenuItem onClick={onExportJsonResume}>
-        <FileJson2 className="mr-2 size-4" />
-        Export JSON Resume
+        <FileJson2 className="me-2 size-4" />
+        {tSidebar("exportJsonResume")}
       </DropdownMenuItem>
       <DropdownMenuItem onClick={onExportYaml}>
-        <FileCode2 className="mr-2 size-4" />
-        Export YAML
+        <FileCode2 className="me-2 size-4" />
+        {tSidebar("exportYaml")}
       </DropdownMenuItem>
       <DropdownMenuItem onClick={onFillSample}>
-        <FilePlus2 className="mr-2 size-4" />
+        <FilePlus2 className="me-2 size-4" />
         {tSidebar("autoPopulate")}
       </DropdownMenuItem>
     </>

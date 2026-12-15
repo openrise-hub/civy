@@ -3,7 +3,7 @@
 import type React from "react";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { AlertTriangle, CreditCard, Download } from "lucide-react";
 import {
   Card,
@@ -23,9 +23,9 @@ import { isCommunityEdition } from "@/lib/edition";
 import { deleteAccount } from "@/lib/auth/actions";
 import { cancelSubscription } from "@/lib/profile/actions";
 
-function formatRenewalDate(dateString: string | null): string {
+function formatRenewalDate(dateString: string | null, locale: string): string {
   if (!dateString) return "-";
-  return new Date(dateString).toLocaleDateString(undefined, {
+  return new Date(dateString).toLocaleDateString(locale, {
     year: "numeric",
     month: "long",
     day: "numeric",
@@ -34,6 +34,7 @@ function formatRenewalDate(dateString: string | null): string {
 
 export function SubscriptionCard(): React.JSX.Element | null {
   const { profile, isPremium } = useUser();
+  const locale = useLocale();
   const t = useTranslations("settings");
   const tCommon = useTranslations("common");
   const router = useRouter();
@@ -96,13 +97,13 @@ export function SubscriptionCard(): React.JSX.Element | null {
         <div className="flex items-center justify-between">
           <span className="text-sm text-muted-foreground">{t("currentPlan")}</span>
           <span className="font-medium">
-            {isPremium ? `Pro (${profile?.premium_tier ?? "-"})` : t("freePlan")}
+            {isPremium ? t("proTierLabel", { tier: profile?.premium_tier ?? "-" }) : t("freePlan")}
           </span>
         </div>
         {isPremium ? (
           <div className="flex items-center justify-between">
             <span className="text-sm text-muted-foreground">{t("renewsOn")}</span>
-            <span className="text-sm">{formatRenewalDate(profile?.premium_until ?? null)}</span>
+            <span className="text-sm">{formatRenewalDate(profile?.premium_until ?? null, locale)}</span>
           </div>
         ) : null}
       </CardContent>
@@ -121,7 +122,7 @@ export function DataExportCard(): React.JSX.Element {
       const res = await fetch("/api/export");
       if (!res.ok) {
         const body = (await res.json().catch(() => ({}))) as { error?: string };
-        throw new Error(body.error ?? "Export failed");
+        throw new Error(body.error ?? t("exportFailed"));
       }
       const blob = await res.blob();
       const url = URL.createObjectURL(blob);
@@ -136,7 +137,7 @@ export function DataExportCard(): React.JSX.Element {
     } catch (err) {
       toastManager.add({
         type: "error",
-        title: err instanceof Error ? err.message : "Export failed",
+        title: err instanceof Error ? err.message : t("exportFailed"),
       });
     } finally {
       setPending(false);

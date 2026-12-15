@@ -2,14 +2,17 @@
 
 import type React from "react";
 import { useState } from "react";
-import { format } from "date-fns";
+import { useLocale, useTranslations } from "next-intl";
 import { CalendarIcon, ChevronLeftIcon, ChevronRightIcon, XIcon } from "lucide-react";
 import { Popover, PopoverPopup, PopoverTrigger } from "@/components/ui/popover";
 import { Calendar } from "@/components/ui/calendar";
 import { parseDateValue } from "@/lib/resume-helpers";
 import { cn } from "@/lib/utils";
 
-const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"] as const;
+function getLocalizedMonths(locale: string): string[] {
+  const formatter = new Intl.DateTimeFormat(locale, { month: "short" });
+  return Array.from({ length: 12 }, (_, idx) => formatter.format(new Date(2024, idx, 15)));
+}
 
 type PickerView =
   | { stage: "year"; year: number }
@@ -36,13 +39,17 @@ function deriveInitialView(value: string, fallbackYear: number): PickerView {
   return { stage: "year", year: parsed.getFullYear() };
 }
 
-function formatDisplayLabel(value: string): string {
-  if (!value) return "Pick a date";
+function formatDisplayLabel(value: string, locale: string, fallback: string): string {
+  if (!value) return fallback;
   const dt = parseDateValue(value);
   if (!dt) return value;
-  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return format(dt, "MMM d, yyyy");
-  if (/^\d{4}-\d{2}$/.test(value)) return format(dt, "MMM yyyy");
-  return format(dt, "yyyy");
+  if (/^\d{4}-\d{2}-\d{2}$/.test(value)) {
+    return new Intl.DateTimeFormat(locale, { year: "numeric", month: "short", day: "numeric" }).format(dt);
+  }
+  if (/^\d{4}-\d{2}$/.test(value)) {
+    return new Intl.DateTimeFormat(locale, { year: "numeric", month: "short" }).format(dt);
+  }
+  return new Intl.DateTimeFormat(locale, { year: "numeric" }).format(dt);
 }
 
 function YearPickerGrid({
@@ -64,7 +71,7 @@ function YearPickerGrid({
     <div className="mx-auto min-w-[200px]">
       <div className="flex items-center justify-between mb-1.5 px-1">
         <button type="button" onClick={onPrevDecade} className="rounded p-1 hover:bg-muted transition-colors">
-          <ChevronLeftIcon className="size-3.5" />
+          <ChevronLeftIcon className="size-3.5 rtl:rotate-180" />
         </button>
         <span className="text-xs font-medium tabular-nums text-muted-foreground">
           {decadeStart}-{decadeStart + 9}
@@ -75,7 +82,7 @@ function YearPickerGrid({
           disabled={decadeStart + 10 > currentYear + 5}
           className="rounded p-1 hover:bg-muted transition-colors disabled:opacity-30"
         >
-          <ChevronRightIcon className="size-3.5" />
+          <ChevronRightIcon className="size-3.5 rtl:rotate-180" />
         </button>
       </div>
       <div className="grid grid-cols-4 gap-1">
@@ -105,19 +112,23 @@ function MonthPickerGrid({
   value,
   year,
   parsed,
+  months,
+  useYearOnlyLabel,
   onSelectMonth,
   onYearOnly,
 }: {
   value: string;
   year: number;
   parsed: Date | null;
+  months: string[];
+  useYearOnlyLabel: string;
   onSelectMonth: (monthIndex: number) => void;
   onYearOnly: () => void;
 }): React.JSX.Element {
   return (
     <div className="space-y-2 min-w-[200px]">
       <div className="grid grid-cols-3 gap-1">
-        {MONTHS.map((mon, idx) => (
+        {months.map((mon, idx) => (
           <button
             key={mon}
             type="button"
@@ -139,7 +150,7 @@ function MonthPickerGrid({
           onClick={onYearOnly}
           className="text-[11px] font-medium text-muted-foreground hover:text-foreground transition-colors"
         >
-          Use year only ({year})
+          {useYearOnlyLabel}
         </button>
       </div>
     </div>
@@ -149,12 +160,18 @@ function MonthPickerGrid({
 function DatePickerHeader({
   view,
   hasValue,
+  months,
+  selectYearLabel,
+  clearLabel,
   onSelectYearStage,
   onSelectMonthStage,
   onClear,
 }: {
   view: PickerView;
   hasValue: boolean;
+  months: string[];
+  selectYearLabel: string;
+  clearLabel: string;
   onSelectYearStage: () => void;
   onSelectMonthStage: () => void;
   onClear: () => void;
@@ -167,25 +184,33 @@ function DatePickerHeader({
             {view.year}
           </button>
         ) : (
-          <span className="px-1 font-medium text-muted-foreground">Select year</span>
+          <span className="px-1 font-medium text-muted-foreground">{selectYearLabel}</span>
         )}
         {view.stage === "day" ? (
           <button type="button" onClick={onSelectMonthStage} className="rounded px-1.5 py-0.5 hover:bg-muted transition-colors">
-            {MONTHS[view.month]}
+            {months[view.month]}
           </button>
         ) : null}
       </div>
       {hasValue ? (
         <button type="button" onClick={onClear} className="inline-flex items-center gap-0.5 rounded px-1.5 py-0.5 text-[11px] text-muted-foreground hover:text-destructive transition-colors">
           <XIcon className="size-3" />
-          Clear
+          {clearLabel}
         </button>
       ) : null}
     </div>
   );
 }
 
-function DatePickerTriggerButton({ value }: { value: string }): React.JSX.Element {
+function DatePickerTriggerButton({
+  value,
+  locale,
+  pickDateLabel,
+}: {
+  value: string;
+  locale: string;
+  pickDateLabel: string;
+}): React.JSX.Element {
   return (
     <PopoverTrigger
       render={
@@ -197,7 +222,7 @@ function DatePickerTriggerButton({ value }: { value: string }): React.JSX.Elemen
           )}
         >
           <CalendarIcon className="size-3 shrink-0" />
-          <span className="truncate flex-1 text-left">{formatDisplayLabel(value)}</span>
+          <span className="truncate flex-1 text-start">{formatDisplayLabel(value, locale, pickDateLabel)}</span>
         </button>
       }
     />
@@ -211,6 +236,9 @@ export function DatePickerPopover({
   value: string;
   onChange: (v: string) => void;
 }): React.JSX.Element {
+  const t = useTranslations("editor.formEditor.datePicker");
+  const locale = useLocale();
+  const months = getLocalizedMonths(locale);
   const currentYear = new Date().getFullYear();
   const [open, setOpen] = useState(false);
   const [view, setView] = useState<PickerView>({ stage: "year", year: currentYear });
@@ -230,11 +258,14 @@ export function DatePickerPopover({
 
   return (
     <Popover open={open} onOpenChange={handleOpenChange}>
-      <DatePickerTriggerButton value={value} />
+      <DatePickerTriggerButton value={value} locale={locale} pickDateLabel={t("pickDate")} />
       <PopoverPopup align="start" side="bottom" sideOffset={4} className="w-fit p-0">
         <DatePickerHeader
           view={view}
           hasValue={Boolean(value)}
+          months={months}
+          selectYearLabel={t("selectYear")}
+          clearLabel={t("clear")}
           onSelectYearStage={() => { setView({ stage: "year", year: view.year }); }}
           onSelectMonthStage={() => { setView({ stage: "month", year: view.year }); }}
           onClear={() => { onChange(""); setOpen(false); }}
@@ -256,6 +287,8 @@ export function DatePickerPopover({
                 value={value}
                 year={view.year}
                 parsed={parsed}
+                months={months}
+                useYearOnlyLabel={t("useYearOnly", { year: view.year })}
                 onSelectMonth={(month) => { onChange(formatMonthValue(view.year, month)); setOpen(false); }}
                 onYearOnly={() => { onChange(String(view.year)); setOpen(false); }}
               />
@@ -264,7 +297,7 @@ export function DatePickerPopover({
                 onClick={() => { setView({ stage: "day", year: view.year, month: parsed?.getMonth() ?? 0, day: null }); }}
                 className="w-full text-center text-[11px] text-muted-foreground hover:text-foreground transition-colors"
               >
-                Pick exact day
+                {t("pickExactDay")}
               </button>
             </div>
           ) : null}

@@ -81,19 +81,19 @@ export function FolderSidebar({
                 <DropdownMenu>
                   <DropdownMenuTrigger
                     render={
-                      <Button size="icon-xs" variant="ghost" aria-label="More options">
+                      <Button size="icon-xs" variant="ghost" aria-label={t("moreOptionsAria")}>
                         <MoreVertical className="size-3.5" />
                       </Button>
                     }
                   />
                   <DropdownMenuContent align="end">
                     <DropdownMenuItem onClick={() => { onEditFolder(folder); }}>
-                      <Pencil className="mr-2 size-4" />
-                      {t("renameFolder") || "Rename"}
+                      <Pencil className="me-2 size-4" />
+                      {t("renameFolder")}
                     </DropdownMenuItem>
                     <DropdownMenuItem onClick={() => { onDeleteFolder(folder); }} variant="destructive">
-                      <Trash2 className="mr-2 size-4" />
-                      {t("delete") || "Delete"}
+                      <Trash2 className="me-2 size-4" />
+                      {t("delete")}
                     </DropdownMenuItem>
                   </DropdownMenuContent>
                 </DropdownMenu>

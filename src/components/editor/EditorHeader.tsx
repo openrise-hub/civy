@@ -80,6 +80,7 @@ function EditorCenterTray({
   onExportJsonResume: () => void;
   onExportYaml: () => void;
 }): React.JSX.Element {
+  const t = useTranslations("editor.header");
   const tSidebar = useTranslations("editor.sidebar");
   return (
     <div className="hidden lg:inline-flex items-center gap-0.5 rounded-xl border border-border/80 bg-muted/55 p-0.5 shadow-2xs">
@@ -99,7 +100,7 @@ function EditorCenterTray({
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button variant="ghost" size="icon-sm" aria-label="More editor tools" className="civy-press text-muted-foreground hover:bg-card">
+            <Button variant="ghost" size="icon-sm" aria-label={t("moreToolsAria")} className="civy-press text-muted-foreground hover:bg-card">
               <MoreHorizontal className="size-4" />
             </Button>
           }
@@ -119,17 +120,18 @@ function EditorCenterTray({
 }
 
 function UndoRedoButtons(): React.JSX.Element {
+  const t = useTranslations("editor.header");
   const canUndo = useResumeStore((s) => s.past.length > 0);
   const canRedo = useResumeStore((s) => s.future.length > 0);
   const undo = useResumeStore((s) => s.undo);
   const redo = useResumeStore((s) => s.redo);
 
   return (
-    <div className="hidden md:flex items-center gap-0.5 pl-1 border-l border-border">
-      <Button variant="ghost" size="icon-xs" disabled={!canUndo} onClick={undo} aria-label="Undo" title="Undo (Ctrl+Z)" className="civy-press text-muted-foreground hover:text-foreground">
+    <div className="hidden md:flex items-center gap-0.5 ps-1 border-s border-border">
+      <Button variant="ghost" size="icon-xs" disabled={!canUndo} onClick={undo} aria-label={t("undoAria")} title={t("undoTitle")} className="civy-press text-muted-foreground hover:text-foreground">
         <Undo2 className="size-3.5" />
       </Button>
-      <Button variant="ghost" size="icon-xs" disabled={!canRedo} onClick={redo} aria-label="Redo" title="Redo (Ctrl+Shift+Z)" className="civy-press text-muted-foreground hover:text-foreground">
+      <Button variant="ghost" size="icon-xs" disabled={!canRedo} onClick={redo} aria-label={t("redoAria")} title={t("redoTitle")} className="civy-press text-muted-foreground hover:text-foreground">
         <Redo2 className="size-3.5" />
       </Button>
     </div>
@@ -149,6 +151,7 @@ function MobileCompactTools({
   onExportYaml: () => void;
   onFillSample: () => void;
 }): React.JSX.Element {
+  const t = useTranslations("editor.header");
   return (
     <div className="flex lg:hidden items-center gap-0.5">
       <TemplatePicker iconOnly />
@@ -156,7 +159,7 @@ function MobileCompactTools({
       <DropdownMenu>
         <DropdownMenuTrigger
           render={
-            <Button variant="ghost" size="icon-sm" aria-label="More options" className="text-muted-foreground">
+            <Button variant="ghost" size="icon-sm" aria-label={t("moreOptionsAria")} className="text-muted-foreground">
               <MoreHorizontal className="size-4" />
             </Button>
           }
@@ -177,6 +180,7 @@ function MobileCompactTools({
 
 function buildExportHandlers(
   resume: ReturnType<typeof useResumeStore.getState>["resume"],
+  docxExportError: string,
 ): {
   onExportDocx: () => void;
   onExportJson: () => void;
@@ -191,7 +195,7 @@ function buildExportHandlers(
     onExportDocx: () => {
       void generateResumeDocxBlob(resume)
         .then((blob) => { downloadBlobFile(blob, `${base}.docx`); })
-        .catch(() => { toastManager.add({ type: "error", title: "Failed to export Word document" }); });
+        .catch(() => { toastManager.add({ type: "error", title: docxExportError }); });
     },
   };
 }
@@ -208,18 +212,19 @@ export function EditorHeader({
   activeTab,
   onTabChange,
 }: EditorHeaderProps): React.JSX.Element {
+  const t = useTranslations("editor.header");
   const router = useRouter();
   const resume = useResumeStore((s) => s.resume);
   const setResume = useResumeStore((s) => s.setResume);
   const { saveNow, isDirty, saveStatus } = useSave();
   const [leaveConfirmOpen, setLeaveConfirmOpen] = useState(false);
-  const exports = buildExportHandlers(resume);
+  const exports = buildExportHandlers(resume, t("docxExportError"));
 
   const handleFillSample = (): void => {
     const sample = createJohnDoeResume(resume.metadata.template || "modern");
     setResume({
       ...resume,
-      title: resume.title || "My First Resume",
+      title: resume.title || t("sampleTitle"),
       personal: sample.personal ?? resume.personal,
       sections: sample.sections ?? resume.sections,
       metadata: { ...resume.metadata, ...sample.metadata },
@@ -231,11 +236,11 @@ export function EditorHeader({
     <>
       <header className="flex h-13 shrink-0 items-center justify-between gap-2 border-b border-border bg-card/95 backdrop-blur-md px-2.5 sm:px-3">
         <div className="flex items-center gap-1.5 min-w-0">
-          <Button variant="ghost" size="icon-sm" aria-label="Back to dashboard" className="civy-press shrink-0" onClick={() => { if (isDirty) setLeaveConfirmOpen(true); else router.push("/dashboard"); }}>
-            <ArrowLeft className="size-4" />
+          <Button variant="ghost" size="icon-sm" aria-label={t("backToDashboardAria")} className="civy-press shrink-0" onClick={() => { if (isDirty) setLeaveConfirmOpen(true); else router.push("/dashboard"); }}>
+            <ArrowLeft className="size-4 rtl:rotate-180" />
           </Button>
           {!isMobile ? (
-            <Button variant="ghost" size="icon-sm" onClick={onToggleFormCollapsed} aria-label={isFormCollapsed ? "Show editor form" : "Focus preview"} title={isFormCollapsed ? "Show form (Ctrl+\\)" : "Focus preview (Ctrl+\\)"} className="hidden md:inline-flex civy-press shrink-0 text-muted-foreground hover:text-foreground">
+            <Button variant="ghost" size="icon-sm" onClick={onToggleFormCollapsed} aria-label={isFormCollapsed ? t("showForm") : t("focusPreview")} title={isFormCollapsed ? t("showFormShortcut") : t("focusPreviewShortcut")} className="hidden md:inline-flex civy-press shrink-0 text-muted-foreground hover:text-foreground">
               {isFormCollapsed ? <PanelLeftOpen className="size-4 text-primary" /> : <PanelLeftClose className="size-4" />}
             </Button>
           ) : null}

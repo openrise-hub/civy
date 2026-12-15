@@ -21,6 +21,7 @@ export { StringItemEditor };
 
 export function DateRangeItemEditor({
   item,
+  t,
   onUpdate,
   onRemove,
   onDuplicate,
@@ -36,7 +37,7 @@ export function DateRangeItemEditor({
       )}
     >
       <div className="flex items-center justify-between">
-        <Label className="text-sm font-medium">Date Range</Label>
+        <Label className="text-sm font-medium">{t("formEditor.dateRangeLabel")}</Label>
         <ItemActions
           visible={item.visible}
           onRemove={onRemove}
@@ -49,7 +50,7 @@ export function DateRangeItemEditor({
 
       <div className="flex items-end gap-2">
         <div className="space-y-1">
-          <Label className="text-xs text-muted-foreground">Start</Label>
+          <Label className="text-xs text-muted-foreground">{t("formEditor.start")}</Label>
           <DatePickerPopover
             value={item.value.startDate}
             onChange={(v) => {
@@ -60,7 +61,7 @@ export function DateRangeItemEditor({
 
         {item.value.endDate !== undefined ? (
           <div className="space-y-1">
-            <Label className="text-xs text-muted-foreground">End</Label>
+            <Label className="text-xs text-muted-foreground">{t("formEditor.end")}</Label>
             <DatePickerPopover
               value={item.value.endDate}
               onChange={(v) => {
@@ -84,7 +85,7 @@ export function DateRangeItemEditor({
           }}
           className="mb-0.5 shrink-0"
         >
-          Present
+          {t("formEditor.present")}
         </Button>
       </div>
     </div>
@@ -109,7 +110,7 @@ export function LinkItemEditor({
       )}
     >
       <div className="flex items-center justify-between">
-        <Label className="text-sm font-medium">Link</Label>
+        <Label className="text-sm font-medium">{t("formEditor.link")}</Label>
         <ItemActions
           visible={item.visible}
           onRemove={onRemove}
@@ -160,7 +161,7 @@ export function RatingItemEditor({
       )}
     >
       <div className="flex items-center justify-between">
-        <Label className="text-sm font-medium">Skill Rating</Label>
+        <Label className="text-sm font-medium">{t("formEditor.skillRating")}</Label>
         <ItemActions
           visible={item.visible}
           onRemove={onRemove}
@@ -173,7 +174,7 @@ export function RatingItemEditor({
 
       <div className="grid grid-cols-2 gap-3">
         <div className="space-y-2">
-          <Label className="text-xs text-muted-foreground">Skill</Label>
+          <Label className="text-xs text-muted-foreground">{t("formEditor.skill")}</Label>
           <Input
             value={item.value.label}
             onChange={(e) => {
@@ -185,7 +186,7 @@ export function RatingItemEditor({
         </div>
 
         <div className="space-y-2">
-          <Label className="text-xs text-muted-foreground">Display</Label>
+          <Label className="text-xs text-muted-foreground">{t("formEditor.display")}</Label>
           <Select
             value={item.value.display}
             onValueChange={(value) => {
@@ -198,15 +199,15 @@ export function RatingItemEditor({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="stars">Stars</SelectItem>
-              <SelectItem value="bar">Progress Bar</SelectItem>
-              <SelectItem value="dots">Dots</SelectItem>
+              <SelectItem value="stars">{t("formEditor.ratingStars")}</SelectItem>
+              <SelectItem value="bar">{t("formEditor.ratingBar")}</SelectItem>
+              <SelectItem value="dots">{t("formEditor.ratingDots")}</SelectItem>
             </SelectContent>
           </Select>
         </div>
 
         <div className="space-y-2">
-          <Label className="text-xs text-muted-foreground">Score</Label>
+          <Label className="text-xs text-muted-foreground">{t("formEditor.score")}</Label>
           <Input
             type="number"
             min="0"
@@ -220,7 +221,7 @@ export function RatingItemEditor({
         </div>
 
         <div className="space-y-2">
-          <Label className="text-xs text-muted-foreground">Max</Label>
+          <Label className="text-xs text-muted-foreground">{t("formEditor.max")}</Label>
           <Input
             type="number"
             min="1"
@@ -254,7 +255,7 @@ export function ImageItemEditor({
       )}
     >
       <div className="flex items-center justify-between">
-        <Label className="text-sm font-medium">Image</Label>
+        <Label className="text-sm font-medium">{t("formEditor.image")}</Label>
         <ItemActions
           visible={item.visible}
           onRemove={onRemove}
@@ -267,7 +268,7 @@ export function ImageItemEditor({
 
       <div className="space-y-3">
         <div className="space-y-2">
-          <Label className="text-xs text-muted-foreground">Image URL</Label>
+          <Label className="text-xs text-muted-foreground">{t("formEditor.imageUrl")}</Label>
           <Input
             value={item.value.url}
             onChange={(e) => {
@@ -280,19 +281,19 @@ export function ImageItemEditor({
 
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-2">
-            <Label className="text-xs text-muted-foreground">Alt Text</Label>
+            <Label className="text-xs text-muted-foreground">{t("formEditor.altText")}</Label>
             <Input
               value={item.value.alt ?? ""}
               onChange={(e) => {
                 onUpdate({ value: { ...item.value, alt: e.target.value } });
               }}
-              placeholder="Description"
+              placeholder={t("formEditor.description")}
               size="sm"
             />
           </div>
 
           <div className="space-y-2">
-            <Label className="text-xs text-muted-foreground">Shape</Label>
+            <Label className="text-xs text-muted-foreground">{t("formEditor.shape")}</Label>
             <Select
               value={item.value.shape ?? "square"}
               onValueChange={(value) => {
@@ -305,8 +306,8 @@ export function ImageItemEditor({
                 <SelectValue />
               </SelectTrigger>
               <SelectContent>
-                <SelectItem value="square">Square</SelectItem>
-                <SelectItem value="circle">Circle</SelectItem>
+                <SelectItem value="square">{t("formEditor.square")}</SelectItem>
+                <SelectItem value="circle">{t("formEditor.circle")}</SelectItem>
               </SelectContent>
             </Select>
           </div>
@@ -341,7 +342,7 @@ export function SeparatorItemEditor({
         onToggleVisibility={onToggleVisibility}
         onMoveUp={onMoveUp}
         onMoveDown={onMoveDown}
-        className="ml-3"
+        className="ms-3"
       />
     </div>
   );

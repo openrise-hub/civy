@@ -1,6 +1,7 @@
 "use client";
 
 import type React from "react";
+import { useTranslations } from "next-intl";
 import type { Item, PersonalInfo } from "@/types/resume";
 import type { TemplateConfig } from "@/types/template";
 import { parseDimensionToPoints, toCssFontSize } from "@/lib/templates/metrics";
@@ -162,13 +163,14 @@ export function BannerHeader({
   visibleDetails,
   onSelect,
 }: VariantHeaderProps): React.JSX.Element {
+  const tResume = useTranslations("resume");
   const { bg, fg, muted, accent, padX } = getBannerPalette(config);
   const invertedConfig = withHeaderColorOverride(config, fg, muted);
   const avatarSrc = personal.avatar?.trim() ?? "";
 
   return (
     <header
-      {...getInteractiveElementProps(onSelect, "Edit personal header")}
+      {...getInteractiveElementProps(onSelect, tResume("editPersonalHeader"))}
       className={onSelect ? INTERACTIVE_HEADER_CLASS : undefined}
       style={{
         backgroundColor: bg,
@@ -181,7 +183,7 @@ export function BannerHeader({
       }}
     >
       {avatarSrc ? (
-        <HeaderAvatar src={avatarSrc} alt={personal.fullName || "Profile"} centered={false} borderColor={accent} size={60} />
+        <HeaderAvatar src={avatarSrc} alt={personal.fullName || tResume("profileAlt")} centered={false} borderColor={accent} size={60} />
       ) : null}
       <div style={{ flex: 1, minWidth: 0 }}>
         <h1
@@ -223,12 +225,13 @@ export function SplitExecutiveHeader({
   visibleDetails,
   onSelect,
 }: VariantHeaderProps): React.JSX.Element {
+  const tResume = useTranslations("resume");
   const { colors, typography } = config;
   const avatarSrc = personal.avatar?.trim() ?? "";
 
   return (
     <header
-      {...getInteractiveElementProps(onSelect, "Edit personal header")}
+      {...getInteractiveElementProps(onSelect, tResume("editPersonalHeader"))}
       className={onSelect ? INTERACTIVE_HEADER_CLASS : undefined}
       style={{
         display: "flex",
@@ -242,7 +245,7 @@ export function SplitExecutiveHeader({
     >
       <div style={{ display: "flex", alignItems: "center", gap: 12, flex: 1, minWidth: 0 }}>
         {avatarSrc ? (
-          <HeaderAvatar src={avatarSrc} alt={personal.fullName || "Profile"} centered={false} borderColor={colors.sectionTitles} size={52} />
+          <HeaderAvatar src={avatarSrc} alt={personal.fullName || tResume("profileAlt")} centered={false} borderColor={colors.sectionTitles} size={52} />
         ) : null}
         <div style={{ minWidth: 0 }}>
           <h1

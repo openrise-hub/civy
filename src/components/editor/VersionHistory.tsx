@@ -3,7 +3,7 @@
 import type * as React from "react";
 import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { History, RotateCcw, Lock, X } from "lucide-react";
 import {
   Dialog,
@@ -51,6 +51,14 @@ function HistoryEntriesList({
   onRestore: (id: string) => void;
 }): React.JSX.Element {
   const t = useTranslations("versionHistory");
+  const tCommon = useTranslations("common");
+  const locale = useLocale();
+  const timeUnits = {
+    justNow: tCommon("justNow"),
+    mAgo: tCommon("mAgo"),
+    hAgo: tCommon("hAgo"),
+    dAgo: tCommon("dAgo"),
+  };
 
   if (entries.length === 0) {
     return <div className="py-8 text-center text-sm text-muted-foreground">{t("empty")}</div>;
@@ -62,7 +70,7 @@ function HistoryEntriesList({
         <div key={entry.id} className="flex items-center justify-between rounded-lg border p-3">
           <div>
             <div className="text-sm font-medium">{t("versionLabel", { version: entry.version })}</div>
-            <div className="text-xs text-muted-foreground">{formatRelativeTime(entry.created_at)}</div>
+            <div className="text-xs text-muted-foreground">{formatRelativeTime(entry.created_at, timeUnits, locale)}</div>
           </div>
           {confirmId === entry.id ? (
             <div className="flex items-center gap-1">

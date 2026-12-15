@@ -91,9 +91,9 @@ function ShareLinkPanel({
       </div>
 
       <div className="space-y-1.5">
-        <Label htmlFor="custom-slug-input" className="text-xs text-muted-foreground">Custom link</Label>
+        <Label htmlFor="custom-slug-input" className="text-xs text-muted-foreground">{t("customLinkLabel")}</Label>
         <div className="flex items-center gap-2">
-          <div className="flex flex-1 items-center rounded-lg border border-input bg-background px-2.5 h-9 text-xs">
+          <div className="flex flex-1 items-center rounded-lg border border-input bg-background px-2.5 h-9 text-xs" dir="ltr">
             <span className="font-mono text-muted-foreground shrink-0">/p/</span>
             <input
               id="custom-slug-input"
@@ -101,12 +101,12 @@ function ShareLinkPanel({
               value={customDraft}
               onChange={(e) => { setCustomDraft(e.target.value); setSlugError(null); }}
               maxLength={48}
-              placeholder="your-name"
+              placeholder={t("customLinkPlaceholder")}
               className="w-full bg-transparent font-mono text-sm text-foreground outline-none pl-0.5"
             />
           </div>
           <Button size="sm" variant="outline" disabled={!canSaveSlug} onClick={() => { void handleSaveSlug(); }}>
-            Save
+            {t("customLinkSave")}
           </Button>
         </div>
         {slugError ? <p className="text-xs text-destructive">{slugError}</p> : null}
@@ -197,9 +197,9 @@ function useShareState(resumeId: string, initialIsPublic: boolean, initialSlug: 
     setIsLoading(true);
     try {
       const result = await updateCustomSlug(resumeId, nextSlug);
-      if (result.error || !result.slug) return result.error ?? "Failed to update link";
+      if (result.error || !result.slug) return result.error ?? t("customLinkError");
       setSlug(result.slug);
-      toastManager.add({ type: "success", title: "Custom link saved" });
+      toastManager.add({ type: "success", title: t("customLinkSaved") });
       return null;
     } finally { setIsLoading(false); }
   };

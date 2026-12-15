@@ -1,6 +1,7 @@
 "use client";
 
 import type React from "react";
+import { useTranslations } from "next-intl";
 import { ArrowDownIcon, ArrowUpIcon, CopyIcon, EyeIcon, EyeOffIcon, TrashIcon } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
@@ -22,6 +23,8 @@ export function ItemActions({
   onMoveDown?: (() => void) | undefined;
   className?: string;
 }): React.JSX.Element {
+  const t = useTranslations("editor.formEditor");
+
   return (
     <div className={cn("flex items-center gap-0.5", className)}>
       {onMoveUp ? (
@@ -30,8 +33,8 @@ export function ItemActions({
           size="icon-xs"
           onClick={onMoveUp}
           className="text-muted-foreground hover:text-foreground"
-          aria-label="Move item up"
-          title="Move up"
+          aria-label={t("moveUpAria")}
+          title={t("moveUp")}
         >
           <ArrowUpIcon className="size-3.5" />
         </Button>
@@ -42,8 +45,8 @@ export function ItemActions({
           size="icon-xs"
           onClick={onMoveDown}
           className="text-muted-foreground hover:text-foreground"
-          aria-label="Move item down"
-          title="Move down"
+          aria-label={t("moveDownAria")}
+          title={t("moveDown")}
         >
           <ArrowDownIcon className="size-3.5" />
         </Button>
@@ -53,8 +56,8 @@ export function ItemActions({
         size="icon-xs"
         onClick={onToggleVisibility}
         className="text-muted-foreground hover:text-primary"
-        aria-label={visible ? "Hide from PDF" : "Show on PDF"}
-        title={visible ? "Hide from PDF" : "Show on PDF"}
+        aria-label={visible ? t("hideFromPdf") : t("showOnPdf")}
+        title={visible ? t("hideFromPdf") : t("showOnPdf")}
       >
         {visible ? <EyeIcon className="size-3.5" /> : <EyeOffIcon className="size-3.5" />}
       </Button>
@@ -63,8 +66,8 @@ export function ItemActions({
         size="icon-xs"
         onClick={onDuplicate}
         className="text-muted-foreground hover:text-primary"
-        aria-label="Duplicate"
-        title="Duplicate"
+        aria-label={t("duplicate")}
+        title={t("duplicate")}
       >
         <CopyIcon className="size-3.5" />
       </Button>
@@ -73,8 +76,8 @@ export function ItemActions({
         size="icon-xs"
         onClick={onRemove}
         className="text-muted-foreground hover:text-destructive"
-        aria-label="Remove"
-        title="Remove"
+        aria-label={t("remove")}
+        title={t("remove")}
       >
         <TrashIcon className="size-3.5" />
       </Button>

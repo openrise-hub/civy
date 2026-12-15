@@ -16,42 +16,31 @@ import {
 } from "@/components/ui/dialog";
 
 interface SectionInfoEntry {
-  layout: string;
-  items: string[];
+  layoutKey: "list" | "grid";
+  itemKeys: string[];
 }
 
 const DEFAULT_SECTION_INFO: SectionInfoEntry = {
-  layout: "list",
-  items: [
-    "Blank section for any content",
-    "Supports bullet points (- prefix) and numbered lists (1. prefix)",
-  ],
+  layoutKey: "list",
+  itemKeys: ["custom1", "custom2"],
 };
 
 const SECTION_INFO: Record<string, SectionInfoEntry> = {
   experience: {
-    layout: "list",
-    items: [
-      "Job Title (heading)",
-      "Date range from / to",
-      "Description with bullet points for responsibilities and achievements",
-    ],
+    layoutKey: "list",
+    itemKeys: ["experience1", "experience2", "experience3"],
   },
   education: {
-    layout: "list",
-    items: [
-      "Degree / Program (heading)",
-      "Date range from / to",
-      "Description for relevant coursework, honors, or activities",
-    ],
+    layoutKey: "list",
+    itemKeys: ["education1", "education2", "education3"],
   },
   skills: {
-    layout: "grid",
-    items: ["Tags displayed as chips (pill, badge, outline, etc.)"],
+    layoutKey: "grid",
+    itemKeys: ["skills1"],
   },
   summary: {
-    layout: "list",
-    items: ["Free-text description for your professional background and goals"],
+    layoutKey: "list",
+    itemKeys: ["summary1"],
   },
   custom: DEFAULT_SECTION_INFO,
 };
@@ -96,16 +85,16 @@ export function SectionGuide({
                   <div className="flex items-center justify-between mb-2">
                     <h3 className="font-semibold text-sm">{tForm(key)}</h3>
                     <span className="text-xs text-muted-foreground capitalize bg-muted px-2 py-0.5 rounded">
-                      {info.layout}
+                      {tForm(`sectionGuide.${info.layoutKey}`)}
                     </span>
                   </div>
                   <ul className="space-y-1">
-                    {info.items.map((item, i) => (
+                    {info.itemKeys.map((itemKey) => (
                       <li
-                        key={i}
-                        className="text-xs text-muted-foreground pl-3 relative before:absolute before:left-0 before:top-2 before:w-1 before:h-1 before:rounded-full before:bg-muted-foreground/40"
+                        key={itemKey}
+                        className="text-xs text-muted-foreground ps-3 relative before:absolute before:start-0 before:top-2 before:w-1 before:h-1 before:rounded-full before:bg-muted-foreground/40"
                       >
-                        {item}
+                        {tForm(`sectionGuide.${itemKey}`)}
                       </li>
                     ))}
                   </ul>

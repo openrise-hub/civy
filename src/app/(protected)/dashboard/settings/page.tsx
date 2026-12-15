@@ -15,16 +15,15 @@ type SettingsTab = "profile" | "security" | "preferences" | "developer" | "billi
 interface TabDef {
   id: SettingsTab;
   labelKey: string;
-  fallback: string;
   icon: React.ComponentType<{ className?: string }>;
 }
 
 const SETTINGS_TABS: TabDef[] = [
-  { id: "profile", labelKey: "profile", fallback: "Profile", icon: User },
-  { id: "security", labelKey: "security", fallback: "Security", icon: Shield },
-  { id: "preferences", labelKey: "preferences", fallback: "Preferences", icon: SlidersHorizontal },
-  { id: "developer", labelKey: "developerApi", fallback: "Developer API", icon: Code2 },
-  { id: "billing", labelKey: "subscription", fallback: "Billing & Data", icon: CreditCard },
+  { id: "profile", labelKey: "profile", icon: User },
+  { id: "security", labelKey: "security", icon: Shield },
+  { id: "preferences", labelKey: "preferences", icon: SlidersHorizontal },
+  { id: "developer", labelKey: "developerApi", icon: Code2 },
+  { id: "billing", labelKey: "subscription", icon: CreditCard },
 ];
 
 function SettingsTabPanel({ activeTab }: { activeTab: SettingsTab }): React.JSX.Element {
@@ -83,14 +82,14 @@ export default function SettingsPage(): React.JSX.Element {
           {SETTINGS_TABS.map((tab) => {
             const Icon = tab.icon;
             const isActive = activeTab === tab.id;
-            const label = t.has(tab.labelKey) ? t(tab.labelKey) : tab.fallback;
+            const label = t(tab.labelKey);
             return (
               <button
                 key={tab.id}
                 type="button"
                 onClick={() => { setActiveTab(tab.id); }}
                 className={cn(
-                  "flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors text-left",
+                  "flex shrink-0 items-center gap-2.5 rounded-lg px-3 py-2 text-sm transition-colors text-start",
                   isActive
                     ? "bg-card border border-border text-foreground font-medium shadow-2xs"
                     : "border border-transparent text-muted-foreground hover:bg-muted/60 hover:text-foreground",

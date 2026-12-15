@@ -87,8 +87,8 @@ function FloatingCanvasDock({
             pageCount > 1 ? "text-amber-600 dark:text-amber-400" : "text-muted-foreground"
           }`}
         >
-          {pageCount} {pageCount === 1 ? "page" : "pages"}
-          {pageCount > 1 ? " (overflow)" : ""}
+          {t("pageCount", { count: pageCount })}
+          {pageCount > 1 ? ` ${t("overflowTag")}` : ""}
         </span>
 
         {pageCount > 1 ? (
@@ -97,10 +97,10 @@ function FloatingCanvasDock({
             variant="ghost"
             onClick={onFitOnePage}
             className="text-xs font-medium text-primary"
-            title="Tighten spacing to fit 1 page"
+            title={t("fitOnePageTitle")}
           >
             <Minimize2Icon className="size-3" />
-            <span>Fit 1 page</span>
+            <span>{t("fitOnePage")}</span>
           </Button>
         ) : null}
 
@@ -120,7 +120,7 @@ function FloatingCanvasDock({
 
         <Button size="xs" variant="ghost" onClick={onOpenAts} disabled={analyzing} className="text-xs font-medium">
           {analyzing ? (
-            <ThinkingOrb state="searching" size={20} aria-label="Analyzing resume" />
+            <ThinkingOrb state="searching" size={20} aria-label={t("analyzingAria")} />
           ) : (
             <SearchCheckIcon className="size-3.5 text-primary" />
           )}
@@ -175,13 +175,14 @@ function runAutoFitOnePage(
   resolvedConfig: ReturnType<typeof resolveTemplateConfig>,
   currentOverride: ReturnType<typeof useResumeStore.getState>["resume"]["metadata"]["templateConfig"],
   updateMetadata: ReturnType<typeof useResumeStore.getState>["updateMetadata"],
+  tPreview: (key: string, values?: Record<string, string | number>) => string,
 ): void {
   const currentLevel = detectFitLevel(resolvedConfig);
   if (currentLevel >= 3) {
     toastManager.add({
       type: "info",
-      title: "Already at maximum compact fit",
-      description: "Trim a few bullet lines or hide an optional section to fit 1 page.",
+      title: tPreview("maxCompactTitle"),
+      description: tPreview("maxCompactDesc"),
     });
     return;
   }
@@ -189,7 +190,7 @@ function runAutoFitOnePage(
   updateMetadata({
     templateConfig: applyAutoFitStep(resolvedConfig, currentOverride, nextLevel),
   });
-  toastManager.add({ type: "success", title: `Tightened layout (level ${String(nextLevel)}/3)` });
+  toastManager.add({ type: "success", title: tPreview("tightenedLayout", { level: nextLevel }) });
 }
 
 function ProTemplateBanner({
@@ -197,16 +198,18 @@ function ProTemplateBanner({
 }: {
   onUpgrade: () => void;
 }): React.JSX.Element {
+  const t = useTranslations("editor.preview");
+
   return (
     <div className="flex flex-wrap items-center justify-between gap-2 border-b border-primary/20 bg-primary/10 px-4 py-2 text-xs">
       <div className="flex items-center gap-2 text-foreground">
         <CrownIcon className="size-3.5 shrink-0 text-primary" />
         <span className="font-medium">
-          Previewing a Pro template. Upgrade to export PDF or publish your live link.
+          {t("proTemplateBanner")}
         </span>
       </div>
       <Button size="xs" onClick={onUpgrade} className="civy-press shrink-0">
-        Upgrade to Pro
+        {t("upgradeToPro")}
       </Button>
     </div>
   );
@@ -268,6 +271,7 @@ export function PreviewPanel({
   const requestFocus = useResumeStore((state) => state.requestFocus);
   const { isPremium } = useUser();
   const ta = useTranslations("ai");
+  const tPreview = useTranslations("editor.preview");
   const locale = useLocale();
   const isPreviewingLockedPro = !isPremium && isProTemplate(resume.metadata.template || "modern");
   const effectiveZoom = manualZoom ?? fitScale;
@@ -317,7 +321,7 @@ export function PreviewPanel({
         onZoomFit={() => { setManualZoom(null); }}
         onZoomIn={() => { setManualZoom(Math.min(1.8, Number((effectiveZoom + 0.1).toFixed(2)))); }}
         onToggleGuides={() => { setShowGuides((prev) => !prev); }}
-        onFitOnePage={() => { runAutoFitOnePage(resolvedConfig, resume.metadata.templateConfig, updateMetadata); }}
+        onFitOnePage={() => { runAutoFitOnePage(resolvedConfig, resume.metadata.templateConfig, updateMetadata, tPreview); }}
         onOpenAts={() => { setAtsOpen(true); }}
       />
 

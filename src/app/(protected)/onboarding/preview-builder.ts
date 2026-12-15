@@ -4,6 +4,34 @@ import type { PersonalStepState } from "./PersonalStep";
 import type { ExpEntry } from "./ExperienceStep";
 import type { EduEntry } from "./EducationStep";
 
+export interface OnboardingPreviewLabels {
+  present: string;
+  untitled: string;
+  experience: string;
+  roleFallback: string;
+  education: string;
+  formatDegreeField: (degree: string, field: string) => string;
+  formatDegreeOnly: (degree: string) => string;
+  skills: string;
+  targetRoleFallback: string;
+  resumeTitleFallback: string;
+  nameFallback: string;
+}
+
+const DEFAULT_PREVIEW_LABELS: OnboardingPreviewLabels = {
+  present: "Present",
+  untitled: "Untitled",
+  experience: "Experience",
+  roleFallback: "Role",
+  education: "Education",
+  formatDegreeField: (degree, field) => `${degree} in ${field}`,
+  formatDegreeOnly: (degree) => degree,
+  skills: "Skills",
+  targetRoleFallback: "Your Target Role",
+  resumeTitleFallback: "Your Resume",
+  nameFallback: "Your Name",
+};
+
 export interface OnboardingDraftInput {
   personal: PersonalStepState;
   noExperience: boolean;
@@ -11,6 +39,7 @@ export interface OnboardingDraftInput {
   projectDescription: string;
   education: EduEntry[];
   keySkills: string;
+  labels?: OnboardingPreviewLabels;
 }
 
 export function resolveOnboardingField(selected: string, searchText: string, typed?: string): string {
@@ -51,9 +80,9 @@ export function buildGeneratedPayload(
   };
 }
 
-export function buildSkippedPayload(fullName: string): OnboardingPayload {
+export function buildSkippedPayload(fullName: string, fallbackName = "Untitled"): OnboardingPayload {
   return {
-    fullName: fullName || "Untitled",
+    fullName: fullName || fallbackName,
     jobTitle: "",
     industry: "",
     email: "",
@@ -70,12 +99,16 @@ export function buildSkippedPayload(fullName: string): OnboardingPayload {
   };
 }
 
-function buildExperienceSection(entries: ExpEntry[], noExperience: boolean): Section | null {
+function buildExperienceSection(
+  entries: ExpEntry[],
+  noExperience: boolean,
+  labels: OnboardingPreviewLabels,
+): Section | null {
   const valid = noExperience ? [] : entries.filter((e) => e.company || e.title);
   if (valid.length === 0) return null;
   return {
     id: "sec-exp",
-    title: "Experience",
+    title: labels.experience,
     visible: true,
     content: {
       id: "sec-exp-content",
@@ -84,7 +117,7 @@ function buildExperienceSection(entries: ExpEntry[], noExperience: boolean): Sec
         {
           id: `e-h-${String(idx)}`,
           type: "heading" as const,
-          value: `${entry.title || "Role"}${entry.company ? ` - ${entry.company}` : ""}`,
+          value: `${entry.title || labels.roleFallback}${entry.company ? ` - ${entry.company}` : ""}`,
           visible: true,
         },
         {
@@ -92,7 +125,7 @@ function buildExperienceSection(entries: ExpEntry[], noExperience: boolean): Sec
           type: "date-range" as const,
           value: {
             startDate: entry.startDate || "2022",
-            endDate: entry.currentRole ? "Present" : (entry.endDate || "Present"),
+            endDate: entry.currentRole ? labels.present : (entry.endDate || labels.present),
           },
           visible: true,
         },
@@ -104,12 +137,12 @@ function buildExperienceSection(entries: ExpEntry[], noExperience: boolean): Sec
   };
 }
 
-function buildEducationSection(entries: EduEntry[]): Section | null {
+function buildEducationSection(entries: EduEntry[], labels: OnboardingPreviewLabels): Section | null {
   const valid = entries.filter((e) => e.institution || e.field);
   if (valid.length === 0) return null;
   return {
     id: "sec-edu",
-    title: "Education",
+    title: labels.education,
     visible: true,
     content: {
       id: "sec-edu-content",
@@ -118,7 +151,9 @@ function buildEducationSection(entries: EduEntry[]): Section | null {
         {
           id: `ed-h-${String(idx)}`,
           type: "heading" as const,
-          value: `${entry.degree}${entry.field ? ` in ${entry.field}` : ""}`,
+          value: entry.field
+            ? labels.formatDegreeField(entry.degree, entry.field)
+            : labels.formatDegreeOnly(entry.degree),
           visible: true,
         },
         ...(entry.institution
@@ -129,12 +164,12 @@ function buildEducationSection(entries: EduEntry[]): Section | null {
   };
 }
 
-function buildSkillsSection(keySkills: string): Section | null {
+function buildSkillsSection(keySkills: string, labels: OnboardingPreviewLabels): Section | null {
   const tags = keySkills.split(",").map((s) => s.trim()).filter(Boolean);
   if (tags.length === 0) return null;
   return {
     id: "sec-skills",
-    title: "Skills",
+    title: labels.skills,
     visible: true,
     content: {
       id: "sec-skills-content",
@@ -145,6 +180,7 @@ function buildSkillsSection(keySkills: string): Section | null {
 }
 
 export function buildLivePreviewResume(input: OnboardingDraftInput): Resume {
+  const labels = input.labels ?? DEFAULT_PREVIEW_LABELS;
   const details: Resume["personal"]["details"] = [];
   if (input.personal.email) details.push({ id: "p-email", type: "email", value: input.personal.email, visible: true });
   if (input.personal.phone) details.push({ id: "p-phone", type: "phone", value: input.personal.phone, visible: true });
@@ -156,9 +192,9 @@ export function buildLivePreviewResume(input: OnboardingDraftInput): Resume {
   if (loc) details.push({ id: "p-loc", type: "location", value: loc, visible: true });
 
   const sections = [
-    buildExperienceSection(input.experience, input.noExperience),
-    buildEducationSection(input.education),
-    buildSkillsSection(input.keySkills),
+    buildExperienceSection(input.experience, input.noExperience, labels),
+    buildEducationSection(input.education, labels),
+    buildSkillsSection(input.keySkills, labels),
   ].filter((sec): sec is Section => sec !== null);
 
   const now = new Date().toISOString();
@@ -167,17 +203,17 @@ export function buildLivePreviewResume(input: OnboardingDraftInput): Resume {
       input.personal.jobTitleValue,
       input.personal.jobTitleSearch,
       input.personal.jobTitleTyped,
-    ) || "Your Target Role";
+    ) || labels.targetRoleFallback;
 
   return {
     id: "onboarding-preview",
     userId: "onboarding",
-    title: input.personal.fullName || "Your Resume",
+    title: input.personal.fullName || labels.resumeTitleFallback,
     isPublic: false,
     createdAt: now,
     updatedAt: now,
     personal: {
-      fullName: input.personal.fullName || "Your Name",
+      fullName: input.personal.fullName || labels.nameFallback,
       jobTitle,
       details,
     },

@@ -1,6 +1,7 @@
 "use client";
 
 import type React from "react";
+import { useTranslations } from "next-intl";
 import type { PersonalInfo } from "@/types/resume";
 import type { TemplateConfig } from "@/types/template";
 import { parseDimensionToPoints, toCssFontSize } from "@/lib/templates/metrics";
@@ -35,6 +36,7 @@ export function SidebarIdentityHeader({
   config,
   onSelect,
 }: PreviewHeaderProps): React.JSX.Element {
+  const tResume = useTranslations("resume");
   const { fg, muted, accent } = getSidebarPalette(config);
   const visibleDetails = personal.details.filter((item) => item.visible);
   const inverted = withHeaderColorOverride(config, fg, muted);
@@ -42,13 +44,13 @@ export function SidebarIdentityHeader({
 
   return (
     <header
-      {...getInteractiveElementProps(onSelect, "Edit personal header")}
+      {...getInteractiveElementProps(onSelect, tResume("editPersonalHeader"))}
       className={onSelect ? INTERACTIVE_HEADER_CLASS : undefined}
       style={{ paddingBottom: 14, marginBottom: 14, borderBottom: `1px solid ${muted}35` }}
     >
       {avatarSrc ? (
         <div style={{ marginBottom: 10 }}>
-          <HeaderAvatar src={avatarSrc} alt={personal.fullName || "Profile"} centered={false} borderColor={accent} size={64} />
+          <HeaderAvatar src={avatarSrc} alt={personal.fullName || tResume("profileAlt")} centered={false} borderColor={accent} size={64} />
         </div>
       ) : null}
       <h1
@@ -127,6 +129,7 @@ function ClassicTitleBlock({
 }
 
 function ClassicHeader({ personal, config, onSelect }: PreviewHeaderProps): React.JSX.Element {
+  const tResume = useTranslations("resume");
   const { colors, header } = config;
   const visibleDetails = personal.details.filter((item) => item.visible);
   const isCentered = header.alignment === "center";
@@ -136,7 +139,7 @@ function ClassicHeader({ personal, config, onSelect }: PreviewHeaderProps): Reac
 
   return (
     <header
-      {...getInteractiveElementProps(onSelect, "Edit personal header")}
+      {...getInteractiveElementProps(onSelect, tResume("editPersonalHeader"))}
       className={onSelect ? INTERACTIVE_HEADER_CLASS : undefined}
       style={{
         textAlign: header.alignment,
@@ -147,7 +150,7 @@ function ClassicHeader({ personal, config, onSelect }: PreviewHeaderProps): Reac
       }}
     >
       {avatarSrc ? (
-        <HeaderAvatar src={avatarSrc} alt={personal.fullName || "Profile"} centered={isCentered} borderColor={colors.sectionTitles} />
+        <HeaderAvatar src={avatarSrc} alt={personal.fullName || tResume("profileAlt")} centered={isCentered} borderColor={colors.sectionTitles} />
       ) : null}
       <div style={{ flex: 1, minWidth: 0 }}>
         <ClassicTitleBlock personal={personal} config={config} />

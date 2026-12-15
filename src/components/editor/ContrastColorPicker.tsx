@@ -2,6 +2,7 @@
 
 import type * as React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslations } from "next-intl";
 import { ShieldCheck } from "lucide-react";
 import {
   clampColorToContrast,
@@ -105,6 +106,7 @@ function ContrastPlaneCanvas({
   mode: ContrastPickerMode;
   onPickSl: (s: number, l: number) => void;
 }): React.JSX.Element {
+  const t = useTranslations("editor.sidebar");
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
   const planeRef = useRef<HTMLDivElement | null>(null);
   const draggingRef = useRef(false);
@@ -129,7 +131,7 @@ function ContrastPlaneCanvas({
       ref={planeRef}
       role="slider"
       tabIndex={0}
-      aria-label={`Color contrast plane checked against ${surfaceLabel}`}
+      aria-label={t("contrastPlaneAria", { surface: surfaceLabel })}
       aria-valuemin={minRatio}
       aria-valuemax={21}
       aria-valuenow={Math.round(valL * 100)}
@@ -193,9 +195,10 @@ function SwatchAndHexFooter({
   onHexInputChange: (next: string) => void;
   onCommitHex: () => void;
 }): React.JSX.Element {
+  const t = useTranslations("editor.sidebar");
   return (
     <>
-      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Accessible quick colors">
+      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label={t("quickColorsAria")}>
         {swatches.map((swatch) => {
           const active = swatch === normalizedValue;
           return (
@@ -205,7 +208,7 @@ function SwatchAndHexFooter({
               onClick={() => {
                 onSelectSwatch(swatch);
               }}
-              aria-label={`Select ${swatch}`}
+              aria-label={t("selectSwatchAria", { swatch })}
               className={`size-6 rounded-full border transition-transform hover:scale-105 motion-reduce:transition-none motion-reduce:hover:scale-100 ${
                 active ? "ring-2 ring-primary ring-offset-2 border-foreground" : "border-border"
               }`}
@@ -224,7 +227,7 @@ function SwatchAndHexFooter({
         <input
           type="text"
           value={hexInput}
-          aria-label="Hex color value"
+          aria-label={t("hexValueAria")}
           onChange={(e) => {
             onHexInputChange(e.target.value);
           }}
@@ -240,7 +243,7 @@ function SwatchAndHexFooter({
         />
         {adjustedHint ? (
           <span className="text-[11px] font-medium text-amber-600 dark:text-amber-400">
-            Adjusted to keep {minRatio}:1 contrast
+            {t("contrastAdjusted", { ratio: minRatio })}
           </span>
         ) : null}
       </div>
@@ -255,11 +258,12 @@ function ContrastStatusHeader({
   surfaceLabel: string;
   ratio: number;
 }): React.JSX.Element {
+  const t = useTranslations("editor.sidebar");
   const ratioTier = ratio >= 7 ? "AAA" : "AA";
   return (
     <div className="flex items-center justify-between gap-2 text-xs">
-      <span className="text-muted-foreground">
-        Checked on <span className="font-medium text-foreground">{surfaceLabel}</span>
+      <span className="text-muted-foreground font-medium text-foreground">
+        {t("checkedOnSurface", { surface: surfaceLabel })}
       </span>
       <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/10 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">
         <ShieldCheck className="size-3 shrink-0" aria-hidden="true" />
@@ -279,6 +283,7 @@ export function ContrastColorPicker({
   minRatio = MIN_WCAG_AA,
   onChange,
 }: ContrastColorPickerProps): React.JSX.Element {
+  const t = useTranslations("editor.sidebar");
   const normalizedValue = normalizeOpaqueHex(value);
   const [valH, valS, valL] = hexToHsl(normalizedValue);
   const [customHue, setCustomHue] = useState<number | null>(null);
@@ -333,7 +338,7 @@ export function ContrastColorPicker({
         min={0}
         max={359}
         value={activeHue}
-        aria-label="Color hue"
+        aria-label={t("hueAria")}
         onChange={(e) => {
           const nextHue = Number(e.target.value);
           setCustomHue(nextHue);

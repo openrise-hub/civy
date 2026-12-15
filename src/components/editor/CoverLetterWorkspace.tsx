@@ -2,7 +2,7 @@
 
 import type * as React from "react";
 import { useMemo, useState } from "react";
-import { useLocale } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import { pdf } from "@react-pdf/renderer";
 import { DownloadIcon, FileTextIcon, PenLineIcon } from "lucide-react";
 import { ThinkingOrb } from "thinking-orbs";
@@ -18,15 +18,20 @@ import { sanitizePdfFilename } from "@/lib/templates/layout-presets";
 import { downloadBlobFile, generateCoverLetterDocxBlob } from "@/lib/resumes/docx-export";
 import type { CoverLetterData, Resume } from "@/types/resume";
 
-function createDefaultCoverLetter(resume: Resume): CoverLetterData {
+function createDefaultCoverLetter(
+  resume: Resume,
+  locale: string,
+  salutation: string,
+  signOff: string,
+): CoverLetterData {
   return {
     recipientName: "",
     companyName: "",
     roleTitle: resume.personal.jobTitle ?? "",
-    date: new Date().toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" }),
-    salutation: "Dear Hiring Team,",
+    date: new Date().toLocaleDateString(locale, { year: "numeric", month: "long", day: "numeric" }),
+    salutation,
     body: "",
-    signOff: "Sincerely,",
+    signOff,
   };
 }
 
@@ -37,22 +42,24 @@ function CoverLetterRecipientFields({
   letter: CoverLetterData;
   onChange: (patch: Partial<CoverLetterData>) => void;
 }): React.JSX.Element {
+  const t = useTranslations("editor.coverLetter");
+
   return (
     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
       <div className="space-y-1">
-        <Label htmlFor="cl-company" className="text-xs">Company</Label>
-        <Input id="cl-company" value={letter.companyName} onChange={(e) => { onChange({ companyName: e.target.value }); }} placeholder="Acme Corp" />
+        <Label htmlFor="cl-company" className="text-xs">{t("company")}</Label>
+        <Input id="cl-company" value={letter.companyName} onChange={(e) => { onChange({ companyName: e.target.value }); }} placeholder={t("companyPlaceholder")} />
       </div>
       <div className="space-y-1">
-        <Label htmlFor="cl-role" className="text-xs">Target role</Label>
-        <Input id="cl-role" value={letter.roleTitle} onChange={(e) => { onChange({ roleTitle: e.target.value }); }} placeholder="Senior Product Engineer" />
+        <Label htmlFor="cl-role" className="text-xs">{t("targetRole")}</Label>
+        <Input id="cl-role" value={letter.roleTitle} onChange={(e) => { onChange({ roleTitle: e.target.value }); }} placeholder={t("targetRolePlaceholder")} />
       </div>
       <div className="space-y-1">
-        <Label htmlFor="cl-recipient" className="text-xs">Recipient</Label>
-        <Input id="cl-recipient" value={letter.recipientName} onChange={(e) => { onChange({ recipientName: e.target.value }); }} placeholder="Hiring Manager" />
+        <Label htmlFor="cl-recipient" className="text-xs">{t("recipient")}</Label>
+        <Input id="cl-recipient" value={letter.recipientName} onChange={(e) => { onChange({ recipientName: e.target.value }); }} placeholder={t("recipientPlaceholder")} />
       </div>
       <div className="space-y-1">
-        <Label htmlFor="cl-date" className="text-xs">Date</Label>
+        <Label htmlFor="cl-date" className="text-xs">{t("date")}</Label>
         <Input id="cl-date" value={letter.date} onChange={(e) => { onChange({ date: e.target.value }); }} />
       </div>
     </div>
@@ -76,19 +83,21 @@ function CoverLetterForm({
   onJobDescriptionChange: (val: string) => void;
   onDraftAi: () => void;
 }): React.JSX.Element {
+  const t = useTranslations("editor.coverLetter");
+
   return (
     <div className="h-full overflow-y-auto border-e border-border bg-background p-4 sm:p-6 space-y-5">
       <div className="space-y-1">
-        <h2 className="font-display text-lg font-semibold tracking-tight">Matching Cover Letter</h2>
-        <p className="text-xs text-muted-foreground">Automatically inherits your resume header, font, and accent color.</p>
+        <h2 className="font-display text-lg font-semibold tracking-tight">{t("heading")}</h2>
+        <p className="text-xs text-muted-foreground">{t("subtitle")}</p>
       </div>
       <CoverLetterRecipientFields letter={letter} onChange={onChange} />
       <div className="rounded-xl border border-border bg-muted/30 p-3.5 space-y-2.5">
         <div className="flex items-center justify-between gap-2">
-          <Label htmlFor="cl-jd" className="text-xs font-semibold">Draft from resume + job description</Label>
-          <Button type="button" size="xs" disabled={drafting || sandboxMode} onClick={onDraftAi} title={sandboxMode ? "Sign in to use AI drafting" : "Draft tailored cover letter"}>
-            {drafting ? <ThinkingOrb state="working" size={20} aria-label="Drafting cover letter" /> : <PenLineIcon className="size-3.5" />}
-            <span>{drafting ? "Drafting..." : "Draft letter"}</span>
+          <Label htmlFor="cl-jd" className="text-xs font-semibold">{t("draftHeading")}</Label>
+          <Button type="button" size="xs" disabled={drafting || sandboxMode} onClick={onDraftAi} title={sandboxMode ? t("draftSignInTitle") : t("draftTitle")}>
+            {drafting ? <ThinkingOrb state="working" size={20} aria-label={t("draftingAria")} /> : <PenLineIcon className="size-3.5" />}
+            <span>{drafting ? t("drafting") : t("draftLetter")}</span>
           </Button>
         </div>
         <textarea
@@ -96,28 +105,28 @@ function CoverLetterForm({
           rows={3}
           value={jobDescription}
           onChange={(e) => { onJobDescriptionChange(e.target.value); }}
-          placeholder="Paste a job description (optional) to tailor the letter to the role..."
+          placeholder={t("jobDescPlaceholder")}
           className="w-full rounded-lg border border-input bg-background px-3 py-2 text-xs text-foreground focus:outline-none focus:ring-2 focus:ring-ring/30 resize-none"
         />
       </div>
       <div className="space-y-3">
         <div className="space-y-1">
-          <Label htmlFor="cl-salutation" className="text-xs">Salutation</Label>
+          <Label htmlFor="cl-salutation" className="text-xs">{t("salutation")}</Label>
           <Input id="cl-salutation" value={letter.salutation} onChange={(e) => { onChange({ salutation: e.target.value }); }} />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="cl-body" className="text-xs">Letter body</Label>
+          <Label htmlFor="cl-body" className="text-xs">{t("body")}</Label>
           <textarea
             id="cl-body"
             rows={10}
             value={letter.body}
             onChange={(e) => { onChange({ body: e.target.value }); }}
-            placeholder="Write your opening hook, key relevant impact from your resume, and closing note. Separate paragraphs with a blank line."
+            placeholder={t("bodyPlaceholder")}
             className="w-full rounded-lg border border-input bg-background px-3 py-2.5 text-sm leading-relaxed text-foreground focus:outline-none focus:ring-2 focus:ring-ring/30"
           />
         </div>
         <div className="space-y-1">
-          <Label htmlFor="cl-signoff" className="text-xs">Sign-off</Label>
+          <Label htmlFor="cl-signoff" className="text-xs">{t("signOff")}</Label>
           <Input id="cl-signoff" value={letter.signOff} onChange={(e) => { onChange({ signOff: e.target.value }); }} />
         </div>
       </div>
@@ -130,6 +139,7 @@ async function requestAiCoverLetter(
   letter: CoverLetterData,
   jobDescription: string,
   locale: string,
+  fallbackError: string,
 ): Promise<{ salutation?: string; body?: string; signOff?: string; error?: string }> {
   const res = await fetch("/api/ai/cover-letter", {
     method: "POST",
@@ -144,7 +154,7 @@ async function requestAiCoverLetter(
     }),
   });
   const body = (await res.json()) as { salutation?: string; body?: string; signOff?: string; error?: string };
-  if (!res.ok) return { error: body.error ?? "Failed to draft cover letter" };
+  if (!res.ok) return { error: body.error ?? fallbackError };
   return body;
 }
 
@@ -153,6 +163,7 @@ export function CoverLetterWorkspace({
 }: {
   sandboxMode?: boolean;
 }): React.JSX.Element {
+  const t = useTranslations("editor.coverLetter");
   const resume = useResumeStore((s) => s.resume);
   const updateCoverLetter = useResumeStore((s) => s.updateCoverLetter);
   const locale = useLocale();
@@ -160,21 +171,26 @@ export function CoverLetterWorkspace({
   const [drafting, setDrafting] = useState(false);
   const [exporting, setExporting] = useState<"pdf" | "docx" | null>(null);
 
-  const letter = useMemo(() => resume.coverLetter ?? createDefaultCoverLetter(resume), [resume]);
+  const defaultSalutation = t("defaultSalutation");
+  const defaultSignOff = t("defaultSignOff");
+  const letter = useMemo(
+    () => resume.coverLetter ?? createDefaultCoverLetter(resume, locale, defaultSalutation, defaultSignOff),
+    [resume, locale, defaultSalutation, defaultSignOff],
+  );
   const baseFilename = sanitizePdfFilename(resume.personal.fullName, resume.title).replace(/\.pdf$/i, "_Cover_Letter");
 
   const handleDraftAi = async (): Promise<void> => {
     setDrafting(true);
     try {
-      const body = await requestAiCoverLetter(resume, letter, jobDescription, locale);
+      const body = await requestAiCoverLetter(resume, letter, jobDescription, locale, t("draftFailed"));
       if (!body.body) {
-        toastManager.add({ type: "error", title: body.error ?? "Failed to draft cover letter" });
+        toastManager.add({ type: "error", title: body.error ?? t("draftFailed") });
         return;
       }
       updateCoverLetter({ salutation: body.salutation ?? letter.salutation, body: body.body, signOff: body.signOff ?? letter.signOff });
-      toastManager.add({ type: "success", title: "Cover letter drafted" });
+      toastManager.add({ type: "success", title: t("draftSuccess") });
     } catch {
-      toastManager.add({ type: "error", title: "Failed to draft cover letter" });
+      toastManager.add({ type: "error", title: t("draftFailed") });
     } finally {
       setDrafting(false);
     }
@@ -188,7 +204,7 @@ export function CoverLetterWorkspace({
         : await generateCoverLetterDocxBlob(resume, letter);
       downloadBlobFile(blob, `${baseFilename}.${kind}`);
     } catch {
-      toastManager.add({ type: "error", title: `Failed to export cover letter ${kind.toUpperCase()}` });
+      toastManager.add({ type: "error", title: t("exportFailed", { format: kind.toUpperCase() }) });
     } finally {
       setExporting(null);
     }
@@ -207,15 +223,15 @@ export function CoverLetterWorkspace({
       />
       <div className="relative flex flex-col overflow-hidden bg-[var(--civy-desk)]">
         <div className="flex items-center justify-between border-b border-border bg-card/85 px-4 py-2 backdrop-blur-md">
-          <span className="text-xs font-medium text-muted-foreground">Live preview</span>
+          <span className="text-xs font-medium text-muted-foreground">{t("livePreview")}</span>
           <div className="flex items-center gap-1.5">
             <Button type="button" size="xs" variant="outline" disabled={exporting !== null} onClick={() => { void handleExport("docx"); }}>
               <FileTextIcon className="size-3.5" />
-              <span>{exporting === "docx" ? "Exporting..." : "Word (.docx)"}</span>
+              <span>{exporting === "docx" ? t("exporting") : t("wordDocx")}</span>
             </Button>
             <Button type="button" size="xs" disabled={exporting !== null} onClick={() => { void handleExport("pdf"); }}>
               <DownloadIcon className="size-3.5" />
-              <span>{exporting === "pdf" ? "Generating..." : "Download PDF"}</span>
+              <span>{exporting === "pdf" ? t("generating") : t("downloadPdf")}</span>
             </Button>
           </div>
         </div>

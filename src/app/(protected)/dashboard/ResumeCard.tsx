@@ -3,7 +3,7 @@
 import type * as React from "react";
 import { useMemo, useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
-import { useTranslations } from "next-intl";
+import { useLocale, useTranslations } from "next-intl";
 import {
   Copy,
   Folder as FolderIcon,
@@ -125,7 +125,7 @@ function ResumeCardMenu({
             size="icon-sm"
             variant="ghost"
             disabled={isPending}
-            aria-label="Resume actions"
+            aria-label={t("resumeActionsAria")}
             className="size-8 text-muted-foreground hover:text-foreground shrink-0"
           >
             <MoreHorizontal className="size-4" />
@@ -133,18 +133,18 @@ function ResumeCardMenu({
         }
       />
       <DropdownMenuContent align="end" className="w-48">
-        <DropdownMenuItem onClick={onEdit}><Pencil className="mr-2 size-4" />{t("edit")}</DropdownMenuItem>
-        <DropdownMenuItem onClick={onRename}><Pencil className="mr-2 size-4 opacity-70" />{t("rename")}</DropdownMenuItem>
+        <DropdownMenuItem onClick={onEdit}><Pencil className="me-2 size-4" />{t("edit")}</DropdownMenuItem>
+        <DropdownMenuItem onClick={onRename}><Pencil className="me-2 size-4 opacity-70" />{t("rename")}</DropdownMenuItem>
         {resume.is_public && resume.slug ? (
-          <DropdownMenuItem onClick={onCopyLink}><Link2 className="mr-2 size-4" />Copy link</DropdownMenuItem>
+          <DropdownMenuItem onClick={onCopyLink}><Link2 className="me-2 size-4" />{t("copyLink")}</DropdownMenuItem>
         ) : null}
-        <DropdownMenuItem onClick={onDuplicate}><Copy className="mr-2 size-4" />{t("duplicate")}</DropdownMenuItem>
+        <DropdownMenuItem onClick={onDuplicate}><Copy className="me-2 size-4" />{t("duplicate")}</DropdownMenuItem>
         {folders ? (
           <DropdownMenuSub>
-            <DropdownMenuSubTrigger><FolderIcon className="mr-2 size-4" />{t("moveToFolder") || "Move to Folder"}</DropdownMenuSubTrigger>
+            <DropdownMenuSubTrigger><FolderIcon className="me-2 size-4" />{t("moveToFolder")}</DropdownMenuSubTrigger>
             <DropdownMenuSubContent>
               <DropdownMenuGroup>
-                <DropdownMenuItem onClick={() => { onAssignFolder(null); }}>{t("noFolder") || "No Folder"}</DropdownMenuItem>
+                <DropdownMenuItem onClick={() => { onAssignFolder(null); }}>{t("noFolder")}</DropdownMenuItem>
                 {folders.length > 0 ? <DropdownMenuSeparator /> : null}
                 {folders.map((folder) => (
                   <DropdownMenuItem key={folder.id} onClick={() => { onAssignFolder(folder.id); }}>{folder.name}</DropdownMenuItem>
@@ -154,7 +154,7 @@ function ResumeCardMenu({
           </DropdownMenuSub>
         ) : null}
         <DropdownMenuSeparator />
-        <DropdownMenuItem variant="destructive" onClick={onRequestDelete}><Trash2 className="mr-2 size-4" />{t("delete")}</DropdownMenuItem>
+        <DropdownMenuItem variant="destructive" onClick={onRequestDelete}><Trash2 className="me-2 size-4" />{t("delete")}</DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>
   );
@@ -170,6 +170,7 @@ function ResumeCardDeleteRow({
   onCancel: () => void;
 }): React.JSX.Element {
   const t = useTranslations("dashboard");
+  const tCommon = useTranslations("common");
   return (
     <div className="flex items-center justify-between gap-2">
       <span className="text-xs font-medium text-destructive truncate">{t("confirmDelete")}</span>
@@ -177,7 +178,7 @@ function ResumeCardDeleteRow({
         <Button size="xs" variant="destructive" disabled={isPending} onClick={onConfirm}>
           {isPending ? t("deleting") : t("delete")}
         </Button>
-        <Button size="xs" variant="outline" disabled={isPending} onClick={onCancel}>Cancel</Button>
+        <Button size="xs" variant="outline" disabled={isPending} onClick={onCancel}>{tCommon("cancel")}</Button>
       </div>
     </div>
   );
@@ -219,8 +220,20 @@ function ResumeCardMetaRow({
   );
 }
 
+function buildTimeUnits(tCommon: (key: string) => string) {
+  return {
+    justNow: tCommon("justNow"),
+    mAgo: tCommon("mAgo"),
+    hAgo: tCommon("hAgo"),
+    dAgo: tCommon("dAgo"),
+  };
+}
+
 export function ResumeCard({ resume, viewCount, folders, onDeleted }: ResumeCardProps): React.JSX.Element {
   const t = useTranslations("dashboard");
+  const tCommon = useTranslations("common");
+  const tTplNames = useTranslations("templates.names");
+  const locale = useLocale();
   const router = useRouter();
   const [isPending, startTransition] = useTransition();
   const [showConfirm, setShowConfirm] = useState(false);
@@ -234,7 +247,9 @@ export function ResumeCard({ resume, viewCount, folders, onDeleted }: ResumeCard
   );
   const readiness = useMemo(() => computeResumeReadiness(hydratedResume), [hydratedResume]);
   const templateKey = hydratedResume.metadata.template || "modern";
-  const templateLabel = getTemplateEntry(templateKey)?.name ?? templateKey.charAt(0).toUpperCase() + templateKey.slice(1);
+  const templateEntry = getTemplateEntry(templateKey);
+  const templateLabel = templateEntry ? tTplNames(templateEntry.id) : templateKey;
+  const timeUnits = useMemo(() => buildTimeUnits(tCommon), [tCommon]);
 
   const runAction = (action: () => Promise<{ error?: string }>, successTitle: string, onOk?: () => void): void => {
     startTransition(async () => {
@@ -249,11 +264,11 @@ export function ResumeCard({ resume, viewCount, folders, onDeleted }: ResumeCard
   const handleRenameSubmit = (): void => {
     const trimmed = editTitle.trim();
     setIsRenaming(false);
-    if (trimmed && trimmed !== resume.title) runAction(() => saveResume(resume.id, { title: trimmed }), t("renameSuccess") || "Renamed");
+    if (trimmed && trimmed !== resume.title) runAction(() => saveResume(resume.id, { title: trimmed }), t("renameSuccess"));
   };
   const handleCopyShareLink = (): void => {
     if (!resume.slug) return;
-    void navigator.clipboard.writeText(`${window.location.origin}/p/${resume.slug}`).then(() => { toastManager.add({ type: "success", title: "Link copied" }); });
+    void navigator.clipboard.writeText(`${window.location.origin}/p/${resume.slug}`).then(() => { toastManager.add({ type: "success", title: t("linkCopied") }); });
   };
 
   return (
@@ -263,7 +278,7 @@ export function ResumeCard({ resume, viewCount, folders, onDeleted }: ResumeCard
         {showConfirm ? (
           <ResumeCardDeleteRow
             isPending={isPending}
-            onConfirm={() => { runAction(() => deleteResume(resume.id), t("deleteSuccess") || "Resume deleted", () => { onDeleted?.(); setShowConfirm(false); }); }}
+            onConfirm={() => { runAction(() => deleteResume(resume.id), t("deleteSuccess"), () => { onDeleted?.(); setShowConfirm(false); }); }}
             onCancel={() => { setShowConfirm(false); }}
           />
         ) : (
@@ -288,13 +303,13 @@ export function ResumeCard({ resume, viewCount, folders, onDeleted }: ResumeCard
                 onEdit={() => { router.push(`/editor/${resume.id}`); }}
                 onRename={startRename}
                 onCopyLink={handleCopyShareLink}
-                onDuplicate={() => { runAction(() => duplicateResume(resume.id), t("duplicateSuccess") || "Resume duplicated"); }}
-                onAssignFolder={(folderId) => { runAction(() => assignResumeToFolder(resume.id, folderId), "Moved to folder"); }}
+                onDuplicate={() => { runAction(() => duplicateResume(resume.id), t("duplicateSuccess")); }}
+                onAssignFolder={(folderId) => { runAction(() => assignResumeToFolder(resume.id, folderId), tCommon("movedToFolder")); }}
                 onRequestDelete={() => { setShowConfirm(true); }}
               />
             </div>
             <ResumeCardMetaRow
-              editedLabel={t("editedAgo", { time: formatRelativeTime(resume.updated_at) })}
+              editedLabel={t("editedAgo", { time: formatRelativeTime(resume.updated_at, timeUnits, locale) })}
               folderName={resume.folders?.name}
               completed={readiness.completed}
               total={readiness.total}

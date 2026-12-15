@@ -3,6 +3,7 @@
 import type * as React from "react";
 import { useRef, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
 import { CheckCircle2, FileUp, Upload } from "lucide-react";
 import { ThinkingOrb } from "thinking-orbs";
 import { Button } from "@/components/ui/button";
@@ -33,19 +34,20 @@ interface ImportResumeDialogProps {
 
 async function parseFileToDraft(
   file: File,
+  errors: { pdfTooLarge: string; pdfReadError: string; fileTooLarge: string },
 ): Promise<{ ok: true; draft: ImportedResumeDraft } | { ok: false; error: string }> {
   const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
   if (isPdf) {
-    if (file.size > 5 * 1024 * 1024) return { ok: false, error: "PDF file must be under 5 MB" };
+    if (file.size > 5 * 1024 * 1024) return { ok: false, error: errors.pdfTooLarge };
     const formData = new FormData();
     formData.append("file", file);
     const res = await fetch("/api/resumes/import-pdf", { method: "POST", body: formData });
     const body = (await res.json()) as { draft?: ImportedResumeDraft; error?: string };
-    if (!res.ok || !body.draft) return { ok: false, error: body.error ?? "Failed to read PDF file" };
+    if (!res.ok || !body.draft) return { ok: false, error: body.error ?? errors.pdfReadError };
     return { ok: true, draft: body.draft };
   }
 
-  if (file.size > 1_000_000) return { ok: false, error: "File must be under 1 MB" };
+  if (file.size > 1_000_000) return { ok: false, error: errors.fileTooLarge };
   const text = await file.text();
   return parseImportedResumeFile({ filename: file.name, text });
 }
@@ -63,6 +65,8 @@ function ImportDropzone({
   onClickBrowse: () => void;
   onDropFile: (file: File | undefined) => void;
 }): React.JSX.Element {
+  const t = useTranslations("dashboard.importDialog");
+
   return (
     <button
       type="button"
@@ -82,14 +86,14 @@ function ImportDropzone({
       }`}
     >
       {parsing ? (
-        <ThinkingOrb state="searching" size={20} aria-label="Reading file" />
+        <ThinkingOrb state="searching" size={20} aria-label={t("readingAria")} />
       ) : (
         <div className="mb-3 flex size-10 items-center justify-center rounded-lg border border-border bg-card text-primary">
           <Upload className="size-4" />
         </div>
       )}
       <p className="text-sm font-medium text-foreground">
-        {parsing ? "Reading your file..." : "Drop a file here, or click to browse"}
+        {parsing ? t("reading") : t("dropPrompt")}
       </p>
       <div className="mt-3 flex items-center gap-1.5">
         {FORMAT_BADGES.map((fmt) => (
@@ -116,24 +120,26 @@ function DraftPreviewCard({
   onTitleChange: (next: string) => void;
   onReset: () => void;
 }): React.JSX.Element {
+  const t = useTranslations("dashboard.importDialog");
+
   return (
     <div className="space-y-4">
       <div className="rounded-xl border border-primary/30 bg-primary/5 p-3.5 space-y-2">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2 text-sm font-medium text-foreground">
             <CheckCircle2 className="size-4 text-primary shrink-0" />
-            <span>Ready to import</span>
+            <span>{t("ready")}</span>
           </div>
           <Button type="button" size="xs" variant="ghost" onClick={onReset}>
-            Choose another file
+            {t("chooseAnother")}
           </Button>
         </div>
         <div className="text-xs text-muted-foreground space-y-0.5">
           {draft.data.personal.fullName ? (
-            <p>Name: <span className="font-medium text-foreground">{draft.data.personal.fullName}</span></p>
+            <p>{t("nameLabel")} <span className="font-medium text-foreground">{draft.data.personal.fullName}</span></p>
           ) : null}
           <p>
-            Sections detected:{" "}
+            {t("sectionsDetected")}{" "}
             <span className="font-medium text-foreground">{draft.data.sections.length}</span>
             {draft.data.sections.length > 0
               ? ` (${draft.data.sections.map((s) => s.title).slice(0, 4).join(", ")})`
@@ -144,18 +150,22 @@ function DraftPreviewCard({
 
       <div className="space-y-1.5">
         <label htmlFor="import-resume-title" className="text-xs font-medium text-muted-foreground">
-          Resume title
+          {t("titleLabel")}
         </label>
         <Input
           id="import-resume-title"
           value={title}
           onChange={(e) => { onTitleChange(e.target.value); }}
           maxLength={100}
-          placeholder="My Imported Resume"
+          placeholder={t("titlePlaceholder")}
         />
       </div>
     </div>
   );
+}
+
+function buildParseErrors(t: ReturnType<typeof useTranslations>) {
+  return { pdfTooLarge: t("pdfTooLarge"), pdfReadError: t("pdfReadError"), fileTooLarge: t("fileTooLarge") };
 }
 
 export function ImportResumeDialog({
@@ -163,6 +173,8 @@ export function ImportResumeDialog({
   onOpenChange,
   onLimitReached,
 }: ImportResumeDialogProps): React.JSX.Element {
+  const t = useTranslations("dashboard.importDialog");
+  const tCommon = useTranslations("common");
   const router = useRouter();
   const inputRef = useRef<HTMLInputElement>(null);
   const [parsing, setParsing] = useState(false);
@@ -180,12 +192,12 @@ export function ImportResumeDialog({
     setError(null);
     setParsing(true);
     try {
-      const outcome = await parseFileToDraft(file);
+      const outcome = await parseFileToDraft(file, buildParseErrors(t));
       if (!outcome.ok) { setError(outcome.error); return; }
       setDraft(outcome.draft);
       setTitle(outcome.draft.title);
     } catch {
-      setError("Could not read file");
+      setError(t("fileReadError"));
     } finally {
       setParsing(false);
     }
@@ -200,7 +212,7 @@ export function ImportResumeDialog({
         setError(result.error);
         return;
       }
-      toastManager.add({ type: "success", title: "Resume imported" });
+      toastManager.add({ type: "success", title: t("importedToast") });
       handleOpenChange(false);
       router.push(`/editor/${result.id}`);
     });
@@ -210,8 +222,8 @@ export function ImportResumeDialog({
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogContent className="sm:max-w-[480px]">
         <DialogHeader>
-          <DialogTitle>Import resume</DialogTitle>
-          <DialogDescription>Bring in an existing PDF, YAML (Civy or RenderCV), JSON Resume, or CSV file.</DialogDescription>
+          <DialogTitle>{t("title")}</DialogTitle>
+          <DialogDescription>{t("description")}</DialogDescription>
         </DialogHeader>
         <DialogPanel className="space-y-4">
           <input
@@ -234,11 +246,13 @@ export function ImportResumeDialog({
           )}
           {error ? <p className="text-xs font-medium text-destructive">{error}</p> : null}
           <div className="flex justify-end gap-2 pt-1">
-            <Button variant="ghost" onClick={() => { handleOpenChange(false); }} disabled={isSubmitting}>Cancel</Button>
+            <Button variant="ghost" onClick={() => { handleOpenChange(false); }} disabled={isSubmitting}>
+              {tCommon("cancel")}
+            </Button>
             {draft ? (
               <Button onClick={handleImport} disabled={isSubmitting}>
-                {isSubmitting ? <ThinkingOrb state="working" size={20} aria-label="Importing" /> : <FileUp className="size-4" />}
-                <span>{isSubmitting ? "Importing..." : "Open in editor"}</span>
+                {isSubmitting ? <ThinkingOrb state="working" size={20} aria-label={t("importingAria")} /> : <FileUp className="size-4" />}
+                <span>{isSubmitting ? t("importing") : t("openEditor")}</span>
               </Button>
             ) : null}
           </div>

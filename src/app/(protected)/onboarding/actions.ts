@@ -1,5 +1,6 @@
 "use server";
 
+import { getTranslations } from "next-intl/server";
 import { getAuthContext } from "@/lib/auth/session";
 import { getTemplateList } from "@/lib/templates/registry";
 import { FREE_TEMPLATES } from "@/constants/limits";
@@ -54,12 +55,22 @@ function createSection(title: string, layout: "list" | "grid", items: Item[]): S
   };
 }
 
-function buildSections(aiOutput: ResumeOutput): Section[] {
+interface DefaultSectionLabels {
+  summarySection: string;
+  experienceSection: string;
+  projectsSection: string;
+  educationSection: string;
+  skillsSection: string;
+  linkedin: string;
+  website: string;
+}
+
+function buildSections(aiOutput: ResumeOutput, labels: DefaultSectionLabels): Section[] {
   const sections: Section[] = [];
 
   if (aiOutput.summary) {
     sections.push(
-      createSection("Professional Summary", "list", [
+      createSection(labels.summarySection, "list", [
         { id: createResumeId(), visible: true, type: "description", value: aiOutput.summary },
       ]),
     );
@@ -70,9 +81,9 @@ function buildSections(aiOutput: ResumeOutput): Section[] {
       id: createResumeId(),
       visible: true,
       type: "description",
-      value: `${exp.title} at ${exp.company}\n${exp.dateRange}\n${exp.description}`,
+      value: `${exp.title} - ${exp.company}\n${exp.dateRange}\n${exp.description}`,
     }));
-    sections.push(createSection("Experience", "list", items));
+    sections.push(createSection(labels.experienceSection, "list", items));
   }
 
   if (aiOutput.projects && aiOutput.projects.length > 0) {
@@ -82,7 +93,7 @@ function buildSections(aiOutput: ResumeOutput): Section[] {
       type: "description",
       value: `${proj.name}\n${proj.description}`,
     }));
-    sections.push(createSection("Projects", "list", items));
+    sections.push(createSection(labels.projectsSection, "list", items));
   }
 
   if (aiOutput.education && aiOutput.education.length > 0) {
@@ -92,17 +103,17 @@ function buildSections(aiOutput: ResumeOutput): Section[] {
       type: "description",
       value: `${edu.degree} - ${edu.institution} (${edu.year})`,
     }));
-    sections.push(createSection("Education", "list", items));
+    sections.push(createSection(labels.educationSection, "list", items));
   }
 
   if (aiOutput.skills && aiOutput.skills.length > 0) {
     sections.push(
-      createSection("Skills", "grid", [
+      createSection(labels.skillsSection, "grid", [
         {
           id: createResumeId(),
           visible: true,
           type: "tags",
-          value: { name: "Skills", items: aiOutput.skills, display: "pill" },
+          value: { name: labels.skillsSection, items: aiOutput.skills, display: "pill" },
         },
       ]),
     );
@@ -111,7 +122,7 @@ function buildSections(aiOutput: ResumeOutput): Section[] {
   return sections;
 }
 
-function buildContactDetails(payload: OnboardingPayload): Item[] {
+function buildContactDetails(payload: OnboardingPayload, labels: DefaultSectionLabels): Item[] {
   const details: Item[] = [];
   if (payload.email) {
     details.push({ id: createResumeId(), visible: true, type: "email", value: payload.email });
@@ -127,7 +138,7 @@ function buildContactDetails(payload: OnboardingPayload): Item[] {
       id: createResumeId(),
       visible: true,
       type: "link",
-      value: { label: "LinkedIn", url: payload.linkedin },
+      value: { label: labels.linkedin, url: payload.linkedin },
     });
   }
   if (payload.website) {
@@ -135,7 +146,7 @@ function buildContactDetails(payload: OnboardingPayload): Item[] {
       id: createResumeId(),
       visible: true,
       type: "link",
-      value: { label: "Website", url: payload.website },
+      value: { label: labels.website, url: payload.website },
     });
   }
   return details;
@@ -156,6 +167,17 @@ export async function createOnboardingResume(
     return { error: quota.isPremium ? "limitPro" : "limitFree" };
   }
 
+  const tDefaults = await getTranslations("onboarding.defaults");
+  const defaultLabels: DefaultSectionLabels = {
+    summarySection: tDefaults("summarySection"),
+    experienceSection: tDefaults("experienceSection"),
+    projectsSection: tDefaults("projectsSection"),
+    educationSection: tDefaults("educationSection"),
+    skillsSection: tDefaults("skillsSection"),
+    linkedin: tDefaults("linkedin"),
+    website: tDefaults("website"),
+  };
+
   let sections: Section[] = [];
   if (!payload.skipAi) {
     const aiInput: ResumeInput = {
@@ -171,20 +193,20 @@ export async function createOnboardingResume(
 
     const aiOutput = await generateResume(aiInput, payload.locale ?? "en");
     if (!aiOutput) return { error: "aiErrorGenerateResume" };
-    sections = buildSections(aiOutput);
+    sections = buildSections(aiOutput, defaultLabels);
   }
 
   const { data, error } = await auth.supabase
     .from("resumes")
     .insert({
       user_id: auth.user.id,
-      title: `${payload.fullName}'s Resume`,
+      title: tDefaults("resumeTitle", { name: payload.fullName }),
       data: {
         metadata: createDefaultMetadata(suggestTemplate(payload.industry)),
         personal: {
           fullName: payload.fullName,
           jobTitle: payload.jobTitle,
-          details: buildContactDetails(payload),
+          details: buildContactDetails(payload, defaultLabels),
         },
         sections,
       },

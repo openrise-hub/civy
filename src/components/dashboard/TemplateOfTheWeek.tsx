@@ -14,6 +14,7 @@ import { tryTemplate } from "@/lib/resumes/actions";
 
 export function TemplateOfTheWeek(): React.JSX.Element | null {
   const t = useTranslations("dashboard");
+  const tTpl = useTranslations("templates");
   const tInd = useTranslations("industries");
   const { isPremium } = useUser();
 
@@ -40,6 +41,7 @@ export function TemplateOfTheWeek(): React.JSX.Element | null {
   }, [template]);
 
   if (!template || !sampleResume) return null;
+  const tplName = tTpl(`names.${template.entry.id}`);
 
   return (
     <div className="group flex items-center gap-4 rounded-xl border border-border bg-card p-4 transition-[border-color,box-shadow] duration-200 hover:border-foreground/20 hover:shadow-sm">
@@ -49,9 +51,11 @@ export function TemplateOfTheWeek(): React.JSX.Element | null {
       <div className="min-w-0 flex-1 space-y-2">
         <div className="text-[11px] font-medium text-primary">{t("templateOfTheWeek")}</div>
         <div className="font-display text-base font-semibold tracking-tight text-foreground truncate">
-          {template.entry.name}
+          {tplName}
         </div>
-        <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">{template.entry.description}</p>
+        <p className="text-xs text-muted-foreground line-clamp-2 leading-relaxed">
+          {tTpl(`descriptions.${template.entry.id}`)}
+        </p>
         <div className="flex flex-wrap items-center justify-between gap-2 pt-0.5">
           <div className="hidden sm:flex flex-wrap gap-1">
             {template.entry.industries.slice(0, 2).map((ind) => (
