@@ -3,7 +3,7 @@
 import { getTranslations } from "next-intl/server";
 import { getAuthContext } from "@/lib/auth/session";
 import { getTemplateList } from "@/lib/templates/registry";
-import { FREE_TEMPLATES } from "@/constants/limits";
+import { DEFAULT_TEMPLATE, FREE_TEMPLATES } from "@/constants/limits";
 import { checkResumeQuota } from "@/lib/resumes/queries";
 import { createDefaultMetadata, createResumeId } from "@/lib/resumes/defaults";
 import type { Item, Section } from "@/types/resume";
@@ -43,7 +43,7 @@ function suggestTemplate(industry: string): string {
   const matching = getTemplateList().find(
     (entry) => freeSet.has(entry.id) && entry.industries.includes(industry),
   );
-  return matching?.id ?? "modern";
+  return matching?.id ?? DEFAULT_TEMPLATE;
 }
 
 function createSection(title: string, layout: "list" | "grid", items: Item[]): Section {
@@ -113,7 +113,7 @@ function buildSections(aiOutput: ResumeOutput, labels: DefaultSectionLabels): Se
           id: createResumeId(),
           visible: true,
           type: "tags",
-          value: { name: labels.skillsSection, items: aiOutput.skills, display: "pill" },
+          value: { name: labels.skillsSection, items: aiOutput.skills, display: "text" },
         },
       ]),
     );

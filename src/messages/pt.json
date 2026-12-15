@@ -115,7 +115,7 @@
       "scrubberAria": "Comparar modelos esquerdo e direito",
       "scrubberHint": "Arraste o divisor, use as setas do teclado ou dê um clique duplo para centralizar",
       "presets": {
-        "modernExecutive": "Moderno / Executivo",
+        "modernExecutive": "Carbon / Executivo",
         "creativeClassic": "Criativo / Clássico",
         "minimalAcademic": "Minimalista / Acadêmico"
       }
@@ -301,6 +301,7 @@
       "timeline": "Linha do tempo"
     },
     "names": {
+      "carbon": "Carbon",
       "modern": "Moderno",
       "classic": "Clássico",
       "minimal": "Minimalista",
@@ -325,6 +326,7 @@
       "dark": "Obsidiana Escuro"
     },
     "descriptions": {
+      "carbon": "Tipografia obsidiana de alto contraste, cabeçalho dividido para engenharia e linhas finas criadas para precisão técnica.",
       "modern": "Layout nítido em coluna única com destaques cobalto, linhas pareadas de título e data e leitura ATS limpa.",
       "classic": "Tipografia serifada tradicional com divisores de linha dupla, texto justificado e proporções US Letter.",
       "minimal": "Tinta monocromática, cabeçalho alinhado à esquerda e títulos de seção sem bordas para máxima clareza.",
@@ -971,6 +973,7 @@
       "nextTemplateAria": "Próximo modelo",
       "subtitle": "Um perfil, tipografia editorial sob medida em cada modelo de impressão.",
       "notes": {
+        "carbon": "Precisão obsidiana, estrutura técnica",
         "modern": "Hierarquia limpa, grade estruturada",
         "executive": "Serifa de liderança, margens generosas",
         "classic": "Serifa editorial, divisores nítidos",
@@ -1163,7 +1166,7 @@
     },
     "importDialog": {
       "title": "Importar currículo",
-      "description": "Traga um arquivo PDF, YAML (Civy ou RenderCV), JSON Resume ou CSV existente.",
+      "description": "Traga um arquivo PDF, YAML (Civy YAML), JSON Resume ou CSV existente.",
       "readingAria": "Lendo arquivo",
       "reading": "Lendo seu arquivo...",
       "dropPrompt": "Solte um arquivo aqui ou clique para procurar",
@@ -1361,7 +1364,7 @@
     "developerApi": "API para desenvolvedores",
     "apiCard": {
       "title": "API pessoal e sincronização com Git",
-      "description": "Sincronize um arquivo Civy YAML, RenderCV YAML ou JSON Resume pelo terminal ou GitHub Actions diretamente com a URL do seu currículo ao vivo.",
+      "description": "Sincronize um arquivo Civy YAML ou JSON Resume pelo terminal ou GitHub Actions diretamente com a URL do seu currículo ao vivo.",
       "activeToken": "Token pessoal ativo",
       "noToken": "Nenhum token ativo",
       "activeBadge": "Ativo",
@@ -1377,6 +1380,23 @@
       "tokenGenerated": "Token pessoal de API gerado",
       "revokeFailed": "Falha ao revogar o token",
       "tokenRevoked": "Token de API revogado"
+    },
+    "mcpCard": {
+      "title": "Conectar IA (MCP)",
+      "proBadge": "Pro",
+      "description": "Conecte o Claude, Cursor, Windsurf ou qualquer cliente Model Context Protocol para criar, adaptar, validar e exportar seus currículos diretamente no Civy.",
+      "proRequiredTitle": "Civy Pro necessário para acesso MCP",
+      "proRequiredDescription": "Faça upgrade para o Pro para conectar assistentes de IA externos aos modelos, análises de prontidão e motor PDF do Civy.",
+      "upgradeCta": "Assinar Pro",
+      "endpointLabel": "Endpoint MCP remoto",
+      "copyUrl": "Copiar URL",
+      "copied": "Copiado",
+      "clientTabsLabel": "Formato de configuração do cliente MCP",
+      "copyConfig": "Copiar config",
+      "tokenReadyHint": "O token recém-gerado acima foi inserido neste trecho.",
+      "tokenStoredHint": "Substitua cvy_your_token pelo seu token salvo ou gere um novo token acima para preenchê-lo automaticamente.",
+      "tokenMissingHint": "Gere um token pessoal de API acima primeiro e cole-o no cabeçalho Authorization.",
+      "capabilitiesSummary": "Inclui 10 ferramentas (modelos, edição, prontidão, publicação, exportação PDF, YAML para PDF, adaptação a vagas), recursos e prompts guiados."
     }
   },
   "analytics": {

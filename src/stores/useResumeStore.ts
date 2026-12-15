@@ -99,14 +99,13 @@ function appendSkillToSections(sections: Section[], keyword: string): Section[] 
     visible: true,
     content: {
       id: createResumeId(),
-      layout: "grid",
-      columns: 3,
+      layout: "list",
       items: [
         {
           id: createResumeId(),
           visible: true,
           type: "tags",
-          value: { items: [normalized], display: "pill" },
+          value: { items: [normalized], display: "text" },
         },
       ],
     },

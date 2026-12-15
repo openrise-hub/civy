@@ -5,7 +5,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { getAuthContext } from "@/lib/auth/session";
 import { trackEvent } from "@/lib/analytics/actions";
-import { ALL_TEMPLATES, isProTemplate } from "@/constants/limits";
+import { ALL_TEMPLATES, DEFAULT_TEMPLATE, isProTemplate } from "@/constants/limits";
 import { createDefaultResumeData, isShareSlug, isUuid } from "./defaults";
 import { sanitizePublicResumeData } from "./public-sanitizer";
 import {
@@ -132,7 +132,7 @@ export async function tryTemplate(formData: FormData): Promise<void> {
 
   const rawTemplate = formData.get("template");
   const template =
-    typeof rawTemplate === "string" && isValidTemplate(rawTemplate) ? rawTemplate : "modern";
+    typeof rawTemplate === "string" && isValidTemplate(rawTemplate) ? rawTemplate : DEFAULT_TEMPLATE;
 
   const quota = await checkResumeQuota(auth.supabase, auth.user.id, 1);
   if (!quota.isPremium && isProTemplate(template)) {

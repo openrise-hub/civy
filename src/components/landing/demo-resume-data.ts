@@ -49,11 +49,11 @@ export const SHOWCASE_DEFAULTS = {
   plainBullet: "Built design systems for global teams and improved onboarding flow.",
   polishedBullet:
     "Architected multi-brand design systems across 14 global markets, lifting activation by 38%.",
-  template: "modern",
+  template: "carbon",
 } as const;
 
 export const SHOWCASE_TEMPLATES = [
-  { id: "modern", label: "Modern" },
+  { id: "carbon", label: "Carbon" },
   { id: "executive", label: "Executive" },
   { id: "classic", label: "Classic" },
   { id: "creative", label: "Creative" },
@@ -191,6 +191,7 @@ const DEFAULT_SKILL_STYLE: TemplateSkillStyle = {
 };
 
 const TEMPLATE_SKILL_STYLES: Record<string, TemplateSkillStyle> = {
+  carbon: { display: "text", layout: "list", columns: 1 },
   modern: { display: "pill", layout: "grid", columns: 2 },
   classic: { display: "sep", layout: "list", columns: 1 },
   minimal: { display: "text", layout: "list", columns: 1 },

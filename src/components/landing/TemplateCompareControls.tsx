@@ -8,7 +8,7 @@ import type { TemplateEntry } from "@/lib/templates/registry";
 import { SHOWCASE_PERSONAS, type ShowcasePersonaPreset } from "./demo-resume-data";
 
 const COMPARE_PRESETS = [
-  { left: "modern", right: "executive", key: "modernExecutive" },
+  { left: "carbon", right: "executive", key: "modernExecutive" },
   { left: "creative", right: "classic", key: "creativeClassic" },
   { left: "minimal", right: "academic", key: "minimalAcademic" },
 ] as const;

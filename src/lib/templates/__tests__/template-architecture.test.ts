@@ -18,9 +18,9 @@ import {
 import type { Item, Section } from "@/types/resume";
 
 describe("template registry and architecture", () => {
-  it("registers all 22 templates with valid schemas and matching ids", () => {
-    expect(ALL_TEMPLATES).toHaveLength(22);
-    expect(FREE_TEMPLATES).toHaveLength(8);
+  it("registers all 23 templates with valid schemas and matching ids", () => {
+    expect(ALL_TEMPLATES).toHaveLength(23);
+    expect(FREE_TEMPLATES).toHaveLength(9);
     expect(PRO_TEMPLATES).toHaveLength(14);
 
     for (const id of ALL_TEMPLATES) {

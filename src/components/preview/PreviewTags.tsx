@@ -3,6 +3,7 @@
 import type React from "react";
 import type { TagDisplayStyle, TagsItem } from "@/types/resume";
 import type { TemplateConfig } from "@/types/template";
+import { toCssFontSize } from "@/lib/templates/metrics";
 import { resolveTagChipSurface } from "@/lib/templates/color-contrast";
 
 function getTagChipStyle(
@@ -32,45 +33,23 @@ function getTagChipStyle(
   }
 }
 
-export function PreviewTags({
-  item,
-  config,
+function ChipTagsBody({
+  nameHeading,
+  tagItems,
+  display,
+  colors,
 }: {
-  item: TagsItem;
-  config: TemplateConfig;
+  nameHeading: React.ReactNode;
+  tagItems: string[];
+  display: TagDisplayStyle;
+  colors: TemplateConfig["colors"];
 }): React.JSX.Element {
-  const { colors } = config;
-  const { name, items: tagItems, display } = item.value;
   const accentColor = colors.sectionTitles || "#2563eb";
   const surface = resolveTagChipSurface(colors.body);
   const surfaceStyle: React.CSSProperties = surface.borderColor
     ? { backgroundColor: surface.backgroundColor, border: `1px solid ${surface.borderColor}` }
     : { backgroundColor: surface.backgroundColor };
   const chipStyle = getTagChipStyle(display, colors.body, accentColor, surfaceStyle);
-
-  const nameHeading = name ? (
-    <p style={{ fontWeight: 600, fontSize: "10pt", margin: "0 0 4px 0", color: colors.body }}>
-      {name}
-    </p>
-  ) : null;
-
-  if (display === "sep") {
-    return (
-      <div style={{ marginBottom: "4px", width: "100%" }}>
-        {nameHeading}
-        <span style={chipStyle}>{tagItems.join(" \u2022 ")}</span>
-      </div>
-    );
-  }
-
-  if (display === "text") {
-    return (
-      <div style={{ marginBottom: "4px", width: "100%" }}>
-        {nameHeading}
-        <span style={chipStyle}>{tagItems.join(", ")}</span>
-      </div>
-    );
-  }
 
   if (display === "dot") {
     return (
@@ -100,10 +79,11 @@ export function PreviewTags({
     );
   }
 
+  const gap = display === "compact" ? "2px" : "4px";
   const containerStyle: React.CSSProperties =
     display === "block"
       ? { display: "flex", flexDirection: "column", gap: "2px" }
-      : { display: "flex", flexWrap: "wrap", gap: display === "compact" ? "2px" : "4px" };
+      : { display: "flex", flexWrap: "wrap", gap };
 
   return (
     <div style={{ marginBottom: "4px", width: "100%" }}>
@@ -117,4 +97,34 @@ export function PreviewTags({
       </div>
     </div>
   );
+}
+
+export function PreviewTags({
+  item,
+  config,
+}: {
+  item: TagsItem;
+  config: TemplateConfig;
+}): React.JSX.Element {
+  const { colors, typography } = config;
+  const { name, items: tagItems, display } = item.value;
+  const bodyFontSize = toCssFontSize(typography.fontSize.body);
+
+  if (display === "sep" || display === "text") {
+    const separator = display === "sep" ? " \u2022 " : ", ";
+    return (
+      <p style={{ margin: "0 0 2px 0", width: "100%", fontSize: bodyFontSize, color: colors.body }}>
+        {name ? <strong style={{ fontWeight: 600, color: colors.name }}>{name}: </strong> : null}
+        <span>{tagItems.join(separator)}</span>
+      </p>
+    );
+  }
+
+  const nameHeading = name ? (
+    <p style={{ fontWeight: 600, fontSize: "10pt", margin: "0 0 4px 0", color: colors.body }}>
+      {name}
+    </p>
+  ) : null;
+
+  return <ChipTagsBody nameHeading={nameHeading} tagItems={tagItems} display={display} colors={colors} />;
 }

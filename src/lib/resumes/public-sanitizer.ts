@@ -92,7 +92,7 @@ function extractMaskFlags(privacy: SharePrivacySettings | undefined): MaskFlags 
 }
 
 function buildSanitizedMetadata(rawMeta: Partial<Resume["metadata"]> | undefined): Resume["metadata"] {
-  const defaults = createDefaultMetadata(rawMeta?.template ?? "modern");
+  const defaults = createDefaultMetadata(rawMeta?.template);
   const rest = { ...rawMeta };
   delete rest.sharePrivacy;
   return {

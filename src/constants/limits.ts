@@ -18,6 +18,7 @@ export const RESUME_LIMITS = {
 } as const;
 
 export const FREE_TEMPLATES = [
+  "carbon",
   "modern",
   "classic",
   "minimal",
@@ -50,6 +51,8 @@ export const ALL_TEMPLATES = [...FREE_TEMPLATES, ...PRO_TEMPLATES] as const;
 export type FreeTemplate = (typeof FREE_TEMPLATES)[number];
 export type ProTemplate = (typeof PRO_TEMPLATES)[number];
 export type Template = (typeof ALL_TEMPLATES)[number];
+
+export const DEFAULT_TEMPLATE: Template = "carbon";
 
 const PRO_TEMPLATE_SET = new Set<string>(PRO_TEMPLATES);
 

@@ -172,7 +172,7 @@ export function parseLinkedInPdfText(rawText: string, fallbackTitle: string): Im
   return {
     title,
     data: {
-      metadata: createDefaultMetadata("modern"),
+      metadata: createDefaultMetadata(),
       personal,
       sections: buildLinkedInSections(buckets),
     },

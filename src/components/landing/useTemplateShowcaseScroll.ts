@@ -115,7 +115,7 @@ export function useShowcaseWorkbenchState(refs: ShowcaseScrollRefs) {
     targetMode: ShowcaseViewMode;
   }>({ active: false, direction: 1, runId: 0, targetMode: "compare" });
   const [personaId, setPersonaId] = useState<ShowcasePersonaPreset["id"]>("architect");
-  const [leftTemplate, setLeftTemplate] = useState("modern");
+  const [leftTemplate, setLeftTemplate] = useState("carbon");
   const [rightTemplate, setRightTemplate] = useState("executive");
   const [splitPercent, setSplitPercent] = useState(50);
   const [showGuides, setShowGuides] = useState(false);

@@ -190,7 +190,7 @@ function buildFromSemanticInput(
   input: McpCreateResumeInput,
   personalInput: McpPersonalInput,
 ): BuildResumePayloadResult {
-  const baseMetadata = createDefaultMetadata(input.style?.template ?? "modern");
+  const baseMetadata = createDefaultMetadata(input.style?.template);
   const metadata = applyStyleToMetadata(baseMetadata, input.style);
   const personal = buildPersonalInfo(personalInput);
   const sections = buildSemanticSections(input);

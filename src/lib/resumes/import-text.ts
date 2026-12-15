@@ -43,7 +43,7 @@ export function makeTagsItem(items: string[], name?: string): Item {
     value: {
       ...(name ? { name: name.trim() } : {}),
       items: items.map((s) => s.trim()).filter(Boolean).slice(0, 50),
-      display: "pill",
+      display: "text",
     },
   };
 }
@@ -203,7 +203,7 @@ export function parsePlainTextToResume(rawText: string, fallbackTitle: string): 
   const title = (personal.fullName ? `${personal.fullName} Resume` : fallbackTitle || "Imported Resume").slice(0, 100);
   return {
     title,
-    data: { metadata: createDefaultMetadata("modern"), personal, sections: sections.slice(0, 20) },
+    data: { metadata: createDefaultMetadata(), personal, sections: sections.slice(0, 20) },
   };
 }
 
@@ -326,6 +326,6 @@ export function parseCsvToResume(csvText: string, fallbackTitle: string): Import
   const resolvedTitle = personal.fullName ? `${personal.fullName} Resume` : fallbackTitle || "Imported CSV Resume";
   return {
     title: resolvedTitle.slice(0, 100),
-    data: { metadata: createDefaultMetadata("modern"), personal, sections: sections.slice(0, 20) },
+    data: { metadata: createDefaultMetadata(), personal, sections: sections.slice(0, 20) },
   };
 }

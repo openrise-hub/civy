@@ -50,7 +50,7 @@ function useShellCommands({
       id: "import",
       label: t("importResume"),
       group: t("groupCreate"),
-      keywords: "upload pdf yaml json csv rendercv",
+      keywords: "upload pdf yaml json csv",
       icon: Upload,
       onSelect: onOpenImport,
     },

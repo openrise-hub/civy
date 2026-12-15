@@ -1,6 +1,7 @@
 import type { TemplateConfig } from "@/types/template";
 import type { Template } from "@/constants/limits";
 import { isProTemplate } from "@/constants/limits";
+import { carbonTemplate } from "./carbon";
 import { modernTemplate } from "./modern";
 import { classicTemplate } from "./classic";
 import { minimalTemplate } from "./minimal";
@@ -55,6 +56,13 @@ function defineEntry(
 }
 
 export const templateRegistry: Record<Template, TemplateEntry> = {
+  carbon: defineEntry(
+    "carbon",
+    "Carbon",
+    "High-contrast obsidian typography, split engineering header, and crisp hairline section dividers built for technical precision.",
+    ["Engineering", "Technology", "SaaS", "Startups", "Science", "Research", "Consulting"],
+    carbonTemplate,
+  ),
   modern: defineEntry(
     "modern",
     "Modern",

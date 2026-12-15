@@ -1,5 +1,6 @@
 import { parse as parseYaml, stringify as stringifyYaml } from "yaml";
 import type { Item, PersonalInfo, Resume, Section } from "@/types/resume";
+import { applyDeclarativeDesignToMetadata } from "./declarative-design";
 import { createDefaultMetadata } from "./defaults";
 import { hydrateResumeFromRecord } from "./hydrate";
 import {
@@ -181,16 +182,21 @@ function parseJsonResumeObject(root: Record<string, unknown>, fallbackTitle: str
   if (skillsSec) sections.push(skillsSec);
 
   const title = (personal.fullName ? `${personal.fullName} Resume` : fallbackTitle || "Imported Resume").slice(0, 100);
-  return { title, data: { metadata: createDefaultMetadata("modern"), personal, sections: sections.slice(0, 20) } };
+  return { title, data: { metadata: createDefaultMetadata(), personal, sections: sections.slice(0, 20) } };
 }
 
-function parseRenderCvEntry(entry: unknown): Item[] {
+function parseDeclarativeYamlEntry(entry: unknown): Item[] {
   if (typeof entry === "string") {
     return [makeStringItem("description", entry)];
   }
   if (!isRecord(entry)) return [];
   const label = asString(entry.label);
-  const details = asString(entry.details);
+  const rawDetails = entry.details;
+  if (label && Array.isArray(rawDetails)) {
+    const list = asStringArray(rawDetails);
+    if (list.length > 0) return [makeTagsItem(list, label)];
+  }
+  const details = asString(rawDetails);
   if (label && details) {
     const parts = details.split(/[,|;]+/).map((s) => s.trim()).filter(Boolean);
     return parts.length > 1
@@ -200,7 +206,35 @@ function parseRenderCvEntry(entry: unknown): Item[] {
   return buildEntryItems(entry);
 }
 
-function extractRenderCvDetails(cv: Record<string, unknown>): Item[] {
+function appendCustomLinks(rawLinks: unknown, details: Item[]): void {
+  if (!Array.isArray(rawLinks)) return;
+  for (const item of rawLinks) {
+    if (!isRecord(item)) continue;
+    const url = asString(item.url);
+    if (url) details.push(makeLinkItem(asString(item.label) || url, url));
+  }
+}
+
+function appendSocialNetworks(rawNetworks: unknown, details: Item[]): void {
+  if (!Array.isArray(rawNetworks)) return;
+  for (const s of rawNetworks) {
+    if (!isRecord(s)) continue;
+    const network = asString(s.network);
+    const username = asString(s.username);
+    if (!network || !username) continue;
+    const href = network.toLowerCase() === "github"
+      ? `https://github.com/${username}`
+      : `https://linkedin.com/in/${username}`;
+    details.push(makeLinkItem(`${network}: ${username}`, href));
+  }
+}
+
+function appendDeclarativeSocialLinks(cv: Record<string, unknown>, details: Item[]): void {
+  appendCustomLinks(cv.links, details);
+  appendSocialNetworks(cv.social_networks, details);
+}
+
+function extractDeclarativeYamlDetails(cv: Record<string, unknown>): Item[] {
   const details: Item[] = [];
   const simple: [string, "email" | "phone" | "location"][] = [
     ["email", "email"],
@@ -213,41 +247,36 @@ function extractRenderCvDetails(cv: Record<string, unknown>): Item[] {
   }
   const website = asString(cv.website);
   if (website) details.push(makeLinkItem(website.replace(/^https?:\/\//i, ""), website));
-  if (!Array.isArray(cv.social_networks)) return details;
-  for (const s of cv.social_networks) {
-    if (!isRecord(s)) continue;
-    const network = asString(s.network);
-    const username = asString(s.username);
-    if (!network || !username) continue;
-    const href = network.toLowerCase() === "github"
-      ? `https://github.com/${username}`
-      : `https://linkedin.com/in/${username}`;
-    details.push(makeLinkItem(`${network}: ${username}`, href));
-  }
+  appendDeclarativeSocialLinks(cv, details);
   return details.slice(0, 12);
 }
 
-function extractRenderCvSections(rawSections: unknown): Section[] {
+function extractDeclarativeYamlSections(rawSections: unknown): Section[] {
   if (!isRecord(rawSections)) return [];
   const sections: Section[] = [];
   for (const [secTitle, entries] of Object.entries(rawSections)) {
     if (!Array.isArray(entries)) continue;
-    const items = entries.flatMap(parseRenderCvEntry);
+    const items = entries.flatMap(parseDeclarativeYamlEntry);
     if (items.length > 0) sections.push(makeSection(secTitle.replace(/_/g, " "), items));
   }
   return sections.slice(0, 20);
 }
 
-function parseRenderCvObject(cv: Record<string, unknown>, fallbackTitle: string): ImportedResumeDraft {
+function parseDeclarativeYamlObject(
+  cv: Record<string, unknown>,
+  designRaw: unknown,
+  fallbackTitle: string,
+): ImportedResumeDraft {
   const fullName = asString(cv.name);
   const jobTitle = asString(cv.headline);
   const title = (fullName ? `${fullName} Resume` : fallbackTitle || "Imported Resume").slice(0, 100);
+  const baseMetadata = createDefaultMetadata();
   return {
     title,
     data: {
-      metadata: createDefaultMetadata("modern"),
-      personal: { fullName, ...(jobTitle ? { jobTitle } : {}), details: extractRenderCvDetails(cv) },
-      sections: extractRenderCvSections(cv.sections),
+      metadata: applyDeclarativeDesignToMetadata(baseMetadata, designRaw),
+      personal: { fullName, ...(jobTitle ? { jobTitle } : {}), details: extractDeclarativeYamlDetails(cv) },
+      sections: extractDeclarativeYamlSections(cv.sections),
     },
   };
 }
@@ -274,7 +303,7 @@ function parseStructuredObject(parsed: unknown, fallbackTitle: string): Imported
   }
 
   if (isRecord(parsed.cv)) {
-    return parseRenderCvObject(parsed.cv, fallbackTitle);
+    return parseDeclarativeYamlObject(parsed.cv, parsed.design, fallbackTitle);
   }
 
   if (isRecord(parsed.basics) || Array.isArray(parsed.work) || Array.isArray(parsed.education)) {
@@ -293,7 +322,7 @@ function parseStructuredText(
     const parsed: unknown = ext === "json" ? JSON.parse(text) : parseYaml(text);
     const structured = parseStructuredObject(parsed, fallbackTitle);
     if (structured) return { ok: true, draft: structured };
-    return { ok: false, error: "Unsupported structure. Expected Civy, JSON Resume, or RenderCV fields." };
+    return { ok: false, error: "Unsupported structure. Expected Civy YAML, Civy JSON, or JSON Resume fields." };
   } catch {
     return { ok: false, error: `Could not parse ${ext.toUpperCase()} syntax` };
   }

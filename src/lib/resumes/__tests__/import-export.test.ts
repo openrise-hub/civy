@@ -80,8 +80,8 @@ describe("resume import and export", () => {
     }
   });
 
-  it("imports RenderCV YAML documents", () => {
-    const renderCvYaml = [
+  it("imports declarative Civy YAML documents", () => {
+    const declarativeYaml = [
       "cv:",
       "  name: Jordan Patel",
       "  headline: Backend Engineer",
@@ -98,7 +98,7 @@ describe("resume import and export", () => {
       "        details: Go, Rust, SQL",
     ].join("\n");
 
-    const parsed = parseImportedResumeFile({ filename: "jordan.yml", text: renderCvYaml });
+    const parsed = parseImportedResumeFile({ filename: "jordan.yml", text: declarativeYaml });
     expect(parsed.ok).toBe(true);
     if (parsed.ok) {
       expect(parsed.draft.data.personal.fullName).toBe("Jordan Patel");

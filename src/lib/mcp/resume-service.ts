@@ -1,10 +1,13 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
 import { RESUME_LIMITS } from "@/constants/limits";
-import { serializeResumeToJson, serializeResumeToYaml } from "@/lib/resumes/import-export";
+import { getAppUrl } from "@/lib/edition";
+import { serializeResumeToJson } from "@/lib/resumes/import-export";
+import { serializeResumeToDeclarativeYaml } from "./declarative-yaml";
 import { computeResumeReadiness, type ResumeReadiness } from "@/lib/resumes/readiness";
 import { createAdminClient } from "@/lib/supabase/admin";
 import type { Resume } from "@/types/resume";
+import { renderResumePdfBuffer } from "./pdf-export";
 import {
   buildCreateResumePayload,
   buildUpdateResumePayload,
@@ -53,6 +56,20 @@ interface PublishReport {
   editorUrl: string;
 }
 
+export interface PdfExportReport {
+  resumeId: string;
+  title: string;
+  filename: string;
+  mimeType: "application/pdf";
+  sizeBytes: number;
+  downloadUrl: string;
+  editorUrl: string;
+  publicUrl: string | null;
+  base64?: string;
+}
+
+const MAX_INLINE_BASE64_BYTES = 2_500_000;
+
 export async function listResumesForMcp(userId: string): Promise<
   ServiceResult<{ count: number; maxResumes: number; resumes: ResumeSummary[] }>
 > {
@@ -92,7 +109,9 @@ export async function getResumeForMcp(
   const slug = typeof data.slug === "string" ? data.slug : null;
   const { editorUrl, publicUrl } = buildUrls(resumeId, isPublic, slug);
   const serialized =
-    format === "yaml" ? serializeResumeToYaml(safeResume) : serializeResumeToJson(safeResume);
+    format === "yaml"
+      ? serializeResumeToDeclarativeYaml(safeResume)
+      : serializeResumeToJson(safeResume);
 
   return {
     ok: true,
@@ -264,4 +283,52 @@ export async function publishResumeForMcp(
     ok: true,
     data: { resumeId: input.resumeId, title: String(existing.title), isPublic: input.isPublic, slug: nextSlug, publicUrl, editorUrl },
   };
+}
+
+export async function exportResumePdfForMcp(
+  userId: string,
+  resumeId: string,
+  includeBase64 = false,
+): Promise<ServiceResult<PdfExportReport>> {
+  const admin = createAdminClient();
+  const { data, error } = await admin
+    .from("resumes")
+    .select("id, title, is_public, slug, data")
+    .eq("id", resumeId)
+    .eq("user_id", userId)
+    .is("deleted_at", null)
+    .single();
+
+  if (error) return { ok: false, error: "Resume not found" };
+
+  try {
+    const hydrated = hydrateRow(data);
+    const { buffer, filename } = await renderResumePdfBuffer(hydrated);
+    const { editorUrl, publicUrl } = buildUrls(
+      resumeId,
+      Boolean(data.is_public),
+      typeof data.slug === "string" ? data.slug : null,
+    );
+    const base64 =
+      includeBase64 && buffer.length <= MAX_INLINE_BASE64_BYTES
+        ? buffer.toString("base64")
+        : undefined;
+
+    return {
+      ok: true,
+      data: {
+        resumeId,
+        title: hydrated.title,
+        filename,
+        mimeType: "application/pdf",
+        sizeBytes: buffer.length,
+        downloadUrl: `${getAppUrl()}/api/v1/resumes/${resumeId}/pdf`,
+        editorUrl,
+        publicUrl,
+        ...(base64 ? { base64 } : {}),
+      },
+    };
+  } catch {
+    return { ok: false, error: "Failed to render resume PDF" };
+  }
 }

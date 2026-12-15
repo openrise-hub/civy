@@ -115,7 +115,7 @@
       "scrubberAria": "مقارنة قالبي السيرة الذاتية الأيسر والأيمن",
       "scrubberHint": "اسحب الفاصل، أو اضغط مفاتيح الأسهم، أو انقر نقراً مزدوجاً للتوسيط",
       "presets": {
-        "modernExecutive": "عصري / تنفيذي",
+        "modernExecutive": "Carbon / تنفيذي",
         "creativeClassic": "إبداعي / كلاسيكي",
         "minimalAcademic": "بسيط / أكاديمي"
       }
@@ -301,6 +301,7 @@
       "timeline": "جدول زمني"
     },
     "names": {
+      "carbon": "Carbon",
       "modern": "عصري",
       "classic": "كلاسيكي",
       "minimal": "بسيط",
@@ -325,6 +326,7 @@
       "dark": "أوبسيديان داكن"
     },
     "descriptions": {
+      "carbon": "خطوط داكنة عالية التباين وترويسة مقسمة للهندسة وفواصل دقيقة مصممة للوضوح التقني.",
       "modern": "تخطيط عمود واحد واضح بلمسات كوبالت، مع صفوف متناغمة للعناوين والتواريخ وقراءة نظيفة لأنظمة ATS.",
       "classic": "خطوط سيريف تقليدية مع فواصل أقسام بخط مزدوج ونصوص متوازنة ونسب قياسية.",
       "minimal": "حبر أحادي اللون وترويسة محاذية وعناوين أقسام دون حدود لأقصى وضوح للمحتوى.",
@@ -971,6 +973,7 @@
       "nextTemplateAria": "القالب التالي",
       "subtitle": "ملف شخصي واحد، بتنسيق طباعي متقن عبر كل قالب طباعة.",
       "notes": {
+        "carbon": "دقة داكنة، بنية هندسية",
         "modern": "تدرج واضح وشبكة منظمة",
         "executive": "خط سيريف قيادي وهوامش واسعة",
         "classic": "سيريف تحريري وفواصل دقيقة",
@@ -1163,7 +1166,7 @@
     },
     "importDialog": {
       "title": "استيراد سيرة ذاتية",
-      "description": "اجلب ملف PDF أو YAML (بصيغة Civy أو RenderCV) أو JSON Resume أو CSV موجوداً.",
+      "description": "اجلب ملف PDF أو YAML (بصيغة Civy YAML) أو JSON Resume أو CSV موجوداً.",
       "readingAria": "جارٍ قراءة الملف",
       "reading": "جارٍ قراءة ملفك...",
       "dropPrompt": "أفلت ملفاً هنا، أو انقر للاستعراض",
@@ -1361,7 +1364,7 @@
     "developerApi": "واجهة برمجة المطورين",
     "apiCard": {
       "title": "واجهة API الشخصية ومزامنة Git",
-      "description": "زامن ملف Civy YAML أو RenderCV YAML أو JSON Resume من الطرفية أو GitHub Actions مباشرة إلى رابط سيرتك الذاتية المباشر.",
+      "description": "زامن ملف Civy YAML أو JSON Resume من الطرفية أو GitHub Actions مباشرة إلى رابط سيرتك الذاتية المباشر.",
       "activeToken": "الرمز الشخصي النشط",
       "noToken": "لا يوجد رمز نشط",
       "activeBadge": "نشط",
@@ -1377,6 +1380,23 @@
       "tokenGenerated": "تم إنشاء رمز API الشخصي",
       "revokeFailed": "فشل إلغاء الرمز",
       "tokenRevoked": "تم إلغاء رمز API"
+    },
+    "mcpCard": {
+      "title": "ربط الذكاء الاصطناعي (MCP)",
+      "proBadge": "Pro",
+      "description": "اربط Claude أو Cursor أو Windsurf أو أي عميل Model Context Protocol لإنشاء سيرك الذاتية وتخصيصها وفحصها وتصديرها مباشرة عبر Civy.",
+      "proRequiredTitle": "يتطلب الوصول إلى MCP اشتراك Civy Pro",
+      "proRequiredDescription": "قم بالترقية إلى Pro لربط مساعدي الذكاء الاصطناعي الخارجيين مباشرة بقوالب Civy وفحص الجاهزية ومحرك PDF على الخادم.",
+      "upgradeCta": "الترقية إلى Pro",
+      "endpointLabel": "نقطة نهاية MCP البعيدة",
+      "copyUrl": "نسخ الرابط",
+      "copied": "تم النسخ",
+      "clientTabsLabel": "تنسيق إعداد عميل MCP",
+      "copyConfig": "نسخ الإعداد",
+      "tokenReadyHint": "تم إدراج الرمز الذي أنشأته للتو في الأعلى داخل هذا المقتطف.",
+      "tokenStoredHint": "استبدل cvy_your_token برمزك المحفوظ أو قم بتدوير الرمز أعلاه لملئه تلقائيا مرة واحدة.",
+      "tokenMissingHint": "أنشئ رمز API شخصيا أعلاه أولا ثم الصقه في ترويسة Authorization.",
+      "capabilitiesSummary": "يتضمن 10 أدوات (القوالب، التحرير، الجاهزية، النشر، تصدير PDF، تحويل YAML إلى PDF، التخصيص للوظائف) وموارد وموجهات إرشادية."
     }
   },
   "analytics": {

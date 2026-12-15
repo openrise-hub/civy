@@ -1,4 +1,5 @@
 import type { Resume } from "@/types/resume";
+import { DEFAULT_TEMPLATE } from "@/constants/limits";
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 const SHARE_SLUG_REGEX = /^[a-z0-9][a-z0-9-]{1,48}[a-z0-9]$/i;
@@ -63,7 +64,7 @@ export function createResumeId(): string {
   return crypto.randomUUID();
 }
 
-export function createDefaultMetadata(template = "modern"): Resume["metadata"] {
+export function createDefaultMetadata(template: string = DEFAULT_TEMPLATE): Resume["metadata"] {
   return {
     template,
     showFooter: false,
@@ -71,13 +72,13 @@ export function createDefaultMetadata(template = "modern"): Resume["metadata"] {
     typography: { fontFamily: "inter", fontSize: "md" },
     colors: {
       background: "#ffffff",
-      text: "#1f2937",
-      accents: ["#2563eb", "#3b82f6", "#e5e7eb", "#6b7280"],
+      text: "#1e293b",
+      accents: ["#0b1215", "#334155", "#e2e8f0", "#475569"],
     },
   };
 }
 
-export function createDefaultResumeData(template = "modern"): {
+export function createDefaultResumeData(template: string = DEFAULT_TEMPLATE): {
   metadata: Resume["metadata"];
   personal: Resume["personal"];
   sections: Resume["sections"];
@@ -92,7 +93,7 @@ export function createDefaultResumeData(template = "modern"): {
   };
 }
 
-export function createEmptyResume(template = "modern"): Resume {
+export function createEmptyResume(template: string = DEFAULT_TEMPLATE): Resume {
   const now = new Date().toISOString();
   return {
     id: "",

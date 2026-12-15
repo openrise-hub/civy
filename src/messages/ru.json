@@ -115,7 +115,7 @@
       "scrubberAria": "Сравнить левый и правый шаблоны резюме",
       "scrubberHint": "Перетащите разделитель, используйте стрелки или дважды кликните для центрирования",
       "presets": {
-        "modernExecutive": "Modern / Executive",
+        "modernExecutive": "Carbon / Executive",
         "creativeClassic": "Creative / Classic",
         "minimalAcademic": "Minimal / Academic"
       }
@@ -301,6 +301,7 @@
       "timeline": "Таймлайн"
     },
     "names": {
+      "carbon": "Carbon",
       "modern": "Modern",
       "classic": "Classic",
       "minimal": "Minimal",
@@ -325,6 +326,7 @@
       "dark": "Obsidian Dark"
     },
     "descriptions": {
+      "carbon": "Контрастная обсидиановая типографика, двухколоночная шапка для инженеров и чёткие разделители для технической точности.",
       "modern": "Чёткий одноколоночный макет с кобальтовыми акцентами, выровненными строками дат и точным разбором в ATS.",
       "classic": "Традиционная антиква с двойными разделительными линиями, выключкой по ширине и классическими пропорциями.",
       "minimal": "Монохромная типографика, левосторонний заголовок и разделы без рамок для максимальной ясности содержания.",
@@ -971,6 +973,7 @@
       "nextTemplateAria": "Следующий шаблон",
       "subtitle": "Один профиль, выверенная журнальная типографика в каждом печатном шаблоне.",
       "notes": {
+        "carbon": "Обсидиановая точность, инженерная сетка",
         "modern": "Чёткая иерархия, строгая сетка",
         "executive": "Руководящая антиква, широкие поля",
         "classic": "Книжная антиква, чёткие линейки",
@@ -1163,7 +1166,7 @@
     },
     "importDialog": {
       "title": "Импорт резюме",
-      "description": "Загрузите готовый файл PDF, YAML (Civy или RenderCV), JSON Resume или CSV.",
+      "description": "Загрузите готовый файл PDF, YAML (Civy YAML), JSON Resume или CSV.",
       "readingAria": "Чтение файла",
       "reading": "Чтение файла...",
       "dropPrompt": "Перетащите файл сюда или нажмите для выбора",
@@ -1361,7 +1364,7 @@
     "developerApi": "API для разработчиков",
     "apiCard": {
       "title": "Персональный API и синхронизация с Git",
-      "description": "Синхронизируйте файлы Civy YAML, RenderCV YAML или JSON Resume из терминала или GitHub Actions напрямую с вашей живой ссылкой резюме.",
+      "description": "Синхронизируйте файлы Civy YAML или JSON Resume из терминала или GitHub Actions напрямую с вашей живой ссылкой резюме.",
       "activeToken": "Активный персональный токен",
       "noToken": "Нет активного токена",
       "activeBadge": "Активен",
@@ -1377,6 +1380,23 @@
       "tokenGenerated": "Персональный API-токен создан",
       "revokeFailed": "Не удалось отозвать токен",
       "tokenRevoked": "API-токен отозван"
+    },
+    "mcpCard": {
+      "title": "Подключить ИИ (MCP)",
+      "proBadge": "Pro",
+      "description": "Подключите Claude, Cursor, Windsurf или любой клиент Model Context Protocol для создания, адаптации, проверки и экспорта резюме в Civy.",
+      "proRequiredTitle": "Для доступа к MCP нужен Civy Pro",
+      "proRequiredDescription": "Перейдите на тариф Pro, чтобы подключать внешние ИИ-ассистенты к шаблонам Civy, проверке готовности и серверному экспорту PDF.",
+      "upgradeCta": "Перейти на Pro",
+      "endpointLabel": "Удалённый MCP-адрес",
+      "copyUrl": "Копировать URL",
+      "copied": "Скопировано",
+      "clientTabsLabel": "Формат конфигурации MCP-клиента",
+      "copyConfig": "Копировать конфиг",
+      "tokenReadyHint": "Только что созданный выше токен уже подставлен в этот фрагмент.",
+      "tokenStoredHint": "Замените cvy_your_token на сохранённый токен или обновите токен выше для автоподстановки.",
+      "tokenMissingHint": "Сначала создайте персональный API-токен выше и вставьте его в заголовок Authorization.",
+      "capabilitiesSummary": "Включает 10 инструментов (шаблоны, редактирование, готовность, публикация, PDF-экспорт, YAML в PDF, адаптация под вакансию), ресурсы и промпты."
     }
   },
   "analytics": {
