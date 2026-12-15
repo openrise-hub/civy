@@ -1,7 +1,6 @@
 "use server";
 
 import { revalidatePath } from "next/cache";
-import { createAdminClient } from "@/lib/supabase/admin";
 import { getAuthContext } from "@/lib/auth/session";
 import { trackEvent } from "@/lib/analytics/actions";
 import { isCommunityEdition } from "@/lib/edition";
@@ -30,10 +29,9 @@ export async function getDeletedResumes(): Promise<DeletedResumeItem[]> {
   const auth = await getAuthContext();
   if (!auth.ok) return [];
 
-  const admin = createAdminClient();
   const threeDaysAgo = new Date(Date.now() - 3 * 24 * 60 * 60 * 1000).toISOString();
 
-  const { data, error } = await admin
+  const { data, error } = await auth.supabase
     .from("resumes")
     .select("id, title, deleted_at")
     .eq("user_id", auth.user.id)
@@ -57,8 +55,7 @@ export async function restoreResume(id: string): Promise<{ error?: string }> {
   const quota = await checkResumeQuota(auth.supabase, auth.user.id, 1);
   if (!quota.allowed) return { error: quota.error };
 
-  const admin = createAdminClient();
-  const { error } = await admin
+  const { error } = await auth.supabase
     .from("resumes")
     .update({ deleted_at: null })
     .eq("id", id)
@@ -67,7 +64,7 @@ export async function restoreResume(id: string): Promise<{ error?: string }> {
 
   if (error) {
     console.error("Failed to restore resume:", error.message);
-    return { error: error.message };
+    return { error: "Could not restore resume. Please try again." };
   }
 
   revalidatePath("/dashboard");
@@ -109,6 +106,7 @@ export async function toggleResumeVisibility(
     .select("is_public, slug, data")
     .eq("id", id)
     .eq("user_id", auth.user.id)
+    .is("deleted_at", null)
     .single();
 
   if (fetchError) return { isPublic: false, slug: null, error: "Resume not found" };
@@ -130,10 +128,12 @@ export async function toggleResumeVisibility(
     .from("resumes")
     .update({ is_public: newIsPublic, slug })
     .eq("id", id)
-    .eq("user_id", auth.user.id);
+    .eq("user_id", auth.user.id)
+    .is("deleted_at", null);
 
   if (updateError) {
-    return { isPublic: currentIsPublic, slug: currentSlug, error: updateError.message };
+    console.error("Failed to toggle visibility:", updateError.message);
+    return { isPublic: currentIsPublic, slug: currentSlug, error: "Could not update sharing visibility. Please try again." };
   }
 
   revalidatePath("/dashboard");
@@ -151,9 +151,13 @@ export async function regenerateSlug(id: string): Promise<{ slug: string | null;
     .from("resumes")
     .update({ slug: newSlug })
     .eq("id", id)
-    .eq("user_id", auth.user.id);
+    .eq("user_id", auth.user.id)
+    .is("deleted_at", null);
 
-  if (error) return { slug: null, error: error.message };
+  if (error) {
+    console.error("Failed to regenerate slug:", error.message);
+    return { slug: null, error: "Could not generate a new share link. Please try again." };
+  }
   revalidatePath("/dashboard");
   return { slug: newSlug };
 }
@@ -205,7 +209,7 @@ export async function restoreVersion(
 
   if (updateError) {
     console.error("Failed to restore version:", updateError.message);
-    return { error: updateError.message };
+    return { error: "Could not restore that version. Please try again." };
   }
 
   revalidatePath(`/editor/${resumeId}`);
@@ -250,7 +254,7 @@ export async function bulkDuplicateResumes(
 
   if (insertError) {
     console.error("Bulk duplicate failed:", insertError.message);
-    return { error: insertError.message };
+    return { error: "Could not duplicate the selected resumes. Please try again." };
   }
 
   revalidatePath("/dashboard");
@@ -277,10 +281,11 @@ export async function bulkDeleteResumes(
 
   if (error) {
     console.error("Bulk delete failed:", error.message);
-    return { error: error.message };
+    return { error: "Could not delete the selected resumes. Please try again." };
   }
 
   revalidatePath("/dashboard");
+  revalidatePath("/dashboard/trash");
   return { count: data.length };
 }
 
@@ -309,11 +314,12 @@ export async function assignResumeToFolder(
     .from("resumes")
     .update({ folder_id: folderId })
     .eq("id", resumeId)
-    .eq("user_id", auth.user.id);
+    .eq("user_id", auth.user.id)
+    .is("deleted_at", null);
 
   if (error) {
     console.error("Failed to assign folder:", error.message);
-    return { error: error.message };
+    return { error: "Could not move resume to that folder. Please try again." };
   }
 
   revalidatePath("/dashboard");

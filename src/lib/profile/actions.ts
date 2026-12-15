@@ -70,7 +70,8 @@ export async function updateDisplayName(name: string): Promise<{ error?: string 
   });
 
   if (error) {
-    return { error: error.message };
+    console.error("Failed to update display name:", error.message);
+    return { error: "Could not update display name. Please try again." };
   }
 
   revalidatePath("/", "layout");

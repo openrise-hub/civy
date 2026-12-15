@@ -86,7 +86,7 @@ export async function createFolder(
 
   if (error) {
     console.error("Failed to create folder:", error.message);
-    return { error: error.message };
+    return { error: "Could not create folder. Please try again." };
   }
 
   revalidatePath("/dashboard");
@@ -120,7 +120,7 @@ export async function updateFolder(
 
   if (error) {
     console.error("Failed to update folder:", error.message);
-    return { error: error.message };
+    return { error: "Could not update folder. Please try again." };
   }
 
   revalidatePath("/dashboard");
@@ -141,7 +141,7 @@ export async function deleteFolder(id: string): Promise<{ error?: string }> {
 
   if (error) {
     console.error("Failed to delete folder:", error.message);
-    return { error: error.message };
+    return { error: "Could not delete folder. Please try again." };
   }
 
   revalidatePath("/dashboard");
