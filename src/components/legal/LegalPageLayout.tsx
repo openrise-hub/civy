@@ -13,11 +13,12 @@ interface LegalPageLayoutProps {
   title: string;
   subtitle: string;
   lastUpdated: string;
-  activePath: "/privacy" | "/terms" | "/refunds";
+  activePath: "/privacy" | "/terms" | "/refunds" | "/legal";
   sections: LegalSection[];
 }
 
 const LEGAL_LINKS = [
+  { href: "/legal", label: "Legal Notice" },
   { href: "/privacy", label: "Privacy" },
   { href: "/terms", label: "Terms" },
   { href: "/refunds", label: "Refunds" },
