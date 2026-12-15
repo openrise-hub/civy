@@ -111,7 +111,7 @@ function appendKeywordsToSections(sections: Section[], keywords: string[]): Sect
       content: {
         id: createResumeId(),
         layout: "list",
-        items: [{ id: createResumeId(), visible: true, type: "tags", value: { items: clean.slice(0, 50), display: "pill" } }],
+        items: [{ id: createResumeId(), visible: true, type: "tags", value: { items: clean.slice(0, 50), display: "text" } }],
       },
     };
     return [...sections, newSection];
@@ -121,7 +121,7 @@ function appendKeywordsToSections(sections: Section[], keywords: string[]): Sect
     if (idx !== skillIndex) return sec;
     const tagIdx = sec.content.items.findIndex((i): i is TagsItem => i.type === "tags");
     if (tagIdx === -1) {
-      const added: TagsItem = { id: createResumeId(), visible: true, type: "tags", value: { items: clean.slice(0, 50), display: "pill" } };
+      const added: TagsItem = { id: createResumeId(), visible: true, type: "tags", value: { items: clean.slice(0, 50), display: "text" } };
       return { ...sec, content: { ...sec.content, items: [...sec.content.items, added] } };
     }
     return {

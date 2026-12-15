@@ -191,7 +191,7 @@ const DEFAULT_SKILL_STYLE: TemplateSkillStyle = {
 };
 
 const TEMPLATE_SKILL_STYLES: Record<string, TemplateSkillStyle> = {
-  carbon: { display: "compact", layout: "grid", columns: 2 },
+  carbon: { display: "text", layout: "list", columns: 1 },
   modern: { display: "pill", layout: "grid", columns: 2 },
   classic: { display: "sep", layout: "list", columns: 1 },
   minimal: { display: "text", layout: "list", columns: 1 },

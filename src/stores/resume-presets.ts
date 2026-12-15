@@ -15,7 +15,7 @@ const ITEM_FACTORIES: Record<ItemType, (id: string) => Item> = {
   rating: (id) => ({ id, visible: true, type: "rating", value: { label: "Skill", score: 3, max: 5, display: "dots" } }),
   image: (id) => ({ id, visible: true, type: "image", value: { url: "", shape: "square" } }),
   link: (id) => ({ id, visible: true, type: "link", value: { label: "", url: "" } }),
-  tags: (id) => ({ id, visible: true, type: "tags", value: { items: [], display: "pill" } }),
+  tags: (id) => ({ id, visible: true, type: "tags", value: { items: [], display: "text" } }),
   separator: (id) => ({ id, visible: true, type: "separator", value: null }),
   heading: (id) => ({ id, visible: true, type: "heading", value: "" }),
   "sub-heading": (id) => ({ id, visible: true, type: "sub-heading", value: "" }),
@@ -78,14 +78,13 @@ const SECTION_PRESETS: Record<SectionPresetKey, SectionPreset> = {
   },
   skills: {
     title: "Skills",
-    layout: "grid",
-    columns: 3,
+    layout: "list",
     buildItems: () => [
       {
         id: createResumeId(),
         visible: true,
         type: "tags",
-        value: { items: ["TypeScript", "System Design", "Product Strategy"], display: "pill" },
+        value: { items: ["TypeScript", "System Design", "Product Strategy"], display: "text" },
       },
     ],
   },

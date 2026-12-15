@@ -174,8 +174,8 @@ function buildSkillsSection(keySkills: string, labels: OnboardingPreviewLabels):
     visible: true,
     content: {
       id: "sec-skills-content",
-      layout: "grid",
-      items: [{ id: "sk-1", type: "tags", value: { items: tags, display: "pill" }, visible: true }],
+      layout: "list",
+      items: [{ id: "sk-1", type: "tags", value: { items: tags, display: "text" }, visible: true }],
     },
   };
 }

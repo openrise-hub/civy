@@ -82,32 +82,31 @@ export function createJohnDoeResume(template: string): Partial<Resume> {
         visible: true,
         content: {
           id: createResumeId(),
-          layout: "grid",
-          columns: 2,
+          layout: "list",
           items: [
             {
               id: createResumeId(),
               visible: true,
               type: "tags",
-              value: { name: "Languages", items: ["TypeScript", "JavaScript", "Python", "Go", "SQL"], display: "pill" },
+              value: { name: "Languages", items: ["TypeScript", "JavaScript", "Python", "Go", "SQL"], display: "text" },
             },
             {
               id: createResumeId(),
               visible: true,
               type: "tags",
-              value: { name: "Frontend", items: ["React", "Next.js", "Tailwind CSS", "Redux", "GraphQL"], display: "pill" },
+              value: { name: "Frontend", items: ["React", "Next.js", "Tailwind CSS", "Redux", "GraphQL"], display: "text" },
             },
             {
               id: createResumeId(),
               visible: true,
               type: "tags",
-              value: { name: "Backend", items: ["Node.js", "PostgreSQL", "Redis", "Docker", "AWS"], display: "pill" },
+              value: { name: "Backend", items: ["Node.js", "PostgreSQL", "Redis", "Docker", "AWS"], display: "text" },
             },
             {
               id: createResumeId(),
               visible: true,
               type: "tags",
-              value: { name: "Tools", items: ["Git", "GitHub Actions", "Kubernetes", "Terraform", "Datadog"], display: "pill" },
+              value: { name: "Tools", items: ["Git", "GitHub Actions", "Kubernetes", "Terraform", "Datadog"], display: "text" },
             },
           ],
         },

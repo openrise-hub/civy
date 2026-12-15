@@ -275,7 +275,30 @@ function renderImagePdfItem(
   );
 }
 
-function renderTagsPdfItem(item: TagsItem, colors: PdfColors): React.ReactNode {
+function renderInlineTextTags(
+  item: TagsItem,
+  styles: PdfStyleSheet,
+  colors: PdfColors,
+): React.ReactNode {
+  const separator = item.value.display === "sep" ? " \u2022 " : ", ";
+  return (
+    <Text style={{ fontSize: styles.bodyFontSize, color: colors.body, marginBottom: 2 }}>
+      {item.value.name ? (
+        <Text style={{ fontWeight: "bold", color: colors.name }}>{item.value.name}: </Text>
+      ) : null}
+      {item.value.items.join(separator)}
+    </Text>
+  );
+}
+
+function renderTagsPdfItem(
+  item: TagsItem,
+  styles: PdfStyleSheet,
+  colors: PdfColors,
+): React.ReactNode {
+  if (item.value.display === "text" || item.value.display === "sep") {
+    return renderInlineTextTags(item, styles, colors);
+  }
   return (
     <View style={{ marginBottom: 4 }}>
       {item.value.name ? (
@@ -308,6 +331,6 @@ export function renderPdfItem(
     case "separator":
       return <View style={{ height: 1, backgroundColor: "#d1d5db", marginVertical: 8 }} />;
     case "tags":
-      return renderTagsPdfItem(item, colors);
+      return renderTagsPdfItem(item, styles, colors);
   }
 }

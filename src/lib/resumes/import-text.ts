@@ -43,7 +43,7 @@ export function makeTagsItem(items: string[], name?: string): Item {
     value: {
       ...(name ? { name: name.trim() } : {}),
       items: items.map((s) => s.trim()).filter(Boolean).slice(0, 50),
-      display: "pill",
+      display: "text",
     },
   };
 }

@@ -113,7 +113,7 @@ function buildSections(aiOutput: ResumeOutput, labels: DefaultSectionLabels): Se
           id: createResumeId(),
           visible: true,
           type: "tags",
-          value: { name: labels.skillsSection, items: aiOutput.skills, display: "pill" },
+          value: { name: labels.skillsSection, items: aiOutput.skills, display: "text" },
         },
       ]),
     );
