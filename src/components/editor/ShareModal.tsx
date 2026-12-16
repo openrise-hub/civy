@@ -23,6 +23,7 @@ import { updateCustomSlug } from "@/lib/resumes/workspace-actions";
 import { normalizeVanitySlug } from "@/lib/resumes/defaults";
 import { ShareQrPanel } from "@/components/editor/ShareQrPanel";
 import { SharePrivacyPanel } from "@/components/editor/SharePrivacyPanel";
+import { ShareDiscoveryPanel } from "@/components/editor/ShareDiscoveryPanel";
 import { toastManager } from "@/components/ui/toast";
 import {
   ShareIcon,
@@ -115,6 +116,8 @@ function ShareLinkPanel({
       <ShareQrPanel shareUrl={shareUrl} slug={slug} />
 
       <SharePrivacyPanel resumeId={resumeId} shareUrl={shareUrl} />
+
+      <ShareDiscoveryPanel resumeId={resumeId} shareUrl={shareUrl} />
 
       <div className="space-y-1 pt-1">
         <Button size="sm" variant="ghost" onClick={onRegenerate} disabled={isLoading} className="text-muted-foreground px-2">

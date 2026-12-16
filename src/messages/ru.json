@@ -492,7 +492,24 @@
     "goToSite": "Перейти на Civy",
     "notFoundTitle": "Резюме не найдено",
     "notFoundDescription": "Это публичное резюме не существует или было удалено.",
-    "goHome": "На главную"
+    "goHome": "На главную",
+    "ask": {
+      "trigger": "Спросить по резюме",
+      "title": "Вопросы о {name}",
+      "subtitle": "Ответы строго на основе этого публичного профиля.",
+      "disclaimer": "Персональные контакты скрыты; ответы цитируют только профиль.",
+      "placeholder": "Спросите про проекты, масштаб, стек или достижения...",
+      "submit": "Спросить",
+      "thinking": "Изучаем профиль...",
+      "q1": "Какие главные технические достижения?",
+      "q2": "Какой измеримый результат показан?",
+      "q3": "На какие роли этот кандидат подходит лучше всего?",
+      "outOfScope": "Нет данных в публичном профиле",
+      "factsHeading": "Факты из профиля",
+      "errorGeneric": "Не удалось получить ответ. Попробуйте ещё раз.",
+      "errorRateLimit": "Слишком много запросов подряд. Подождите немного.",
+      "errorDisabled": "Вопросы по этому резюме отключены."
+    }
   },
   "sandbox": {
     "metaTitle": "Попробовать живой редактор Civy - civy.live",
@@ -1290,7 +1307,46 @@
     "showQr": "Показать QR",
     "qrAlt": "QR-код для {url}",
     "qrDesc": "Отсканируйте, чтобы открыть резюме на любом устройстве, или добавьте SVG на визитку.",
-    "downloadSvg": "Скачать SVG"
+    "downloadSvg": "Скачать SVG",
+    "discovery": {
+      "heading": "ИИ-поиск и Каталог Кандидатов",
+      "configure": "Настроить",
+      "hide": "Скрыть",
+      "discoverableLabel": "Открыть для безопасного поиска и рекрутеров",
+      "discoverableDesc": "Публикует llms.txt и JSON-LD без личных контактов и добавляет в каталог /talent.",
+      "proBadge": "Pro",
+      "upgradeRequired": "Перейдите на Pro для включения публичного поиска.",
+      "headlineLabel": "Публичный заголовок",
+      "headlinePlaceholder": "напр. Staff Backend Engineer",
+      "regionLabel": "Регион (без точного адреса)",
+      "regionPlaceholder": "напр. Удалённо / Европа",
+      "roleTagsLabel": "Теги должностей",
+      "roleTagsPlaceholder": "Backend, Архитектура, Go",
+      "availabilityLabel": "Статус поиска",
+      "availability": {
+        "open": "Активно ищу",
+        "passive": "Рассмотрю предложения",
+        "not_looking": "Не ищу"
+      },
+      "workModesLabel": "Формат работы",
+      "workModes": {
+        "remote": "Удалённо",
+        "hybrid": "Гибрид",
+        "onsite": "В офисе"
+      },
+      "contextVaultLabel": "Дополнительный контекст (для ответов по резюме)",
+      "contextVaultPlaceholder": "Полезные детали архитектуры и опыта, которые можно уточнить без перегрузки PDF.",
+      "allowAiQaLabel": "Разрешить вопросы рекрутеров по резюме",
+      "saveButton": "Сохранить настройки поиска",
+      "saving": "Сохранение...",
+      "savedToast": "Настройки поиска сохранены",
+      "saveError": "Не удалось сохранить настройки",
+      "endpointsHeading": "Машиночитаемые ссылки активны",
+      "llmsLink": "llms.txt",
+      "jsonLdLink": "JSON-LD",
+      "directoryLink": "Открыть каталог /talent",
+      "copy": "Копировать"
+    }
   },
   "premium": {
     "title": "Перейти на Pro",
@@ -1638,5 +1694,33 @@
     "aiErrorSuggestSkills": "Не удалось предложить навыки. Попробуйте снова.",
     "aiErrorImproveSummary": "Не удалось улучшить описание. Попробуйте снова.",
     "suggestSkills": "Предложить навыки"
+  },
+  "talent": {
+    "metaTitle": "Каталог Кандидатов | civy.live",
+    "metaDescription": "Публичные резюме для поиска рекрутерами и ИИ-агентами без утечки личных данных.",
+    "badge": "Каталог без личных данных",
+    "title": "Открытые Профили Кандидатов",
+    "subtitle": "Добровольно опубликованные профили. Email, телефоны и адреса удаляются автоматически.",
+    "searchPlaceholder": "Поиск по роли, навыку или региону...",
+    "allAvailability": "Любой статус",
+    "allWorkModes": "Любой формат",
+    "availability": {
+      "open": "Открыт к найму",
+      "passive": "Смотрит",
+      "not_looking": "На паузе"
+    },
+    "workModes": {
+      "remote": "Удалённо",
+      "hybrid": "Гибрид",
+      "onsite": "В офисе"
+    },
+    "emptyTitle": "Подходящих профилей пока нет",
+    "emptyBody": "Сбросьте фильтры или включите публикацию в настройках доступа резюме.",
+    "viewProfile": "Открыть резюме",
+    "llmsTxt": "llms.txt",
+    "jsonLd": "profile.json",
+    "rolesCount": "Ролей: {count}",
+    "mcpNote": "MCP-точка для агентов: POST /api/mcp/talent (только чтение, без PII)",
+    "backHome": "На главную civy.live"
   }
 }

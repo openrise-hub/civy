@@ -1,5 +1,7 @@
 "use client";
 
+import { AskResumeDrawer } from "@/components/public/AskResumeDrawer";
+
 import type * as React from "react";
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
@@ -218,6 +220,55 @@ function usePublicPdfTranslations() {
   );
 }
 
+function resolveViewerTitle(
+  fullName: string,
+  jobTitle: string | undefined,
+  fallback: string,
+): string {
+  if (!fullName) return fallback;
+  return jobTitle ? `${fullName} - ${jobTitle}` : fullName;
+}
+
+function resolveCandidateLabel(fullName: string, fallback: string): string {
+  return fullName.trim().length > 0 ? fullName : fallback;
+}
+
+function PublicCanvasStage({
+  viewportRef,
+  sheetRef,
+  scaledWidth,
+  scaledHeight,
+  sheetWidth,
+  effectiveZoom,
+  resumeData,
+}: {
+  viewportRef: React.RefObject<HTMLDivElement | null>;
+  sheetRef: React.RefObject<HTMLDivElement | null>;
+  scaledWidth: number;
+  scaledHeight: number | undefined;
+  sheetWidth: number;
+  effectiveZoom: number;
+  resumeData: ReturnType<typeof hydrateResumeFromRecord>;
+}): React.JSX.Element {
+  return (
+    <main ref={viewportRef} className="flex-1 overflow-x-auto overflow-y-visible px-4 pt-4 pb-10 civy-view-enter print:overflow-visible print:p-0">
+      <div
+        className="mx-auto print:w-auto! print:h-auto!"
+        style={{ width: `${String(scaledWidth)}px`, ...(scaledHeight ? { height: `${String(scaledHeight)}px` } : {}) }}
+      >
+        <div
+          ref={sheetRef}
+          data-print-sheet="true"
+          className="origin-top-left transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none print:w-auto! print:transform-none!"
+          style={{ width: `${String(sheetWidth)}px`, transform: `scale(${String(effectiveZoom)})` }}
+        >
+          <ResumePreview resume={resumeData} />
+        </div>
+      </div>
+    </main>
+  );
+}
+
 export function PublicResumeViewer({
   resume,
   slug,
@@ -247,19 +298,14 @@ export function PublicResumeViewer({
   const effectiveZoom = manualZoom ?? fitScale;
   const scaledWidth = Math.round(sheetWidth * effectiveZoom);
   const scaledHeight = sheetHeight > 0 ? Math.round(sheetHeight * effectiveZoom) : undefined;
-  const displayTitle = resumeData.personal.fullName
-    ? `${resumeData.personal.fullName}${resumeData.personal.jobTitle ? ` - ${resumeData.personal.jobTitle}` : ""}`
-    : resume.title;
+  const displayTitle = resolveViewerTitle(resumeData.personal.fullName, resumeData.personal.jobTitle, resume.title);
+  const candidateLabel = resolveCandidateLabel(resumeData.personal.fullName, resume.title);
 
   const handleDownload = async (): Promise<void> => {
     setDownloading(true);
-    try {
-      await downloadPublicResumePdf(resumeData, translations);
-    } catch {
-      toastManager.add({ type: "error", title: t("failedPdf") });
-    } finally {
-      setDownloading(false);
-    }
+    try { await downloadPublicResumePdf(resumeData, translations); }
+    catch { toastManager.add({ type: "error", title: t("failedPdf") }); }
+    finally { setDownloading(false); }
   };
 
   const handleCopyLink = (): void => {
@@ -288,26 +334,21 @@ export function PublicResumeViewer({
         onDownload={() => { void handleDownload(); }}
       />
       <div className="flex flex-1 flex-col lg:flex-row">
-        <main ref={viewportRef} className="flex-1 overflow-x-auto overflow-y-visible px-4 pt-4 pb-10 civy-view-enter print:overflow-visible print:p-0">
-          <div
-            className="mx-auto print:w-auto! print:h-auto!"
-            style={{ width: `${String(scaledWidth)}px`, ...(scaledHeight ? { height: `${String(scaledHeight)}px` } : {}) }}
-          >
-            <div
-              ref={sheetRef}
-              data-print-sheet="true"
-              className="origin-top-left transition-transform duration-150 ease-[cubic-bezier(0.23,1,0.32,1)] motion-reduce:transition-none print:w-auto! print:transform-none!"
-              style={{ width: `${String(sheetWidth)}px`, transform: `scale(${String(effectiveZoom)})` }}
-            >
-              <ResumePreview resume={resumeData} />
-            </div>
-          </div>
-        </main>
+        <PublicCanvasStage
+          viewportRef={viewportRef}
+          sheetRef={sheetRef}
+          scaledWidth={scaledWidth}
+          scaledHeight={scaledHeight}
+          sheetWidth={sheetWidth}
+          effectiveZoom={effectiveZoom}
+          resumeData={resumeData}
+        />
         {reviewMode && reviewToken ? (
           <PublicReviewSidebar slug={slug} reviewToken={reviewToken} sectionTitles={resumeData.sections.map((s) => s.title)} initialNotes={initialReviewNotes} />
         ) : null}
       </div>
       <PublicViewerFooter builtWithLabel={translations.builtWith} />
+      <AskResumeDrawer slug={slug} candidateName={candidateLabel} />
     </div>
   );
 }

@@ -492,7 +492,24 @@
     "goToSite": "Civy पर जाएँ",
     "notFoundTitle": "रिज़्यूमे नहीं मिला",
     "notFoundDescription": "यह साझा रिज़्यूमे मौजूद नहीं है या हटा दिया गया है।",
-    "goHome": "होम पर जाएँ"
+    "goHome": "होम पर जाएँ",
+    "ask": {
+      "trigger": "CV से पूछें",
+      "title": "{name} के बारे में पूछें",
+      "subtitle": "केवल इस सार्वजनिक प्रोफ़ाइल पर आधारित सटीक उत्तर।",
+      "disclaimer": "कोई निजी संपर्क नहीं दिखाया जाता; उत्तर केवल प्रोफ़ाइल से हैं।",
+      "placeholder": "प्रोजेक्ट्स, स्केल, या टेक स्टैक के बारे में पूछें...",
+      "submit": "पूछें",
+      "thinking": "प्रोफ़ाइल पढ़ी जा रही है...",
+      "q1": "सबसे मजबूत तकनीकी उपलब्धियां क्या हैं?",
+      "q2": "कौन सा प्रोडक्शन प्रभाव या स्केल दिखाया गया है?",
+      "q3": "यह अनुभव किन भूमिकाओं के लिए सबसे उपयुक्त है?",
+      "outOfScope": "सार्वजनिक प्रोफ़ाइल में नहीं है",
+      "factsHeading": "प्रोफ़ाइल प्रमाण",
+      "errorGeneric": "अभी उत्तर नहीं मिल सका। कृपया पुनः प्रयास करें।",
+      "errorRateLimit": "बहुत अधिक प्रश्न भेजे गए। कृपया प्रतीक्षा करें।",
+      "errorDisabled": "इस लिंक के लिए प्रश्नोत्तर बंद है।"
+    }
   },
   "sandbox": {
     "metaTitle": "Civy लाइव संपादक आज़माएँ - civy.live",
@@ -1290,7 +1307,46 @@
     "showQr": "QR दिखाएँ",
     "qrAlt": "{url} के लिए QR कोड",
     "qrDesc": "किसी भी डिवाइस पर यह लाइव रिज़्यूमे खोलने के लिए स्कैन करें, या SVG को बिज़नेस कार्ड पर लगाएँ।",
-    "downloadSvg": "SVG डाउनलोड करें"
+    "downloadSvg": "SVG डाउनलोड करें",
+    "discovery": {
+      "heading": "AI खोज और टैलेंट डायरेक्टरी",
+      "configure": "कॉन्फ़िगर करें",
+      "hide": "छिपाएं",
+      "discoverableLabel": "सुरक्षित खोज व रिक्रूटर एजेंट्स के लिए उपलब्ध",
+      "discoverableDesc": "निजी संपर्क हटाकर llms.txt व JSON-LD प्रकाशित करें और /talent में जुड़ें।",
+      "proBadge": "Pro",
+      "upgradeRequired": "सुरक्षित डिस्कवरी चालू करने के लिए Pro में अपग्रेड करें।",
+      "headlineLabel": "सार्वजनिक शीर्षक",
+      "headlinePlaceholder": "जैसे: Staff Backend Engineer",
+      "regionLabel": "क्षेत्र (केवल शहर या टाइमज़ोन)",
+      "regionPlaceholder": "जैसे: Remote / India",
+      "roleTagsLabel": "लक्ष्य भूमिका टैग",
+      "roleTagsPlaceholder": "Backend, Distributed Systems, Go",
+      "availabilityLabel": "उपलब्धता",
+      "availability": {
+        "open": "भूमिका के लिए तैयार",
+        "passive": "विकल्प देख रहे हैं",
+        "not_looking": "उपलब्ध नहीं"
+      },
+      "workModesLabel": "कार्य प्रणाली",
+      "workModes": {
+        "remote": "रिमोट",
+        "hybrid": "हाइब्रिड",
+        "onsite": "ऑफिस"
+      },
+      "contextVaultLabel": "अतिरिक्त संदर्भ वॉल्ट (CV प्रश्नोत्तर के लिए)",
+      "contextVaultPlaceholder": "अतिरिक्त प्रोजेक्ट विवरण जो PDF को भारी किए बिना रिक्रूटर पूछ सकते हैं।",
+      "allowAiQaLabel": "CV पर प्रश्नोत्तर की अनुमति दें",
+      "saveButton": "डिस्कवरी सेटिंग्स सहेजें",
+      "saving": "सहेजा जा रहा है...",
+      "savedToast": "डिस्कवरी सेटिंग्स अपडेट हुईं",
+      "saveError": "डिस्कवरी सेटिंग्स सहेजी नहीं जा सकीं",
+      "endpointsHeading": "मशीन-पठनीय एंडपॉइंट सक्रिय",
+      "llmsLink": "llms.txt",
+      "jsonLdLink": "JSON-LD",
+      "directoryLink": "/talent खोलें",
+      "copy": "कॉपी करें"
+    }
   },
   "premium": {
     "title": "Pro में अपग्रेड करें",
@@ -1638,5 +1694,33 @@
     "aiErrorSuggestSkills": "कौशल सुझाव विफल। कृपया पुनः प्रयास करें।",
     "aiErrorImproveSummary": "सारांश सुधार विफल। कृपया पुनः प्रयास करें।",
     "suggestSkills": "कौशल सुझाएँ"
+  },
+  "talent": {
+    "metaTitle": "टैलेंट डायरेक्टरी | civy.live",
+    "metaDescription": "निजी डेटा सुरक्षा के साथ रिक्रूटर्स और सुरक्षित एजेंट्स के लिए वैकल्पिक प्रोफ़ाइल।",
+    "badge": "जीरो-PII प्रमाणित डायरेक्टरी",
+    "title": "सार्वजनिक टैलेंट खोजें",
+    "subtitle": "हायरिंग टीमों के लिए सुरक्षित सार्वजनिक प्रोफ़ाइल। ईमेल, फ़ोन और घर का पता स्वतः हटाया जाता है।",
+    "searchPlaceholder": "भूमिका, कौशल या क्षेत्र से फ़िल्टर करें...",
+    "allAvailability": "सभी उपलब्धता",
+    "allWorkModes": "सभी कार्य मोड",
+    "availability": {
+      "open": "उपलब्ध",
+      "passive": "खोज में",
+      "not_looking": "विराम"
+    },
+    "workModes": {
+      "remote": "रिमोट",
+      "hybrid": "हाइब्रिड",
+      "onsite": "ऑफिस"
+    },
+    "emptyTitle": "कोई मेल खाने वाली प्रोफ़ाइल नहीं",
+    "emptyBody": "फ़िल्टर बदलें या अपने शेयर पैनल में सुरक्षित डिस्कवरी चालू करें।",
+    "viewProfile": "रेज़्यूमे देखें",
+    "llmsTxt": "llms.txt",
+    "jsonLd": "profile.json",
+    "rolesCount": "{count} भूमिकाएं",
+    "mcpNote": "एजेंट एंडपॉइंट: POST /api/mcp/talent (रीड-ओनली जीरो-PII)",
+    "backHome": "civy.live पर लौटें"
   }
 }

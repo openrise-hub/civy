@@ -492,7 +492,24 @@
     "goToSite": "Go to Civy",
     "notFoundTitle": "Resume not found",
     "notFoundDescription": "This shared resume does not exist or has been removed.",
-    "goHome": "Go Home"
+    "goHome": "Go Home",
+    "ask": {
+      "trigger": "Ask this CV",
+      "title": "Ask about {name}",
+      "subtitle": "Verified answers grounded only in this public career profile.",
+      "disclaimer": "Zero PII exposed; answers cite this profile only.",
+      "placeholder": "Ask about projects, scale, leadership, or stack...",
+      "submit": "Ask",
+      "thinking": "Reading profile...",
+      "q1": "What are the strongest technical highlights?",
+      "q2": "What scale or production impact is demonstrated?",
+      "q3": "Which roles fit this background best?",
+      "outOfScope": "Not covered in public profile",
+      "factsHeading": "Profile Evidence",
+      "errorGeneric": "Could not answer that right now. Please try again.",
+      "errorRateLimit": "Too many questions right now. Please wait a moment.",
+      "errorDisabled": "Q&A is currently unavailable for this link."
+    }
   },
   "sandbox": {
     "metaTitle": "Try Civy Live Editor - civy.live",
@@ -1290,7 +1307,46 @@
     "showQr": "Show QR",
     "qrAlt": "QR code for {url}",
     "qrDesc": "Scan to open this live resume on any device, or drop the SVG onto a business card.",
-    "downloadSvg": "Download SVG"
+    "downloadSvg": "Download SVG",
+    "discovery": {
+      "heading": "AI Search & Talent Directory",
+      "configure": "Configure",
+      "hide": "Hide",
+      "discoverableLabel": "Discoverable to search & hiring agents",
+      "discoverableDesc": "Publish zero-PII llms.txt & JSON-LD endpoints and list in /talent. Personal email, phone, and street address are always stripped.",
+      "proBadge": "Pro",
+      "upgradeRequired": "Upgrade to Pro to publish in Safe Discovery.",
+      "headlineLabel": "Public headline",
+      "headlinePlaceholder": "e.g. Staff Backend Engineer (Distributed Systems)",
+      "regionLabel": "Region (city/timezone only)",
+      "regionPlaceholder": "e.g. Remote / North America",
+      "roleTagsLabel": "Target role tags",
+      "roleTagsPlaceholder": "Staff Engineer, Systems Architect, Go",
+      "availabilityLabel": "Availability",
+      "availability": {
+        "open": "Open to roles",
+        "passive": "Passively exploring",
+        "not_looking": "Not looking"
+      },
+      "workModesLabel": "Work modes",
+      "workModes": {
+        "remote": "Remote",
+        "hybrid": "Hybrid",
+        "onsite": "On-site"
+      },
+      "contextVaultLabel": "Additional Context Vault (for Ask this CV)",
+      "contextVaultPlaceholder": "Extra architecture notes or project details visitors and recruiters can query without cluttering your PDF.",
+      "allowAiQaLabel": "Allow grounded Ask this CV Q&A",
+      "saveButton": "Save Discovery Settings",
+      "saving": "Saving...",
+      "savedToast": "Discovery settings updated",
+      "saveError": "Could not save discovery settings",
+      "endpointsHeading": "Machine-readable endpoints active",
+      "llmsLink": "llms.txt",
+      "jsonLdLink": "JSON-LD",
+      "directoryLink": "Open /talent directory",
+      "copy": "Copy"
+    }
   },
   "premium": {
     "title": "Upgrade to Pro",
@@ -1638,5 +1694,33 @@
     "aiErrorSuggestSkills": "Failed to suggest skills. Please try again.",
     "aiErrorImproveSummary": "Failed to improve summary. Please try again.",
     "suggestSkills": "Suggest Skills"
+  },
+  "talent": {
+    "metaTitle": "Safe Talent Directory | civy.live",
+    "metaDescription": "Opted-in career profiles built for clean recruiter search and safe agent discovery with zero personal PII exposed.",
+    "badge": "Zero-PII Verified Directory",
+    "title": "Discover Opted-In Talent",
+    "subtitle": "Public candidate profiles curated for hiring teams and structured agents. Personal email, phone numbers, and street addresses are stripped automatically.",
+    "searchPlaceholder": "Filter by role, skill, keyword, or region...",
+    "allAvailability": "All availability",
+    "allWorkModes": "All work modes",
+    "availability": {
+      "open": "Open to roles",
+      "passive": "Exploring",
+      "not_looking": "Paused"
+    },
+    "workModes": {
+      "remote": "Remote",
+      "hybrid": "Hybrid",
+      "onsite": "On-site"
+    },
+    "emptyTitle": "No matching public profiles yet",
+    "emptyBody": "Try clearing a filter or turn on Safe Discovery inside your Civy resume Share settings.",
+    "viewProfile": "View Resume",
+    "llmsTxt": "llms.txt",
+    "jsonLd": "profile.json",
+    "rolesCount": "{count} roles",
+    "mcpNote": "Agent endpoint: POST /api/mcp/talent (read-only zero-PII directory tools)",
+    "backHome": "Back to civy.live"
   }
 }

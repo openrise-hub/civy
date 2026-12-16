@@ -1,11 +1,13 @@
 import type { MetadataRoute } from "next";
 import { getAppUrl } from "@/lib/edition";
+import { listDiscoverableSitemapEntries } from "@/lib/resumes/discovery-queries";
 
-export default function sitemap(): MetadataRoute.Sitemap {
+export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = getAppUrl();
   const lastModified = new Date("2026-04-01");
+  const profiles = await listDiscoverableSitemapEntries();
 
-  return [
+  const staticRoutes: MetadataRoute.Sitemap = [
     {
       url: baseUrl,
       lastModified,
@@ -17,6 +19,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
       lastModified,
       changeFrequency: "weekly",
       priority: 0.9,
+    },
+    {
+      url: `${baseUrl}/talent`,
+      lastModified: new Date(),
+      changeFrequency: "daily",
+      priority: 0.85,
     },
     {
       url: `${baseUrl}/legal`,
@@ -43,4 +51,13 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.4,
     },
   ];
+
+  const profileRoutes: MetadataRoute.Sitemap = profiles.map((entry) => ({
+    url: `${baseUrl}/p/${entry.slug}`,
+    lastModified: new Date(entry.updatedAt),
+    changeFrequency: "weekly",
+    priority: 0.7,
+  }));
+
+  return [...staticRoutes, ...profileRoutes];
 }

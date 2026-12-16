@@ -492,7 +492,24 @@
     "goToSite": "Ir para o Civy",
     "notFoundTitle": "Currículo não encontrado",
     "notFoundDescription": "Este currículo compartilhado não existe ou foi removido.",
-    "goHome": "Ir para o início"
+    "goHome": "Ir para o início",
+    "ask": {
+      "trigger": "Perguntar ao CV",
+      "title": "Perguntar sobre {name}",
+      "subtitle": "Respostas baseadas apenas neste perfil público.",
+      "disclaimer": "Sem dados pessoais; respostas citam apenas este perfil.",
+      "placeholder": "Pergunte sobre projetos, escala ou stack...",
+      "submit": "Enviar",
+      "thinking": "Lendo perfil...",
+      "q1": "Quais são os maiores destaques técnicos?",
+      "q2": "Qual impacto em produção é demonstrado?",
+      "q3": "Quais cargos combinam melhor com este perfil?",
+      "outOfScope": "Não informado no perfil público",
+      "factsHeading": "Evidências do Perfil",
+      "errorGeneric": "Não foi possível responder agora. Tente novamente.",
+      "errorRateLimit": "Muitas perguntas seguidas. Aguarde um momento.",
+      "errorDisabled": "Perguntas com IA desativadas para este link."
+    }
   },
   "sandbox": {
     "metaTitle": "Experimente o Editor ao Vivo do Civy - civy.live",
@@ -1290,7 +1307,46 @@
     "showQr": "Mostrar QR",
     "qrAlt": "Código QR para {url}",
     "qrDesc": "Escaneie para abrir este currículo ao vivo em qualquer dispositivo ou adicione o SVG a um cartão de visitas.",
-    "downloadSvg": "Baixar SVG"
+    "downloadSvg": "Baixar SVG",
+    "discovery": {
+      "heading": "Busca por IA e Diretório de Talentos",
+      "configure": "Configurar",
+      "hide": "Ocultar",
+      "discoverableLabel": "Visível para buscas seguras e recrutadores",
+      "discoverableDesc": "Publica llms.txt e JSON-LD sem contato privado e lista o perfil em /talent.",
+      "proBadge": "Pro",
+      "upgradeRequired": "Assine o Pro para ativar a descoberta pública.",
+      "headlineLabel": "Título público",
+      "headlinePlaceholder": "ex. Staff Backend Engineer",
+      "regionLabel": "Região (apenas cidade/fuso)",
+      "regionPlaceholder": "ex. Remoto / Américas",
+      "roleTagsLabel": "Tags de cargo",
+      "roleTagsPlaceholder": "Backend, Sistemas, Go",
+      "availabilityLabel": "Disponibilidade",
+      "availability": {
+        "open": "Disponível",
+        "passive": "Aberto a propostas",
+        "not_looking": "Indisponível"
+      },
+      "workModesLabel": "Modelo de trabalho",
+      "workModes": {
+        "remote": "Remoto",
+        "hybrid": "Híbrido",
+        "onsite": "Presencial"
+      },
+      "contextVaultLabel": "Cofre de contexto extra (para Perguntar ao CV)",
+      "contextVaultPlaceholder": "Detalhes extras para recrutadores consultarem sem poluir o PDF.",
+      "allowAiQaLabel": "Permitir perguntas ao CV",
+      "saveButton": "Salvar Descoberta",
+      "saving": "Salvando...",
+      "savedToast": "Configurações de descoberta salvas",
+      "saveError": "Erro ao salvar configurações",
+      "endpointsHeading": "Endpoints legíveis por máquina ativos",
+      "llmsLink": "llms.txt",
+      "jsonLdLink": "JSON-LD",
+      "directoryLink": "Abrir /talent",
+      "copy": "Copiar"
+    }
   },
   "premium": {
     "title": "Atualizar para Pro",
@@ -1638,5 +1694,33 @@
     "aiErrorSuggestSkills": "Falha ao sugerir habilidades. Tente novamente.",
     "aiErrorImproveSummary": "Falha ao melhorar o resumo. Tente novamente.",
     "suggestSkills": "Sugerir Habilidades"
+  },
+  "talent": {
+    "metaTitle": "Diretório de Talentos | civy.live",
+    "metaDescription": "Perfis profissionais públicos sem exposição de dados pessoais.",
+    "badge": "Diretório Zero-PII",
+    "title": "Descobrir Talentos Públicos",
+    "subtitle": "Perfis públicos para recrutadores e agentes estruturados. E-mails, telefones e endereços são removidos automaticamente.",
+    "searchPlaceholder": "Filtrar por cargo, habilidade ou região...",
+    "allAvailability": "Toda disponibilidade",
+    "allWorkModes": "Todos os modelos",
+    "availability": {
+      "open": "Disponível",
+      "passive": "Explorando",
+      "not_looking": "Pausado"
+    },
+    "workModes": {
+      "remote": "Remoto",
+      "hybrid": "Híbrido",
+      "onsite": "Presencial"
+    },
+    "emptyTitle": "Nenhum perfil correspondente",
+    "emptyBody": "Limpe os filtros ou ative a descoberta segura nas configurações de compartilhamento.",
+    "viewProfile": "Ver Currículo",
+    "llmsTxt": "llms.txt",
+    "jsonLd": "profile.json",
+    "rolesCount": "{count} cargos",
+    "mcpNote": "Endpoint MCP: POST /api/mcp/talent (somente leitura, sem PII)",
+    "backHome": "Voltar ao civy.live"
   }
 }
