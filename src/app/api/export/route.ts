@@ -8,8 +8,10 @@ async function fetchUserExportData(supabase: SupabaseClient, userId: string): Pr
   resumes: unknown[];
   resumeHistory: unknown[];
   events: unknown[];
+  careerEntries: unknown[];
+  careerMemories: unknown[];
 } | { ok: false }> {
-  const [profileRes, resumesRes, historyRes, eventsRes] = await Promise.all([
+  const [profileRes, resumesRes, historyRes, eventsRes, entriesRes, memoriesRes] = await Promise.all([
     supabase
       .from("profiles")
       .select("id, is_premium, premium_tier, premium_until, locale, theme, personal_profile, updated_at")
@@ -30,14 +32,33 @@ async function fetchUserExportData(supabase: SupabaseClient, userId: string): Pr
       .select("id, resume_id, event_type, metadata, created_at")
       .eq("user_id", userId)
       .order("created_at", { ascending: false }),
+    supabase
+      .from("career_entries")
+      .select("id, kind, title, organization, date_start, date_end, base_description, tags, metrics, created_at, updated_at")
+      .eq("user_id", userId)
+      .order("updated_at", { ascending: false }),
+    supabase
+      .from("career_memories")
+      .select("id, entry_id, note, source, tags, created_at")
+      .eq("user_id", userId)
+      .order("created_at", { ascending: false }),
   ]);
 
-  if (profileRes.error || resumesRes.error || historyRes.error || eventsRes.error) {
+  if (
+    profileRes.error ||
+    resumesRes.error ||
+    historyRes.error ||
+    eventsRes.error ||
+    entriesRes.error ||
+    memoriesRes.error
+  ) {
     console.error("GDPR export query failed:", {
       profileError: profileRes.error,
       resumesError: resumesRes.error,
       historyError: historyRes.error,
       eventsError: eventsRes.error,
+      entriesError: entriesRes.error,
+      memoriesError: memoriesRes.error,
     });
     return { ok: false };
   }
@@ -48,6 +69,8 @@ async function fetchUserExportData(supabase: SupabaseClient, userId: string): Pr
     resumes: resumesRes.data,
     resumeHistory: historyRes.data,
     events: eventsRes.data,
+    careerEntries: entriesRes.data,
+    careerMemories: memoriesRes.data,
   };
 }
 
@@ -75,6 +98,8 @@ export async function GET(): Promise<NextResponse> {
     resumes: fetched.resumes,
     resumeHistory: fetched.resumeHistory,
     events: fetched.events,
+    careerEntries: fetched.careerEntries,
+    careerMemories: fetched.careerMemories,
   };
 
   return new NextResponse(JSON.stringify(exportData, null, 2), {

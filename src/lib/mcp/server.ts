@@ -1,6 +1,11 @@
 import { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import type { CallToolResult } from "@modelcontextprotocol/sdk/types.js";
 import { tailorResumeForJobForMcp } from "./job-tailor";
+import {
+  compileCvForRoleForMcp,
+  listCareerLedgerForMcp,
+  logCareerMilestoneForMcp,
+} from "./ledger-service";
 import { registerCivyResourcesAndPrompts } from "./resources-prompts";
 import {
   checkReadinessForMcp,
@@ -14,11 +19,14 @@ import {
 } from "./resume-service";
 import {
   checkReadinessShape,
+  compileCvForRoleShape,
   createResumeShape,
   exportResumePdfShape,
   getResumeShape,
+  listCareerLedgerShape,
   listResumesShape,
   listTemplatesShape,
+  logCareerMilestoneShape,
   publishResumeShape,
   renderYamlToPdfShape,
   tailorResumeShape,
@@ -149,6 +157,18 @@ function registerReadTools(server: McpServer, userId: string): void {
     async ({ resumeId, includeBase64 }) =>
       buildPdfToolResult(await exportResumePdfForMcp(userId, resumeId, Boolean(includeBase64))),
   );
+
+  server.registerTool(
+    "list_career_ledger",
+    {
+      title: "List Career Memory Ledger",
+      description:
+        "Read the authenticated user's canonical career entries (roles, projects, education, skills) and timestamped career memories.",
+      inputSchema: listCareerLedgerShape,
+      annotations: READ_ONLY_ANNOTATIONS,
+    },
+    async () => fromServiceResult(await listCareerLedgerForMcp(userId)),
+  );
 }
 
 function registerWriteTools(server: McpServer, userId: string): void {
@@ -210,6 +230,30 @@ function registerWriteTools(server: McpServer, userId: string): void {
       annotations: WRITE_IDEMPOTENT_ANNOTATIONS,
     },
     async (args) => buildPdfToolResult(await renderYamlToPdfForMcp(userId, args)),
+  );
+
+  server.registerTool(
+    "log_career_milestone",
+    {
+      title: "Log Career Milestone",
+      description:
+        "Append a real achievement, launch metric, or work milestone to the user's continuous Career Memory Ledger.",
+      inputSchema: logCareerMilestoneShape,
+      annotations: WRITE_NON_IDEMPOTENT_ANNOTATIONS,
+    },
+    async (args) => fromServiceResult(await logCareerMilestoneForMcp(userId, args)),
+  );
+
+  server.registerTool(
+    "compile_cv_for_role",
+    {
+      title: "Compile CV From Career Ledger",
+      description:
+        "Compile a role-targeted Civy resume strictly from the user's Career Memory Ledger and save it to their workspace.",
+      inputSchema: compileCvForRoleShape,
+      annotations: WRITE_NON_IDEMPOTENT_ANNOTATIONS,
+    },
+    async (args) => fromServiceResult(await compileCvForRoleForMcp(userId, args)),
   );
 }
 

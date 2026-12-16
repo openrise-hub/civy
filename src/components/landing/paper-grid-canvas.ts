@@ -72,20 +72,26 @@ export function decayGridCells(cells: Map<string, GridCellState>): boolean {
   return hasActive;
 }
 
+interface DrawGridOptions {
+  tileSize?: number;
+  lineColor?: string;
+}
+
 function drawStaticLines(
   ctx: CanvasRenderingContext2D,
   width: number,
   height: number,
+  options: { tileSize: number; lineColor: string },
 ): void {
-  ctx.strokeStyle = "rgba(11, 18, 21, 0.036)";
+  ctx.strokeStyle = options.lineColor;
   ctx.lineWidth = 1;
   ctx.beginPath();
 
-  for (let x = 0; x <= width; x += GRID_TILE_SIZE) {
+  for (let x = 0; x <= width; x += options.tileSize) {
     ctx.moveTo(x + 0.5, 0);
     ctx.lineTo(x + 0.5, height);
   }
-  for (let y = 0; y <= height; y += GRID_TILE_SIZE) {
+  for (let y = 0; y <= height; y += options.tileSize) {
     ctx.moveTo(0, y + 0.5);
     ctx.lineTo(width, y + 0.5);
   }
@@ -97,29 +103,33 @@ export function drawPaperGrid(
   width: number,
   height: number,
   cells: Map<string, GridCellState>,
+  options?: DrawGridOptions,
 ): void {
+  const tileSize = options?.tileSize ?? GRID_TILE_SIZE;
+  const lineColor = options?.lineColor ?? "rgba(11, 18, 21, 0.036)";
   ctx.clearRect(0, 0, width, height);
-  drawStaticLines(ctx, width, height);
+  drawStaticLines(ctx, width, height, { tileSize, lineColor });
 
-  ctx.font = "600 10px ui-sans-serif, system-ui, sans-serif";
+  const fontSize = tileSize < 36 ? 8 : 10;
+  ctx.font = `600 ${String(fontSize)}px ui-sans-serif, system-ui, sans-serif`;
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
 
   for (const cell of cells.values()) {
-    const x = cell.col * GRID_TILE_SIZE;
-    const y = cell.row * GRID_TILE_SIZE;
+    const x = cell.col * tileSize;
+    const y = cell.row * tileSize;
     const alpha = Math.min(1, cell.heat + cell.pulse * 0.4);
 
     ctx.fillStyle = `rgba(5, 150, 105, ${(alpha * 0.095).toFixed(3)})`;
-    ctx.fillRect(x + 1, y + 1, GRID_TILE_SIZE - 2, GRID_TILE_SIZE - 2);
+    ctx.fillRect(x + 1, y + 1, tileSize - 2, tileSize - 2);
 
     ctx.strokeStyle = `rgba(5, 150, 105, ${(alpha * 0.36).toFixed(3)})`;
-    ctx.strokeRect(x + 1.5, y + 1.5, GRID_TILE_SIZE - 3, GRID_TILE_SIZE - 3);
+    ctx.strokeRect(x + 1.5, y + 1.5, tileSize - 3, tileSize - 3);
 
     const glyph = getCellEasterGlyph(cell.col, cell.row);
     if (glyph) {
       ctx.fillStyle = `rgba(5, 150, 105, ${(alpha * 0.88).toFixed(3)})`;
-      ctx.fillText(glyph, x + GRID_TILE_SIZE / 2, y + GRID_TILE_SIZE / 2);
+      ctx.fillText(glyph, x + tileSize / 2, y + tileSize / 2);
     }
   }
 }
