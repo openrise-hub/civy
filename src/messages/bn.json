@@ -118,6 +118,20 @@
         "modernExecutive": "Carbon / নির্বাহী",
         "creativeClassic": "সৃজনশীল / ক্লাসিক",
         "minimalAcademic": "সাদামাটা / একাডেমিক"
+      },
+      "easterEggs": {
+        "cornerAria": "ড্রাফটিং রেজিস্ট্রেশন চিহ্ন টগল করুন",
+        "cornerProgress": "রেজিস্ট্রেশন {count}/4",
+        "cornersLocked": "4/4 প্রেস ক্যালিব্রেটেড। প্রিন্টের জন্য প্রস্তুত।",
+        "glyphA4": "A4 · 210 x 297 মিমি ISO 216",
+        "glyphAts": "ATS · নির্ভুল টেক্সট, কোনো লেআউট টেবিল ছাড়া",
+        "glyphPdf": "PDF · নির্দিষ্ট ভেক্টর প্রিন্ট জ্যামিতি",
+        "glyphCv": "CV · এক ক্যারিয়ার রেকর্ড, যেকোনো সম্পাদকীয় রূপ",
+        "glyphRatio": "1:1 · লাইভ প্রিভিউ রপ্তানি করা PDF এর সাথে হুবহু মেলে",
+        "glyphEmerald": "#059669 · Civy-এর সঠিক পান্না সবুজ",
+        "glyphDimensions": "210x297 · আসল কাগজের অনুপাত",
+        "glyphPlus": "+ · গোপন রেজিস্ট্রেশন চিহ্ন পাওয়া গেছে",
+        "matTap": "ড্রাফটিং ম্যাট · উজ্জ্বল প্রতীক বা কোণার চিহ্নে ক্লিক করে দেখুন"
       }
     },
     "discipline": {
@@ -1259,7 +1273,8 @@
       "daysHours": "{days}দিন {hours}ঘন্টা",
       "hoursOnly": "{hours}ঘন্টা",
       "lessThanHour": "< ১ঘন্টা"
-    }
+    },
+    "careerLedger": "ক্যারিয়ার লেজার"
   },
   "share": {
     "title": "শেয়ার করুন",
@@ -1694,6 +1709,100 @@
     "aiErrorSuggestSkills": "দক্ষতা প্রস্তাব ব্যর্থ হয়েছে। আবার চেষ্টা করুন।",
     "aiErrorImproveSummary": "সারাংশ উন্নয়ন ব্যর্থ হয়েছে। আবার চেষ্টা করুন।",
     "suggestSkills": "দক্ষতা প্রস্তাব করুন"
+  },
+  "ledger": {
+    "title": "ধারাবাহিক ক্যারিয়ার লেজার",
+    "subtitle": "আপনার পদ, প্রজেক্ট, মেট্রিক্স ও অর্জনের স্থায়ী রেকর্ড। যেকোনো পদের জন্য এক ক্লিকে উপযোগী CV তৈরি করুন।",
+    "syncFromResumes": "CV থেকে সিংক করুন",
+    "syncing": "সিংক হচ্ছে...",
+    "addEntry": "এন্ট্রি যোগ করুন",
+    "emptyTitle": "আপনার ক্যারিয়ার লেজার এখনো খালি",
+    "emptyDesc": "বিদ্যমান জীবনবৃত্তান্ত থেকে সিংক করুন বা একটি পদ, প্রজেক্ট বা মাইলফলক যোগ করুন।",
+    "present": "বর্তমান",
+    "editEntryAria": "সম্পাদনা করুন",
+    "deleteEntryAria": "মুছে ফেলুন",
+    "memoriesCount": "{count}টি নোট",
+    "syncedToast": "আপনার জীবনবৃত্তান্ত থেকে {count}টি এন্ট্রি আনা হয়েছে",
+    "alreadySyncedToast": "আপনার লেজার ইতোমধ্যেই হালনাগাদ আছে",
+    "kinds": {
+      "role": "পদ",
+      "project": "প্রজেক্ট",
+      "education": "শিক্ষা",
+      "skill_group": "দক্ষতা",
+      "achievement": "অর্জন"
+    },
+    "compiledSections": {
+      "summary": "পেশাগত সারসংক্ষেপ",
+      "experience": "অভিজ্ঞতা",
+      "projects": "প্রজেক্ট",
+      "education": "শিক্ষা",
+      "skills": "দক্ষতা"
+    },
+    "compile": {
+      "title": "পদের জন্য CV তৈরি করুন",
+      "description": "শুরু থেকে লেখার দরকার নেই। লক্ষ্য পদ লিখুন এবং আপনার লেজার থেকে নিখুঁত জীবনবৃত্তান্ত তৈরি করুন।",
+      "targetRoleLabel": "লক্ষ্য পদ",
+      "targetRolePlaceholder": "স্টাফ ডিস্ট্রিবিউটেড সিস্টেমস ইঞ্জিনিয়ার",
+      "templateLabel": "টেমপ্লেট",
+      "jobDescriptionLabel": "চাকরির বিবরণ (ঐচ্ছিক)",
+      "jobDescriptionPlaceholder": "সঠিক অভিজ্ঞতা ও মেট্রিক্স বাছাই করতে চাকরির বিবরণ পেস্ট করুন...",
+      "compileButton": "উপযোগী CV তৈরি করুন",
+      "compiling": "তৈরি হচ্ছে...",
+      "compilingAria": "উপযোগী CV তৈরি হচ্ছে",
+      "compiledToast": "আপনার লেজার থেকে জীবনবৃত্তান্ত তৈরি হয়েছে",
+      "errorEmptyLedger": "প্রথমে অন্তত একটি এন্ট্রি বা মাইলফলক যোগ করুন",
+      "errorLimitFree": "ফ্রি সীমা পূর্ণ হয়েছে। Pro-তে আপগ্রেড করুন।",
+      "errorLimitPro": "জীবনবৃত্তান্তের সীমা পূর্ণ হয়েছে।",
+      "errorAiFailed": "এখন CV তৈরি করা যায়নি। আবার চেষ্টা করুন।",
+      "errorInvalidInput": "অনুগ্রহ করে সঠিক লক্ষ্য পদ দিন।",
+      "errorGeneric": "সংকলন ব্যর্থ হয়েছে।"
+    },
+    "entryDialog": {
+      "addTitle": "ক্যারিয়ার এন্ট্রি যোগ করুন",
+      "editTitle": "ক্যারিয়ার এন্ট্রি সম্পাদনা",
+      "description": "মূল তথ্য একবার সংরক্ষণ করুন এবং প্রতিটি নতুন CV-তে ব্যবহার করুন।",
+      "kindLabel": "ধরন",
+      "titleLabel": "শিরোনাম / পদ / ডিগ্রি",
+      "titlePlaceholder": "সিনিয়র ব্যাকএন্ড ইঞ্জিনিয়ার",
+      "organizationLabel": "প্রতিষ্ঠান",
+      "organizationPlaceholder": "Acme Cloud",
+      "dateStartLabel": "শুরু",
+      "dateStartPlaceholder": "জানু ২০২২",
+      "dateEndLabel": "শেষ",
+      "dateEndPlaceholder": "বর্তমান",
+      "descriptionLabel": "প্রেক্ষাপট ও দায়িত্ব",
+      "descriptionPlaceholder": "আপনি কী তৈরি বা পরিচালনা করেছেন? বাস্তব তথ্য ভবিষ্যতের CV-কে আরও নিখুঁত করে।",
+      "metricsLabel": "যাচাইকৃত ফলাফল (প্রতি লাইনে একটি)",
+      "metricsPlaceholder": "p99 ল্যাটেন্সি ৪২০ms থেকে ৮৫ms-এ নামিয়েছি",
+      "tagsLabel": "দক্ষতা (কমা দিয়ে আলাদা)",
+      "tagsPlaceholder": "TypeScript, PostgreSQL, Kubernetes",
+      "cancel": "বাতিল",
+      "save": "সংরক্ষণ করুন",
+      "saving": "সংরক্ষণ হচ্ছে...",
+      "savedToast": "ক্যারিয়ার এন্ট্রি সংরক্ষিত হয়েছে",
+      "saveError": "ক্যারিয়ার এন্ট্রি সংরক্ষণ করা যায়নি"
+    },
+    "memories": {
+      "title": "ধারাবাহিক ক্যারিয়ার নোট",
+      "description": "কাজের অর্জন হওয়ার সাথে সাথেই লিখে রাখুন, অথবা MCP দিয়ে Claude/Cursor থেকে যোগ করুন।",
+      "notePlaceholder": "দৈনিক ৪০ হাজার চেকআউট চালানো বিলিং মাইগ্রেশন কোনো ডাউনটাইম ছাড়াই সম্পন্ন করেছি...",
+      "linkEntryLabel": "পদ বা প্রজেক্টের সাথে যুক্ত করুন",
+      "unlinked": "স্বতন্ত্র মাইলফলক",
+      "tagsPlaceholder": "ট্যাগ (ঐচ্ছিক)",
+      "logButton": "মাইলফলক যোগ করুন",
+      "logging": "সংরক্ষণ হচ্ছে...",
+      "addedToast": "মাইলফলক সংরক্ষিত হয়েছে",
+      "addError": "মাইলফলক সংরক্ষণ করা যায়নি",
+      "deleteError": "মাইলফলক মুছে ফেলা যায়নি",
+      "deleteAria": "মাইলফলক মুছুন",
+      "empty": "এখনো কোনো মাইলফলক নেই। কাজের সাফল্যগুলো এখানে জমা রাখুন।",
+      "sources": {
+        "manual": "ম্যানুয়াল",
+        "mcp": "MCP",
+        "import": "ইম্পোর্ট",
+        "onboarding": "অনবোর্ডিং"
+      }
+    }
   },
   "talent": {
     "metaTitle": "ট্যালেন্ট ডিরেক্টরি | civy.live",

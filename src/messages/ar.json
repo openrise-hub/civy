@@ -118,6 +118,20 @@
         "modernExecutive": "Carbon / تنفيذي",
         "creativeClassic": "إبداعي / كلاسيكي",
         "minimalAcademic": "بسيط / أكاديمي"
+      },
+      "easterEggs": {
+        "cornerAria": "تبديل علامة محاذاة الطباعة",
+        "cornerProgress": "المحاذاة {count}/4",
+        "cornersLocked": "تمت معايرة 4/4 وجاهز للطباعة.",
+        "glyphA4": "A4 · 210 x 297 مم ISO 216",
+        "glyphAts": "ATS · نص قابل للتحديد بالكامل دون جداول تخطيط",
+        "glyphPdf": "PDF · هندسة طباعة متجهة دقيقة",
+        "glyphCv": "CV · سجل مهني واحد بأي أسلوب تحريري",
+        "glyphRatio": "1:1 · المعاينة تطابق ملف PDF المصدر تماما",
+        "glyphEmerald": "#059669 · درجة الزمرد الدقيقة من Civy",
+        "glyphDimensions": "210x297 · نسبة الورق الحقيقية",
+        "glyphPlus": "+ · تم العثور على علامة تسجيل مخفية",
+        "matTap": "لوح الرسم · جرب النقر على رمز مضيء أو علامة زاوية"
       }
     },
     "discipline": {
@@ -1259,7 +1273,8 @@
       "daysHours": "{days}ي {hours}س",
       "hoursOnly": "{hours}س",
       "lessThanHour": "< 1س"
-    }
+    },
+    "careerLedger": "سجل المسيرة"
   },
   "share": {
     "title": "مشاركة",
@@ -1694,6 +1709,100 @@
     "aiErrorSuggestSkills": "فشل اقتراح المهارات. يرجى المحاولة مرة أخرى.",
     "aiErrorImproveSummary": "فشل تحسين الملخص. يرجى المحاولة مرة أخرى.",
     "suggestSkills": "اقتراح المهارات"
+  },
+  "ledger": {
+    "title": "سجل الذاكرة المهنية",
+    "subtitle": "سجلك الدائم للأدوار والمشاريع والمقاييس والإنجازات. أنشئ سيرة مخصصة لأي وظيفة بنقرة واحدة.",
+    "syncFromResumes": "مزامنة السير",
+    "syncing": "جار المزامنة...",
+    "addEntry": "إضافة سجل",
+    "emptyTitle": "سجل مسيرتك فارغ حاليا",
+    "emptyDesc": "زامن البيانات من سيرك الحالية أو أضف دورا أو مشروعا أو إنجازا للبدء.",
+    "present": "الحالي",
+    "editEntryAria": "تعديل السجل",
+    "deleteEntryAria": "حذف السجل",
+    "memoriesCount": "{count} ملاحظات",
+    "syncedToast": "تم استيراد {count} سجلات من سيرك الذاتية",
+    "alreadySyncedToast": "سجلك محدث بالفعل",
+    "kinds": {
+      "role": "وظيفة",
+      "project": "مشروع",
+      "education": "تعليم",
+      "skill_group": "مهارات",
+      "achievement": "إنجاز"
+    },
+    "compiledSections": {
+      "summary": "ملخص مهني",
+      "experience": "الخبرة",
+      "projects": "المشاريع",
+      "education": "التعليم",
+      "skills": "المهارات"
+    },
+    "compile": {
+      "title": "توليد سيرة مخصصة لوظيفة",
+      "description": "لا تعد الكتابة من الصفر. أدخل المسمى الوظيفي المستهدف واجمع سيرة دقيقة من سجلك.",
+      "targetRoleLabel": "الوظيفة المستهدفة",
+      "targetRolePlaceholder": "مهندس أنظمة موزعة رئيسي",
+      "templateLabel": "القالب",
+      "jobDescriptionLabel": "وصف الوظيفة (اختياري)",
+      "jobDescriptionPlaceholder": "الصق وصف الوظيفة لترتيب الأدوار والأرقام والكلمات المفتاحية المناسبة...",
+      "compileButton": "إنشاء السيرة المخصصة",
+      "compiling": "جار التجميع...",
+      "compilingAria": "جار تجميع السيرة المخصصة",
+      "compiledToast": "تم إنشاء سيرة مخصصة من سجلك",
+      "errorEmptyLedger": "أضف سجلا أو ملاحظة واحدة على الأقل أولا",
+      "errorLimitFree": "بلغت الحد المجاني. قم بالترقية إلى Pro.",
+      "errorLimitPro": "بلغت الحد الأقصى للسير الذاتية.",
+      "errorAiFailed": "تعذر تجميع السيرة الآن. حاول مرة أخرى.",
+      "errorInvalidInput": "يرجى إدخال مسمى وظيفي صالح.",
+      "errorGeneric": "فشل التجميع."
+    },
+    "entryDialog": {
+      "addTitle": "إضافة سجل مهني",
+      "editTitle": "تعديل السجل المهني",
+      "description": "احفظ الحقائق الأساسية مرة واحدة وأعد استخدامها في كل سيرة مجمعة.",
+      "kindLabel": "الفئة",
+      "titleLabel": "المسمى / المشروع / الشهادة",
+      "titlePlaceholder": "مهندس برمجيات خلفية أول",
+      "organizationLabel": "المؤسسة",
+      "organizationPlaceholder": "Acme Cloud",
+      "dateStartLabel": "البداية",
+      "dateStartPlaceholder": "يناير 2022",
+      "dateEndLabel": "النهاية",
+      "dateEndPlaceholder": "الحالي",
+      "descriptionLabel": "السياق والمسؤوليات",
+      "descriptionPlaceholder": "ماذا أنجزت وبنيت؟ التفاصيل الدقيقة تحسن كل تجميع لاحق.",
+      "metricsLabel": "نتائج موثقة (واحدة بكل سطر)",
+      "metricsPlaceholder": "خفض زمن استجابة p99 من 420ms إلى 85ms",
+      "tagsLabel": "المهارات والتقنيات (مفصولة بفاصلة)",
+      "tagsPlaceholder": "TypeScript, PostgreSQL, Kubernetes",
+      "cancel": "إلغاء",
+      "save": "حفظ السجل",
+      "saving": "جار الحفظ...",
+      "savedToast": "تم حفظ السجل المهني",
+      "saveError": "تعذر حفظ السجل المهني"
+    },
+    "memories": {
+      "title": "ملاحظات المسيرة المستمرة",
+      "description": "سجل الإطلاقات والأرقام فور حدوثها، أو أرسلها من Claude/Cursor عبر MCP.",
+      "notePlaceholder": "إطلاق ترحيل الفوترة دون توقف لمعالجة 40 ألف عملية دفع يوميا...",
+      "linkEntryLabel": "ربط بوظيفة أو مشروع",
+      "unlinked": "إنجاز مستقل",
+      "tagsPlaceholder": "وسوم (اختياري)",
+      "logButton": "تسجيل إنجاز",
+      "logging": "جار التسجيل...",
+      "addedToast": "تم حفظ الإنجاز في الذاكرة",
+      "addError": "تعذر حفظ الإنجاز",
+      "deleteError": "تعذر حذف الإنجاز",
+      "deleteAria": "حذف الإنجاز",
+      "empty": "لا توجد ملاحظات مسجلة بعد. أضف إنجازاتك هنا أولا بأول.",
+      "sources": {
+        "manual": "يدوي",
+        "mcp": "MCP",
+        "import": "استيراد",
+        "onboarding": "إعداد"
+      }
+    }
   },
   "talent": {
     "metaTitle": "دليل المواهب | civy.live",

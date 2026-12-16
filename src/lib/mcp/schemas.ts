@@ -133,6 +133,21 @@ export const renderYamlToPdfShape = {
   includeBase64: z.boolean().optional(),
 };
 
+export const listCareerLedgerShape = {};
+
+export const logCareerMilestoneShape = {
+  note: z.string().min(1).max(4000),
+  entryId: z.uuid().optional(),
+  tags: z.array(z.string().min(1).max(60)).max(20).optional(),
+};
+
+export const compileCvForRoleShape = {
+  targetRole: z.string().min(2).max(120),
+  jobDescription: z.string().max(15_000).optional(),
+  template: z.enum(ALL_TEMPLATES).optional(),
+  locale: z.string().max(16).optional(),
+};
+
 export const createResumeInputSchema = z.object(createResumeShape);
 export const updateResumeInputSchema = z.object(updateResumeShape);
 export const tailorResumeInputSchema = z.object(tailorResumeShape);

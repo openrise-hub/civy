@@ -118,6 +118,20 @@
         "modernExecutive": "Carbon / Direction",
         "creativeClassic": "Créatif / Classique",
         "minimalAcademic": "Minimal / Académique"
+      },
+      "easterEggs": {
+        "cornerAria": "Basculer le repère de cadrage",
+        "cornerProgress": "Repérage {count}/4",
+        "cornersLocked": "4/4 calibré pour l'impression.",
+        "glyphA4": "A4 · 210 x 297 mm ISO 216",
+        "glyphAts": "ATS · Texte pur sélectionnable, sans tableaux de mise en page",
+        "glyphPdf": "PDF · Géométrie vectorielle déterministe",
+        "glyphCv": "CV · Un dossier de carrière, n'importe quel style éditorial",
+        "glyphRatio": "1:1 · L'aperçu correspond au PDF exporté",
+        "glyphEmerald": "#059669 · Émeraude exact Civy",
+        "glyphDimensions": "210x297 · Proportions réelles du papier",
+        "glyphPlus": "+ · Repère caché découvert",
+        "matTap": "Table à dessin · Cliquez sur un symbole ou un repère d'angle"
       }
     },
     "discipline": {
@@ -1259,7 +1273,8 @@
       "daysHours": "{days}j {hours}h",
       "hoursOnly": "{hours}h",
       "lessThanHour": "< 1h"
-    }
+    },
+    "careerLedger": "Dossier Carrière"
   },
   "share": {
     "title": "Partager",
@@ -1694,6 +1709,100 @@
     "aiErrorSuggestSkills": "Échec de la suggestion de compétences. Veuillez réessayer.",
     "aiErrorImproveSummary": "Échec de l'amélioration du résumé. Veuillez réessayer.",
     "suggestSkills": "Suggérer des compétences"
+  },
+  "ledger": {
+    "title": "Registre Continu de Carrière",
+    "subtitle": "Votre source de vérité permanente (postes, projets, chiffres clés et réussites) pour compiler un CV ciblé en un clic.",
+    "syncFromResumes": "Importer des CV",
+    "syncing": "Synchronisation...",
+    "addEntry": "Ajouter",
+    "emptyTitle": "Votre registre de carrière est vide",
+    "emptyDesc": "Synchronisez vos CV existants ou ajoutez un poste, projet ou fait marquant pour démarrer.",
+    "present": "Présent",
+    "editEntryAria": "Modifier l'entrée",
+    "deleteEntryAria": "Supprimer l'entrée",
+    "memoriesCount": "{count} notes",
+    "syncedToast": "{count} entrées importées depuis vos CV",
+    "alreadySyncedToast": "Votre registre est déjà à jour",
+    "kinds": {
+      "role": "Poste",
+      "project": "Projet",
+      "education": "Formation",
+      "skill_group": "Compétences",
+      "achievement": "Réussite"
+    },
+    "compiledSections": {
+      "summary": "Résumé Professionnel",
+      "experience": "Expérience",
+      "projects": "Projets",
+      "education": "Formation",
+      "skills": "Compétences"
+    },
+    "compile": {
+      "title": "Compiler un CV ciblé",
+      "description": "Ne réécrivez plus de zéro. Indiquez le poste visé et compilez un CV adapté depuis votre registre.",
+      "targetRoleLabel": "Poste visé",
+      "targetRolePlaceholder": "Staff Engineer Systèmes Distribués",
+      "templateLabel": "Modèle",
+      "jobDescriptionLabel": "Offre d'emploi (optionnel)",
+      "jobDescriptionPlaceholder": "Collez l'annonce pour prioriser les expériences, résultats et mots-clés pertinents...",
+      "compileButton": "Compiler le CV",
+      "compiling": "Compilation...",
+      "compilingAria": "Compilation du CV ciblé",
+      "compiledToast": "CV compilé depuis votre registre",
+      "errorEmptyLedger": "Ajoutez d'abord au moins une entrée ou une note",
+      "errorLimitFree": "Limite gratuite atteinte. Passez à Pro pour 50 CV.",
+      "errorLimitPro": "Limite de CV atteinte.",
+      "errorAiFailed": "Impossible de compiler le CV pour le moment.",
+      "errorInvalidInput": "Veuillez indiquer un poste valide.",
+      "errorGeneric": "Échec de compilation."
+    },
+    "entryDialog": {
+      "addTitle": "Nouvelle entrée carrière",
+      "editTitle": "Modifier l'entrée",
+      "description": "Enregistrez vos faits une fois pour les réutiliser dans chaque CV compilé.",
+      "kindLabel": "Catégorie",
+      "titleLabel": "Titre / Poste / Diplôme",
+      "titlePlaceholder": "Ingénieur Backend Senior",
+      "organizationLabel": "Organisation",
+      "organizationPlaceholder": "Acme Cloud",
+      "dateStartLabel": "Début",
+      "dateStartPlaceholder": "Jan 2022",
+      "dateEndLabel": "Fin",
+      "dateEndPlaceholder": "Présent",
+      "descriptionLabel": "Contexte et responsabilités",
+      "descriptionPlaceholder": "Qu'avez-vous livré ? Un contexte précis améliore chaque future compilation.",
+      "metricsLabel": "Résultats mesurés (un par ligne)",
+      "metricsPlaceholder": "Latence p99 réduite de 420ms à 85ms\nMigration de 14 services PostgreSQL",
+      "tagsLabel": "Compétences (séparées par des virgules)",
+      "tagsPlaceholder": "TypeScript, PostgreSQL, Kubernetes",
+      "cancel": "Annuler",
+      "save": "Enregistrer",
+      "saving": "Enregistrement...",
+      "savedToast": "Entrée enregistrée",
+      "saveError": "Impossible d'enregistrer l'entrée"
+    },
+    "memories": {
+      "title": "Journal continu de carrière",
+      "description": "Notez vos lancements et résultats au fil de l'eau, ou envoyez-les depuis Claude/Cursor via MCP.",
+      "notePlaceholder": "Déploiement d'une migration facturation sans interruption sur 40k paiements/jour...",
+      "linkEntryLabel": "Lier à un poste ou projet",
+      "unlinked": "Note indépendante",
+      "tagsPlaceholder": "Tags (optionnel)",
+      "logButton": "Enregistrer la note",
+      "logging": "Enregistrement...",
+      "addedToast": "Note ajoutée au registre",
+      "addError": "Impossible d'enregistrer la note",
+      "deleteError": "Impossible de supprimer la note",
+      "deleteAria": "Supprimer la note",
+      "empty": "Aucune note pour l'instant. Capturez vos réussites ici à mesure.",
+      "sources": {
+        "manual": "Manuel",
+        "mcp": "MCP",
+        "import": "Import",
+        "onboarding": "Accueil"
+      }
+    }
   },
   "talent": {
     "metaTitle": "Annuaire Talents | civy.live",

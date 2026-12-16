@@ -118,6 +118,20 @@
         "modernExecutive": "Carbon / कार्यकारी",
         "creativeClassic": "रचनात्मक / क्लासिक",
         "minimalAcademic": "न्यूनतम / शैक्षणिक"
+      },
+      "easterEggs": {
+        "cornerAria": "ड्राफ्टिंग पंजीकरण चिह्न बदलें",
+        "cornerProgress": "पंजीकरण {count}/4",
+        "cornersLocked": "4/4 प्रेस कैलिब्रेटेड। प्रिंट के लिए तैयार।",
+        "glyphA4": "A4 · 210 x 297 मिमी ISO 216",
+        "glyphAts": "ATS · शुद्ध चयन योग्य टेक्स्ट, कोई लेआउट टेबल नहीं",
+        "glyphPdf": "PDF · सटीक वेक्टर प्रिंट ज्यामिति",
+        "glyphCv": "CV · एक करियर रिकॉर्ड, हर संपादकीय शैली",
+        "glyphRatio": "1:1 · लाइव पूर्वावलोकन निर्यात किए गए PDF से मेल खाता है",
+        "glyphEmerald": "#059669 · सटीक Civy पन्ना रंग",
+        "glyphDimensions": "210x297 · वास्तविक कागज अनुपात",
+        "glyphPlus": "+ · छिपा हुआ पंजीकरण चिह्न मिला",
+        "matTap": "ड्राफ्टिंग मैट · हाइलाइट किए गए चिह्न या कोने पर क्लिक करें"
       }
     },
     "discipline": {
@@ -1259,7 +1273,8 @@
       "daysHours": "{days}दि {hours}घं",
       "hoursOnly": "{hours}घं",
       "lessThanHour": "< 1घं"
-    }
+    },
+    "careerLedger": "करियर लेजर"
   },
   "share": {
     "title": "साझा करें",
@@ -1694,6 +1709,100 @@
     "aiErrorSuggestSkills": "कौशल सुझाव विफल। कृपया पुनः प्रयास करें।",
     "aiErrorImproveSummary": "सारांश सुधार विफल। कृपया पुनः प्रयास करें।",
     "suggestSkills": "कौशल सुझाएँ"
+  },
+  "ledger": {
+    "title": "सतत करियर मेमोरी लेजर",
+    "subtitle": "पदों, प्रोजेक्ट्स, मेट्रिक्स और उपलब्धियों का आपका स्थायी रिकॉर्ड। किसी भी पद के लिए एक क्लिक में CV तैयार करें।",
+    "syncFromResumes": "CV से सिंक करें",
+    "syncing": "सिंक हो रहा है...",
+    "addEntry": "प्रविष्टि जोड़ें",
+    "emptyTitle": "आपका करियर लेजर खाली है",
+    "emptyDesc": "अपने मौजूदा रिज्यूमे से डेटा सिंक करें या कोई पद, प्रोजेक्ट या उपलब्धि जोड़ें।",
+    "present": "वर्तमान",
+    "editEntryAria": "संपादित करें",
+    "deleteEntryAria": "हटाएं",
+    "memoriesCount": "{count} नोट्स",
+    "syncedToast": "आपके रिज्यूमे से {count} प्रविष्टियां आयात हुईं",
+    "alreadySyncedToast": "आपका लेजर पहले से अपडेट है",
+    "kinds": {
+      "role": "पद",
+      "project": "प्रोजेक्ट",
+      "education": "शिक्षा",
+      "skill_group": "कौशल",
+      "achievement": "उपलब्धि"
+    },
+    "compiledSections": {
+      "summary": "पेशेवर सारांश",
+      "experience": "अनुभव",
+      "projects": "प्रोजेक्ट्स",
+      "education": "शिक्षा",
+      "skills": "कौशल"
+    },
+    "compile": {
+      "title": "पद के अनुसार CV बनाएं",
+      "description": "शुरू से लिखने की जरूरत नहीं। लक्ष्य पद डालें और अपने लेजर से तुरंत सटीक रिज्यूमे बनाएं।",
+      "targetRoleLabel": "लक्ष्य पद",
+      "targetRolePlaceholder": "स्टाफ डिस्ट्रीब्यूटेड सिस्टम्स इंजीनियर",
+      "templateLabel": "टेम्पलेट",
+      "jobDescriptionLabel": "जॉब विवरण (वैकल्पिक)",
+      "jobDescriptionPlaceholder": "सटीक अनुभव और मेट्रिक्स चुनने के लिए नौकरी का विवरण पेस्ट करें...",
+      "compileButton": "टेलर्ड CV बनाएं",
+      "compiling": "तैयार हो रहा है...",
+      "compilingAria": "CV तैयार हो रहा है",
+      "compiledToast": "आपके लेजर से रिज्यूमे तैयार हो गया",
+      "errorEmptyLedger": "पहले कम से कम एक प्रविष्टि या नोट जोड़ें",
+      "errorLimitFree": "फ्री सीमा पूरी हो गई। प्रो में अपग्रेड करें।",
+      "errorLimitPro": "रिज्यूमे सीमा पूरी हो गई।",
+      "errorAiFailed": "अभी CV तैयार नहीं हो सका। पुनः प्रयास करें।",
+      "errorInvalidInput": "कृपया मान्य लक्ष्य पद दर्ज करें।",
+      "errorGeneric": "संकलन विफल।"
+    },
+    "entryDialog": {
+      "addTitle": "करियर प्रविष्टि जोड़ें",
+      "editTitle": "करियर प्रविष्टि संपादित करें",
+      "description": "तथ्यों को एक बार सेव करें और हर नए रिज्यूमे में उपयोग करें।",
+      "kindLabel": "श्रेणी",
+      "titleLabel": "शीर्षक / पद / डिग्री",
+      "titlePlaceholder": "सीनियर बैकएंड इंजीनियर",
+      "organizationLabel": "संस्था",
+      "organizationPlaceholder": "Acme Cloud",
+      "dateStartLabel": "प्रारंभ",
+      "dateStartPlaceholder": "जनवरी 2022",
+      "dateEndLabel": "समाप्ति",
+      "dateEndPlaceholder": "वर्तमान",
+      "descriptionLabel": "संदर्भ और जिम्मेदारियां",
+      "descriptionPlaceholder": "आपने क्या बनाया या संभाला? सटीक विवरण बेहतर परिणाम देता है।",
+      "metricsLabel": "मापने योग्य परिणाम (प्रति पंक्ति एक)",
+      "metricsPlaceholder": "p99 लेटेंसी 420ms से घटाकर 85ms की",
+      "tagsLabel": "कौशल (कॉमा से अलग करें)",
+      "tagsPlaceholder": "TypeScript, PostgreSQL, Kubernetes",
+      "cancel": "रद्द करें",
+      "save": "सेव करें",
+      "saving": "सेव हो रहा है...",
+      "savedToast": "प्रविष्टि सेव हुई",
+      "saveError": "प्रविष्टि सेव नहीं हो सकी"
+    },
+    "memories": {
+      "title": "सतत करियर नोट्स",
+      "description": "उपलब्धियां होते ही यहां लिखें, या MCP द्वारा Claude/Cursor से जोड़ें।",
+      "notePlaceholder": "बिना डाउनटाइम के रोज 40k चेकआउट वाले बिलिंग माइग्रेशन को पूरा किया...",
+      "linkEntryLabel": "पद या प्रोजेक्ट से जोड़ें",
+      "unlinked": "स्वतंत्र उपलब्धि",
+      "tagsPlaceholder": "टैग (वैकल्पिक)",
+      "logButton": "नोट जोड़ें",
+      "logging": "जुड़ रहा है...",
+      "addedToast": "उपलब्धि मेमोरी में सेव हुई",
+      "addError": "नोट सेव नहीं हो सका",
+      "deleteError": "नोट हटाया नहीं जा सका",
+      "deleteAria": "नोट हटाएं",
+      "empty": "अभी कोई नोट नहीं है। काम की उपलब्धियां यहां दर्ज करें।",
+      "sources": {
+        "manual": "मैनुअल",
+        "mcp": "MCP",
+        "import": "आयात",
+        "onboarding": "ऑनबोर्डिंग"
+      }
+    }
   },
   "talent": {
     "metaTitle": "टैलेंट डायरेक्टरी | civy.live",
