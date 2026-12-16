@@ -906,7 +906,8 @@
       "suggestedBullets": "Mejoras de viñetas sugeridas ({count})",
       "rewriteCopied": "Currículum reescrito copiado",
       "copied": "Copiado",
-      "copyRewrite": "Copiar reescritura"
+      "copyRewrite": "Copiar reescritura",
+      "signalAudit": "Auditoría Anti-Relleno"
     },
     "crossCvPicker": {
       "title": "Reutilizar contenido de tus otros CVs",
@@ -940,6 +941,47 @@
       "resetFilters": "Restablecer filtros",
       "insertedToast": "Se agregaron {count} elementos desde tus otros CVs",
       "nothingInsertedToast": "No se pudieron insertar porque la sección alcanzó su límite"
+    },
+    "antiSlop": {
+      "title": "Auditoría de Señal Anti-Relleno",
+      "subtitle": "Elimina clichés de IA y logros vagos con preguntas directas de entrevista.",
+      "scoreLabel": "Puntaje de Evidencia",
+      "cleanBadge": "Alta Señal",
+      "weakCountBadge": "{count} puntos débiles",
+      "statCliches": "{count} clichés",
+      "statVague": "{count} impacto vago",
+      "statPassive": "{count} tono pasivo",
+      "selectPrompt": "Elige hasta 5 puntos marcados para interrogar",
+      "severity": {
+        "high": "Señal Débil",
+        "medium": "Falta Contexto"
+      },
+      "reasons": {
+        "cliche": "Cliché de IA",
+        "vague_impact": "Sin Métrica",
+        "passive_duty": "Tarea Pasiva",
+        "unanchored_metric": "% Sin Base"
+      },
+      "allClearTitle": "Sin relleno genérico detectado",
+      "allClearBody": "Tus descripciones visibles evitan clichés comunes y redacción pasiva.",
+      "interrogatingAria": "Generando preguntas de entrevista",
+      "interrogating": "Preparando Preguntas...",
+      "interrogateAction": "Interrogar Puntos Débiles",
+      "backToScan": "Volver al Escaneo",
+      "questionsIntro": "Responde con hechos reales",
+      "noMetricAvailable": "No tengo una cifra exacta (precisar alcance en su lugar)",
+      "rewritingAria": "Reescribiendo puntos con tu evidencia",
+      "synthesizing": "Reescribiendo con Tu Evidencia...",
+      "synthesizeAction": "Reescribir con Evidencia Real",
+      "backToQuestions": "Volver a Preguntas",
+      "allApplied": "Todo Aplicado",
+      "applyAll": "Aplicar Todo",
+      "beforeLabel": "Antes",
+      "afterLabel": "Reescritura Verificada",
+      "appliedOne": "Aplicado",
+      "applyOne": "Aplicar al CV",
+      "appliedToast": "Punto actualizado en el currículum",
+      "appliedAllToast": "Cambios aplicados al currículum (Ctrl+Z para deshacer)"
     }
   },
   "resume": {
@@ -1637,6 +1679,7 @@
     "aiErrorImproveSection": "Error al mejorar la sección. Inténtalo de nuevo.",
     "aiErrorSuggestSkills": "Error al sugerir habilidades. Inténtalo de nuevo.",
     "aiErrorImproveSummary": "Error al mejorar el resumen. Inténtalo de nuevo.",
-    "suggestSkills": "Sugerir Habilidades"
+    "suggestSkills": "Sugerir Habilidades",
+    "aiErrorInterrogate": "No se pudo ejecutar la auditoría en este momento. Inténtalo de nuevo."
   }
 }

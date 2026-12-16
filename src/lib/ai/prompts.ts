@@ -15,6 +15,10 @@ export const PROMPT_KEYS = [
   "improveSummaryUser",
   "coverLetterSystem",
   "coverLetterUser",
+  "interrogateBulletsSystem",
+  "interrogateBulletsUser",
+  "synthesizeTruthSystem",
+  "synthesizeTruthUser",
 ] as const;
 
 export type PromptKey = (typeof PROMPT_KEYS)[number];
@@ -34,6 +38,10 @@ const PROMPT_ENV_MAP: Record<PromptKey, string> = {
   improveSummaryUser: "CIVY_PROMPT_IMPROVE_SUMMARY_USER",
   coverLetterSystem: "CIVY_PROMPT_COVER_LETTER_SYSTEM",
   coverLetterUser: "CIVY_PROMPT_COVER_LETTER_USER",
+  interrogateBulletsSystem: "CIVY_PROMPT_INTERROGATE_BULLETS_SYSTEM",
+  interrogateBulletsUser: "CIVY_PROMPT_INTERROGATE_BULLETS_USER",
+  synthesizeTruthSystem: "CIVY_PROMPT_SYNTHESIZE_TRUTH_SYSTEM",
+  synthesizeTruthUser: "CIVY_PROMPT_SYNTHESIZE_TRUTH_USER",
 };
 
 const COMMUNITY_PROMPTS: Record<PromptKey, string> = {
@@ -65,6 +73,14 @@ const COMMUNITY_PROMPTS: Record<PromptKey, string> = {
     "You are a cover letter writing assistant. Write concise, authentic cover letters grounded strictly in the candidate's real resume. Respond with valid JSON only, with no markdown or code fences.",
   coverLetterUser:
     'Draft a tailored 3-paragraph cover letter for {{roleTitle}} at {{companyName}} addressed to {{recipientName}} using only facts from this resume. Return JSON: {"salutation":"...","body":"paragraph 1\\n\\nparagraph 2\\n\\nparagraph 3","signOff":"..."}\n\nResume:\n{{resumeText}}\n\nJob Description:\n{{jobDescription}}\n\nLanguage: {{lang}}',
+  interrogateBulletsSystem:
+    "You are an exacting staff hiring panelist eliminating vague AI resume clichés. Ask sharp, non-generic diagnostic questions to uncover baseline vs after metrics, concrete technical scope, failure tradeoffs, and real artifacts. Never invent facts or use em dashes. Respond with valid JSON only.",
+  interrogateBulletsUser:
+    'Inspect these resume claims{{roleContext}} and generate 1-2 targeted panel questions per claim (max 8 total questions). Return JSON: {"questions":[{"id":"q1","itemId":"...","prompt":"...","targetSignal":"baseline_metric|technical_scope|tradeoff|ownership","placeholder":"..."}]}\n\nClaims:\n{{bulletsJson}}\n\nLanguage: {{lang}}',
+  synthesizeTruthSystem:
+    "You are an editor converting raw candidate answers into crisp, high-signal resume bullets. Ground every single number, system, and outcome strictly in the original claim and the candidate answers. If the candidate lacks a number or skipped a metric, sharpen scope, mechanism, and concrete deliverables without fabricating metrics. Never use AI clichés or em dashes. Respond with valid JSON only.",
+  synthesizeTruthUser:
+    'Rewrite the selected resume items{{roleContext}} using ONLY the candidate answers and original context. Keep matching newline structure when multi-line bullets exist. Return JSON: {"rewrites":[{"itemId":"...","sectionId":"...","before":"...","after":"...","rationale":"..."}]}\n\nOriginal Claims:\n{{bulletsJson}}\n\nCandidate Answers:\n{{answersJson}}\n\nLanguage: {{lang}}',
 };
 
 const promptOverridesSchema = z.record(z.string(), z.string());

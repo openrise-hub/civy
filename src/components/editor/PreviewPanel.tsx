@@ -24,6 +24,7 @@ import {
   requestAtsAnalysis,
   type AtsAnalysisResult,
 } from "@/components/editor/AtsReviewDrawer";
+import { AntiSlopDrawer } from "@/components/editor/AntiSlopDrawer";
 
 function useCanvasFitScale(
   ref: React.RefObject<HTMLDivElement | null>,
@@ -187,6 +188,7 @@ export function PreviewPanel({
   const [analyzing, setAnalyzing] = useState(false);
   const [atsResult, setAtsResult] = useState<AtsAnalysisResult | null>(null);
   const [atsOpen, setAtsOpen] = useState(false);
+  const [antiSlopOpen, setAntiSlopOpen] = useState(false);
   const [upgradeOpen, setUpgradeOpen] = useState(false);
   const [jobDescription, setJobDescription] = useState("");
   const resume = useResumeStore((state) => state.resume);
@@ -248,6 +250,7 @@ export function PreviewPanel({
         onToggleGuides={() => { setShowGuides((prev) => !prev); }}
         onFitOnePage={() => { runAutoFitOnePage(resolvedConfig, resume.metadata.templateConfig, updateMetadata, tPreview); }}
         onOpenAts={() => { setAtsOpen(true); }}
+        onOpenAntiSlop={() => { setAntiSlopOpen(true); }}
       />
 
       <AtsReviewDrawer
@@ -260,6 +263,8 @@ export function PreviewPanel({
         atsResult={atsResult}
         originalText={serializeResumeToText(resume)}
       />
+
+      <AntiSlopDrawer open={antiSlopOpen} onOpenChange={setAntiSlopOpen} />
 
       <UpgradeModal trigger={null} open={upgradeOpen} onOpenChange={setUpgradeOpen} />
     </div>
