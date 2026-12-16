@@ -118,6 +118,20 @@
         "modernExecutive": "Carbon / تنفيذي",
         "creativeClassic": "إبداعي / كلاسيكي",
         "minimalAcademic": "بسيط / أكاديمي"
+      },
+      "easterEggs": {
+        "cornerAria": "تبديل علامة محاذاة الطباعة",
+        "cornerProgress": "المحاذاة {count}/4",
+        "cornersLocked": "تمت معايرة 4/4 وجاهز للطباعة.",
+        "glyphA4": "A4 · 210 x 297 مم ISO 216",
+        "glyphAts": "ATS · نص قابل للتحديد بالكامل دون جداول تخطيط",
+        "glyphPdf": "PDF · هندسة طباعة متجهة دقيقة",
+        "glyphCv": "CV · سجل مهني واحد بأي أسلوب تحريري",
+        "glyphRatio": "1:1 · المعاينة تطابق ملف PDF المصدر تماما",
+        "glyphEmerald": "#059669 · درجة الزمرد الدقيقة من Civy",
+        "glyphDimensions": "210x297 · نسبة الورق الحقيقية",
+        "glyphPlus": "+ · تم العثور على علامة تسجيل مخفية",
+        "matTap": "لوح الرسم · جرب النقر على رمز مضيء أو علامة زاوية"
       }
     },
     "discipline": {

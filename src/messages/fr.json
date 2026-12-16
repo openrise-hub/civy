@@ -118,6 +118,20 @@
         "modernExecutive": "Carbon / Direction",
         "creativeClassic": "Créatif / Classique",
         "minimalAcademic": "Minimal / Académique"
+      },
+      "easterEggs": {
+        "cornerAria": "Basculer le repère de cadrage",
+        "cornerProgress": "Repérage {count}/4",
+        "cornersLocked": "4/4 calibré pour l'impression.",
+        "glyphA4": "A4 · 210 x 297 mm ISO 216",
+        "glyphAts": "ATS · Texte pur sélectionnable, sans tableaux de mise en page",
+        "glyphPdf": "PDF · Géométrie vectorielle déterministe",
+        "glyphCv": "CV · Un dossier de carrière, n'importe quel style éditorial",
+        "glyphRatio": "1:1 · L'aperçu correspond au PDF exporté",
+        "glyphEmerald": "#059669 · Émeraude exact Civy",
+        "glyphDimensions": "210x297 · Proportions réelles du papier",
+        "glyphPlus": "+ · Repère caché découvert",
+        "matTap": "Table à dessin · Cliquez sur un symbole ou un repère d'angle"
       }
     },
     "discipline": {

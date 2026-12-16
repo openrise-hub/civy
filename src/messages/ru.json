@@ -118,6 +118,20 @@
         "modernExecutive": "Carbon / Executive",
         "creativeClassic": "Creative / Classic",
         "minimalAcademic": "Minimal / Academic"
+      },
+      "easterEggs": {
+        "cornerAria": "Переключить метку приводки",
+        "cornerProgress": "Приводка {count}/4",
+        "cornersLocked": "4/4 откалибровано для печати.",
+        "glyphA4": "A4 · 210 x 297 мм ISO 216",
+        "glyphAts": "ATS · Чистый выделяемый текст без табличной верстки",
+        "glyphPdf": "PDF · Детерминированная векторная геометрия",
+        "glyphCv": "CV · Одна карьера, любой редакционный стиль",
+        "glyphRatio": "1:1 · Предпросмотр полностью совпадает с PDF",
+        "glyphEmerald": "#059669 · Фирменный изумрудный Civy",
+        "glyphDimensions": "210x297 · Точные пропорции листа",
+        "glyphPlus": "+ · Скрытая метка приводки найдена",
+        "matTap": "Монтажный стол · Нажмите на подсвеченный символ или угол"
       }
     },
     "discipline": {
