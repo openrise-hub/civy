@@ -1256,7 +1256,8 @@
       "daysHours": "{days} д {hours} ч",
       "hoursOnly": "{hours} ч",
       "lessThanHour": "< 1 ч"
-    }
+    },
+    "careerLedger": "База карьеры"
   },
   "share": {
     "title": "Поделиться",
@@ -1652,5 +1653,99 @@
     "aiErrorSuggestSkills": "Не удалось предложить навыки. Попробуйте снова.",
     "aiErrorImproveSummary": "Не удалось улучшить описание. Попробуйте снова.",
     "suggestSkills": "Предложить навыки"
+  },
+  "ledger": {
+    "title": "Летопись карьеры",
+    "subtitle": "Единая база должностей, проектов, метрик и достижений. Соберите резюме под любую вакансию в один клик.",
+    "syncFromResumes": "Синхронизировать CV",
+    "syncing": "Синхронизация...",
+    "addEntry": "Добавить запись",
+    "emptyTitle": "База карьеры пока пуста",
+    "emptyDesc": "Импортируйте записи из текущих резюме или добавьте должность, проект или достижение.",
+    "present": "По н.в.",
+    "editEntryAria": "Редактировать запись",
+    "deleteEntryAria": "Удалить запись",
+    "memoriesCount": "заметок: {count}",
+    "syncedToast": "Импортировано записей: {count}",
+    "alreadySyncedToast": "База уже актуальна",
+    "kinds": {
+      "role": "Должность",
+      "project": "Проект",
+      "education": "Образование",
+      "skill_group": "Навыки",
+      "achievement": "Достижение"
+    },
+    "compiledSections": {
+      "summary": "О себе",
+      "experience": "Опыт работы",
+      "projects": "Проекты",
+      "education": "Образование",
+      "skills": "Навыки"
+    },
+    "compile": {
+      "title": "Собрать резюме под роль",
+      "description": "Не пишите резюме заново. Укажите целевую должность и соберите адаптированное CV из вашей базы.",
+      "targetRoleLabel": "Целевая должность",
+      "targetRolePlaceholder": "Staff Backend Engineer",
+      "templateLabel": "Шаблон",
+      "jobDescriptionLabel": "Описание вакансии (необязательно)",
+      "jobDescriptionPlaceholder": "Вставьте текст вакансии для точного отбора проектов, метрик и навыков...",
+      "compileButton": "Собрать резюме",
+      "compiling": "Сборка...",
+      "compilingAria": "Сборка резюме",
+      "compiledToast": "Резюме собрано из вашей базы карьеры",
+      "errorEmptyLedger": "Сначала добавьте хотя бы одну запись или заметку",
+      "errorLimitFree": "Достигнут лимит бесплатного тарифа. Перейдите на Pro.",
+      "errorLimitPro": "Достигнут лимит резюме.",
+      "errorAiFailed": "Не удалось собрать резюме. Попробуйте снова.",
+      "errorInvalidInput": "Укажите корректную должность.",
+      "errorGeneric": "Ошибка сборки."
+    },
+    "entryDialog": {
+      "addTitle": "Новая запись",
+      "editTitle": "Редактировать запись",
+      "description": "Сохраните факты один раз и используйте их в каждом новом резюме.",
+      "kindLabel": "Тип",
+      "titleLabel": "Должность / Название / Степень",
+      "titlePlaceholder": "Senior Backend Engineer",
+      "organizationLabel": "Компания / Вуз",
+      "organizationPlaceholder": "Acme Cloud",
+      "dateStartLabel": "Начало",
+      "dateStartPlaceholder": "Янв 2022",
+      "dateEndLabel": "Окончание",
+      "dateEndPlaceholder": "По н.в.",
+      "descriptionLabel": "Задачи и контекст",
+      "descriptionPlaceholder": "Что вы спроектировали, запустили или улучшили?",
+      "metricsLabel": "Измеримые результаты (по одному на строке)",
+      "metricsPlaceholder": "Снизил p99-задержку с 420мс до 85мс",
+      "tagsLabel": "Навыки и стек (через запятую)",
+      "tagsPlaceholder": "TypeScript, PostgreSQL, Kubernetes",
+      "cancel": "Отмена",
+      "save": "Сохранить",
+      "saving": "Сохранение...",
+      "savedToast": "Запись сохранена",
+      "saveError": "Не удалось сохранить запись"
+    },
+    "memories": {
+      "title": "Хроника достижений",
+      "description": "Фиксируйте запуски и метрики по ходу работы или отправляйте из Claude/Cursor через MCP.",
+      "notePlaceholder": "Провел миграцию биллинга без простоя на 40 тыс. транзакций в день...",
+      "linkEntryLabel": "Привязать к роли или проекту",
+      "unlinked": "Отдельная заметка",
+      "tagsPlaceholder": "Теги (необязательно)",
+      "logButton": "Записать",
+      "logging": "Сохранение...",
+      "addedToast": "Заметка добавлена",
+      "addError": "Не удалось сохранить заметку",
+      "deleteError": "Не удалось удалить заметку",
+      "deleteAria": "Удалить заметку",
+      "empty": "Заметок пока нет. Фиксируйте здесь важные результаты.",
+      "sources": {
+        "manual": "Вручную",
+        "mcp": "MCP",
+        "import": "Импорт",
+        "onboarding": "Онбординг"
+      }
+    }
   }
 }

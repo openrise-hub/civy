@@ -15,6 +15,8 @@ export const PROMPT_KEYS = [
   "improveSummaryUser",
   "coverLetterSystem",
   "coverLetterUser",
+  "compileLedgerCvSystem",
+  "compileLedgerCvUser",
 ] as const;
 
 export type PromptKey = (typeof PROMPT_KEYS)[number];
@@ -34,6 +36,8 @@ const PROMPT_ENV_MAP: Record<PromptKey, string> = {
   improveSummaryUser: "CIVY_PROMPT_IMPROVE_SUMMARY_USER",
   coverLetterSystem: "CIVY_PROMPT_COVER_LETTER_SYSTEM",
   coverLetterUser: "CIVY_PROMPT_COVER_LETTER_USER",
+  compileLedgerCvSystem: "CIVY_PROMPT_COMPILE_LEDGER_CV_SYSTEM",
+  compileLedgerCvUser: "CIVY_PROMPT_COMPILE_LEDGER_CV_USER",
 };
 
 const COMMUNITY_PROMPTS: Record<PromptKey, string> = {
@@ -65,6 +69,10 @@ const COMMUNITY_PROMPTS: Record<PromptKey, string> = {
     "You are a cover letter writing assistant. Write concise, authentic cover letters grounded strictly in the candidate's real resume. Respond with valid JSON only, with no markdown or code fences.",
   coverLetterUser:
     'Draft a tailored 3-paragraph cover letter for {{roleTitle}} at {{companyName}} addressed to {{recipientName}} using only facts from this resume. Return JSON: {"salutation":"...","body":"paragraph 1\\n\\nparagraph 2\\n\\nparagraph 3","signOff":"..."}\n\nResume:\n{{resumeText}}\n\nJob Description:\n{{jobDescription}}\n\nLanguage: {{lang}}',
+  compileLedgerCvSystem:
+    'You are a precision career compiler. Select and synthesize relevant roles, projects, education, and skills strictly from the provided career entries and memories for the target role. Never invent employers, dates, titles, or metrics. Return valid JSON only matching: {"summary":"...","experience":[{"title":"...","organization":"...","dateStart":"...","dateEnd":"...","bullets":["..."]}],"projects":[{"name":"...","summary":"..."}],"education":[{"degree":"...","institution":"...","dateRange":"..."}],"skills":["..."]}.',
+  compileLedgerCvUser:
+    "Target Role: {{targetRole}}\n{{jobDescriptionBlock}}\nCanonical Career Entries:\n{{entriesBlock}}\n\nLogged Career Memories:\n{{memoriesBlock}}\n\nRespond in {{lang}}.",
 };
 
 const promptOverridesSchema = z.record(z.string(), z.string());

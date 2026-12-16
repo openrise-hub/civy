@@ -1256,7 +1256,8 @@
       "daysHours": "{days}d {hours}h",
       "hoursOnly": "{hours}h",
       "lessThanHour": "< 1h"
-    }
+    },
+    "careerLedger": "Arquivo de Carreira"
   },
   "share": {
     "title": "Compartilhar",
@@ -1652,5 +1653,99 @@
     "aiErrorSuggestSkills": "Falha ao sugerir habilidades. Tente novamente.",
     "aiErrorImproveSummary": "Falha ao melhorar o resumo. Tente novamente.",
     "suggestSkills": "Sugerir Habilidades"
+  },
+  "ledger": {
+    "title": "Registro Contínuo de Carreira",
+    "subtitle": "Sua fonte permanente de cargos, projetos, métricas e conquistas. Compile um currículo sob medida em um clique.",
+    "syncFromResumes": "Sincronizar CVs",
+    "syncing": "Sincronizando...",
+    "addEntry": "Adicionar entrada",
+    "emptyTitle": "Seu arquivo de carreira está vazio",
+    "emptyDesc": "Sincronize entradas dos seus currículos existentes ou adicione um cargo, projeto ou marco.",
+    "present": "Atual",
+    "editEntryAria": "Editar entrada",
+    "deleteEntryAria": "Excluir entrada",
+    "memoriesCount": "{count} notas",
+    "syncedToast": "{count} entradas importadas dos seus currículos",
+    "alreadySyncedToast": "Seu registro já está atualizado",
+    "kinds": {
+      "role": "Cargo",
+      "project": "Projeto",
+      "education": "Formação",
+      "skill_group": "Habilidades",
+      "achievement": "Conquista"
+    },
+    "compiledSections": {
+      "summary": "Resumo Profissional",
+      "experience": "Experiência",
+      "projects": "Projetos",
+      "education": "Formação",
+      "skills": "Habilidades"
+    },
+    "compile": {
+      "title": "Compilar CV por vaga",
+      "description": "Pare de reescrever do zero. Informe o cargo desejado e compile um currículo focado a partir do seu histórico.",
+      "targetRoleLabel": "Cargo desejado",
+      "targetRolePlaceholder": "Engenheiro Staff de Sistemas",
+      "templateLabel": "Modelo",
+      "jobDescriptionLabel": "Descrição da vaga (opcional)",
+      "jobDescriptionPlaceholder": "Cole a descrição da vaga para priorizar cargos, métricas e palavras-chave...",
+      "compileButton": "Compilar CV sob medida",
+      "compiling": "Compilando...",
+      "compilingAria": "Compilando CV sob medida",
+      "compiledToast": "Currículo compilado a partir do seu registro",
+      "errorEmptyLedger": "Adicione ao menos uma entrada ou nota primeiro",
+      "errorLimitFree": "Limite gratuito atingido. Faça upgrade para o Pro.",
+      "errorLimitPro": "Limite de currículos atingido.",
+      "errorAiFailed": "Não foi possível compilar agora. Tente novamente.",
+      "errorInvalidInput": "Informe um cargo válido.",
+      "errorGeneric": "Falha ao compilar."
+    },
+    "entryDialog": {
+      "addTitle": "Adicionar entrada",
+      "editTitle": "Editar entrada",
+      "description": "Armazene os fatos base uma vez e reutilize em cada currículo compilado.",
+      "kindLabel": "Categoria",
+      "titleLabel": "Cargo / Título / Grau",
+      "titlePlaceholder": "Engenheiro Backend Sênior",
+      "organizationLabel": "Organização",
+      "organizationPlaceholder": "Acme Cloud",
+      "dateStartLabel": "Início",
+      "dateStartPlaceholder": "Jan 2022",
+      "dateEndLabel": "Fim",
+      "dateEndPlaceholder": "Atual",
+      "descriptionLabel": "Contexto e responsabilidades",
+      "descriptionPlaceholder": "O que você construiu e entregou? Detalhes reais melhoram cada compilação.",
+      "metricsLabel": "Resultados verificados (um por linha)",
+      "metricsPlaceholder": "Latência p99 reduzida de 420ms para 85ms",
+      "tagsLabel": "Competências (separadas por vírgula)",
+      "tagsPlaceholder": "TypeScript, PostgreSQL, Kubernetes",
+      "cancel": "Cancelar",
+      "save": "Salvar",
+      "saving": "Salvando...",
+      "savedToast": "Entrada salva",
+      "saveError": "Não foi possível salvar a entrada"
+    },
+    "memories": {
+      "title": "Notas contínuas de carreira",
+      "description": "Registre lançamentos e métricas quando acontecerem, ou envie do Claude/Cursor via MCP.",
+      "notePlaceholder": "Entreguei migração de cobrança sem downtime para 40 mil pagamentos diários...",
+      "linkEntryLabel": "Vincular a cargo ou projeto",
+      "unlinked": "Marco independente",
+      "tagsPlaceholder": "Tags (opcional)",
+      "logButton": "Registrar marco",
+      "logging": "Salvando...",
+      "addedToast": "Marco adicionado",
+      "addError": "Não foi possível salvar o marco",
+      "deleteError": "Não foi possível excluir o marco",
+      "deleteAria": "Excluir marco",
+      "empty": "Nenhum marco registrado ainda. Salve conquistas aqui no dia a dia.",
+      "sources": {
+        "manual": "Manual",
+        "mcp": "MCP",
+        "import": "Importado",
+        "onboarding": "Início"
+      }
+    }
   }
 }

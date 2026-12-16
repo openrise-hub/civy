@@ -1256,7 +1256,8 @@
       "daysHours": "{days}d {hours}h",
       "hoursOnly": "{hours}h",
       "lessThanHour": "< 1h"
-    }
+    },
+    "careerLedger": "Career Ledger"
   },
   "share": {
     "title": "Share",
@@ -1652,5 +1653,99 @@
     "aiErrorSuggestSkills": "Failed to suggest skills. Please try again.",
     "aiErrorImproveSummary": "Failed to improve summary. Please try again.",
     "suggestSkills": "Suggest Skills"
+  },
+  "ledger": {
+    "title": "Career Memory Ledger",
+    "subtitle": "Your permanent record of roles, shipped projects, metrics, and milestones. Compile a tailored CV for any target role in one click.",
+    "syncFromResumes": "Sync from CVs",
+    "syncing": "Syncing...",
+    "addEntry": "Add Entry",
+    "emptyTitle": "Your career ledger is empty",
+    "emptyDesc": "Sync entries from your existing resumes or add a role, project, or milestone to start building your career memory.",
+    "present": "Present",
+    "editEntryAria": "Edit entry",
+    "deleteEntryAria": "Delete entry",
+    "memoriesCount": "{count} notes",
+    "syncedToast": "Imported {count} entries from your resumes",
+    "alreadySyncedToast": "Your ledger is already up to date",
+    "kinds": {
+      "role": "Role",
+      "project": "Project",
+      "education": "Education",
+      "skill_group": "Skills",
+      "achievement": "Achievement"
+    },
+    "compiledSections": {
+      "summary": "Professional Summary",
+      "experience": "Experience",
+      "projects": "Projects",
+      "education": "Education",
+      "skills": "Skills"
+    },
+    "compile": {
+      "title": "Compile Role CV",
+      "description": "Skip rewriting from scratch. Enter the role you are targeting and compile a focused resume from your ledger.",
+      "targetRoleLabel": "Target Role",
+      "targetRolePlaceholder": "Staff Distributed Systems Engineer",
+      "templateLabel": "Template",
+      "jobDescriptionLabel": "Job Description (optional)",
+      "jobDescriptionPlaceholder": "Paste the job posting to prioritize matching roles, metrics, and keywords...",
+      "compileButton": "Compile Tailored CV",
+      "compiling": "Compiling...",
+      "compilingAria": "Compiling tailored CV",
+      "compiledToast": "Compiled tailored resume from your ledger",
+      "errorEmptyLedger": "Add at least one entry or milestone note first",
+      "errorLimitFree": "Free resume limit reached. Upgrade to Pro for up to 50 resumes.",
+      "errorLimitPro": "Resume limit reached.",
+      "errorAiFailed": "Could not compile resume right now. Please try again.",
+      "errorInvalidInput": "Please enter a valid target role.",
+      "errorGeneric": "Compilation failed."
+    },
+    "entryDialog": {
+      "addTitle": "Add Career Entry",
+      "editTitle": "Edit Career Entry",
+      "description": "Store the canonical facts once and reuse them across every compiled resume.",
+      "kindLabel": "Category",
+      "titleLabel": "Title / Role / Degree",
+      "titlePlaceholder": "Senior Backend Engineer",
+      "organizationLabel": "Organization",
+      "organizationPlaceholder": "Acme Cloud",
+      "dateStartLabel": "Start",
+      "dateStartPlaceholder": "Jan 2022",
+      "dateEndLabel": "End",
+      "dateEndPlaceholder": "Present",
+      "descriptionLabel": "Context & Responsibilities",
+      "descriptionPlaceholder": "What did you build, own, or ship? Concrete scope helps future role compilations stay accurate.",
+      "metricsLabel": "Verified Outcomes (one per line)",
+      "metricsPlaceholder": "Cut p99 API latency from 420ms to 85ms\nLed migration of 14 services to PostgreSQL",
+      "tagsLabel": "Skills & Stack (comma-separated)",
+      "tagsPlaceholder": "TypeScript, PostgreSQL, Kubernetes",
+      "cancel": "Cancel",
+      "save": "Save Entry",
+      "saving": "Saving...",
+      "savedToast": "Career entry saved",
+      "saveError": "Could not save career entry"
+    },
+    "memories": {
+      "title": "Continuous Career Notes",
+      "description": "Log launches, metrics, and wins as they happen, or append from Claude/Cursor via MCP.",
+      "notePlaceholder": "Shipped zero-downtime billing migration processing 40k daily checkouts with zero lost webhooks...",
+      "linkEntryLabel": "Attach to role or project",
+      "unlinked": "Standalone milestone",
+      "tagsPlaceholder": "Tags (optional)",
+      "logButton": "Log Milestone",
+      "logging": "Logging...",
+      "addedToast": "Milestone added to memory",
+      "addError": "Could not save milestone",
+      "deleteError": "Could not delete milestone",
+      "deleteAria": "Delete milestone",
+      "empty": "No milestones logged yet. Drop quick wins here whenever you ship.",
+      "sources": {
+        "manual": "Manual",
+        "mcp": "MCP",
+        "import": "Import",
+        "onboarding": "Onboarding"
+      }
+    }
   }
 }
