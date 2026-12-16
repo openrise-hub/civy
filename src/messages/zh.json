@@ -1242,7 +1242,8 @@
       "daysHours": "{days}天 {hours}小时",
       "hoursOnly": "{hours}小时",
       "lessThanHour": "< 1小时"
-    }
+    },
+    "careerLedger": "职业档案库"
   },
   "share": {
     "title": "分享",
@@ -1638,5 +1639,99 @@
     "aiErrorSuggestSkills": "技能推荐失败，请重试。",
     "aiErrorImproveSummary": "摘要润色失败，请重试。",
     "suggestSkills": "推荐技能"
+  },
+  "ledger": {
+    "title": "持续职业记忆库",
+    "subtitle": "永久记录你的职位、项目、量化成果与里程碑。针对任何目标岗位一键编译定制简历。",
+    "syncFromResumes": "从现有简历同步",
+    "syncing": "同步中...",
+    "addEntry": "添加记录",
+    "emptyTitle": "你的职业记忆库还是空的",
+    "emptyDesc": "可一键从现有简历导入，或添加工作经历、项目和里程碑记录。",
+    "present": "至今",
+    "editEntryAria": "编辑记录",
+    "deleteEntryAria": "删除记录",
+    "memoriesCount": "{count} 条笔记",
+    "syncedToast": "已从现有简历导入 {count} 条记录",
+    "alreadySyncedToast": "职业记忆库已是最新状态",
+    "kinds": {
+      "role": "职位",
+      "project": "项目",
+      "education": "教育",
+      "skill_group": "技能",
+      "achievement": "成果"
+    },
+    "compiledSections": {
+      "summary": "个人简介",
+      "experience": "工作经历",
+      "projects": "项目经历",
+      "education": "教育背景",
+      "skills": "技能专长"
+    },
+    "compile": {
+      "title": "按岗位编译定制简历",
+      "description": "告别从头改写。输入目标岗位，直接基于真实职业记忆库自动生成高匹配简历。",
+      "targetRoleLabel": "目标职位",
+      "targetRolePlaceholder": "资深分布式系统工程师",
+      "templateLabel": "简历模板",
+      "jobDescriptionLabel": "职位描述（可选）",
+      "jobDescriptionPlaceholder": "粘贴招聘 JD，智能筛选最匹配的经历、指标与关键词...",
+      "compileButton": "一键编译定制简历",
+      "compiling": "编译中...",
+      "compilingAria": "正在编译定制简历",
+      "compiledToast": "已根据职业库生成定制简历",
+      "errorEmptyLedger": "请先添加至少一条职业记录或里程碑笔记",
+      "errorLimitFree": "已达免费版简历数量上限，升级 Pro 可创建最多 50 份。",
+      "errorLimitPro": "已达到简历数量上限。",
+      "errorAiFailed": "暂时无法编译简历，请稍后重试。",
+      "errorInvalidInput": "请输入有效的目标职位。",
+      "errorGeneric": "编译失败。"
+    },
+    "entryDialog": {
+      "addTitle": "添加职业记录",
+      "editTitle": "编辑职业记录",
+      "description": "一次录入真实履历事实，在所有定制简历中自动复用。",
+      "kindLabel": "分类",
+      "titleLabel": "职位 / 项目 / 学位",
+      "titlePlaceholder": "高级后端工程师",
+      "organizationLabel": "组织 / 公司 / 学校",
+      "organizationPlaceholder": "Acme Cloud",
+      "dateStartLabel": "开始时间",
+      "dateStartPlaceholder": "2022年1月",
+      "dateEndLabel": "结束时间",
+      "dateEndPlaceholder": "至今",
+      "descriptionLabel": "职责与背景",
+      "descriptionPlaceholder": "描述你主导构建或交付的系统与业务价值。",
+      "metricsLabel": "量化成果（每行一条）",
+      "metricsPlaceholder": "将 p99 接口延迟从 420ms 降至 85ms",
+      "tagsLabel": "技术栈与技能（逗号分隔）",
+      "tagsPlaceholder": "TypeScript, PostgreSQL, Kubernetes",
+      "cancel": "取消",
+      "save": "保存记录",
+      "saving": "保存中...",
+      "savedToast": "职业记录已保存",
+      "saveError": "无法保存职业记录"
+    },
+    "memories": {
+      "title": "日常工作里程碑",
+      "description": "随时记录上线成果与数据突破，或通过 MCP 从 Claude/Cursor 直接写入。",
+      "notePlaceholder": "完成零停机计费系统迁移，稳定承接每日 4 万笔结算...",
+      "linkEntryLabel": "关联到职位或项目",
+      "unlinked": "独立里程碑",
+      "tagsPlaceholder": "标签（可选）",
+      "logButton": "记录里程碑",
+      "logging": "记录中...",
+      "addedToast": "里程碑已存入记忆库",
+      "addError": "无法保存里程碑",
+      "deleteError": "无法删除里程碑",
+      "deleteAria": "删除里程碑",
+      "empty": "暂无里程碑记录。每次上线新成果都可以随时记在这里。",
+      "sources": {
+        "manual": "手动",
+        "mcp": "MCP",
+        "import": "导入",
+        "onboarding": "引导"
+      }
+    }
   }
 }

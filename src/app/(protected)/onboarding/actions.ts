@@ -8,6 +8,8 @@ import { DEFAULT_TEMPLATE, FREE_TEMPLATES } from "@/constants/limits";
 import { checkResumeQuota } from "@/lib/resumes/queries";
 import { createDefaultMetadata, createResumeId } from "@/lib/resumes/defaults";
 import { persistPersonalProfile } from "@/lib/profile/personal-profile-store";
+import { extractLedgerEntriesFromOnboarding } from "@/lib/ledger/ledger-extract";
+import { seedEntriesBatch } from "@/lib/ledger/ledger-store";
 import type { Item, PersonalInfo, Section } from "@/types/resume";
 import { generateResume, type ResumeInput, type ResumeOutput } from "@/lib/ai";
 
@@ -231,8 +233,12 @@ export async function createOnboardingResume(
   }
 
   if (!payload.skipAi) {
-    await persistPersonalProfile(auth.supabase, auth.user.id, personal);
+    await Promise.all([
+      persistPersonalProfile(auth.supabase, auth.user.id, personal),
+      seedEntriesBatch(auth.supabase, auth.user.id, extractLedgerEntriesFromOnboarding(payload)),
+    ]);
     revalidatePath("/dashboard/settings");
+    revalidatePath("/dashboard/ledger");
   }
 
   return { editorId: String(data.id) };

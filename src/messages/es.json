@@ -1242,7 +1242,8 @@
       "daysHours": "{days}d {hours}h",
       "hoursOnly": "{hours}h",
       "lessThanHour": "< 1h"
-    }
+    },
+    "careerLedger": "Historial base"
   },
   "share": {
     "title": "Compartir",
@@ -1638,5 +1639,99 @@
     "aiErrorSuggestSkills": "Error al sugerir habilidades. Inténtalo de nuevo.",
     "aiErrorImproveSummary": "Error al mejorar el resumen. Inténtalo de nuevo.",
     "suggestSkills": "Sugerir Habilidades"
+  },
+  "ledger": {
+    "title": "Archivo Maestro de Carrera",
+    "subtitle": "Tu registro permanente de puestos, proyectos, métricas e hitos. Compila un CV adaptado a cualquier vacante en un clic.",
+    "syncFromResumes": "Sincronizar CVs",
+    "syncing": "Sincronizando...",
+    "addEntry": "Agregar entrada",
+    "emptyTitle": "Tu archivo de carrera está vacío",
+    "emptyDesc": "Importa experiencias desde tus CVs actuales o agrega un puesto, proyecto o hito para comenzar.",
+    "present": "Actualidad",
+    "editEntryAria": "Editar entrada",
+    "deleteEntryAria": "Eliminar entrada",
+    "memoriesCount": "{count} notas",
+    "syncedToast": "Se importaron {count} entradas desde tus CVs",
+    "alreadySyncedToast": "Tu archivo ya está al día",
+    "kinds": {
+      "role": "Puesto",
+      "project": "Proyecto",
+      "education": "Educación",
+      "skill_group": "Habilidades",
+      "achievement": "Logro"
+    },
+    "compiledSections": {
+      "summary": "Resumen Profesional",
+      "experience": "Experiencia",
+      "projects": "Proyectos",
+      "education": "Educación",
+      "skills": "Habilidades"
+    },
+    "compile": {
+      "title": "Compilar CV por vacante",
+      "description": "No vuelvas a redactar todo. Indica el puesto objetivo y compila un currículum enfocado desde tu historial.",
+      "targetRoleLabel": "Puesto objetivo",
+      "targetRolePlaceholder": "Ingeniero Principal de Sistemas",
+      "templateLabel": "Plantilla",
+      "jobDescriptionLabel": "Descripción de la vacante (opcional)",
+      "jobDescriptionPlaceholder": "Pega la oferta laboral para priorizar experiencia, métricas y palabras clave...",
+      "compileButton": "Compilar CV adaptado",
+      "compiling": "Compilando...",
+      "compilingAria": "Compilando CV adaptado",
+      "compiledToast": "CV compilado desde tu archivo de carrera",
+      "errorEmptyLedger": "Agrega al menos una entrada o hito primero",
+      "errorLimitFree": "Límite gratuito alcanzado. Mejora a Pro para hasta 50 CVs.",
+      "errorLimitPro": "Límite de currículums alcanzado.",
+      "errorAiFailed": "No se pudo compilar el CV ahora. Inténtalo de nuevo.",
+      "errorInvalidInput": "Ingresa un puesto objetivo válido.",
+      "errorGeneric": "Error al compilar."
+    },
+    "entryDialog": {
+      "addTitle": "Nueva entrada de carrera",
+      "editTitle": "Editar entrada de carrera",
+      "description": "Guarda los hechos base una vez y reutilízalos en cada currículum compilado.",
+      "kindLabel": "Categoría",
+      "titleLabel": "Puesto / Título / Programa",
+      "titlePlaceholder": "Ingeniero Backend Senior",
+      "organizationLabel": "Organización",
+      "organizationPlaceholder": "Acme Cloud",
+      "dateStartLabel": "Inicio",
+      "dateStartPlaceholder": "Ene 2022",
+      "dateEndLabel": "Fin",
+      "dateEndPlaceholder": "Actualidad",
+      "descriptionLabel": "Contexto y responsabilidades",
+      "descriptionPlaceholder": "¿Qué construiste o lideraste? El contexto real mejora futuras compilaciones.",
+      "metricsLabel": "Resultados verificados (uno por línea)",
+      "metricsPlaceholder": "Reduje latencia p99 de 420ms a 85ms\nLideré migración de 14 servicios",
+      "tagsLabel": "Habilidades y stack (separados por coma)",
+      "tagsPlaceholder": "TypeScript, PostgreSQL, Kubernetes",
+      "cancel": "Cancelar",
+      "save": "Guardar entrada",
+      "saving": "Guardando...",
+      "savedToast": "Entrada guardada",
+      "saveError": "No se pudo guardar la entrada"
+    },
+    "memories": {
+      "title": "Bitácora continua de carrera",
+      "description": "Registra lanzamientos, métricas y logros al instante, o envíalos desde Claude/Cursor vía MCP.",
+      "notePlaceholder": "Lancé migración de facturación sin tiempo muerto con 40k pagos diarios...",
+      "linkEntryLabel": "Vincular a puesto o proyecto",
+      "unlinked": "Hito independiente",
+      "tagsPlaceholder": "Etiquetas (opcional)",
+      "logButton": "Registrar hito",
+      "logging": "Guardando...",
+      "addedToast": "Hito guardado en tu memoria",
+      "addError": "No se pudo guardar el hito",
+      "deleteError": "No se pudo eliminar el hito",
+      "deleteAria": "Eliminar hito",
+      "empty": "Aún no hay hitos registrados. Anota aquí tus avances cuando ocurran.",
+      "sources": {
+        "manual": "Manual",
+        "mcp": "MCP",
+        "import": "Importado",
+        "onboarding": "Inicio"
+      }
+    }
   }
 }
