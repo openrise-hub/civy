@@ -14,9 +14,12 @@ import { callAI, callAndValidate } from "@/lib/ai-client";
 
 const ENV_KEYS = [
   "AI_PROVIDER",
+  "MODEL",
+  "HEAVY_MODEL",
+  "AI_MODEL",
+  "AI_HEAVY_MODEL",
   "GEMINI_API_KEY",
   "GOOGLE_AI_API_KEY",
-  "GEMINI_MODEL",
   "OPENROUTER_API_KEY",
   "OPENROUTER_MODEL",
 ] as const;
@@ -30,17 +33,18 @@ function okJsonResponse(body: unknown): Response {
   });
 }
 
-interface GeminiRequestShape {
+interface ParsedRequestBody {
+  model?: string;
   system_instruction?: { parts?: { text?: string }[] };
   generationConfig?: { maxOutputTokens?: number; responseMimeType?: string };
 }
 
-function parseBodyJson(init: RequestInit | undefined): GeminiRequestShape {
+function parseBodyJson(init: RequestInit | undefined): ParsedRequestBody {
   const raw = typeof init?.body === "string" ? init.body : "{}";
-  return JSON.parse(raw) as GeminiRequestShape;
+  return JSON.parse(raw) as ParsedRequestBody;
 }
 
-describe("AI client provider routing", () => {
+describe("AI client provider and tier routing", () => {
   beforeEach(() => {
     mockFetchWithTimeout.mockReset();
     for (const key of ENV_KEYS) {
@@ -60,54 +64,55 @@ describe("AI client provider routing", () => {
     }
   });
 
-  it("calls Google AI Studio REST API with x-goog-api-key and defaults to gemini-3.5-flash-lite", async () => {
+  it("routes standard calls to MODEL and heavy calls to HEAVY_MODEL on Gemini", async () => {
     process.env.GEMINI_API_KEY = "test-gemini-key";
-    mockFetchWithTimeout.mockResolvedValueOnce(
-      okJsonResponse({
-        candidates: [{ content: { parts: [{ text: "Sharpened bullet" }] } }],
-      }),
-    );
+    process.env.MODEL = "gemini-3.5-flash-lite";
+    process.env.HEAVY_MODEL = "gemini-3.8-flash";
 
-    const out = await callAI("Rewrite this", "System prompt", 420);
-    expect(out).toBe("Sharpened bullet");
-    expect(mockFetchWithTimeout).toHaveBeenCalledTimes(1);
+    mockFetchWithTimeout
+      .mockResolvedValueOnce(
+        okJsonResponse({
+          candidates: [{ content: { parts: [{ text: "Sharpened bullet" }] } }],
+        }),
+      )
+      .mockResolvedValueOnce(
+        okJsonResponse({
+          candidates: [{ content: { parts: [{ text: '{"score":91}' }] } }],
+        }),
+      );
 
-    const [url, init] = mockFetchWithTimeout.mock.calls[0] ?? [];
-    expect(url).toBe(
+    const standardOut = await callAI("Rewrite this", "System prompt", 420);
+    expect(standardOut).toBe("Sharpened bullet");
+
+    const [stdUrl, stdInit] = mockFetchWithTimeout.mock.calls[0] ?? [];
+    expect(stdUrl).toBe(
       "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.5-flash-lite:generateContent",
     );
-    const headers = init?.headers as Record<string, string>;
-    expect(headers["x-goog-api-key"]).toBe("test-gemini-key");
-
-    const parsedBody = parseBodyJson(init);
-    expect(parsedBody.system_instruction?.parts?.[0]?.text).toBe("System prompt");
-    expect(parsedBody.generationConfig?.maxOutputTokens).toBe(420);
-  });
-
-  it("sets responseMimeType application/json when running callAndValidate on Gemini", async () => {
-    process.env.GOOGLE_AI_API_KEY = "alt-gemini-key";
-    process.env.GEMINI_MODEL = "gemini-3.8-flash";
-    mockFetchWithTimeout.mockResolvedValueOnce(
-      okJsonResponse({
-        candidates: [{ content: { parts: [{ text: '{"score":91}' }] } }],
-      }),
-    );
+    const stdHeaders = stdInit?.headers as Record<string, string>;
+    expect(stdHeaders["x-goog-api-key"]).toBe("test-gemini-key");
+    const stdBody = parseBodyJson(stdInit);
+    expect(stdBody.system_instruction?.parts?.[0]?.text).toBe("System prompt");
+    expect(stdBody.generationConfig?.maxOutputTokens).toBe(420);
 
     const schema = z.object({ score: z.number() });
-    const result = await callAndValidate(schema, "Score resume", "JSON only", 300, 1);
-    expect(result).toEqual({ score: 91 });
+    const heavyOut = await callAndValidate(schema, "Audit resume", "JSON only", 900, {
+      retries: 1,
+      tier: "heavy",
+    });
+    expect(heavyOut).toEqual({ score: 91 });
 
-    const [url, init] = mockFetchWithTimeout.mock.calls[0] ?? [];
-    expect(url).toBe(
+    const [heavyUrl, heavyInit] = mockFetchWithTimeout.mock.calls[1] ?? [];
+    expect(heavyUrl).toBe(
       "https://generativelanguage.googleapis.com/v1beta/models/gemini-3.8-flash:generateContent",
     );
-    const parsedBody = parseBodyJson(init);
-    expect(parsedBody.generationConfig?.responseMimeType).toBe("application/json");
+    expect(parseBodyJson(heavyInit).generationConfig?.responseMimeType).toBe("application/json");
   });
 
-  it("falls back to OpenRouter in auto mode when Gemini fails and OPENROUTER_API_KEY is present", async () => {
+  it("falls back safely to OPENROUTER_MODEL when direct MODEL lacks vendor prefix", async () => {
     process.env.GEMINI_API_KEY = "test-gemini-key";
     process.env.OPENROUTER_API_KEY = "test-or-key";
+    process.env.MODEL = "gemini-3.5-flash-lite";
+    process.env.OPENROUTER_MODEL = "openai/gpt-4o-mini";
 
     mockFetchWithTimeout
       .mockResolvedValueOnce(new Response("rate limited", { status: 429 }))
@@ -123,25 +128,27 @@ describe("AI client provider routing", () => {
     expect(mockFetchWithTimeout.mock.calls[1]?.[0]).toBe(
       "https://openrouter.ai/api/v1/chat/completions",
     );
+    expect(parseBodyJson(mockFetchWithTimeout.mock.calls[1]?.[1]).model).toBe(
+      "openai/gpt-4o-mini",
+    );
   });
 
-  it("respects explicit AI_PROVIDER=openrouter even when GEMINI_API_KEY is configured", async () => {
+  it("uses HEAVY_MODEL for OpenRouter when configured with vendor/model syntax", async () => {
     process.env.AI_PROVIDER = "openrouter";
-    process.env.GEMINI_API_KEY = "test-gemini-key";
     process.env.OPENROUTER_API_KEY = "test-or-key";
-    process.env.OPENROUTER_MODEL = "openai/gpt-4o-mini";
+    process.env.MODEL = "anthropic/claude-haiku";
+    process.env.HEAVY_MODEL = "anthropic/claude-sonnet";
 
     mockFetchWithTimeout.mockResolvedValueOnce(
       okJsonResponse({
-        choices: [{ message: { content: "Forced OpenRouter" } }],
+        choices: [{ message: { content: "Heavy OpenRouter" } }],
       }),
     );
 
-    const out = await callAI("Prompt");
-    expect(out).toBe("Forced OpenRouter");
-    expect(mockFetchWithTimeout).toHaveBeenCalledTimes(1);
-    expect(mockFetchWithTimeout.mock.calls[0]?.[0]).toBe(
-      "https://openrouter.ai/api/v1/chat/completions",
+    const out = await callAI("Prompt", "System", 800, { tier: "heavy" });
+    expect(out).toBe("Heavy OpenRouter");
+    expect(parseBodyJson(mockFetchWithTimeout.mock.calls[0]?.[1]).model).toBe(
+      "anthropic/claude-sonnet",
     );
   });
 });

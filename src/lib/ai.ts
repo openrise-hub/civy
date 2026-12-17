@@ -44,7 +44,9 @@ export async function analyzeATS(
   const prompt = jobDescription
     ? renderPrompt("atsWithJdUser", { resumeText, jobDescription, lang })
     : renderPrompt("atsGeneralUser", { resumeText, lang });
-  return callAndValidate(atsSchema, prompt, getPrompt("atsSystem"), 1500);
+  return callAndValidate(atsSchema, prompt, getPrompt("atsSystem"), 1500, {
+    tier: "heavy",
+  });
 }
 
 export interface ResumeInput {
@@ -150,6 +152,7 @@ export async function generateResume(
     buildResumePrompt(input, lang),
     getPrompt("resumeSystem"),
     1500,
+    { tier: "heavy" },
   );
 }
 
@@ -264,5 +267,11 @@ export async function draftCoverLetter(input: {
     lang,
   });
 
-  return callAndValidate(coverLetterAiSchema, prompt, getPrompt("coverLetterSystem"), 1000);
+  return callAndValidate(
+    coverLetterAiSchema,
+    prompt,
+    getPrompt("coverLetterSystem"),
+    1000,
+    { tier: "heavy" },
+  );
 }
