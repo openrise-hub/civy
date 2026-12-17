@@ -33,6 +33,7 @@ const COMPILE_ERROR_KEYS: Record<string, string> = {
   limitFree: "errorLimitFree",
   limitPro: "errorLimitPro",
   aiFailed: "errorAiFailed",
+  aiQuotaExceeded: "errorAiQuotaExceeded",
   invalidInput: "errorInvalidInput",
 };
 

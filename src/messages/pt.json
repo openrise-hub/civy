@@ -1476,6 +1476,18 @@
       "savedToast": "Contato padrão salvo",
       "invalidToast": "Informe dados de contato ou links válidos",
       "emptyHint": "Adicione telefone, e-mail, localização ou links para reutilizar em seus currículos."
+    },
+    "aiQuota": {
+      "title": "Créditos Mensais de IA",
+      "description": "Créditos ponderados mantêm respostas rápidas em escrita, análise e compilação.",
+      "usageLabel": "{used} de {limit} créditos usados neste mês",
+      "unlimited": "Ilimitado (Auto-hospedado)",
+      "resetsOn": "Reinicia em {date}",
+      "costsTitle": "Peso por ação",
+      "costStandard": "1 crédito: Polimento de texto, resumo e habilidades",
+      "costSection": "2 créditos: Reescrita de seção e auditoria Anti-Clichê",
+      "costHeavy": "3 créditos: Auditoria ATS, geração completa, carta ou compilar histórico",
+      "upgradeAction": "Assinar Pro (400 créditos/mês)"
     }
   },
   "analytics": {
@@ -1652,7 +1664,8 @@
     "aiErrorImproveSection": "Falha ao melhorar a seção. Tente novamente.",
     "aiErrorSuggestSkills": "Falha ao sugerir habilidades. Tente novamente.",
     "aiErrorImproveSummary": "Falha ao melhorar o resumo. Tente novamente.",
-    "suggestSkills": "Sugerir Habilidades"
+    "suggestSkills": "Sugerir Habilidades",
+    "aiQuotaExceeded": "Créditos mensais de IA esgotados. Assine o Pro ou aguarde o próximo mês."
   },
   "ledger": {
     "title": "Registro Contínuo de Carreira",
@@ -1699,7 +1712,8 @@
       "errorLimitPro": "Limite de currículos atingido.",
       "errorAiFailed": "Não foi possível compilar agora. Tente novamente.",
       "errorInvalidInput": "Informe um cargo válido.",
-      "errorGeneric": "Falha ao compilar."
+      "errorGeneric": "Falha ao compilar.",
+      "errorAiQuotaExceeded": "Créditos mensais de IA esgotados. Assine o Pro ou aguarde o próximo mês."
     },
     "entryDialog": {
       "addTitle": "Adicionar entrada",
