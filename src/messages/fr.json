@@ -920,7 +920,8 @@
       "suggestedBullets": "Améliorations de puces suggérées ({count})",
       "rewriteCopied": "CV réécrit copié",
       "copied": "Copié",
-      "copyRewrite": "Copier la réécriture"
+      "copyRewrite": "Copier la réécriture",
+      "signalAudit": "Audit de Signal"
     },
     "crossCvPicker": {
       "title": "Réutiliser le contenu de vos autres CV",
@@ -954,6 +955,47 @@
       "resetFilters": "Réinitialiser les filtres",
       "insertedToast": "Ajouté ({count}) depuis vos autres CV",
       "nothingInsertedToast": "Impossible d'ajouter : la section cible a atteint sa limite"
+    },
+    "antiSlop": {
+      "title": "Audit de Signal Anti-Remplissage",
+      "subtitle": "Supprimez les clichés IA et formulations vagues grâce aux questions de recruteurs.",
+      "scoreLabel": "Score de Preuve",
+      "cleanBadge": "Signal Élevé",
+      "weakCountBadge": "{count} points faibles",
+      "statCliches": "{count} clichés",
+      "statVague": "{count} impact vague",
+      "statPassive": "{count} ton passif",
+      "selectPrompt": "Sélectionnez jusqu'à 5 points à interroger",
+      "severity": {
+        "high": "Signal Faible",
+        "medium": "Manque de Contexte"
+      },
+      "reasons": {
+        "cliche": "Cliché IA",
+        "vague_impact": "Sans Mesure",
+        "passive_duty": "Tâche Passive",
+        "unanchored_metric": "% Sans Base"
+      },
+      "allClearTitle": "Aucun remplissage générique détecté",
+      "allClearBody": "Vos descriptions visibles évitent les clichés courants et le ton passif.",
+      "interrogatingAria": "Génération des questions du jury",
+      "interrogating": "Préparation des Questions...",
+      "interrogateAction": "Interroger les Points Faibles",
+      "backToScan": "Retour au Scan",
+      "questionsIntro": "Répondez avec des faits réels",
+      "noMetricAvailable": "Pas de chiffre précis (préciser plutôt la portée)",
+      "rewritingAria": "Réécriture à partir de vos preuves",
+      "synthesizing": "Réécriture avec Vos Preuves...",
+      "synthesizeAction": "Réécrire avec Preuves Réelles",
+      "backToQuestions": "Retour aux Questions",
+      "allApplied": "Tout Appliqué",
+      "applyAll": "Tout Appliquer",
+      "beforeLabel": "Avant",
+      "afterLabel": "Version Ancrée",
+      "appliedOne": "Appliqué",
+      "applyOne": "Appliquer au CV",
+      "appliedToast": "Point mis à jour dans le CV",
+      "appliedAllToast": "Toutes les réécritures appliquées (Ctrl+Z pour annuler)"
     }
   },
   "resume": {
@@ -1665,6 +1707,7 @@
     "aiErrorSuggestSkills": "Échec de la suggestion de compétences. Veuillez réessayer.",
     "aiErrorImproveSummary": "Échec de l'amélioration du résumé. Veuillez réessayer.",
     "suggestSkills": "Suggérer des compétences",
+    "aiErrorInterrogate": "Impossible de lancer l'interrogation des points pour le moment. Veuillez réessayer.",
     "aiQuotaExceeded": "Crédits IA mensuels épuisés. Passez à Pro ou attendez le mois prochain."
   },
   "ledger": {
