@@ -17,6 +17,29 @@ export const RESUME_LIMITS = {
   MIN_SAVE_INTERVAL_MS: 2000,
 } as const;
 
+export const AI_QUOTA_LIMITS = {
+  FREE_MONTHLY_CREDITS: 15,
+  PRO_MONTHLY_CREDITS: 400,
+  FREE_PUBLIC_QA_MONTHLY: 25,
+  PRO_PUBLIC_QA_MONTHLY: 500,
+} as const;
+
+export const AI_ACTION_COSTS: Readonly<Record<string, number>> = {
+  "improve-text": 1,
+  "improve-summary": 1,
+  "suggest-skills": 1,
+  "improve-section": 2,
+  interrogate: 2,
+  "ats-analysis": 3,
+  "cover-letter": 3,
+  "generate-resume": 3,
+  "compile-cv": 3,
+};
+
+export function resolveAiActionCost(routeKey: string): number {
+  return AI_ACTION_COSTS[routeKey] ?? 1;
+}
+
 export const FREE_TEMPLATES = [
   "carbon",
   "modern",

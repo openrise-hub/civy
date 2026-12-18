@@ -9,6 +9,7 @@ import { EmailChangeCard, PasswordCard, ProfileCard } from "./AccountCards";
 import { PersonalProfileCard } from "./PersonalProfileCard";
 import { PreferencesCard } from "./PreferencesCard";
 import { DangerZoneCard, DataExportCard, SubscriptionCard } from "./BillingAndDangerCards";
+import { AiQuotaCard } from "./AiQuotaCard";
 import { DeveloperSettingsPanel } from "./DeveloperSettingsPanel";
 
 type SettingsTab = "profile" | "security" | "preferences" | "developer" | "billing";
@@ -55,6 +56,7 @@ function SettingsTabPanel({ activeTab }: { activeTab: SettingsTab }): React.JSX.
       return (
         <div className="space-y-5">
           <SubscriptionCard />
+          <AiQuotaCard />
           <DataExportCard />
           <DangerZoneCard />
         </div>

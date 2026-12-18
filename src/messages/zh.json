@@ -1574,6 +1574,18 @@
       "savedToast": "已保存默认简历联系信息",
       "invalidToast": "请输入有效的联系方式或链接",
       "emptyHint": "添加电话、邮箱、所在地或链接，以便在不同简历间复用。"
+    },
+    "aiQuota": {
+      "title": "每月 AI 额度",
+      "description": "按权重计费保障各类润色、深度诊断与简历编译工具的稳定响应。",
+      "usageLabel": "本月已使用 {used} / {limit} 额度",
+      "unlimited": "无限制（自托管）",
+      "resetsOn": "将于 {date} 重置",
+      "costsTitle": "各项操作消耗",
+      "costStandard": "1 额度：单句润色、摘要优化、技能推荐",
+      "costSection": "2 额度：整段重写、去水份深度追问",
+      "costHeavy": "3 额度：ATS 诊断、完整简历生成、求职信、职业账本编译",
+      "upgradeAction": "升级 Pro（400 额度/月）"
     }
   },
   "analytics": {
@@ -1751,7 +1763,8 @@
     "aiErrorSuggestSkills": "技能推荐失败，请重试。",
     "aiErrorImproveSummary": "摘要润色失败，请重试。",
     "suggestSkills": "推荐技能",
-    "aiErrorInterrogate": "暂时无法运行内容质询，请稍后重试。"
+    "aiErrorInterrogate": "暂时无法运行内容质询，请稍后重试。",
+    "aiQuotaExceeded": "本月 AI 额度已用完。请升级 Pro 或等待下月重置。"
   },
   "ledger": {
     "title": "持续职业记忆库",
@@ -1798,7 +1811,8 @@
       "errorLimitPro": "已达到简历数量上限。",
       "errorAiFailed": "暂时无法编译简历，请稍后重试。",
       "errorInvalidInput": "请输入有效的目标职位。",
-      "errorGeneric": "编译失败。"
+      "errorGeneric": "编译失败。",
+      "errorAiQuotaExceeded": "本月 AI 额度已用完。请升级 Pro 或等待下月重置。"
     },
     "entryDialog": {
       "addTitle": "添加职业记录",

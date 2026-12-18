@@ -1574,6 +1574,18 @@
       "savedToast": "Contacto predeterminado guardado",
       "invalidToast": "Ingresa datos de contacto o enlaces válidos",
       "emptyHint": "Agrega tu teléfono, correo, ubicación o enlaces para reutilizarlos en tus CVs."
+    },
+    "aiQuota": {
+      "title": "Créditos Mensuales de IA",
+      "description": "Los créditos ponderados aseguran respuestas rápidas en edición, análisis y compilación.",
+      "usageLabel": "{used} de {limit} créditos usados este mes",
+      "unlimited": "Ilimitado (Autoalojado)",
+      "resetsOn": "Se reinicia el {date}",
+      "costsTitle": "Consumo por acción",
+      "costStandard": "1 crédito: Mejora de texto, resumen o habilidades",
+      "costSection": "2 créditos: Reescritura de sección o auditoría Anti-Relleno",
+      "costHeavy": "3 créditos: Análisis ATS, generación completa, carta o compilar historial",
+      "upgradeAction": "Pasar a Pro (400 créditos/mes)"
     }
   },
   "analytics": {
@@ -1751,7 +1763,8 @@
     "aiErrorSuggestSkills": "Error al sugerir habilidades. Inténtalo de nuevo.",
     "aiErrorImproveSummary": "Error al mejorar el resumen. Inténtalo de nuevo.",
     "suggestSkills": "Sugerir Habilidades",
-    "aiErrorInterrogate": "No se pudo ejecutar la auditoría en este momento. Inténtalo de nuevo."
+    "aiErrorInterrogate": "No se pudo ejecutar la auditoría en este momento. Inténtalo de nuevo.",
+    "aiQuotaExceeded": "Alcanzaste tus créditos mensuales de IA. Actualiza a Pro o espera al próximo mes."
   },
   "ledger": {
     "title": "Archivo Maestro de Carrera",
@@ -1798,7 +1811,8 @@
       "errorLimitPro": "Límite de currículums alcanzado.",
       "errorAiFailed": "No se pudo compilar el CV ahora. Inténtalo de nuevo.",
       "errorInvalidInput": "Ingresa un puesto objetivo válido.",
-      "errorGeneric": "Error al compilar."
+      "errorGeneric": "Error al compilar.",
+      "errorAiQuotaExceeded": "Alcanzaste tus créditos mensuales de IA. Actualiza a Pro o espera al próximo mes."
     },
     "entryDialog": {
       "addTitle": "Nueva entrada de carrera",

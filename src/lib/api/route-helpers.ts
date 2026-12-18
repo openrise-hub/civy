@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import type { z } from "zod";
+import { consumeUserAiCredits, refundUserAiCredits } from "@/lib/ai/quota";
 import { getUser } from "@/lib/auth/actions";
 import { checkRateLimit, type RateLimitConfig } from "./rate-limit";
 
@@ -54,6 +55,48 @@ export interface AiRouteOptions<TSchema extends z.ZodType, TResult> {
   execute: (input: z.infer<TSchema>) => Promise<TResult | null>;
 }
 
+async function executeWithQuota<TInput, TResult>(params: {
+  userId: string;
+  routeKey: string;
+  errorCode: string;
+  input: TInput;
+  execute: (input: TInput) => Promise<TResult | null>;
+}): Promise<NextResponse> {
+  const { userId, routeKey, errorCode, input, execute } = params;
+  const quota = await consumeUserAiCredits(userId, routeKey);
+  if (!quota.allowed) {
+    return NextResponse.json(
+      {
+        error: "aiQuotaExceeded",
+        used: quota.snapshot.used,
+        limit: quota.snapshot.limit,
+        remaining: 0,
+        isPremium: quota.snapshot.isPremium,
+        resetsAt: quota.snapshot.resetsAt,
+      },
+      { status: 402 },
+    );
+  }
+
+  try {
+    const result = await execute(input);
+    if (!result) {
+      await refundUserAiCredits(userId, routeKey);
+      return NextResponse.json({ error: errorCode }, { status: 500 });
+    }
+    return NextResponse.json(result, {
+      headers: {
+        "X-AI-Credits-Remaining": String(quota.snapshot.remaining),
+        "X-AI-Credits-Limit": String(quota.snapshot.limit),
+      },
+    });
+  } catch (error) {
+    await refundUserAiCredits(userId, routeKey);
+    console.error(`AI route ${routeKey} failed:`, error);
+    return NextResponse.json({ error: errorCode }, { status: 500 });
+  }
+}
+
 export async function handleAiRoute<TSchema extends z.ZodType, TResult>({
   request,
   routeKey,
@@ -88,14 +131,11 @@ export async function handleAiRoute<TSchema extends z.ZodType, TResult>({
     return NextResponse.json({ error: errorCode }, { status: 400 });
   }
 
-  try {
-    const result = await execute(validated.data);
-    if (!result) {
-      return NextResponse.json({ error: errorCode }, { status: 500 });
-    }
-    return NextResponse.json(result);
-  } catch (error) {
-    console.error(`AI route ${routeKey} failed:`, error);
-    return NextResponse.json({ error: errorCode }, { status: 500 });
-  }
+  return executeWithQuota({
+    userId: user.id,
+    routeKey,
+    errorCode,
+    input: validated.data,
+    execute,
+  });
 }

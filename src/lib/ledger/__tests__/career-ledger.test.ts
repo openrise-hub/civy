@@ -21,6 +21,7 @@ const ENTRY_ID = "11111111-1111-4111-8111-111111111111";
 
 const mockCompileLedger = vi.fn();
 const mockAdminFrom = vi.fn();
+const mockAdminRpc = vi.fn();
 const mockEnsureQuota = vi.fn();
 const mockResolvePersonal = vi.fn();
 
@@ -29,7 +30,7 @@ vi.mock("@/lib/ai/ledger-compiler", () => ({
 }));
 
 vi.mock("@/lib/supabase/admin", () => ({
-  createAdminClient: () => ({ from: mockAdminFrom }),
+  createAdminClient: () => ({ from: mockAdminFrom, rpc: mockAdminRpc }),
 }));
 
 vi.mock("@/lib/mcp/resume-queries", () => ({
@@ -203,9 +204,21 @@ describe("career ledger store and MCP service", () => {
       })),
     };
 
+    const profilesChain = {
+      select: vi.fn().mockReturnThis(),
+      eq: vi.fn().mockReturnThis(),
+      maybeSingle: vi.fn(() => Promise.resolve({ data: { is_premium: true }, error: null })),
+    };
+
+    mockAdminRpc.mockResolvedValue({
+      data: [{ allowed: true, credits_used: 3 }],
+      error: null,
+    });
+
     mockAdminFrom.mockImplementation((table: string) => {
       if (table === "career_entries") return entriesChain;
       if (table === "career_memories") return memoriesChain;
+      if (table === "profiles") return profilesChain;
       return resumesInsertChain;
     });
 

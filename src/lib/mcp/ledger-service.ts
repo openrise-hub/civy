@@ -1,6 +1,7 @@
 import "server-only";
 import { revalidatePath } from "next/cache";
 import { compileLedgerCvForRole } from "@/lib/ai/ledger-compiler";
+import { consumeUserAiCredits, refundUserAiCredits } from "@/lib/ai/quota";
 import { buildCompiledResumeData } from "@/lib/ledger/ledger-extract";
 import {
   compileRoleCvInputSchema,
@@ -79,6 +80,14 @@ export async function compileCvForRoleForMcp(
     };
   }
 
+  const aiQuota = await consumeUserAiCredits(userId, "compile-cv");
+  if (!aiQuota.allowed) {
+    return {
+      ok: false,
+      error: "Monthly AI credits exhausted. Upgrade or wait until the next billing cycle.",
+    };
+  }
+
   const compiled = await compileLedgerCvForRole({
     targetRole: parsed.data.targetRole,
     jobDescription: parsed.data.jobDescription,
@@ -88,6 +97,7 @@ export async function compileCvForRoleForMcp(
   });
 
   if (!compiled) {
+    await refundUserAiCredits(userId, "compile-cv");
     return { ok: false, error: "Failed to compile tailored resume from career ledger." };
   }
 

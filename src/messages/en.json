@@ -1574,6 +1574,18 @@
       "savedToast": "Default resume contact saved",
       "invalidToast": "Please enter valid contact details or links",
       "emptyHint": "Add your phone, email, location, or links to reuse them across resumes."
+    },
+    "aiQuota": {
+      "title": "Monthly AI Credits",
+      "description": "Weighted credits protect fast response times across all writing, analysis, and compilation tools.",
+      "usageLabel": "{used} of {limit} credits used this month",
+      "unlimited": "Unlimited (Self-Hosted)",
+      "resetsOn": "Resets {date}",
+      "costsTitle": "Credit weights per action",
+      "costStandard": "1 credit: Text polish, summary rewrite, skill suggestions",
+      "costSection": "2 credits: Section rewrite, Anti-Slop interrogation",
+      "costHeavy": "3 credits: ATS audit, full resume generation, cover letter, Career Ledger compile",
+      "upgradeAction": "Upgrade to Pro (400 credits/mo)"
     }
   },
   "analytics": {
@@ -1751,7 +1763,8 @@
     "aiErrorSuggestSkills": "Failed to suggest skills. Please try again.",
     "aiErrorImproveSummary": "Failed to improve summary. Please try again.",
     "suggestSkills": "Suggest Skills",
-    "aiErrorInterrogate": "Could not run claim interrogation right now. Please try again."
+    "aiErrorInterrogate": "Could not run claim interrogation right now. Please try again.",
+    "aiQuotaExceeded": "Monthly AI credits reached. Upgrade to Pro or wait until next month."
   },
   "ledger": {
     "title": "Career Memory Ledger",
@@ -1798,7 +1811,8 @@
       "errorLimitPro": "Resume limit reached.",
       "errorAiFailed": "Could not compile resume right now. Please try again.",
       "errorInvalidInput": "Please enter a valid target role.",
-      "errorGeneric": "Compilation failed."
+      "errorGeneric": "Compilation failed.",
+      "errorAiQuotaExceeded": "Monthly AI credits reached. Upgrade to Pro or wait until next month."
     },
     "entryDialog": {
       "addTitle": "Add Career Entry",

@@ -1574,6 +1574,18 @@
       "savedToast": "Contact par défaut enregistré",
       "invalidToast": "Veuillez saisir des coordonnées ou liens valides",
       "emptyHint": "Ajoutez votre téléphone, e-mail, ville ou liens pour les réutiliser sur vos CV."
+    },
+    "aiQuota": {
+      "title": "Crédits IA Mensuels",
+      "description": "Les crédits pondérés assurent des réponses rapides pour la rédaction, l'audit et la compilation.",
+      "usageLabel": "{used} sur {limit} crédits utilisés ce mois-ci",
+      "unlimited": "Illimité (Auto-hébergé)",
+      "resetsOn": "Réinitialisation le {date}",
+      "costsTitle": "Coût par action",
+      "costStandard": "1 crédit : Amélioration de texte, résumé, compétences",
+      "costSection": "2 crédits : Réécriture de section, audit Anti-Remplissage",
+      "costHeavy": "3 crédits : Audit ATS, génération complète, lettre, compilation du registre",
+      "upgradeAction": "Passer à Pro (400 crédits/mois)"
     }
   },
   "analytics": {
@@ -1751,7 +1763,8 @@
     "aiErrorSuggestSkills": "Échec de la suggestion de compétences. Veuillez réessayer.",
     "aiErrorImproveSummary": "Échec de l'amélioration du résumé. Veuillez réessayer.",
     "suggestSkills": "Suggérer des compétences",
-    "aiErrorInterrogate": "Impossible de lancer l'interrogation des points pour le moment. Veuillez réessayer."
+    "aiErrorInterrogate": "Impossible de lancer l'interrogation des points pour le moment. Veuillez réessayer.",
+    "aiQuotaExceeded": "Crédits IA mensuels épuisés. Passez à Pro ou attendez le mois prochain."
   },
   "ledger": {
     "title": "Registre Continu de Carrière",
@@ -1798,7 +1811,8 @@
       "errorLimitPro": "Limite de CV atteinte.",
       "errorAiFailed": "Impossible de compiler le CV pour le moment.",
       "errorInvalidInput": "Veuillez indiquer un poste valide.",
-      "errorGeneric": "Échec de compilation."
+      "errorGeneric": "Échec de compilation.",
+      "errorAiQuotaExceeded": "Crédits IA mensuels épuisés. Passez à Pro ou attendez le mois prochain."
     },
     "entryDialog": {
       "addTitle": "Nouvelle entrée carrière",
