@@ -954,6 +954,29 @@
       "resetFilters": "ফিল্টার রিসেট করুন",
       "insertedToast": "অন্যান্য CV থেকে {count}টি যোগ করা হয়েছে",
       "nothingInsertedToast": "লক্ষ্য বিভাগ সীমায় পৌঁছে যাওয়ায় যোগ করা যায়নি"
+    },
+    "blindBrand": {
+      "trigger": "ব্লাইন্ড ও ব্র্যান্ড",
+      "title": "ব্লাইন্ড / হোয়াইট-লেবেল PDF রপ্তানি",
+      "description": "মূল সিভি না বদলে পরিচয় গোপন করে আপনার ব্র্যান্ড যুক্ত করুন।",
+      "orgPresetLabel": "সংস্থার প্রিসেট",
+      "customPreset": "কাস্টম সেটিংস",
+      "maskLastName": "পদবি সংক্ষিপ্ত",
+      "maskContact": "যোগাযোগ লুকান",
+      "maskSocial": "সোশ্যাল লিংক লুকান",
+      "maskEmployers": "কোম্পানি লুকান",
+      "stripPhoto": "ছবি সরান",
+      "aliasLabel": "ছদ্মনাম",
+      "aliasPlaceholder": "প্রার্থী #104",
+      "headerNoteLabel": "হোয়াইট-লেবেল হেডার",
+      "headerNotePlaceholder": "Talent Lab",
+      "previewHeading": "PDF শিরোনাম",
+      "previewLine": "PDF-এ নাম: {name}",
+      "cancel": "বাতিল",
+      "exportButton": "ব্লাইন্ড PDF ডাউনলোড",
+      "exporting": "রপ্তানি হচ্ছে...",
+      "exportedToast": "ব্লাইন্ড PDF ডাউনলোড হয়েছে",
+      "exportError": "PDF তৈরি করা যায়নি।"
     }
   },
   "resume": {
@@ -1257,7 +1280,8 @@
       "hoursOnly": "{hours}ঘন্টা",
       "lessThanHour": "< ১ঘন্টা"
     },
-    "careerLedger": "ক্যারিয়ার লেজার"
+    "careerLedger": "ক্যারিয়ার লেজার",
+    "organizations": "সংস্থা"
   },
   "share": {
     "title": "শেয়ার করুন",
@@ -1342,7 +1366,14 @@
     "welcomeToPro": "Pro-তে স্বাগতম!",
     "subscriptionActive": "আপনার সাবস্ক্রিপশন এখন সক্রিয়।",
     "from": "থেকে",
-    "paypalNotConfigured": "PayPal কনফিগার করা হয়নি। .env.local-এ NEXT_PUBLIC_PAYPAL_CLIENT_ID সেট করুন"
+    "paypalNotConfigured": "PayPal কনফিগার করা হয়নি। .env.local-এ NEXT_PUBLIC_PAYPAL_CLIENT_ID সেট করুন",
+    "redeemCode": {
+      "title": "সংস্থার সিট কোড রিডিম করুন",
+      "description": "আপনার বিশ্ববিদ্যালয় বা এজেন্সি থেকে কোড পেয়েছেন? এখানে সক্রিয় করুন।",
+      "button": "কোড সক্রিয় করুন",
+      "redeeming": "সক্রিয় হচ্ছে...",
+      "successToast": "{org}-এর অ্যাক্সেস সক্রিয় (+{days} Pro দিন)"
+    }
   },
   "versionHistory": {
     "title": "সংস্করণ ইতিহাস",
@@ -1746,6 +1777,117 @@
         "import": "ইম্পোর্ট",
         "onboarding": "অনবোর্ডিং"
       }
+    }
+  },
+  "organizations": {
+    "title": "সংস্থা ও দল",
+    "subtitle": "এজেন্সি ও বিশ্ববিদ্যালয়ের জন্য হোয়াইট-লেবেল ব্র্যান্ড কিট, ব্লাইন্ড মোড এবং সিট কোড।",
+    "createButton": "নতুন সংস্থা",
+    "saveError": "সেটিংস সংরক্ষণ করা যায়নি।",
+    "savedToast": "সংস্থার সেটিংস সংরক্ষিত",
+    "emptyTitle": "এজেন্সি বা ক্যাম্পাস ওয়ার্কস্পেস তৈরি করুন",
+    "emptyDescription": "হোয়াইট-লেবেল PDF, তথ্য গোপন ও ব্যাচ সিট কোড চালু করুন।",
+    "modes": {
+      "agency": "রিক্রুটিং এজেন্সি",
+      "campus": "বিশ্ববিদ্যালয় / বুটক্যাম্প"
+    },
+    "roles": {
+      "owner": "মালিক",
+      "admin": "অ্যাডমিন",
+      "advisor": "উপদেষ্টা",
+      "member": "সদস্য"
+    },
+    "tabs": {
+      "brand": "ব্র্যান্ড কিট",
+      "blind": "ব্লাইন্ড মোড",
+      "codes": "সিট কোড"
+    },
+    "createDialog": {
+      "title": "সংস্থা তৈরি করুন",
+      "description": "হোয়াইট-লেবেল এবং সিট কোড ওয়ার্কস্পেস সেট আপ করুন।",
+      "modeLabel": "ধরন",
+      "nameLabel": "নাম",
+      "namePlaceholder": "Apex Talent",
+      "slugLabel": "Slug URL",
+      "domainLabel": "ইমেইল ডোমেইন (ঐচ্ছিক)",
+      "domainPlaceholder": "university.edu",
+      "cancel": "বাতিল",
+      "creating": "তৈরি হচ্ছে...",
+      "createButton": "তৈরি করুন",
+      "errorSlugTaken": "এই স্লাগটি ব্যবহৃত হচ্ছে।",
+      "errorCreate": "তৈরি করা যায়নি।",
+      "createdToast": "সংস্থা তৈরি হয়েছে"
+    },
+    "redeem": {
+      "label": "সিট কোড আছে?",
+      "button": "রিডিম",
+      "redeeming": "যাচাই হচ্ছে...",
+      "successToast": "{org}-এ যুক্ত হয়েছেন!",
+      "errors": {
+        "invalid_code": "অবৈধ কোড।",
+        "code_revoked": "কোড বাতিল হয়েছে।",
+        "code_expired": "কোডের মেয়াদ শেষ।",
+        "code_exhausted": "কোডের ব্যবহার শেষ।",
+        "already_redeemed": "আপনি আগেই এই কোড ব্যবহার করেছেন।",
+        "seat_limit_reached": "আসন সীমা পূর্ণ হয়েছে।",
+        "redeemFailed": "কোড রিডিম করা যায়নি।"
+      }
+    },
+    "brandKit": {
+      "title": "হোয়াইট-লেবেল ব্র্যান্ড কিট",
+      "description": "প্রার্থীর PDF-এ আপনার রঙ, হেডার ও ফুটার যুক্ত করুন।",
+      "displayNameLabel": "ব্র্যান্ড নাম",
+      "displayNamePlaceholder": "Apex Partners",
+      "accentColorLabel": "অ্যাকসেন্ট রঙ (Hex)",
+      "logoUrlLabel": "HTTPS লোগো URL",
+      "templateLabel": "ডিফল্ট টেমপ্লেট",
+      "templateDefault": "প্রার্থীর টেমপ্লেট রাখুন",
+      "headerNoteLabel": "PDF শীর্ষ নোট",
+      "headerNotePlaceholder": "গোপনীয় প্রোফাইল",
+      "footerTextLabel": "কাস্টম ফুটার",
+      "footerTextPlaceholder": "Apex | পৃষ্ঠা {{PAGE_NUMBER}}",
+      "hideBrandingLabel": "Civy ব্র্যান্ডিং লুকান",
+      "hideBrandingDesc": "ডিফল্ট Civy ফুটার সরিয়ে দেয়।",
+      "saveButton": "ব্র্যান্ড সংরক্ষণ",
+      "saving": "সংরক্ষণ হচ্ছে..."
+    },
+    "blindMode": {
+      "title": "ব্লাইন্ড মোড",
+      "description": "যোগাযোগ, সোশ্যাল লিংক, ছবি ও কোম্পানির নাম গোপন করে।",
+      "enableDefaultLabel": "ডিফল্টভাবে ব্লাইন্ড মোড চালু করুন",
+      "maskLastNameLabel": "পদবি সংক্ষিপ্ত করুন (Carlos B.)",
+      "maskContactLabel": "ইমেইল, ফোন ও ঠিকানা লুকান",
+      "maskSocialLabel": "LinkedIn, GitHub লুকান",
+      "maskEmployersLabel": "কোম্পানির নাম গোপন করুন",
+      "stripPhotoLabel": "ছবি সরান",
+      "aliasLabel": "প্রার্থীর ছদ্মনাম",
+      "aliasPlaceholder": "প্রার্থী #402",
+      "employerPlaceholderLabel": "কোম্পানি প্রিফিক্স",
+      "previewHeading": "লাইভ প্রিভিউ",
+      "saveButton": "ব্লাইন্ড সেটিংস সংরক্ষণ",
+      "saving": "সংরক্ষণ হচ্ছে..."
+    },
+    "seatCodes": {
+      "title": "ব্যাচ সিট কোড",
+      "description": "শিক্ষার্থী বা ক্লায়েন্টদের জন্য Pro দিনসহ কোড তৈরি করুন।",
+      "countLabel": "সংখ্যা",
+      "maxUsesLabel": "ব্যবহার সীমা",
+      "proDaysLabel": "Pro দিন",
+      "roleLabel": "ভূমিকা",
+      "batchLabel": "ব্যাচ লেবেল",
+      "batchPlaceholder": "২০২৬ ব্যাচ",
+      "mintButton": "কোড তৈরি করুন",
+      "minting": "তৈরি হচ্ছে...",
+      "mintError": "কোড তৈরি হয়নি।",
+      "mintedToast": "{count}টি কোড তৈরি হয়েছে",
+      "newlyMintedTitle": "নতুন কোড এখনই কপি করুন",
+      "copyAll": "সব কপি করুন",
+      "copiedToast": "কপি হয়েছে",
+      "empty": "এখনও কোনো কোড নেই।",
+      "revokedBadge": "বাতিল",
+      "proDaysBadge": "+{days}দিন Pro",
+      "revokeAria": "কোড বাতিল করুন",
+      "revokeError": "বাতিল করা যায়নি।"
     }
   }
 }

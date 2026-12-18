@@ -954,6 +954,29 @@
       "resetFilters": "Réinitialiser les filtres",
       "insertedToast": "Ajouté ({count}) depuis vos autres CV",
       "nothingInsertedToast": "Impossible d'ajouter : la section cible a atteint sa limite"
+    },
+    "blindBrand": {
+      "trigger": "Anonyme & Marque",
+      "title": "Exporter PDF Anonyme / Marque Blanche",
+      "description": "Anonymisez le candidat et appliquez votre marque sans modifier le CV.",
+      "orgPresetLabel": "Préréglage Organisation",
+      "customPreset": "Paramètres Personnalisés",
+      "maskLastName": "Abréger le nom",
+      "maskContact": "Masquer contacts",
+      "maskSocial": "Masquer réseaux et @pseudos",
+      "maskEmployers": "Masquer employeurs",
+      "stripPhoto": "Retirer la photo",
+      "aliasLabel": "Alias Candidat",
+      "aliasPlaceholder": "ex. Candidat #104",
+      "headerNoteLabel": "Note d'En-tête",
+      "headerNotePlaceholder": "ex. Présenté par Talent Lab",
+      "previewHeading": "Identité PDF Exportée",
+      "previewLine": "Nom affiché dans le PDF : {name}",
+      "cancel": "Annuler",
+      "exportButton": "Télécharger PDF Anonyme",
+      "exporting": "Export...",
+      "exportedToast": "PDF anonyme exporté",
+      "exportError": "Échec de l'export PDF."
     }
   },
   "resume": {
@@ -1257,7 +1280,8 @@
       "hoursOnly": "{hours}h",
       "lessThanHour": "< 1h"
     },
-    "careerLedger": "Dossier Carrière"
+    "careerLedger": "Dossier Carrière",
+    "organizations": "Organisations"
   },
   "share": {
     "title": "Partager",
@@ -1342,7 +1366,14 @@
     "welcomeToPro": "Bienvenue chez Pro !",
     "subscriptionActive": "Votre abonnement est maintenant actif.",
     "from": "À partir de",
-    "paypalNotConfigured": "PayPal n'est pas configuré. Définissez NEXT_PUBLIC_PAYPAL_CLIENT_ID dans .env.local"
+    "paypalNotConfigured": "PayPal n'est pas configuré. Définissez NEXT_PUBLIC_PAYPAL_CLIENT_ID dans .env.local",
+    "redeemCode": {
+      "title": "Activer un Code d'Accès",
+      "description": "Reçu un code de votre université, bootcamp ou agence ? Activez-le ici.",
+      "button": "Activer",
+      "redeeming": "Activation...",
+      "successToast": "Accès activé pour {org} (+{days} jours Pro)"
+    }
   },
   "versionHistory": {
     "title": "Historique des versions",
@@ -1746,6 +1777,117 @@
         "import": "Import",
         "onboarding": "Accueil"
       }
+    }
+  },
+  "organizations": {
+    "title": "Organisations et Équipes",
+    "subtitle": "Marque blanche, mode anonyme et codes d'accès par lots pour agences et universités.",
+    "createButton": "Nouvelle Organisation",
+    "saveError": "Impossible d'enregistrer les paramètres.",
+    "savedToast": "Paramètres enregistrés",
+    "emptyTitle": "Créer un Espace Agence ou Campus",
+    "emptyDescription": "Activez les exports marque blanche, l'anonymisation et les codes d'accès groupés.",
+    "modes": {
+      "agency": "Cabinet / Agence",
+      "campus": "Université / Bootcamp"
+    },
+    "roles": {
+      "owner": "Propriétaire",
+      "admin": "Admin",
+      "advisor": "Conseiller",
+      "member": "Membre"
+    },
+    "tabs": {
+      "brand": "Marque Blanche",
+      "blind": "Mode Anonyme",
+      "codes": "Codes d'Accès"
+    },
+    "createDialog": {
+      "title": "Créer une Organisation",
+      "description": "Configurez un espace partagé avec marque et gestion des places.",
+      "modeLabel": "Type d'Espace",
+      "nameLabel": "Nom de l'Organisation",
+      "namePlaceholder": "ex. Apex Talent Partners",
+      "slugLabel": "Identifiant URL",
+      "domainLabel": "Domaine Email (optionnel)",
+      "domainPlaceholder": "ex. universite.edu",
+      "cancel": "Annuler",
+      "creating": "Création...",
+      "createButton": "Créer l'Espace",
+      "errorSlugTaken": "Cet identifiant est déjà utilisé.",
+      "errorCreate": "Création impossible.",
+      "createdToast": "Organisation créée"
+    },
+    "redeem": {
+      "label": "Vous avez un code d'accès ?",
+      "button": "Utiliser",
+      "redeeming": "Validation...",
+      "successToast": "Vous avez rejoint {org} !",
+      "errors": {
+        "invalid_code": "Code invalide.",
+        "code_revoked": "Code révoqué.",
+        "code_expired": "Code expiré.",
+        "code_exhausted": "Code épuisé.",
+        "already_redeemed": "Code déjà utilisé par votre compte.",
+        "seat_limit_reached": "Limite de places atteinte.",
+        "redeemFailed": "Échec de validation du code."
+      }
+    },
+    "brandKit": {
+      "title": "Kit Marque Blanche",
+      "description": "Appliquez vos couleurs, en-tête et pied de page sur les PDF candidats.",
+      "displayNameLabel": "Nom de Marque",
+      "displayNamePlaceholder": "ex. Apex Talent Partners",
+      "accentColorLabel": "Couleur Principale (Hex)",
+      "logoUrlLabel": "URL Logo HTTPS",
+      "templateLabel": "Modèle par Défaut",
+      "templateDefault": "Garder le modèle du candidat",
+      "headerNoteLabel": "Note d'En-tête PDF",
+      "headerNotePlaceholder": "ex. Dossier Confidentiel | Apex",
+      "footerTextLabel": "Pied de Page PDF",
+      "footerTextPlaceholder": "ex. Préparé par Apex | Page {{PAGE_NUMBER}}",
+      "hideBrandingLabel": "Masquer la marque Civy",
+      "hideBrandingDesc": "Retire le pied de page par défaut Civy.",
+      "saveButton": "Enregistrer la Marque",
+      "saving": "Enregistrement..."
+    },
+    "blindMode": {
+      "title": "Mode Anonyme Anti-Contournement",
+      "description": "Masque nom, coordonnées, liens sociaux, photo et employeurs avant envoi client.",
+      "enableDefaultLabel": "Activer le mode anonyme par défaut",
+      "maskLastNameLabel": "Abréger le nom (Carlos B.)",
+      "maskContactLabel": "Masquer email, téléphone et adresse",
+      "maskSocialLabel": "Masquer LinkedIn, GitHub et @pseudo",
+      "maskEmployersLabel": "Masquer les employeurs",
+      "stripPhotoLabel": "Supprimer la photo",
+      "aliasLabel": "Alias Candidat (optionnel)",
+      "aliasPlaceholder": "ex. Candidat #402",
+      "employerPlaceholderLabel": "Préfixe Employeur",
+      "previewHeading": "Aperçu en Direct",
+      "saveButton": "Enregistrer",
+      "saving": "Enregistrement..."
+    },
+    "seatCodes": {
+      "title": "Codes d'Accès par Lots",
+      "description": "Générez des codes avec jours Pro pour étudiants, candidats ou équipes.",
+      "countLabel": "Nombre",
+      "maxUsesLabel": "Utilisations max",
+      "proDaysLabel": "Jours Pro",
+      "roleLabel": "Rôle",
+      "batchLabel": "Libellé du Lot",
+      "batchPlaceholder": "ex. Promo 2026",
+      "mintButton": "Générer",
+      "minting": "Génération...",
+      "mintError": "Impossible de générer les codes.",
+      "mintedToast": "{count} codes générés",
+      "newlyMintedTitle": "Copiez vos nouveaux codes maintenant",
+      "copyAll": "Tout Copier",
+      "copiedToast": "Codes copiés",
+      "empty": "Aucun code généré.",
+      "revokedBadge": "Révoqué",
+      "proDaysBadge": "+{days}j Pro",
+      "revokeAria": "Révoquer",
+      "revokeError": "Impossible de révoquer."
     }
   }
 }

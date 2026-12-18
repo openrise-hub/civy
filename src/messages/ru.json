@@ -954,6 +954,29 @@
       "resetFilters": "Сбросить фильтры",
       "insertedToast": "Добавлено из других резюме: {count}",
       "nothingInsertedToast": "Не удалось добавить записи: достигнут лимит раздела"
+    },
+    "blindBrand": {
+      "trigger": "Слепой PDF",
+      "title": "Экспорт слепого / бренд-PDF",
+      "description": "Скрывает контакты и добавляет брендинг без изменения сохранённого резюме.",
+      "orgPresetLabel": "Пресет организации",
+      "customPreset": "Свои настройки",
+      "maskLastName": "Сократить фамилию",
+      "maskContact": "Скрыть контакты",
+      "maskSocial": "Скрыть соцсети",
+      "maskEmployers": "Скрыть работодателей",
+      "stripPhoto": "Удалить фото",
+      "aliasLabel": "Псевдоним",
+      "aliasPlaceholder": "Кандидат #104",
+      "headerNoteLabel": "Верхний заголовок",
+      "headerNotePlaceholder": "Представлено Talent Lab",
+      "previewHeading": "Имя в PDF",
+      "previewLine": "Имя в PDF: {name}",
+      "cancel": "Отмена",
+      "exportButton": "Скачать слепой PDF",
+      "exporting": "Экспорт...",
+      "exportedToast": "Анонимный PDF скачан",
+      "exportError": "Ошибка экспорта PDF."
     }
   },
   "resume": {
@@ -1257,7 +1280,8 @@
       "hoursOnly": "{hours} ч",
       "lessThanHour": "< 1 ч"
     },
-    "careerLedger": "База карьеры"
+    "careerLedger": "База карьеры",
+    "organizations": "Организации"
   },
   "share": {
     "title": "Поделиться",
@@ -1342,7 +1366,14 @@
     "welcomeToPro": "Добро пожаловать в Pro!",
     "subscriptionActive": "Ваша подписка активна.",
     "from": "От",
-    "paypalNotConfigured": "PayPal не настроен. Укажите NEXT_PUBLIC_PAYPAL_CLIENT_ID в .env.local"
+    "paypalNotConfigured": "PayPal не настроен. Укажите NEXT_PUBLIC_PAYPAL_CLIENT_ID в .env.local",
+    "redeemCode": {
+      "title": "Активировать код доступа",
+      "description": "Получили код от университета или агентства? Введите его здесь.",
+      "button": "Активировать",
+      "redeeming": "Активация...",
+      "successToast": "Доступ активирован для {org} (+{days} дн. Pro)"
+    }
   },
   "versionHistory": {
     "title": "История версий",
@@ -1746,6 +1777,117 @@
         "import": "Импорт",
         "onboarding": "Онбординг"
       }
+    }
+  },
+  "organizations": {
+    "title": "Организации и Команды",
+    "subtitle": "White-label бренд, слепой режим без контактов и пакетные коды доступа для агентств и вузов.",
+    "createButton": "Новая организация",
+    "saveError": "Не удалось сохранить настройки.",
+    "savedToast": "Настройки сохранены",
+    "emptyTitle": "Создайте пространство агентства или вуза",
+    "emptyDescription": "Включите фирменные PDF, анонимизацию кандидатов и выдачу кодов доступа.",
+    "modes": {
+      "agency": "Рекрутинг-агентство",
+      "campus": "Университет / Буткемп"
+    },
+    "roles": {
+      "owner": "Владелец",
+      "admin": "Админ",
+      "advisor": "Куратор",
+      "member": "Участник"
+    },
+    "tabs": {
+      "brand": "Бренд-кит",
+      "blind": "Слепой режим",
+      "codes": "Коды доступа"
+    },
+    "createDialog": {
+      "title": "Создать организацию",
+      "description": "Общее пространство с бренд-китом и кодами мест.",
+      "modeLabel": "Тип",
+      "nameLabel": "Название",
+      "namePlaceholder": "напр. Apex Recruiting",
+      "slugLabel": "Slug URL",
+      "domainLabel": "Домен почты (опционально)",
+      "domainPlaceholder": "напр. university.edu",
+      "cancel": "Отмена",
+      "creating": "Создание...",
+      "createButton": "Создать",
+      "errorSlugTaken": "Этот slug уже занят.",
+      "errorCreate": "Ошибка создания.",
+      "createdToast": "Организация создана"
+    },
+    "redeem": {
+      "label": "Есть код доступа от организации?",
+      "button": "Активировать",
+      "redeeming": "Проверка...",
+      "successToast": "Вы присоединились к {org}!",
+      "errors": {
+        "invalid_code": "Неверный код.",
+        "code_revoked": "Код отозван.",
+        "code_expired": "Срок кода истёк.",
+        "code_exhausted": "Лимит использований исчерпан.",
+        "already_redeemed": "Вы уже активировали этот код.",
+        "seat_limit_reached": "Достигнут лимит мест.",
+        "redeemFailed": "Ошибка активации кода."
+      }
+    },
+    "brandKit": {
+      "title": "White-Label Бренд-кит",
+      "description": "Применяйте фирменный цвет, верхний колонтитул и футер к PDF.",
+      "displayNameLabel": "Бренд",
+      "displayNamePlaceholder": "Apex Partners",
+      "accentColorLabel": "Цвет акцента (Hex)",
+      "logoUrlLabel": "HTTPS URL логотипа",
+      "templateLabel": "Шаблон по умолчанию",
+      "templateDefault": "Оставить шаблон кандидата",
+      "headerNoteLabel": "Верхняя строка PDF",
+      "headerNotePlaceholder": "Конфиденциальный профиль",
+      "footerTextLabel": "Футер PDF",
+      "footerTextPlaceholder": "Подготовлено агентством | Стр. {{PAGE_NUMBER}}",
+      "hideBrandingLabel": "Скрыть брендинг Civy",
+      "hideBrandingDesc": "Отключает стандартный футер Civy.",
+      "saveButton": "Сохранить бренд",
+      "saving": "Сохранение..."
+    },
+    "blindMode": {
+      "title": "Слепой режим",
+      "description": "Скрывает фамилию, контакты, соцсети, фото и работодателей.",
+      "enableDefaultLabel": "Включить слепой режим по умолчанию",
+      "maskLastNameLabel": "Сократить фамилию (Carlos B.)",
+      "maskContactLabel": "Скрыть email, телефон и адрес",
+      "maskSocialLabel": "Скрыть LinkedIn, GitHub и @ники",
+      "maskEmployersLabel": "Скрыть названия компаний",
+      "stripPhotoLabel": "Удалить фото",
+      "aliasLabel": "Псевдоним кандидата",
+      "aliasPlaceholder": "Кандидат #402",
+      "employerPlaceholderLabel": "Префикс компании",
+      "previewHeading": "Предпросмотр",
+      "saveButton": "Сохранить",
+      "saving": "Сохранение..."
+    },
+    "seatCodes": {
+      "title": "Пакетные коды доступа",
+      "description": "Выпускайте коды с днями Pro для студентов или клиентов.",
+      "countLabel": "Количество",
+      "maxUsesLabel": "Использований",
+      "proDaysLabel": "Дней Pro",
+      "roleLabel": "Роль",
+      "batchLabel": "Метка партии",
+      "batchPlaceholder": "Выпуск 2026",
+      "mintButton": "Выпустить",
+      "minting": "Выпуск...",
+      "mintError": "Ошибка выпуска кодов.",
+      "mintedToast": "Выпущено кодов: {count}",
+      "newlyMintedTitle": "Скопируйте новые коды сейчас",
+      "copyAll": "Копировать все",
+      "copiedToast": "Скопировано",
+      "empty": "Кодов пока нет.",
+      "revokedBadge": "Отозван",
+      "proDaysBadge": "+{days}д Pro",
+      "revokeAria": "Отозвать код",
+      "revokeError": "Ошибка отзыва."
     }
   }
 }

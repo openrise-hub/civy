@@ -13,6 +13,7 @@ import {
   CardContent,
 } from "@/components/ui/card";
 import { PremiumUpgradeForm } from "@/components/upgrade/PremiumUpgradeForm";
+import { RedeemSeatCodeCard } from "@/components/upgrade/RedeemSeatCodeCard";
 
 export default function UpgradePage(): React.JSX.Element {
   const { isPremium, profile } = useUser();
@@ -46,6 +47,8 @@ export default function UpgradePage(): React.JSX.Element {
             />
           </CardContent>
         </Card>
+
+        <RedeemSeatCodeCard />
       </div>
     </AppShell>
   );

@@ -25,6 +25,7 @@ import { VersionHistory } from "@/components/editor/VersionHistory";
 import { SectionGuide } from "@/components/editor/SectionGuide";
 import { ShareModal } from "@/components/editor/ShareModal";
 import { DownloadButton } from "@/components/editor/DownloadButton";
+import { BlindBrandExportButton } from "@/components/editor/BlindBrandExportDialog";
 import { ReadinessPill } from "@/components/editor/ReadinessPill";
 import {
   DocumentTabSwitcher,
@@ -97,6 +98,7 @@ function EditorCenterTray({
         }
       />
       <SectionGuide />
+      <BlindBrandExportButton />
       <DropdownMenu>
         <DropdownMenuTrigger
           render={

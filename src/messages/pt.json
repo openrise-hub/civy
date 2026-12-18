@@ -954,6 +954,29 @@
       "resetFilters": "Redefinir filtros",
       "insertedToast": "Adicionado ({count}) dos seus outros CVs",
       "nothingInsertedToast": "Não foi possível inserir porque a seção atingiu o limite"
+    },
+    "blindBrand": {
+      "trigger": "Cego e Marca",
+      "title": "Exportar PDF Cego / Marca Branca",
+      "description": "Anonimize o candidato e aplique sua marca sem alterar o currículo salvo.",
+      "orgPresetLabel": "Predefinição da Organização",
+      "customPreset": "Configuração Manual",
+      "maskLastName": "Abreviar sobrenome",
+      "maskContact": "Ocultar contatos",
+      "maskSocial": "Ocultar redes sociais",
+      "maskEmployers": "Ocultar empresas",
+      "stripPhoto": "Remover foto",
+      "aliasLabel": "Codinome",
+      "aliasPlaceholder": "ex. Candidato #104",
+      "headerNoteLabel": "Cabeçalho White-Label",
+      "headerNotePlaceholder": "ex. Apresentado por Talent Lab",
+      "previewHeading": "Identidade no PDF",
+      "previewLine": "Nome no cabeçalho do PDF: {name}",
+      "cancel": "Cancelar",
+      "exportButton": "Baixar PDF Cego",
+      "exporting": "Exportando...",
+      "exportedToast": "PDF anônimo exportado",
+      "exportError": "Erro ao gerar PDF."
     }
   },
   "resume": {
@@ -1257,7 +1280,8 @@
       "hoursOnly": "{hours}h",
       "lessThanHour": "< 1h"
     },
-    "careerLedger": "Arquivo de Carreira"
+    "careerLedger": "Arquivo de Carreira",
+    "organizations": "Organizações"
   },
   "share": {
     "title": "Compartilhar",
@@ -1342,7 +1366,14 @@
     "welcomeToPro": "Bem-vindo ao Pro!",
     "subscriptionActive": "Sua assinatura está ativa.",
     "from": "A partir de",
-    "paypalNotConfigured": "PayPal não configurado. Defina NEXT_PUBLIC_PAYPAL_CLIENT_ID em .env.local"
+    "paypalNotConfigured": "PayPal não configurado. Defina NEXT_PUBLIC_PAYPAL_CLIENT_ID em .env.local",
+    "redeemCode": {
+      "title": "Resgatar Código de Organização",
+      "description": "Recebeu um código de sua universidade, bootcamp ou agência? Ative aqui.",
+      "button": "Ativar Código",
+      "redeeming": "Ativando...",
+      "successToast": "Acesso ativado para {org} (+{days} dias Pro)"
+    }
   },
   "versionHistory": {
     "title": "Histórico de versões",
@@ -1746,6 +1777,117 @@
         "import": "Importado",
         "onboarding": "Início"
       }
+    }
+  },
+  "organizations": {
+    "title": "Organizações e Equipes",
+    "subtitle": "White-label, modo cego anti-aliciamento e códigos de acesso em lote para agências e universidades.",
+    "createButton": "Nova Organização",
+    "saveError": "Não foi possível salvar a organização.",
+    "savedToast": "Configurações salvas",
+    "emptyTitle": "Crie um Espaço de Agência ou Campus",
+    "emptyDescription": "Ative PDFs com sua marca, anonimização de candidatos e códigos em lote.",
+    "modes": {
+      "agency": "Agência de Recrutamento",
+      "campus": "Universidade / Bootcamp"
+    },
+    "roles": {
+      "owner": "Dono",
+      "admin": "Admin",
+      "advisor": "Orientador",
+      "member": "Membro"
+    },
+    "tabs": {
+      "brand": "Marca Branca",
+      "blind": "Modo Cego",
+      "codes": "Códigos"
+    },
+    "createDialog": {
+      "title": "Criar Organização",
+      "description": "Configure um espaço com marca própria e gerenciamento de vagas.",
+      "modeLabel": "Tipo",
+      "nameLabel": "Nome",
+      "namePlaceholder": "ex. Apex Talent Partners",
+      "slugLabel": "Slug URL",
+      "domainLabel": "Domínio de E-mail (opcional)",
+      "domainPlaceholder": "ex. universidade.edu",
+      "cancel": "Cancelar",
+      "creating": "Criando...",
+      "createButton": "Criar Espaço",
+      "errorSlugTaken": "Este slug já está em uso.",
+      "errorCreate": "Erro ao criar.",
+      "createdToast": "Organização criada"
+    },
+    "redeem": {
+      "label": "Tem um código de acesso?",
+      "button": "Resgatar",
+      "redeeming": "Validando...",
+      "successToast": "Você entrou em {org}!",
+      "errors": {
+        "invalid_code": "Código inválido.",
+        "code_revoked": "Código revogado.",
+        "code_expired": "Código expirado.",
+        "code_exhausted": "Código esgotado.",
+        "already_redeemed": "Você já usou este código.",
+        "seat_limit_reached": "Limite de vagas atingido.",
+        "redeemFailed": "Erro ao resgatar código."
+      }
+    },
+    "brandKit": {
+      "title": "Kit Marca Branca",
+      "description": "Aplique suas cores, cabeçalho e rodapé nos PDFs dos candidatos.",
+      "displayNameLabel": "Nome da Marca",
+      "displayNamePlaceholder": "ex. Apex Talent Partners",
+      "accentColorLabel": "Cor de Destaque (Hex)",
+      "logoUrlLabel": "URL do Logo HTTPS",
+      "templateLabel": "Modelo Padrão",
+      "templateDefault": "Manter modelo do candidato",
+      "headerNoteLabel": "Nota Superior do PDF",
+      "headerNotePlaceholder": "ex. Dossiê Confidencial | Apex",
+      "footerTextLabel": "Rodapé Personalizado",
+      "footerTextPlaceholder": "ex. Apresentado por Apex | Página {{PAGE_NUMBER}}",
+      "hideBrandingLabel": "Ocultar marca Civy",
+      "hideBrandingDesc": "Remove o rodapé padrão Civy.",
+      "saveButton": "Salvar Marca",
+      "saving": "Salvando..."
+    },
+    "blindMode": {
+      "title": "Modo Cego Anti-Aliciamento",
+      "description": "Remove contatos, redes sociais, foto e empresas antes de enviar a clientes.",
+      "enableDefaultLabel": "Ativar Modo Cego por padrão",
+      "maskLastNameLabel": "Abreviar sobrenome (Carlos B.)",
+      "maskContactLabel": "Ocultar e-mail, telefone e endereço",
+      "maskSocialLabel": "Ocultar LinkedIn, GitHub e @perfis",
+      "maskEmployersLabel": "Ocultar nomes de empresas",
+      "stripPhotoLabel": "Remover foto",
+      "aliasLabel": "Codinome do Candidato",
+      "aliasPlaceholder": "ex. Candidato #402",
+      "employerPlaceholderLabel": "Prefixo de Empresa",
+      "previewHeading": "Pré-visualização",
+      "saveButton": "Salvar Modo Cego",
+      "saving": "Salvando..."
+    },
+    "seatCodes": {
+      "title": "Códigos de Acesso em Lote",
+      "description": "Gere códigos com dias Pro incluídos para alunos ou clientes.",
+      "countLabel": "Quantidade",
+      "maxUsesLabel": "Usos por Código",
+      "proDaysLabel": "Dias Pro",
+      "roleLabel": "Função",
+      "batchLabel": "Rótulo do Lote",
+      "batchPlaceholder": "ex. Turma Engenharia 2026",
+      "mintButton": "Gerar Códigos",
+      "minting": "Gerando...",
+      "mintError": "Erro ao gerar códigos.",
+      "mintedToast": "{count} códigos gerados",
+      "newlyMintedTitle": "Copie seus novos códigos agora",
+      "copyAll": "Copiar Todos",
+      "copiedToast": "Códigos copiados",
+      "empty": "Nenhum código gerado ainda.",
+      "revokedBadge": "Revogado",
+      "proDaysBadge": "+{days}d Pro",
+      "revokeAria": "Revogar código",
+      "revokeError": "Erro ao revogar."
     }
   }
 }

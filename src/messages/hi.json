@@ -954,6 +954,29 @@
       "resetFilters": "फ़िल्टर रीसेट करें",
       "insertedToast": "अन्य CV से {count} प्रविष्टियां जोड़ी गईं",
       "nothingInsertedToast": "लक्ष्य अनुभाग की सीमा पूरी होने के कारण जोड़ा नहीं जा सका"
+    },
+    "blindBrand": {
+      "trigger": "ब्लाइंड व ब्रांड",
+      "title": "ब्लाइंड / व्हाइट-लेबल PDF निर्यात करें",
+      "description": "मूल CV बदले बिना पहचान छिपाएं और संस्थागत ब्रांडिंग जोड़ें।",
+      "orgPresetLabel": "संगठन प्रीसेट",
+      "customPreset": "कस्टम सेटिंग्स",
+      "maskLastName": "उपनाम संक्षिप्त करें",
+      "maskContact": "संपर्क हटाएं",
+      "maskSocial": "सोशल लिंक हटाएं",
+      "maskEmployers": "नियोक्ता छिपाएं",
+      "stripPhoto": "फ़ोटो हटाएं",
+      "aliasLabel": "उपनाम",
+      "aliasPlaceholder": "उम्मीदवार #104",
+      "headerNoteLabel": "व्हाइट-लेबल हेडर",
+      "headerNotePlaceholder": "Talent Lab द्वारा प्रस्तुत",
+      "previewHeading": "PDF पहचान",
+      "previewLine": "PDF में नाम: {name}",
+      "cancel": "रद्द करें",
+      "exportButton": "ब्लाइंड PDF डाउनलोड करें",
+      "exporting": "निर्यात...",
+      "exportedToast": "ब्लाइंड PDF डाउनलोड हुई",
+      "exportError": "PDF नहीं बन सकी।"
     }
   },
   "resume": {
@@ -1257,7 +1280,8 @@
       "hoursOnly": "{hours}घं",
       "lessThanHour": "< 1घं"
     },
-    "careerLedger": "करियर लेजर"
+    "careerLedger": "करियर लेजर",
+    "organizations": "संगठन"
   },
   "share": {
     "title": "साझा करें",
@@ -1342,7 +1366,14 @@
     "welcomeToPro": "Pro में आपका स्वागत है!",
     "subscriptionActive": "आपकी सदस्यता अब सक्रिय है।",
     "from": "से",
-    "paypalNotConfigured": "PayPal कॉन्फ़िगर नहीं है। .env.local में NEXT_PUBLIC_PAYPAL_CLIENT_ID सेट करें"
+    "paypalNotConfigured": "PayPal कॉन्फ़िगर नहीं है। .env.local में NEXT_PUBLIC_PAYPAL_CLIENT_ID सेट करें",
+    "redeemCode": {
+      "title": "संगठन सीट कोड रिडीम करें",
+      "description": "क्या आपको अपने विश्वविद्यालय या एजेंसी से कोड मिला है? यहां सक्रिय करें।",
+      "button": "कोड सक्रिय करें",
+      "redeeming": "सक्रिय हो रहा है...",
+      "successToast": "{org} के लिए एक्सेस सक्रिय (+{days} Pro दिन)"
+    }
   },
   "versionHistory": {
     "title": "संस्करण इतिहास",
@@ -1746,6 +1777,117 @@
         "import": "आयात",
         "onboarding": "ऑनबोर्डिंग"
       }
+    }
+  },
+  "organizations": {
+    "title": "संगठन और टीमें",
+    "subtitle": "एजेंसियों और विश्वविद्यालयों के लिए व्हाइट-लेबल ब्रांड किट, ब्लाइंड मोड और सीट कोड।",
+    "createButton": "नया संगठन",
+    "saveError": "सेटिंग्स सहेजी नहीं जा सकीं।",
+    "savedToast": "संगठन सेटिंग्स सहेजी गईं",
+    "emptyTitle": "एजेंसी या कैंपस कार्यक्षेत्र बनाएं",
+    "emptyDescription": "व्हाइट-लेबल PDF और बैच सीट कोड सक्षम करें।",
+    "modes": {
+      "agency": "भर्ती एजेंसी",
+      "campus": "विश्वविद्यालय / बूटकैंप"
+    },
+    "roles": {
+      "owner": "मालिक",
+      "admin": "एडमिन",
+      "advisor": "सलाहकार",
+      "member": "सदस्य"
+    },
+    "tabs": {
+      "brand": "ब्रांड किट",
+      "blind": "ब्लाइंड मोड",
+      "codes": "सीट कोड"
+    },
+    "createDialog": {
+      "title": "संगठन बनाएं",
+      "description": "साझा व्हाइट-लेबल और सीट कोड कार्यक्षेत्र सेट करें।",
+      "modeLabel": "प्रकार",
+      "nameLabel": "नाम",
+      "namePlaceholder": "Apex Talent",
+      "slugLabel": "Slug URL",
+      "domainLabel": "ईमेल डोमेन (वैकल्पिक)",
+      "domainPlaceholder": "university.edu",
+      "cancel": "रद्द करें",
+      "creating": "बन रहा है...",
+      "createButton": "बनाएं",
+      "errorSlugTaken": "यह Slug पहले से मौजूद है।",
+      "errorCreate": "बनाया नहीं जा सका।",
+      "createdToast": "संगठन बन गया"
+    },
+    "redeem": {
+      "label": "क्या आपके पास सीट कोड है?",
+      "button": "रिडीम करें",
+      "redeeming": "सत्यापित हो रहा है...",
+      "successToast": "{org} में शामिल हुए!",
+      "errors": {
+        "invalid_code": "अमान्य कोड।",
+        "code_revoked": "कोड रद्द किया गया है।",
+        "code_expired": "कोड समाप्त हो गया है।",
+        "code_exhausted": "कोड उपयोग सीमा समाप्त।",
+        "already_redeemed": "आप पहले ही यह कोड उपयोग कर चुके हैं।",
+        "seat_limit_reached": "सीट सीमा पूरी हो गई है।",
+        "redeemFailed": "कोड रिडीम नहीं हो सका।"
+      }
+    },
+    "brandKit": {
+      "title": "व्हाइट-लेबल ब्रांड किट",
+      "description": "उम्मीदवार PDF पर अपने रंग, हेडर और फ़ुटर लागू करें।",
+      "displayNameLabel": "ब्रांड नाम",
+      "displayNamePlaceholder": "Apex Partners",
+      "accentColorLabel": "ब्रांड रंग (Hex)",
+      "logoUrlLabel": "HTTPS लोगो URL",
+      "templateLabel": "डिफ़ॉल्ट टेम्पलेट",
+      "templateDefault": "उम्मीदवार टेम्पलेट रखें",
+      "headerNoteLabel": "PDF शीर्ष नोट",
+      "headerNotePlaceholder": "गोपनीय उम्मीदवार प्रोफ़ाइल",
+      "footerTextLabel": "कस्टम PDF फ़ुटर",
+      "footerTextPlaceholder": "Apex द्वारा प्रस्तुत | पृष्ठ {{PAGE_NUMBER}}",
+      "hideBrandingLabel": "Civy ब्रांडिंग छिपाएं",
+      "hideBrandingDesc": "डिफ़ॉल्ट Civy फ़ुटर हटाता है।",
+      "saveButton": "ब्रांड सहेजें",
+      "saving": "सहेजा जा रहा है..."
+    },
+    "blindMode": {
+      "title": "एंटी-पोचिंग ब्लाइंड मोड",
+      "description": "ग्राहक को भेजने से पहले संपर्क, सोशल लिंक, फ़ोटो और नियोक्ता नाम हटाएं।",
+      "enableDefaultLabel": "डिफ़ॉल्ट रूप से ब्लाइंड मोड सक्षम करें",
+      "maskLastNameLabel": "उपनाम संक्षिप्त करें (Carlos B.)",
+      "maskContactLabel": "ईमेल, फ़ोन और पता हटाएं",
+      "maskSocialLabel": "LinkedIn, GitHub और @हैंडल हटाएं",
+      "maskEmployersLabel": "कंपनी नाम छिपाएं",
+      "stripPhotoLabel": "फ़ोटो हटाएं",
+      "aliasLabel": "उम्मीदवार उपनाम",
+      "aliasPlaceholder": "उम्मीदवार #402",
+      "employerPlaceholderLabel": "कंपनी उपसर्ग",
+      "previewHeading": "लाइव पूर्वावलोकन",
+      "saveButton": "ब्लाइंड सेटिंग्स सहेजें",
+      "saving": "सहेजा जा रहा है..."
+    },
+    "seatCodes": {
+      "title": "बैच सीट कोड",
+      "description": "छात्रों या ग्राहकों के लिए Pro दिनों वाले कोड बनाएं।",
+      "countLabel": "संख्या",
+      "maxUsesLabel": "प्रति कोड उपयोग",
+      "proDaysLabel": "Pro दिन",
+      "roleLabel": "भूमिका",
+      "batchLabel": "बैच लेबल",
+      "batchPlaceholder": "2026 बैच",
+      "mintButton": "कोड बनाएं",
+      "minting": "बन रहे हैं...",
+      "mintError": "कोड नहीं बन सके।",
+      "mintedToast": "{count} कोड बनाए गए",
+      "newlyMintedTitle": "नए कोड अभी कॉपी करें",
+      "copyAll": "सभी कॉपी करें",
+      "copiedToast": "क्लिपबोर्ड पर कॉपी किए गए",
+      "empty": "कोई कोड नहीं बना।",
+      "revokedBadge": "रद्द",
+      "proDaysBadge": "+{days}d Pro",
+      "revokeAria": "कोड रद्द करें",
+      "revokeError": "रद्द नहीं हो सका।"
     }
   }
 }

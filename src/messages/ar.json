@@ -954,6 +954,29 @@
       "resetFilters": "إعادة تعيين الفلاتر",
       "insertedToast": "تمت إضافة {count} من سيرك الأخرى",
       "nothingInsertedToast": "تعذرت الإضافة لأن القسم المستهدف بلغ الحد الأقصى"
+    },
+    "blindBrand": {
+      "trigger": "مخفي وعلامة",
+      "title": "تصدير PDF مخفي / علامة بيضاء",
+      "description": "أخفِ هوية المرشح وأضف علامة مؤسستك دون تعديل السيرة المحفوظة.",
+      "orgPresetLabel": "إعداد المؤسسة",
+      "customPreset": "إعداد مخصص",
+      "maskLastName": "اختصار اللقب",
+      "maskContact": "إخفاء التواصل",
+      "maskSocial": "إخفاء الروابط",
+      "maskEmployers": "إخفاء الشركات",
+      "stripPhoto": "إزالة الصورة",
+      "aliasLabel": "الاسم المستعار",
+      "aliasPlaceholder": "مرشح #104",
+      "headerNoteLabel": "ترويسة العلامة البيضاء",
+      "headerNotePlaceholder": "مقدم من Talent Lab",
+      "previewHeading": "الاسم في PDF",
+      "previewLine": "الاسم الظاهر في PDF: {name}",
+      "cancel": "إلغاء",
+      "exportButton": "تنزيل PDF مخفي",
+      "exporting": "جارٍ التصدير...",
+      "exportedToast": "تم تنزيل PDF المخفي",
+      "exportError": "تعذر تصدير PDF."
     }
   },
   "resume": {
@@ -1257,7 +1280,8 @@
       "hoursOnly": "{hours}س",
       "lessThanHour": "< 1س"
     },
-    "careerLedger": "سجل المسيرة"
+    "careerLedger": "سجل المسيرة",
+    "organizations": "المؤسسات"
   },
   "share": {
     "title": "مشاركة",
@@ -1342,7 +1366,14 @@
     "welcomeToPro": "مرحباً بك في Pro!",
     "subscriptionActive": "اشتراكك نشط الآن.",
     "from": "بدءاً من",
-    "paypalNotConfigured": "PayPal غير مهيأ. عيّن NEXT_PUBLIC_PAYPAL_CLIENT_ID في .env.local"
+    "paypalNotConfigured": "PayPal غير مهيأ. عيّن NEXT_PUBLIC_PAYPAL_CLIENT_ID في .env.local",
+    "redeemCode": {
+      "title": "استرداد كود مؤسسة أو دفعة",
+      "description": "هل وصلك كود من جامعتك أو وكالتك؟ فعّله هنا.",
+      "button": "تفعيل الكود",
+      "redeeming": "جارٍ التفعيل...",
+      "successToast": "تم تفعيل {org} (+{days} يوم Pro)"
+    }
   },
   "versionHistory": {
     "title": "سجل الإصدارات",
@@ -1746,6 +1777,117 @@
         "import": "استيراد",
         "onboarding": "إعداد"
       }
+    }
+  },
+  "organizations": {
+    "title": "المؤسسات والفرق",
+    "subtitle": "علامة بيضاء، وضع الإخفاء، وأكواد مقاعد للوكالات والجامعات.",
+    "createButton": "مؤسسة جديدة",
+    "saveError": "تعذر حفظ الإعدادات.",
+    "savedToast": "تم حفظ إعدادات المؤسسة",
+    "emptyTitle": "أنشئ مساحة وكالة أو جامعة",
+    "emptyDescription": "فعّل تصدير العلامة البيضاء وإخفاء البيانات وأكواد المقاعد.",
+    "modes": {
+      "agency": "وكالة توظيف",
+      "campus": "جامعة / معسكر تدريبي"
+    },
+    "roles": {
+      "owner": "مالك",
+      "admin": "مدير",
+      "advisor": "مرشد",
+      "member": "عضو"
+    },
+    "tabs": {
+      "brand": "العلامة البيضاء",
+      "blind": "الوضع المخفي",
+      "codes": "أكواد المقاعد"
+    },
+    "createDialog": {
+      "title": "إنشاء مؤسسة",
+      "description": "إعداد مساحة مشتركة بعلامة تجارية وأكواد مقاعد.",
+      "modeLabel": "النوع",
+      "nameLabel": "الاسم",
+      "namePlaceholder": "Apex Talent",
+      "slugLabel": "المعرف",
+      "domainLabel": "نطاق البريد (اختياري)",
+      "domainPlaceholder": "university.edu",
+      "cancel": "إلغاء",
+      "creating": "جارٍ الإنشاء...",
+      "createButton": "إنشاء",
+      "errorSlugTaken": "المعرف مستخدم بالفعل.",
+      "errorCreate": "تعذر الإنشاء.",
+      "createdToast": "تم إنشاء المؤسسة"
+    },
+    "redeem": {
+      "label": "هل لديك كود مقعد؟",
+      "button": "استرداد",
+      "redeeming": "جارٍ التحقق...",
+      "successToast": "انضممت إلى {org}!",
+      "errors": {
+        "invalid_code": "كود غير صالح.",
+        "code_revoked": "تم إلغاء هذا الكود.",
+        "code_expired": "انتهت صلاحية الكود.",
+        "code_exhausted": "تم استنفاد استخدامات الكود.",
+        "already_redeemed": "استخدمت هذا الكود مسبقاً.",
+        "seat_limit_reached": "وصلت المؤسسة للحد الأقصى.",
+        "redeemFailed": "تعذر استرداد الكود."
+      }
+    },
+    "brandKit": {
+      "title": "هوية العلامة البيضاء",
+      "description": "طبّق ألوانك وترويسة السرية على ملفات PDF.",
+      "displayNameLabel": "اسم العلامة",
+      "displayNamePlaceholder": "Apex Partners",
+      "accentColorLabel": "لون التمييز (Hex)",
+      "logoUrlLabel": "رابط الشعار HTTPS",
+      "templateLabel": "القالب الافتراضي",
+      "templateDefault": "الاحتفاظ بقالب المرشح",
+      "headerNoteLabel": "ترويسة PDF",
+      "headerNotePlaceholder": "ملف سري",
+      "footerTextLabel": "تذييل PDF",
+      "footerTextPlaceholder": "مقدم من Apex | صفحة {{PAGE_NUMBER}}",
+      "hideBrandingLabel": "إخفاء علامة Civy",
+      "hideBrandingDesc": "يزيل التذييل الافتراضي للمنصة.",
+      "saveButton": "حفظ الهوية",
+      "saving": "جارٍ الحفظ..."
+    },
+    "blindMode": {
+      "title": "وضع الإخفاء",
+      "description": "يزيل جهات الاتصال والحسابات والصور وأسماء الشركات.",
+      "enableDefaultLabel": "تفعيل الوضع المخفي افتراضياً",
+      "maskLastNameLabel": "اختصار اسم العائلة (Carlos B.)",
+      "maskContactLabel": "إخفاء البريد والهاتف والعنوان",
+      "maskSocialLabel": "إخفاء LinkedIn وGitHub",
+      "maskEmployersLabel": "إخفاء أسماء الشركات",
+      "stripPhotoLabel": "إزالة الصورة",
+      "aliasLabel": "اسم مستعار",
+      "aliasPlaceholder": "مرشح #402",
+      "employerPlaceholderLabel": "بادئة الشركة",
+      "previewHeading": "معاينة فورية",
+      "saveButton": "حفظ الإخفاء",
+      "saving": "جارٍ الحفظ..."
+    },
+    "seatCodes": {
+      "title": "أكواد المقاعد الدفعية",
+      "description": "أنشئ أكواد مقاعد بأيام Pro للطلاب أو العملاء.",
+      "countLabel": "العدد",
+      "maxUsesLabel": "الاستخدامات",
+      "proDaysLabel": "أيام Pro",
+      "roleLabel": "الدور",
+      "batchLabel": "تسمية الدفعة",
+      "batchPlaceholder": "دفعة 2026",
+      "mintButton": "إنشاء أكواد",
+      "minting": "جارٍ الإنشاء...",
+      "mintError": "تعذر إنشاء الأكواد.",
+      "mintedToast": "تم إنشاء {count} كود",
+      "newlyMintedTitle": "انسخ الأكواد الجديدة الآن",
+      "copyAll": "نسخ الكل",
+      "copiedToast": "تم النسخ",
+      "empty": "لا توجد أكواد بعد.",
+      "revokedBadge": "ملغى",
+      "proDaysBadge": "+{days} يوم Pro",
+      "revokeAria": "إلغاء الكود",
+      "revokeError": "تعذر الإلغاء."
     }
   }
 }

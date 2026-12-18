@@ -954,6 +954,29 @@
       "resetFilters": "Restablecer filtros",
       "insertedToast": "Se agregaron {count} elementos desde tus otros CVs",
       "nothingInsertedToast": "No se pudieron insertar porque la sección alcanzó su límite"
+    },
+    "blindBrand": {
+      "trigger": "Ciego y Marca",
+      "title": "Exportar PDF Ciego / Marca Blanca",
+      "description": "Anonimiza los datos de contacto y aplica el branding institucional sin modificar el CV guardado.",
+      "orgPresetLabel": "Cargar Perfil de Organización",
+      "customPreset": "Configuración Manual",
+      "maskLastName": "Abreviar apellido",
+      "maskContact": "Ocultar correo, teléfono y dirección",
+      "maskSocial": "Ocultar enlaces sociales y @usuarios",
+      "maskEmployers": "Ocultar nombres de empresas",
+      "stripPhoto": "Quitar fotografía",
+      "aliasLabel": "Alias del Candidato",
+      "aliasPlaceholder": "ej. Candidato #104",
+      "headerNoteLabel": "Nota Superior Marca Blanca",
+      "headerNotePlaceholder": "ej. Presentado por Talent Lab",
+      "previewHeading": "Identidad en el PDF Exportado",
+      "previewLine": "Nombre visible en el encabezado del PDF: {name}",
+      "cancel": "Cancelar",
+      "exportButton": "Descargar PDF Ciego",
+      "exporting": "Exportando...",
+      "exportedToast": "PDF anonimizado exportado",
+      "exportError": "No se pudo generar el PDF ciego."
     }
   },
   "resume": {
@@ -1257,7 +1280,8 @@
       "hoursOnly": "{hours}h",
       "lessThanHour": "< 1h"
     },
-    "careerLedger": "Historial base"
+    "careerLedger": "Historial base",
+    "organizations": "Organizaciones"
   },
   "share": {
     "title": "Compartir",
@@ -1342,7 +1366,14 @@
     "welcomeToPro": "¡Bienvenido a Pro!",
     "subscriptionActive": "Tu suscripción ya está activa.",
     "from": "Desde",
-    "paypalNotConfigured": "PayPal no está configurado. Define NEXT_PUBLIC_PAYPAL_CLIENT_ID en .env.local"
+    "paypalNotConfigured": "PayPal no está configurado. Define NEXT_PUBLIC_PAYPAL_CLIENT_ID en .env.local",
+    "redeemCode": {
+      "title": "Canjear Código de Organización o Cohorte",
+      "description": "¿Recibiste un código de acceso Civy de tu universidad, bootcamp o agencia? Activa tu cupo aquí.",
+      "button": "Activar Código",
+      "redeeming": "Activando...",
+      "successToast": "Acceso activado para {org} (+{days} días Pro)"
+    }
   },
   "versionHistory": {
     "title": "Historial de versiones",
@@ -1746,6 +1777,117 @@
         "import": "Importado",
         "onboarding": "Inicio"
       }
+    }
+  },
+  "organizations": {
+    "title": "Organizaciones y Equipos",
+    "subtitle": "Kits de marca blanca, modo ciego anti-fuga y códigos de acceso por lote para agencias, universidades y cohortes.",
+    "createButton": "Nueva Organización",
+    "saveError": "No se pudo guardar la configuración de la organización.",
+    "savedToast": "Configuración de organización guardada",
+    "emptyTitle": "Crea un Espacio de Agencia o Universidad",
+    "emptyDescription": "Activa exportaciones PDF con tu marca, ocultamiento de datos del candidato y códigos por lote para alumnos o reclutadores.",
+    "modes": {
+      "agency": "Agencia de Talento",
+      "campus": "Universidad / Bootcamp"
+    },
+    "roles": {
+      "owner": "Propietario",
+      "admin": "Administrador",
+      "advisor": "Asesor",
+      "member": "Miembro"
+    },
+    "tabs": {
+      "brand": "Marca Blanca",
+      "blind": "Modo Ciego",
+      "codes": "Códigos de Acceso"
+    },
+    "createDialog": {
+      "title": "Crear Organización",
+      "description": "Configura un espacio compartido con marca propia y gestión de cupos.",
+      "modeLabel": "Tipo de Espacio",
+      "nameLabel": "Nombre de la Organización",
+      "namePlaceholder": "ej. Apex Talent Recruiting o Dirección de Carrera UCAB",
+      "slugLabel": "Identificador URL (Slug)",
+      "domainLabel": "Dominio de Correo (opcional)",
+      "domainPlaceholder": "ej. universidad.edu",
+      "cancel": "Cancelar",
+      "creating": "Creando...",
+      "createButton": "Crear Espacio",
+      "errorSlugTaken": "Ese identificador ya está en uso.",
+      "errorCreate": "No se pudo crear la organización.",
+      "createdToast": "Organización creada"
+    },
+    "redeem": {
+      "label": "¿Tienes un código de acceso institucional o de agencia?",
+      "button": "Canjear",
+      "redeeming": "Canjeando...",
+      "successToast": "¡Te uniste a {org}!",
+      "errors": {
+        "invalid_code": "Código de acceso inválido.",
+        "code_revoked": "Este código fue revocado.",
+        "code_expired": "Este código ha expirado.",
+        "code_exhausted": "Este código ya agotó todos sus usos.",
+        "already_redeemed": "Ya canjeaste este código anteriormente.",
+        "seat_limit_reached": "Esta organización alcanzó su límite de cupos.",
+        "redeemFailed": "No se pudo canjear el código en este momento."
+      }
+    },
+    "brandKit": {
+      "title": "Kit de Marca Blanca",
+      "description": "Aplica el color corporativo, encabezado de confidencialidad y pie de página en los PDFs de tus candidatos.",
+      "displayNameLabel": "Nombre de Marca Pública",
+      "displayNamePlaceholder": "ej. Apex Talent Partners",
+      "accentColorLabel": "Color de Acento (Hex)",
+      "logoUrlLabel": "URL del Logo HTTPS (opcional)",
+      "templateLabel": "Plantilla Predeterminada",
+      "templateDefault": "Conservar plantilla del candidato",
+      "headerNoteLabel": "Nota Superior del PDF / Confidencialidad",
+      "headerNotePlaceholder": "ej. Perfil Confidencial | Presentado por Apex",
+      "footerTextLabel": "Pie de Página Personalizado en PDF",
+      "footerTextPlaceholder": "ej. Presentado por Apex | Página {{PAGE_NUMBER}}",
+      "hideBrandingLabel": "Ocultar marca de Civy en exportaciones de marca blanca",
+      "hideBrandingDesc": "Omite el pie de página de Civy si no defines uno propio.",
+      "saveButton": "Guardar Marca Blanca",
+      "saving": "Guardando..."
+    },
+    "blindMode": {
+      "title": "Modo Ciego Anti-Puenteo",
+      "description": "Oculta automáticamente apellido, contacto directo, enlaces sociales, foto y empresas previas antes de enviar a clientes.",
+      "enableDefaultLabel": "Activar Modo Ciego por defecto en la organización",
+      "maskLastNameLabel": "Abreviar apellido (Carlos B.)",
+      "maskContactLabel": "Ocultar correo, teléfono y dirección",
+      "maskSocialLabel": "Ocultar LinkedIn, GitHub y @usuarios",
+      "maskEmployersLabel": "Anonimizar empresas en Experiencia",
+      "stripPhotoLabel": "Quitar fotografía del candidato",
+      "aliasLabel": "Alias del Candidato (opcional)",
+      "aliasPlaceholder": "ej. Candidato #402",
+      "employerPlaceholderLabel": "Prefijo para Empresas Ocultas",
+      "previewHeading": "Vista Previa en Tiempo Real",
+      "saveButton": "Guardar Modo Ciego",
+      "saving": "Guardando..."
+    },
+    "seatCodes": {
+      "title": "Generación de Códigos de Cupo",
+      "description": "Emite códigos individuales o grupales con días de Civy Pro incluidos para estudiantes, clientes o equipo.",
+      "countLabel": "Cantidad de Códigos",
+      "maxUsesLabel": "Usos por Código",
+      "proDaysLabel": "Días Pro Incluidos",
+      "roleLabel": "Rol Asignado",
+      "batchLabel": "Etiqueta de Cohorte o Cliente",
+      "batchPlaceholder": "ej. Promoción Ingeniería 2026",
+      "mintButton": "Generar Códigos",
+      "minting": "Generando...",
+      "mintError": "No se pudieron generar los códigos.",
+      "mintedToast": "Se generaron {count} códigos",
+      "newlyMintedTitle": "Copia tus códigos nuevos ahora (luego solo se almacena el hash por seguridad)",
+      "copyAll": "Copiar Todos",
+      "copiedToast": "Códigos copiados al portapapeles",
+      "empty": "Aún no hay códigos generados.",
+      "revokedBadge": "Revocado",
+      "proDaysBadge": "+{days}d Pro",
+      "revokeAria": "Revocar código de acceso",
+      "revokeError": "No se pudo revocar el código."
     }
   }
 }
