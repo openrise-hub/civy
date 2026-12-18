@@ -920,7 +920,8 @@
       "suggestedBullets": "Melhorias sugeridas nos marcadores ({count})",
       "rewriteCopied": "Currículo reescrito copiado",
       "copied": "Copiado",
-      "copyRewrite": "Copiar reescrita"
+      "copyRewrite": "Copiar reescrita",
+      "signalAudit": "Auditoria de Sinal"
     },
     "crossCvPicker": {
       "title": "Reutilizar conteúdo dos seus outros CVs",
@@ -954,6 +955,47 @@
       "resetFilters": "Redefinir filtros",
       "insertedToast": "Adicionado ({count}) dos seus outros CVs",
       "nothingInsertedToast": "Não foi possível inserir porque a seção atingiu o limite"
+    },
+    "antiSlop": {
+      "title": "Auditoria Anti-Clichê",
+      "subtitle": "Elimine clichês de IA e frases vagas com perguntas diretas de entrevista.",
+      "scoreLabel": "Pontuação de Evidência",
+      "cleanBadge": "Sinal Alto",
+      "weakCountBadge": "{count} pontos fracos",
+      "statCliches": "{count} clichês",
+      "statVague": "{count} impacto vago",
+      "statPassive": "{count} tom passivo",
+      "selectPrompt": "Selecione até 5 itens para interrogar",
+      "severity": {
+        "high": "Sinal Fraco",
+        "medium": "Falta Contexto"
+      },
+      "reasons": {
+        "cliche": "Clichê de IA",
+        "vague_impact": "Sem Métrica",
+        "passive_duty": "Tarefa Passiva",
+        "unanchored_metric": "% Sem Base"
+      },
+      "allClearTitle": "Nenhum preenchimento genérico detectado",
+      "allClearBody": "Suas descrições visíveis evitam clichês comuns e voz passiva.",
+      "interrogatingAria": "Gerando perguntas da banca",
+      "interrogating": "Preparando Perguntas...",
+      "interrogateAction": "Interrogar Pontos Fracos",
+      "backToScan": "Voltar à Varredura",
+      "questionsIntro": "Responda com fatos reais",
+      "noMetricAvailable": "Não tenho um número exato (detalhar escopo em vez disso)",
+      "rewritingAria": "Reescrevendo com base nas suas evidências",
+      "synthesizing": "Reescrevendo com Evidências...",
+      "synthesizeAction": "Reescrever com Evidência Real",
+      "backToQuestions": "Voltar às Perguntas",
+      "allApplied": "Tudo Aplicado",
+      "applyAll": "Aplicar Tudo",
+      "beforeLabel": "Antes",
+      "afterLabel": "Versão Fundamentada",
+      "appliedOne": "Aplicado",
+      "applyOne": "Aplicar ao Currículo",
+      "appliedToast": "Item atualizado no currículo",
+      "appliedAllToast": "Todas as melhorias aplicadas (Ctrl+Z para desfazer)"
     },
     "blindBrand": {
       "trigger": "Cego e Marca",
@@ -1683,7 +1725,8 @@
     "aiErrorImproveSection": "Falha ao melhorar a seção. Tente novamente.",
     "aiErrorSuggestSkills": "Falha ao sugerir habilidades. Tente novamente.",
     "aiErrorImproveSummary": "Falha ao melhorar o resumo. Tente novamente.",
-    "suggestSkills": "Sugerir Habilidades"
+    "suggestSkills": "Sugerir Habilidades",
+    "aiErrorInterrogate": "Não foi possível executar o interrogatório agora. Tente novamente."
   },
   "ledger": {
     "title": "Registro Contínuo de Carreira",

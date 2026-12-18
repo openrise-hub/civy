@@ -920,7 +920,8 @@
       "suggestedBullets": "建议优化的要点 ({count})",
       "rewriteCopied": "优化后的简历已复制",
       "copied": "已复制",
-      "copyRewrite": "复制改写内容"
+      "copyRewrite": "复制改写内容",
+      "signalAudit": "实证审计"
     },
     "crossCvPicker": {
       "title": "从其他简历复用内容",
@@ -954,6 +955,47 @@
       "resetFilters": "重置筛选",
       "insertedToast": "已从其他简历添加 {count} 项",
       "nothingInsertedToast": "目标栏目已达条目上限，未能添加"
+    },
+    "antiSlop": {
+      "title": "去水份信号审计",
+      "subtitle": "通过面试官式追问消除 AI 套话与空泛表述。",
+      "scoreLabel": "实证信号评分",
+      "cleanBadge": "高信号密度",
+      "weakCountBadge": "{count} 条弱表述",
+      "statCliches": "{count} 条套话",
+      "statVague": "{count} 条缺少量化",
+      "statPassive": "{count} 条被动职责",
+      "selectPrompt": "最多选择 5 条被标记内容进行深度追问",
+      "severity": {
+        "high": "信号较弱",
+        "medium": "缺少上下文"
+      },
+      "reasons": {
+        "cliche": "AI 套话",
+        "vague_impact": "缺少指标",
+        "passive_duty": "被动职责",
+        "unanchored_metric": "无基准百分比"
+      },
+      "allClearTitle": "未检测到空泛套话",
+      "allClearBody": "当前可见经历描述避免了常见 AI 模板词与被动职责 phrasing。",
+      "interrogatingAria": "正在生成面试官追问",
+      "interrogating": "正在生成追问...",
+      "interrogateAction": "追问薄弱表述",
+      "backToScan": "返回扫描",
+      "questionsIntro": "请基于真实事实回答",
+      "noMetricAvailable": "暂无具体数字（改为突出项目范围）",
+      "rewritingAria": "正在基于真实事实重写",
+      "synthesizing": "正在基于事实重写...",
+      "synthesizeAction": "基于真实依据重写",
+      "backToQuestions": "返回问题",
+      "allApplied": "已全部应用",
+      "applyAll": "全部应用",
+      "beforeLabel": "修改前",
+      "afterLabel": "实证重写版",
+      "appliedOne": "已应用",
+      "applyOne": "应用到简历",
+      "appliedToast": "已更新简历条目",
+      "appliedAllToast": "已应用所有实证改写（Ctrl+Z 可撤销）"
     },
     "blindBrand": {
       "trigger": "盲审与品牌",
@@ -1683,7 +1725,8 @@
     "aiErrorImproveSection": "板块润色失败，请重试。",
     "aiErrorSuggestSkills": "技能推荐失败，请重试。",
     "aiErrorImproveSummary": "摘要润色失败，请重试。",
-    "suggestSkills": "推荐技能"
+    "suggestSkills": "推荐技能",
+    "aiErrorInterrogate": "暂时无法运行内容质询，请稍后重试。"
   },
   "ledger": {
     "title": "持续职业记忆库",

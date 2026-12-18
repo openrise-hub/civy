@@ -920,7 +920,8 @@
       "suggestedBullets": "सुझाए गए बुलेट सुधार ({count})",
       "rewriteCopied": "पुनर्लिखित रिज़्यूमे कॉपी हो गया",
       "copied": "कॉपी हो गया",
-      "copyRewrite": "पुनर्लेखन कॉपी करें"
+      "copyRewrite": "पुनर्लेखन कॉपी करें",
+      "signalAudit": "सिग्नल ऑडिट"
     },
     "crossCvPicker": {
       "title": "अन्य CV से सामग्री दोबारा उपयोग करें",
@@ -954,6 +955,47 @@
       "resetFilters": "फ़िल्टर रीसेट करें",
       "insertedToast": "अन्य CV से {count} प्रविष्टियां जोड़ी गईं",
       "nothingInsertedToast": "लक्ष्य अनुभाग की सीमा पूरी होने के कारण जोड़ा नहीं जा सका"
+    },
+    "antiSlop": {
+      "title": "एंटी-स्लॉप सिग्नल ऑडिट",
+      "subtitle": "इंटरव्यू पैनल के सवालों से AI क्लिशे और अस्पष्ट दावे हटाएं।",
+      "scoreLabel": "साक्ष्य सिग्नल स्कोर",
+      "cleanBadge": "उच्च सिग्नल",
+      "weakCountBadge": "{count} कमजोर दावे",
+      "statCliches": "{count} क्लिशे",
+      "statVague": "{count} अस्पष्ट प्रभाव",
+      "statPassive": "{count} निष्क्रिय शैली",
+      "selectPrompt": "पूछताछ के लिए अधिकतम 5 चिह्नित बिंदु चुनें",
+      "severity": {
+        "high": "कमजोर सिग्नल",
+        "medium": "संदर्भ आवश्यक"
+      },
+      "reasons": {
+        "cliche": "AI क्लिशे",
+        "vague_impact": "मात्रा रहित",
+        "passive_duty": "निष्क्रिय कार्य",
+        "unanchored_metric": "बिना आधार %"
+      },
+      "allClearTitle": "कोई सामान्य बकवास नहीं मिली",
+      "allClearBody": "आपके दृश्य विवरण सामान्य AI क्लिशे से मुक्त हैं।",
+      "interrogatingAria": "साक्षात्कार प्रश्न तैयार हो रहे हैं",
+      "interrogating": "प्रश्न तैयार हो रहे हैं...",
+      "interrogateAction": "कमजोर दावों पर प्रश्न करें",
+      "backToScan": "स्कैन पर लौटें",
+      "questionsIntro": "वास्तविक तथ्यों से उत्तर दें",
+      "noMetricAvailable": "मेरे पास सटीक संख्या नहीं है (दायरा स्पष्ट करें)",
+      "rewritingAria": "आपके साक्ष्य से पुनः लेखन",
+      "synthesizing": "साक्ष्य से पुनः लिखा जा रहा है...",
+      "synthesizeAction": "वास्तविक साक्ष्य से फिर लिखें",
+      "backToQuestions": "प्रश्नों पर लौटें",
+      "allApplied": "सभी लागू",
+      "applyAll": "सभी लागू करें",
+      "beforeLabel": "पहले",
+      "afterLabel": "तथ्य-आधारित सुधार",
+      "appliedOne": "लागू",
+      "applyOne": "रेज़्यूमे में लागू करें",
+      "appliedToast": "रेज़्यूमे बिंदु अपडेट किया गया",
+      "appliedAllToast": "सभी सुधार लागू किए गए (पूर्ववत के लिए Ctrl+Z)"
     },
     "blindBrand": {
       "trigger": "ब्लाइंड व ब्रांड",
@@ -1683,7 +1725,8 @@
     "aiErrorImproveSection": "अनुभाग सुधार विफल। कृपया पुनः प्रयास करें।",
     "aiErrorSuggestSkills": "कौशल सुझाव विफल। कृपया पुनः प्रयास करें।",
     "aiErrorImproveSummary": "सारांश सुधार विफल। कृपया पुनः प्रयास करें।",
-    "suggestSkills": "कौशल सुझाएँ"
+    "suggestSkills": "कौशल सुझाएँ",
+    "aiErrorInterrogate": "अभी प्रश्नोत्तर ऑडिट नहीं चल सका। कृपया पुनः प्रयास करें।"
   },
   "ledger": {
     "title": "सतत करियर मेमोरी लेजर",
