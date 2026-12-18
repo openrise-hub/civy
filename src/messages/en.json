@@ -937,7 +937,8 @@
       "suggestedBullets": "Suggested bullet improvements ({count})",
       "rewriteCopied": "Rewritten resume copied",
       "copied": "Copied",
-      "copyRewrite": "Copy rewrite"
+      "copyRewrite": "Copy rewrite",
+      "signalAudit": "Signal Audit"
     },
     "crossCvPicker": {
       "title": "Reuse content from your other CVs",
@@ -971,6 +972,47 @@
       "resetFilters": "Reset filters",
       "insertedToast": "Added {count} from your other CVs",
       "nothingInsertedToast": "Could not insert items because the target section reached its limit"
+    },
+    "antiSlop": {
+      "title": "Anti-Slop Signal Audit",
+      "subtitle": "Eliminate AI clichés and vague bullets with direct hiring-panel questions.",
+      "scoreLabel": "Evidence Signal Score",
+      "cleanBadge": "High Signal",
+      "weakCountBadge": "{count} weak claims",
+      "statCliches": "{count} clichés",
+      "statVague": "{count} vague impact",
+      "statPassive": "{count} passive framing",
+      "selectPrompt": "Select up to 5 flagged claims to interrogate",
+      "severity": {
+        "high": "Weak Signal",
+        "medium": "Needs Context"
+      },
+      "reasons": {
+        "cliche": "AI Cliché",
+        "vague_impact": "Missing Metric",
+        "passive_duty": "Passive Duty",
+        "unanchored_metric": "Unanchored %"
+      },
+      "allClearTitle": "No generic fluff detected",
+      "allClearBody": "Your visible resume descriptions avoid common AI clichés and passive phrasing.",
+      "interrogatingAria": "Generating interrogation questions",
+      "interrogating": "Preparing Panel Questions...",
+      "interrogateAction": "Interrogate Weak Claims",
+      "backToScan": "Back to Scan",
+      "questionsIntro": "Answer honestly with facts",
+      "noMetricAvailable": "I do not have a number for this (sharpen scope instead)",
+      "rewritingAria": "Rewriting bullets from your evidence",
+      "synthesizing": "Rewriting with Your Evidence...",
+      "synthesizeAction": "Rewrite with Real Evidence",
+      "backToQuestions": "Back to Questions",
+      "allApplied": "All Applied",
+      "applyAll": "Apply All",
+      "beforeLabel": "Before",
+      "afterLabel": "Grounded Rewrite",
+      "appliedOne": "Applied",
+      "applyOne": "Apply to Resume",
+      "appliedToast": "Updated bullet on resume",
+      "appliedAllToast": "Applied all grounded rewrites (Ctrl+Z to undo)"
     }
   },
   "resume": {
@@ -1708,7 +1750,8 @@
     "aiErrorImproveSection": "Failed to improve section. Please try again.",
     "aiErrorSuggestSkills": "Failed to suggest skills. Please try again.",
     "aiErrorImproveSummary": "Failed to improve summary. Please try again.",
-    "suggestSkills": "Suggest Skills"
+    "suggestSkills": "Suggest Skills",
+    "aiErrorInterrogate": "Could not run claim interrogation right now. Please try again."
   },
   "ledger": {
     "title": "Career Memory Ledger",

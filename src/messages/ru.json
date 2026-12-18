@@ -937,7 +937,8 @@
       "suggestedBullets": "Предложенные улучшения формулировок ({count})",
       "rewriteCopied": "Переписанное резюме скопировано",
       "copied": "Скопировано",
-      "copyRewrite": "Копировать текст"
+      "copyRewrite": "Копировать текст",
+      "signalAudit": "Аудит Сигнала"
     },
     "crossCvPicker": {
       "title": "Использовать опыт и разделы из других резюме",
@@ -971,6 +972,47 @@
       "resetFilters": "Сбросить фильтры",
       "insertedToast": "Добавлено из других резюме: {count}",
       "nothingInsertedToast": "Не удалось добавить записи: достигнут лимит раздела"
+    },
+    "antiSlop": {
+      "title": "Анти-вода и Аудит Фактов",
+      "subtitle": "Уберите ИИ-клише и размытые фразы через точные вопросы интервьюера.",
+      "scoreLabel": "Индекс Конкретики",
+      "cleanBadge": "Сильный Сигнал",
+      "weakCountBadge": "{count} слабых пунктов",
+      "statCliches": "{count} клише",
+      "statVague": "{count} без цифр",
+      "statPassive": "{count} пассивный тон",
+      "selectPrompt": "Выберите до 5 пунктов для разбора",
+      "severity": {
+        "high": "Слабый Сигнал",
+        "medium": "Нужен Контекст"
+      },
+      "reasons": {
+        "cliche": "ИИ-клише",
+        "vague_impact": "Нет метрики",
+        "passive_duty": "Пассивный залог",
+        "unanchored_metric": "% без базы"
+      },
+      "allClearTitle": "Шаблонных фраз не найдено",
+      "allClearBody": "Видимые описания резюме не содержат расплывчатых клише.",
+      "interrogatingAria": "Подготовка вопросов интервьюера",
+      "interrogating": "Готовим вопросы...",
+      "interrogateAction": "Разобрать слабые пункты",
+      "backToScan": "К списку",
+      "questionsIntro": "Отвечайте только фактами",
+      "noMetricAvailable": "Нет точной цифры (уточнить масштаб задачи)",
+      "rewritingAria": "Переписываем пункты на основе фактов",
+      "synthesizing": "Формулируем на фактах...",
+      "synthesizeAction": "Переписать на реальных фактах",
+      "backToQuestions": "Назад к вопросам",
+      "allApplied": "Всё применено",
+      "applyAll": "Применить все",
+      "beforeLabel": "Было",
+      "afterLabel": "Точная версия",
+      "appliedOne": "Применено",
+      "applyOne": "Применить в резюме",
+      "appliedToast": "Пункт резюме обновлён",
+      "appliedAllToast": "Все правки применены (Ctrl+Z для отмены)"
     }
   },
   "resume": {
@@ -1708,7 +1750,8 @@
     "aiErrorImproveSection": "Не удалось улучшить раздел. Попробуйте снова.",
     "aiErrorSuggestSkills": "Не удалось предложить навыки. Попробуйте снова.",
     "aiErrorImproveSummary": "Не удалось улучшить описание. Попробуйте снова.",
-    "suggestSkills": "Предложить навыки"
+    "suggestSkills": "Предложить навыки",
+    "aiErrorInterrogate": "Не удалось выполнить проверку формулировок. Попробуйте снова."
   },
   "ledger": {
     "title": "Летопись карьеры",

@@ -99,5 +99,6 @@ export async function compileLedgerCvForRole(input: {
     prompt,
     getPrompt("compileLedgerCvSystem"),
     2200,
+    { tier: "heavy" },
   );
 }
