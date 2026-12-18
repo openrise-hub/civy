@@ -920,7 +920,8 @@
       "suggestedBullets": "تحسينات النقاط المقترحة ({count})",
       "rewriteCopied": "تم نسخ السيرة المعاد كتابتها",
       "copied": "تم النسخ",
-      "copyRewrite": "نسخ الصياغة"
+      "copyRewrite": "نسخ الصياغة",
+      "signalAudit": "تدقيق الجودة"
     },
     "crossCvPicker": {
       "title": "إعادة استخدام المحتوى من سيرك الذاتية الأخرى",
@@ -954,6 +955,47 @@
       "resetFilters": "إعادة تعيين الفلاتر",
       "insertedToast": "تمت إضافة {count} من سيرك الأخرى",
       "nothingInsertedToast": "تعذرت الإضافة لأن القسم المستهدف بلغ الحد الأقصى"
+    },
+    "antiSlop": {
+      "title": "تدقيق الإشارات ومكافحة الحشو",
+      "subtitle": "أزل عبارات الذكاء الاصطناعي المستهلكة عبر أسئلة لجنة توظيف دقيقة.",
+      "scoreLabel": "درجة قوة الأدلة",
+      "cleanBadge": "إشارة عالية",
+      "weakCountBadge": "{count} نقاط ضعيفة",
+      "statCliches": "{count} عبارات مستهلكة",
+      "statVague": "{count} أثر غامض",
+      "statPassive": "{count} صياغة سلبية",
+      "selectPrompt": "اختر حتى 5 نقاط لمساءلتها",
+      "severity": {
+        "high": "إشارة ضعيفة",
+        "medium": "ينقصه السياق"
+      },
+      "reasons": {
+        "cliche": "كليشيه ذكاء اصطناعي",
+        "vague_impact": "بلا مقياس",
+        "passive_duty": "مهمة سلبية",
+        "unanchored_metric": "نسبة بلا أساس"
+      },
+      "allClearTitle": "لا يوجد حشو عام",
+      "allClearBody": "تخلو الأوصاف الظاهرة في سيرتك من العبارات المستهلكة الشائعة.",
+      "interrogatingAria": "جارٍ إعداد أسئلة اللجنة",
+      "interrogating": "جارٍ إعداد الأسئلة...",
+      "interrogateAction": "مساءلة النقاط الضعيفة",
+      "backToScan": "العودة للفحص",
+      "questionsIntro": "أجب بوقائع حقيقية",
+      "noMetricAvailable": "لا تتوفر لدي أرقام دقيقة (توضيح النطاق بدلاً من ذلك)",
+      "rewritingAria": "إعادة الصياغة من أدلتك",
+      "synthesizing": "جارٍ إعادة الصياغة...",
+      "synthesizeAction": "إعادة الصياغة بأدلة حقيقية",
+      "backToQuestions": "العودة للأسئلة",
+      "allApplied": "تم تطبيق الكل",
+      "applyAll": "تطبيق الكل",
+      "beforeLabel": "قبل",
+      "afterLabel": "صياغة موثقة",
+      "appliedOne": "تم التطبيق",
+      "applyOne": "تطبيق على السيرة",
+      "appliedToast": "تم تحديث البند في السيرة",
+      "appliedAllToast": "تم تطبيق جميع التعديلات (Ctrl+Z للتراجع)"
     }
   },
   "resume": {
@@ -1652,7 +1694,8 @@
     "aiErrorImproveSection": "فشل تحسين القسم. يرجى المحاولة مرة أخرى.",
     "aiErrorSuggestSkills": "فشل اقتراح المهارات. يرجى المحاولة مرة أخرى.",
     "aiErrorImproveSummary": "فشل تحسين الملخص. يرجى المحاولة مرة أخرى.",
-    "suggestSkills": "اقتراح المهارات"
+    "suggestSkills": "اقتراح المهارات",
+    "aiErrorInterrogate": "تعذر تشغيل تدقيق الإشارات الآن. يرجى المحاولة مجدداً."
   },
   "ledger": {
     "title": "سجل الذاكرة المهنية",
