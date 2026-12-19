@@ -6,9 +6,29 @@ import type { Resume } from "@/types/resume";
 
 const mockGetUser = vi.fn<() => Promise<{ id: string } | null>>();
 const mockCallAndValidate = vi.fn<(...args: unknown[]) => Promise<unknown>>();
+const mockConsumeUserAiCredits = vi.fn<
+  (userId: string, routeKey: string) => Promise<{
+    allowed: boolean;
+    snapshot: {
+      used: number;
+      limit: number;
+      remaining: number;
+      isPremium: boolean;
+      resetsAt: string;
+    };
+  }>
+>();
+const mockRefundUserAiCredits = vi.fn<(userId: string, routeKey: string) => Promise<void>>();
 
 vi.mock("@/lib/auth/actions", () => ({
   getUser: () => mockGetUser(),
+}));
+
+vi.mock("@/lib/ai/quota", () => ({
+  consumeUserAiCredits: (userId: string, routeKey: string) =>
+    mockConsumeUserAiCredits(userId, routeKey),
+  refundUserAiCredits: (userId: string, routeKey: string) =>
+    mockRefundUserAiCredits(userId, routeKey),
 }));
 
 vi.mock("@/lib/ai-client", () => ({
@@ -45,6 +65,19 @@ describe("Anti-Slop signal engine and interrogation", () => {
   beforeEach(() => {
     mockGetUser.mockReset();
     mockCallAndValidate.mockReset();
+    mockConsumeUserAiCredits.mockReset();
+    mockRefundUserAiCredits.mockReset();
+    mockConsumeUserAiCredits.mockResolvedValue({
+      allowed: true,
+      snapshot: {
+        used: 2,
+        limit: 15,
+        remaining: 13,
+        isPremium: false,
+        resetsAt: "2027-01-01T00:00:00.000Z",
+      },
+    });
+    mockRefundUserAiCredits.mockResolvedValue(undefined);
   });
 
   it("detects AI cliches, passive duty framing, and vague claims without metrics", () => {

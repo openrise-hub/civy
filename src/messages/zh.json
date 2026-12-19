@@ -506,7 +506,24 @@
     "goToSite": "前往 Civy",
     "notFoundTitle": "未找到简历",
     "notFoundDescription": "此分享简历不存在或已被移除。",
-    "goHome": "返回首页"
+    "goHome": "返回首页",
+    "ask": {
+      "trigger": "向简历提问",
+      "title": "咨询 {name} 的经历",
+      "subtitle": "仅基于该公开档案内容的准确回答。",
+      "disclaimer": "零个人隐私暴露；所有回答严格基于简历事实。",
+      "placeholder": "询问项目经历、业务规模或技术栈...",
+      "submit": "发送",
+      "thinking": "正在阅读档案...",
+      "q1": "最突出的技术亮点是什么？",
+      "q2": "展现了哪些生产规模或量化成果？",
+      "q3": "该背景最适合哪些职位方向？",
+      "outOfScope": "公开档案未提及",
+      "factsHeading": "档案依据",
+      "errorGeneric": "暂时无法回答，请稍后再试。",
+      "errorRateLimit": "提问过于频繁，请稍候片刻。",
+      "errorDisabled": "该链接已关闭问答功能。"
+    }
   },
   "sandbox": {
     "metaTitle": "试用 Civy 在线编辑器 - civy.live",
@@ -1371,7 +1388,46 @@
     "showQr": "显示二维码",
     "qrAlt": "{url} 的 QR 二维码",
     "qrDesc": "扫码即可在任意设备上打开此在线简历，或直接将 SVG 放入名片设计。",
-    "downloadSvg": "下载 SVG"
+    "downloadSvg": "下载 SVG",
+    "discovery": {
+      "heading": "安全 AI 检索与人才目录",
+      "configure": "设置",
+      "hide": "收起",
+      "discoverableLabel": "向安全搜索与招聘 Agent 开放发现",
+      "discoverableDesc": "发布去隐私的 llms.txt 与 JSON-LD 接口并收录于 /talent，自动剥离邮箱、电话与详细地址。",
+      "proBadge": "Pro",
+      "upgradeRequired": "升级至 Pro 即可加入安全发现目录。",
+      "headlineLabel": "公开职业头衔",
+      "headlinePlaceholder": "例如：分布式系统资深后端工程师",
+      "regionLabel": "所在区域（仅城市或时区）",
+      "regionPlaceholder": "例如：远程 / 亚太",
+      "roleTagsLabel": "目标职位标签",
+      "roleTagsPlaceholder": "后端架构, Go, 分布式系统",
+      "availabilityLabel": "求职状态",
+      "availability": {
+        "open": "积极看机会",
+        "passive": "观望机会",
+        "not_looking": "暂不看机会"
+      },
+      "workModesLabel": "工作模式",
+      "workModes": {
+        "remote": "远程",
+        "hybrid": "混合",
+        "onsite": "坐班"
+      },
+      "contextVaultLabel": "补充语境库（供“向简历提问”使用）",
+      "contextVaultPlaceholder": "可补充未放入一页 PDF 的架构细节，供招聘方直接查询。",
+      "allowAiQaLabel": "允许访客基于简历内容提问",
+      "saveButton": "保存发现设置",
+      "saving": "正在保存...",
+      "savedToast": "发现设置已更新",
+      "saveError": "保存发现设置失败",
+      "endpointsHeading": "机器可读接口已启用",
+      "llmsLink": "llms.txt",
+      "jsonLdLink": "JSON-LD",
+      "directoryLink": "打开 /talent 目录",
+      "copy": "复制"
+    }
   },
   "premium": {
     "title": "升级到 Pro",
@@ -1549,6 +1605,18 @@
       "savedToast": "已保存默认简历联系信息",
       "invalidToast": "请输入有效的联系方式或链接",
       "emptyHint": "添加电话、邮箱、所在地或链接，以便在不同简历间复用。"
+    },
+    "aiQuota": {
+      "title": "每月 AI 额度",
+      "description": "按权重计费保障各类润色、深度诊断与简历编译工具的稳定响应。",
+      "usageLabel": "本月已使用 {used} / {limit} 额度",
+      "unlimited": "无限制（自托管）",
+      "resetsOn": "将于 {date} 重置",
+      "costsTitle": "各项操作消耗",
+      "costStandard": "1 额度：单句润色、摘要优化、技能推荐",
+      "costSection": "2 额度：整段重写、去水份深度追问",
+      "costHeavy": "3 额度：ATS 诊断、完整简历生成、求职信、职业账本编译",
+      "upgradeAction": "升级 Pro（400 额度/月）"
     }
   },
   "analytics": {
@@ -1726,7 +1794,8 @@
     "aiErrorSuggestSkills": "技能推荐失败，请重试。",
     "aiErrorImproveSummary": "摘要润色失败，请重试。",
     "suggestSkills": "推荐技能",
-    "aiErrorInterrogate": "暂时无法运行内容质询，请稍后重试。"
+    "aiErrorInterrogate": "暂时无法运行内容质询，请稍后重试。",
+    "aiQuotaExceeded": "本月 AI 额度已用完。请升级 Pro 或等待下月重置。"
   },
   "ledger": {
     "title": "持续职业记忆库",
@@ -1773,7 +1842,8 @@
       "errorLimitPro": "已达到简历数量上限。",
       "errorAiFailed": "暂时无法编译简历，请稍后重试。",
       "errorInvalidInput": "请输入有效的目标职位。",
-      "errorGeneric": "编译失败。"
+      "errorGeneric": "编译失败。",
+      "errorAiQuotaExceeded": "本月 AI 额度已用完。请升级 Pro 或等待下月重置。"
     },
     "entryDialog": {
       "addTitle": "添加职业记录",
@@ -1821,6 +1891,34 @@
         "onboarding": "引导"
       }
     }
+  },
+  "talent": {
+    "metaTitle": "公开人才目录 | civy.live",
+    "metaDescription": "零隐私暴露的结构化候选人目录，专为招聘团队与合规 Agent 设计。",
+    "badge": "零隐私泄露认证目录",
+    "title": "发现已授权公开的候选人",
+    "subtitle": "面向招聘团队和结构化工具的公开简历目录。个人邮箱、手机号及住址均已自动剔除。",
+    "searchPlaceholder": "按职位、技能、关键词或区域筛选...",
+    "allAvailability": "全部求职状态",
+    "allWorkModes": "全部工作模式",
+    "availability": {
+      "open": "看机会中",
+      "passive": "观望中",
+      "not_looking": "已暂停"
+    },
+    "workModes": {
+      "remote": "远程",
+      "hybrid": "混合",
+      "onsite": "坐班"
+    },
+    "emptyTitle": "暂无匹配档案",
+    "emptyBody": "请调整筛选条件，或在 Civy 分享设置中开启安全发现。",
+    "viewProfile": "查看简历",
+    "llmsTxt": "llms.txt",
+    "jsonLd": "profile.json",
+    "rolesCount": "{count} 段经历",
+    "mcpNote": "Agent 接口：POST /api/mcp/talent（只读零隐私目录工具）",
+    "backHome": "返回 civy.live"
   },
   "organizations": {
     "title": "组织与团队",

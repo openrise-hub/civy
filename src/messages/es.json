@@ -506,7 +506,24 @@
     "goToSite": "Ir a Civy",
     "notFoundTitle": "Currículum no encontrado",
     "notFoundDescription": "Este currículum compartido no existe o ha sido eliminado.",
-    "goHome": "Ir al inicio"
+    "goHome": "Ir al inicio",
+    "ask": {
+      "trigger": "Preguntar al CV",
+      "title": "Consultar sobre {name}",
+      "subtitle": "Respuestas basadas únicamente en este perfil público.",
+      "disclaimer": "Sin datos personales; las respuestas citan solo este perfil.",
+      "placeholder": "Pregunta sobre proyectos, escala o tecnologías...",
+      "submit": "Preguntar",
+      "thinking": "Analizando perfil...",
+      "q1": "¿Cuáles son sus puntos técnicos más sólidos?",
+      "q2": "¿Qué impacto en producción ha demostrado?",
+      "q3": "¿Para qué puestos encaja mejor este perfil?",
+      "outOfScope": "No especificado en el perfil",
+      "factsHeading": "Evidencia del Perfil",
+      "errorGeneric": "No se pudo responder ahora. Inténtalo de nuevo.",
+      "errorRateLimit": "Demasiadas consultas seguidas. Espera un momento.",
+      "errorDisabled": "Las preguntas están desactivadas para este enlace."
+    }
   },
   "sandbox": {
     "metaTitle": "Prueba el Editor en Vivo de Civy - civy.live",
@@ -1371,7 +1388,46 @@
     "showQr": "Mostrar QR",
     "qrAlt": "Código QR para {url}",
     "qrDesc": "Escanéalo para abrir este currículum en vivo en cualquier dispositivo o coloca el SVG en una tarjeta de presentación.",
-    "downloadSvg": "Descargar SVG"
+    "downloadSvg": "Descargar SVG",
+    "discovery": {
+      "heading": "Búsqueda IA y Directorio de Talento",
+      "configure": "Configurar",
+      "hide": "Ocultar",
+      "discoverableLabel": "Visible para búsqueda segura y reclutadores",
+      "discoverableDesc": "Publica endpoints llms.txt y JSON-LD sin datos de contacto privados y aparece en /talent.",
+      "proBadge": "Pro",
+      "upgradeRequired": "Actualiza a Pro para activar el descubrimiento público.",
+      "headlineLabel": "Titular público",
+      "headlinePlaceholder": "ej. Staff Backend Engineer (Sistemas Distribuidos)",
+      "regionLabel": "Región (solo ciudad o zona horaria)",
+      "regionPlaceholder": "ej. Remoto / LATAM",
+      "roleTagsLabel": "Etiquetas de puesto objetivo",
+      "roleTagsPlaceholder": "Backend Engineer, Arquitectura, Go",
+      "availabilityLabel": "Disponibilidad",
+      "availability": {
+        "open": "Disponible",
+        "passive": "Escuchando ofertas",
+        "not_looking": "No disponible"
+      },
+      "workModesLabel": "Modalidad",
+      "workModes": {
+        "remote": "Remoto",
+        "hybrid": "Híbrido",
+        "onsite": "Presencial"
+      },
+      "contextVaultLabel": "Contexto adicional (para Preguntar al CV)",
+      "contextVaultPlaceholder": "Detalles extra de arquitectura o logros que los reclutadores pueden consultar sin recargar el PDF.",
+      "allowAiQaLabel": "Permitir preguntas con IA sobre el CV",
+      "saveButton": "Guardar Descubrimiento",
+      "saving": "Guardando...",
+      "savedToast": "Configuración de descubrimiento guardada",
+      "saveError": "No se pudo guardar la configuración",
+      "endpointsHeading": "Endpoints legibles por máquinas activos",
+      "llmsLink": "llms.txt",
+      "jsonLdLink": "JSON-LD",
+      "directoryLink": "Abrir directorio /talent",
+      "copy": "Copiar"
+    }
   },
   "premium": {
     "title": "Pasarse a Pro",
@@ -1549,6 +1605,18 @@
       "savedToast": "Contacto predeterminado guardado",
       "invalidToast": "Ingresa datos de contacto o enlaces válidos",
       "emptyHint": "Agrega tu teléfono, correo, ubicación o enlaces para reutilizarlos en tus CVs."
+    },
+    "aiQuota": {
+      "title": "Créditos Mensuales de IA",
+      "description": "Los créditos ponderados aseguran respuestas rápidas en edición, análisis y compilación.",
+      "usageLabel": "{used} de {limit} créditos usados este mes",
+      "unlimited": "Ilimitado (Autoalojado)",
+      "resetsOn": "Se reinicia el {date}",
+      "costsTitle": "Consumo por acción",
+      "costStandard": "1 crédito: Mejora de texto, resumen o habilidades",
+      "costSection": "2 créditos: Reescritura de sección o auditoría Anti-Relleno",
+      "costHeavy": "3 créditos: Análisis ATS, generación completa, carta o compilar historial",
+      "upgradeAction": "Pasar a Pro (400 créditos/mes)"
     }
   },
   "analytics": {
@@ -1726,7 +1794,8 @@
     "aiErrorSuggestSkills": "Error al sugerir habilidades. Inténtalo de nuevo.",
     "aiErrorImproveSummary": "Error al mejorar el resumen. Inténtalo de nuevo.",
     "suggestSkills": "Sugerir Habilidades",
-    "aiErrorInterrogate": "No se pudo ejecutar la auditoría en este momento. Inténtalo de nuevo."
+    "aiErrorInterrogate": "No se pudo ejecutar la auditoría en este momento. Inténtalo de nuevo.",
+    "aiQuotaExceeded": "Alcanzaste tus créditos mensuales de IA. Actualiza a Pro o espera al próximo mes."
   },
   "ledger": {
     "title": "Archivo Maestro de Carrera",
@@ -1773,7 +1842,8 @@
       "errorLimitPro": "Límite de currículums alcanzado.",
       "errorAiFailed": "No se pudo compilar el CV ahora. Inténtalo de nuevo.",
       "errorInvalidInput": "Ingresa un puesto objetivo válido.",
-      "errorGeneric": "Error al compilar."
+      "errorGeneric": "Error al compilar.",
+      "errorAiQuotaExceeded": "Alcanzaste tus créditos mensuales de IA. Actualiza a Pro o espera al próximo mes."
     },
     "entryDialog": {
       "addTitle": "Nueva entrada de carrera",
@@ -1821,6 +1891,34 @@
         "onboarding": "Inicio"
       }
     }
+  },
+  "talent": {
+    "metaTitle": "Directorio de Talento | civy.live",
+    "metaDescription": "Perfiles profesionales públicos optimizados para búsqueda segura sin exponer datos personales.",
+    "badge": "Directorio Público Sin PII",
+    "title": "Explorar Talento Verificado",
+    "subtitle": "Perfiles opcionales listos para equipos de contratación y agentes estructurados. Correos, teléfonos y direcciones exactas se eliminan automáticamente.",
+    "searchPlaceholder": "Filtrar por puesto, habilidad o región...",
+    "allAvailability": "Toda disponibilidad",
+    "allWorkModes": "Toda modalidad",
+    "availability": {
+      "open": "Disponible",
+      "passive": "Explorando",
+      "not_looking": "En pausa"
+    },
+    "workModes": {
+      "remote": "Remoto",
+      "hybrid": "Híbrido",
+      "onsite": "Presencial"
+    },
+    "emptyTitle": "Sin perfiles coincidentes",
+    "emptyBody": "Prueba quitando filtros o activa el directorio seguro en las opciones de compartir.",
+    "viewProfile": "Ver Currículum",
+    "llmsTxt": "llms.txt",
+    "jsonLd": "profile.json",
+    "rolesCount": "{count} puestos",
+    "mcpNote": "Endpoint de agentes: POST /api/mcp/talent (solo lectura sin datos privados)",
+    "backHome": "Volver a civy.live"
   },
   "organizations": {
     "title": "Organizaciones y Equipos",

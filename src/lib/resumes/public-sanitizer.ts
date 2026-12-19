@@ -118,3 +118,95 @@ export function sanitizePublicResumeData(raw: Record<string, unknown>): {
     sections: filterVisibleSections(payload.sections, flags),
   };
 }
+
+const INLINE_EMAIL_RE = /[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/g;
+const INLINE_PHONE_RE =
+  /(?:\+\d{1,3}[\s.-]?)?(?:\(\d{2,4}\)[\s.-]?|\b\d{3}[\s.-])\d{3,4}[\s.-]?\d{4}\b/g;
+
+export function redactInlinePii(text: string): string {
+  return text
+    .replace(INLINE_EMAIL_RE, "[redacted]")
+    .replace(INLINE_PHONE_RE, "[redacted]");
+}
+
+function isSafeDiscoveryLinkUrl(url: string): boolean {
+  const normalized = url.trim().toLowerCase();
+  if (normalized.startsWith("mailto:") || normalized.startsWith("tel:")) return false;
+  return normalized.startsWith("https://") || normalized.startsWith("http://");
+}
+
+function sanitizeDiscoveryLinkItem(
+  item: Extract<Section["content"]["items"][number], { type: "link" }>,
+): Section["content"]["items"][number] | null {
+  if (!isSafeDiscoveryLinkUrl(item.value.url) || INLINE_EMAIL_RE.test(item.value.url)) {
+    return null;
+  }
+  return {
+    ...item,
+    value: {
+      label: redactInlinePii(item.value.label),
+      url: item.value.url.trim(),
+    },
+  };
+}
+
+function sanitizeDiscoverySectionItem(
+  item: Section["content"]["items"][number],
+): Section["content"]["items"][number] | null {
+  if (!item.visible) return null;
+  if (item.type === "email" || item.type === "phone" || item.type === "location") return null;
+  if (item.type === "link") return sanitizeDiscoveryLinkItem(item);
+  if (item.type === "description" || item.type === "heading" || item.type === "sub-heading") {
+    return { ...item, value: redactInlinePii(item.value) };
+  }
+  return item;
+}
+
+function buildDiscoveryMetadata(meta: Resume["metadata"]): Resume["metadata"] {
+  return {
+    template: meta.template,
+    showFooter: meta.showFooter,
+    showTopNote: meta.showTopNote,
+    typography: meta.typography,
+    colors: meta.colors,
+    ...(meta.templateConfig ? { templateConfig: meta.templateConfig } : {}),
+  };
+}
+
+export function sanitizeForPublicDiscovery(resume: Resume): Resume {
+  const sections: Section[] = resume.sections
+    .filter((section) => section.visible)
+    .map((section) => ({
+      ...section,
+      title: redactInlinePii(section.title),
+      content: {
+        ...section.content,
+        items: section.content.items
+          .map(sanitizeDiscoverySectionItem)
+          .filter((item): item is NonNullable<typeof item> => item !== null),
+      },
+    }))
+    .filter((section) => section.content.items.length > 0);
+
+  const safeDetails = Array.isArray(resume.personal.details)
+    ? resume.personal.details
+        .map(sanitizeDiscoverySectionItem)
+        .filter((item): item is NonNullable<typeof item> => item !== null)
+    : [];
+
+  return {
+    id: resume.id,
+    userId: "",
+    title: redactInlinePii(resume.title),
+    isPublic: true,
+    createdAt: resume.createdAt,
+    updatedAt: resume.updatedAt,
+    metadata: buildDiscoveryMetadata(resume.metadata),
+    personal: {
+      fullName: redactInlinePii(resume.personal.fullName),
+      ...(resume.personal.jobTitle ? { jobTitle: redactInlinePii(resume.personal.jobTitle) } : {}),
+      details: safeDetails,
+    },
+    sections,
+  };
+}

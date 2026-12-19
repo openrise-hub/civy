@@ -5,6 +5,7 @@ import { revalidatePath } from "next/cache";
 import { getTranslations } from "next-intl/server";
 import { trackEvent } from "@/lib/analytics/actions";
 import { compileLedgerCvForRole } from "@/lib/ai/ledger-compiler";
+import { consumeUserAiCredits, refundUserAiCredits } from "@/lib/ai/quota";
 import { getAuthContext } from "@/lib/auth/session";
 import { isSupportedLocale } from "@/lib/locales";
 import { resolvePersonalDefaults } from "@/lib/profile/personal-profile-store";
@@ -119,6 +120,11 @@ export async function compileCvFromLedgerAction(
   }
 
   const resolvedLocale = await resolveCompilerLocale(parsed.data.locale);
+  const aiQuota = await consumeUserAiCredits(auth.user.id, "compile-cv");
+  if (!aiQuota.allowed) {
+    return { ok: false, error: "aiQuotaExceeded" };
+  }
+
   const compiled = await compileLedgerCvForRole({
     targetRole: parsed.data.targetRole,
     jobDescription: parsed.data.jobDescription,
@@ -127,7 +133,10 @@ export async function compileCvFromLedgerAction(
     locale: resolvedLocale,
   });
 
-  if (!compiled) return { ok: false, error: "aiFailed" };
+  if (!compiled) {
+    await refundUserAiCredits(auth.user.id, "compile-cv");
+    return { ok: false, error: "aiFailed" };
+  }
 
   const labels = await loadCompiledSectionLabels(resolvedLocale);
   const resumeBlob = buildCompiledResumeData(

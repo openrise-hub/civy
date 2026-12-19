@@ -506,7 +506,24 @@
     "goToSite": "الذهاب إلى Civy",
     "notFoundTitle": "السيرة الذاتية غير موجودة",
     "notFoundDescription": "هذه السيرة الذاتية المشتركة غير موجودة أو تمت إزالتها.",
-    "goHome": "العودة للرئيسية"
+    "goHome": "العودة للرئيسية",
+    "ask": {
+      "trigger": "اسأل السيرة",
+      "title": "استفسر عن {name}",
+      "subtitle": "إجابات موثقة مبنية حصرياً على هذا الملف العام.",
+      "disclaimer": "لا يتم كشف بيانات اتصال شخصية؛ الإجابات من السيرة فقط.",
+      "placeholder": "اسأل عن المشاريع أو الحجم أو التقنيات...",
+      "submit": "اسأل",
+      "thinking": "جارٍ قراءة الملف...",
+      "q1": "ما أبرز نقاط القوة التقنية؟",
+      "q2": "ما حجم التأثير الإنتاجي الموضح؟",
+      "q3": "ما الأدوار الأنسب لهذه الخلفية؟",
+      "outOfScope": "غير مذكور في الملف العام",
+      "factsHeading": "أدلة من الملف",
+      "errorGeneric": "تعذر الإجابة الآن. يرجى المحاولة مجدداً.",
+      "errorRateLimit": "عدد كبير من الأسئلة. يرجى الانتظار قليلاً.",
+      "errorDisabled": "ميزة الأسئلة معطلة لهذا الرابط."
+    }
   },
   "sandbox": {
     "metaTitle": "جرّب محرر Civy المباشر - civy.live",
@@ -1371,7 +1388,46 @@
     "showQr": "إظهار QR",
     "qrAlt": "رمز QR للرابط {url}",
     "qrDesc": "امسح الرمز لفتح هذه السيرة الذاتية المباشرة على أي جهاز، أو أضف ملف SVG إلى بطاقة أعمال.",
-    "downloadSvg": "تنزيل SVG"
+    "downloadSvg": "تنزيل SVG",
+    "discovery": {
+      "heading": "البحث الذكي ودليل المواهب",
+      "configure": "إعداد",
+      "hide": "إخفاء",
+      "discoverableLabel": "قابل للاكتشاف لمحركات البحث والمجندين",
+      "discoverableDesc": "ينشر llms.txt وJSON-LD دون بيانات اتصال خاصة ويدرجك في /talent.",
+      "proBadge": "Pro",
+      "upgradeRequired": "قم بالترقية إلى Pro لتفعيل الاكتشاف العام.",
+      "headlineLabel": "العنوان الوظيفي العام",
+      "headlinePlaceholder": "مثال: مهندس أنظمة موزعة",
+      "regionLabel": "المنطقة (المدينة أو التوقيت فقط)",
+      "regionPlaceholder": "مثال: عن بعد / الشرق الأوسط",
+      "roleTagsLabel": "وسوم الأدوار المستهدفة",
+      "roleTagsPlaceholder": "Backend, Architecture, Go",
+      "availabilityLabel": "التفرغ",
+      "availability": {
+        "open": "متاح لفرص",
+        "passive": "أستكشف الفرص",
+        "not_looking": "غير متاح"
+      },
+      "workModesLabel": "نمط العمل",
+      "workModes": {
+        "remote": "عن بعد",
+        "hybrid": "هجين",
+        "onsite": "حضوري"
+      },
+      "contextVaultLabel": "خزانة سياق إضافي (لأسئلة السيرة)",
+      "contextVaultPlaceholder": "تفاصيل تقنية إضافية للمجندين دون إثقال ملف PDF.",
+      "allowAiQaLabel": "السماح بالأسئلة حول السيرة",
+      "saveButton": "حفظ إعدادات الاكتشاف",
+      "saving": "جارٍ الحفظ...",
+      "savedToast": "تم تحديث إعدادات الاكتشاف",
+      "saveError": "تعذر حفظ الإعدادات",
+      "endpointsHeading": "نقاط البيانات المقروءة آلياً نشطة",
+      "llmsLink": "llms.txt",
+      "jsonLdLink": "JSON-LD",
+      "directoryLink": "فتح دليل /talent",
+      "copy": "نسخ"
+    }
   },
   "premium": {
     "title": "الترقية إلى Pro",
@@ -1549,6 +1605,18 @@
       "savedToast": "تم حفظ بيانات التواصل الافتراضية",
       "invalidToast": "يرجى ادخال بيانات تواصل او روابط صالحة",
       "emptyHint": "اضف الهاتف او البريد او الموقع او الروابط لاعادة استخدامها عبر السير الذاتية."
+    },
+    "aiQuota": {
+      "title": "رصيد الذكاء الاصطناعي الشهري",
+      "description": "تحافظ الأرصدة الموزونة على سرعة الاستجابة في الكتابة والتحليل والتجميع.",
+      "usageLabel": "تم استخدام {used} من {limit} رصيد هذا الشهر",
+      "unlimited": "غير محدود (استضافة ذاتية)",
+      "resetsOn": "إعادة التعيين {date}",
+      "costsTitle": "تكلفة كل إجراء",
+      "costStandard": "1 رصيد: تحسين النص، الملخص، اقتراح المهارات",
+      "costSection": "2 رصيد: إعادة صياغة القسم، تدقيق الإشارات",
+      "costHeavy": "3 أرصدة: فحص ATS، إنشاء سيرة كاملة، خطاب تغطية، تجميع السجل",
+      "upgradeAction": "الترقية إلى Pro (400 رصيد/شهر)"
     }
   },
   "analytics": {
@@ -1726,7 +1794,8 @@
     "aiErrorSuggestSkills": "فشل اقتراح المهارات. يرجى المحاولة مرة أخرى.",
     "aiErrorImproveSummary": "فشل تحسين الملخص. يرجى المحاولة مرة أخرى.",
     "suggestSkills": "اقتراح المهارات",
-    "aiErrorInterrogate": "تعذر تشغيل تدقيق الإشارات الآن. يرجى المحاولة مجدداً."
+    "aiErrorInterrogate": "تعذر تشغيل تدقيق الإشارات الآن. يرجى المحاولة مجدداً.",
+    "aiQuotaExceeded": "انتهى رصيد الذكاء الاصطناعي الشهري. قم بالترقية إلى Pro أو انتظر الشهر القادم."
   },
   "ledger": {
     "title": "سجل الذاكرة المهنية",
@@ -1773,7 +1842,8 @@
       "errorLimitPro": "بلغت الحد الأقصى للسير الذاتية.",
       "errorAiFailed": "تعذر تجميع السيرة الآن. حاول مرة أخرى.",
       "errorInvalidInput": "يرجى إدخال مسمى وظيفي صالح.",
-      "errorGeneric": "فشل التجميع."
+      "errorGeneric": "فشل التجميع.",
+      "errorAiQuotaExceeded": "انتهى رصيد الذكاء الاصطناعي الشهري. قم بالترقية إلى Pro أو انتظر الشهر القادم."
     },
     "entryDialog": {
       "addTitle": "إضافة سجل مهني",
@@ -1821,6 +1891,34 @@
         "onboarding": "إعداد"
       }
     }
+  },
+  "talent": {
+    "metaTitle": "دليل المواهب | civy.live",
+    "metaDescription": "ملفات مهنية عامة بدون كشف بيانات الاتصال الشخصية.",
+    "badge": "دليل آمن خالٍ من PII",
+    "title": "استكشف الكفاءات العامة",
+    "subtitle": "ملفات عامة اختيارية لفرق التوظيف والوكلاء. يتم إزالة البريد والهاتف والعنوان تلقائياً.",
+    "searchPlaceholder": "تصفية حسب المسمى أو المهارة أو المنطقة...",
+    "allAvailability": "كل حالات التفرغ",
+    "allWorkModes": "كل أنماط العمل",
+    "availability": {
+      "open": "متاح",
+      "passive": "يستكشف",
+      "not_looking": "متوقف"
+    },
+    "workModes": {
+      "remote": "عن بعد",
+      "hybrid": "هجين",
+      "onsite": "حضوري"
+    },
+    "emptyTitle": "لا توجد ملفات مطابقة بعد",
+    "emptyBody": "جرب مسح التصفية أو تفعيل الاكتشاف الآمن من نافذة المشاركة.",
+    "viewProfile": "عرض السيرة",
+    "llmsTxt": "llms.txt",
+    "jsonLd": "profile.json",
+    "rolesCount": "{count} أدوار",
+    "mcpNote": "نقطة وكلاء MCP: POST /api/mcp/talent (قراءة فقط دون بيانات خاصة)",
+    "backHome": "العودة إلى civy.live"
   },
   "organizations": {
     "title": "المؤسسات والفرق",

@@ -6,6 +6,7 @@ import { sanitizeRedirectPath } from "@/lib/auth/redirect";
 const PUBLIC_ROUTES = new Set([
   "/",
   "/try",
+  "/talent",
   "/login",
   "/callback",
   "/reset-password",
