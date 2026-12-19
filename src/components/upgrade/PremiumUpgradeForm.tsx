@@ -3,7 +3,7 @@
 import type * as React from "react";
 import { useEffect, useState } from "react";
 import { useTranslations } from "next-intl";
-import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js";
+import { PayPalScriptProvider, PayPalButtons } from "@paypal/react-paypal-js/sdk-v5";
 import { Button } from "@/components/ui/button";
 import { toastManager } from "@/components/ui/toast";
 import { CheckIcon, CreditCardIcon } from "lucide-react";
