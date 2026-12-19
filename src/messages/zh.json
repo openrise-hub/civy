@@ -1013,6 +1013,29 @@
       "applyOne": "应用到简历",
       "appliedToast": "已更新简历条目",
       "appliedAllToast": "已应用所有实证改写（Ctrl+Z 可撤销）"
+    },
+    "blindBrand": {
+      "trigger": "盲审与品牌",
+      "title": "导出盲审 / 白标 PDF",
+      "description": "在不改动原简历的情况下隐藏候选人隐私并附加机构品牌。",
+      "orgPresetLabel": "载入组织预设",
+      "customPreset": "自定义设置",
+      "maskLastName": "缩写姓氏",
+      "maskContact": "隐藏联系方式",
+      "maskSocial": "隐藏社交链接",
+      "maskEmployers": "脱敏雇主名称",
+      "stripPhoto": "移除照片",
+      "aliasLabel": "候选人代号",
+      "aliasPlaceholder": "例如：候选人 #104",
+      "headerNoteLabel": "白标顶部说明",
+      "headerNotePlaceholder": "例如：Talent Lab 推荐",
+      "previewHeading": "导出 PDF 抬头",
+      "previewLine": "导出 PDF 显示名称：{name}",
+      "cancel": "取消",
+      "exportButton": "下载盲审 PDF",
+      "exporting": "导出中...",
+      "exportedToast": "已导出脱敏 PDF",
+      "exportError": "PDF 导出失败。"
     }
   },
   "resume": {
@@ -1316,7 +1339,8 @@
       "hoursOnly": "{hours}小时",
       "lessThanHour": "< 1小时"
     },
-    "careerLedger": "职业档案库"
+    "careerLedger": "职业档案库",
+    "organizations": "组织与团队"
   },
   "share": {
     "title": "分享",
@@ -1440,7 +1464,14 @@
     "welcomeToPro": "欢迎成为 Pro 会员！",
     "subscriptionActive": "您的订阅现已生效。",
     "from": "低至",
-    "paypalNotConfigured": "PayPal 尚未配置，请在 .env.local 中设置 NEXT_PUBLIC_PAYPAL_CLIENT_ID"
+    "paypalNotConfigured": "PayPal 尚未配置，请在 .env.local 中设置 NEXT_PUBLIC_PAYPAL_CLIENT_ID",
+    "redeemCode": {
+      "title": "兑换机构或班级激活码",
+      "description": "收到来自高校、训练营或招聘机构的激活码？在此激活您的席位。",
+      "button": "激活代码",
+      "redeeming": "激活中...",
+      "successToast": "已激活 {org} 权限（+{days} 天 Pro）"
+    }
   },
   "versionHistory": {
     "title": "版本历史",
@@ -1888,5 +1919,116 @@
     "rolesCount": "{count} 段经历",
     "mcpNote": "Agent 接口：POST /api/mcp/talent（只读零隐私目录工具）",
     "backHome": "返回 civy.live"
+  },
+  "organizations": {
+    "title": "组织与团队",
+    "subtitle": "面向招聘机构和高校的白标品牌套件、防挖角盲审简历与批量席位激活码。",
+    "createButton": "新建组织",
+    "saveError": "无法保存组织设置。",
+    "savedToast": "组织设置已保存",
+    "emptyTitle": "创建机构或校园工作区",
+    "emptyDescription": "启用白标 PDF 导出、候选人脱敏模式与批量席位激活码。",
+    "modes": {
+      "agency": "招聘/外包机构",
+      "campus": "高校/训练营"
+    },
+    "roles": {
+      "owner": "所有者",
+      "admin": "管理员",
+      "advisor": "导师",
+      "member": "成员"
+    },
+    "tabs": {
+      "brand": "白标品牌",
+      "blind": "盲审模式",
+      "codes": "席位激活码"
+    },
+    "createDialog": {
+      "title": "创建组织",
+      "description": "设置共享的白标与席位工作区。",
+      "modeLabel": "工作区类型",
+      "nameLabel": "组织名称",
+      "namePlaceholder": "例如：Apex 人才顾问",
+      "slugLabel": "URL 标识",
+      "domainLabel": "企业邮箱域名（可选）",
+      "domainPlaceholder": "例如：university.edu",
+      "cancel": "取消",
+      "creating": "正在创建...",
+      "createButton": "创建工作区",
+      "errorSlugTaken": "该标识已被占用。",
+      "errorCreate": "创建失败。",
+      "createdToast": "组织已创建"
+    },
+    "redeem": {
+      "label": "拥有机构或班级激活码？",
+      "button": "兑换",
+      "redeeming": "兑换中...",
+      "successToast": "已加入 {org}！",
+      "errors": {
+        "invalid_code": "激活码无效。",
+        "code_revoked": "激活码已作废。",
+        "code_expired": "激活码已过期。",
+        "code_exhausted": "激活码次数已用完。",
+        "already_redeemed": "您已兑换过此码。",
+        "seat_limit_reached": "组织席位已满。",
+        "redeemFailed": "兑换失败。"
+      }
+    },
+    "brandKit": {
+      "title": "白标品牌套件",
+      "description": "为候选人 PDF 应用机构配色、保密页眉与自定义页脚。",
+      "displayNameLabel": "对外品牌名称",
+      "displayNamePlaceholder": "Apex Talent Partners",
+      "accentColorLabel": "主色（十六进制）",
+      "logoUrlLabel": "HTTPS Logo 链接（可选）",
+      "templateLabel": "默认模板",
+      "templateDefault": "保留候选人原模板",
+      "headerNoteLabel": "PDF 顶部保密声明",
+      "headerNotePlaceholder": "例如：机密候选人档案 | Apex 推荐",
+      "footerTextLabel": "自定义 PDF 页脚",
+      "footerTextPlaceholder": "例如：Apex 推荐 | 第 {{PAGE_NUMBER}} 页",
+      "hideBrandingLabel": "隐藏 Civy 品牌水印",
+      "hideBrandingDesc": "未设置自定义页脚时隐藏默认平台页脚。",
+      "saveButton": "保存品牌套件",
+      "saving": "保存中..."
+    },
+    "blindMode": {
+      "title": "防挖角盲审模式",
+      "description": "推荐给客户前自动隐藏姓氏、联系方式、社交账号、头像与公司名称。",
+      "enableDefaultLabel": "默认开启组织盲审模式",
+      "maskLastNameLabel": "缩写姓氏 (Carlos B.)",
+      "maskContactLabel": "隐藏邮箱、电话与地址",
+      "maskSocialLabel": "隐藏 LinkedIn、GitHub 与 @账号",
+      "maskEmployersLabel": "脱敏过往雇主名称",
+      "stripPhotoLabel": "移除头像照片",
+      "aliasLabel": "候选人代号（可选）",
+      "aliasPlaceholder": "例如：候选人 #402",
+      "employerPlaceholderLabel": "雇主脱敏前缀",
+      "previewHeading": "实时脱敏预览",
+      "saveButton": "保存盲审设置",
+      "saving": "保存中..."
+    },
+    "seatCodes": {
+      "title": "批量席位激活码",
+      "description": "为学生、客户或招聘团队生成带 Pro 天数的兑换码。",
+      "countLabel": "生成数量",
+      "maxUsesLabel": "单码可用次数",
+      "proDaysLabel": "赠送 Pro 天数",
+      "roleLabel": "分配角色",
+      "batchLabel": "批次标签",
+      "batchPlaceholder": "例如：2026 届毕业生",
+      "mintButton": "生成激活码",
+      "minting": "生成中...",
+      "mintError": "生成失败。",
+      "mintedToast": "已生成 {count} 个激活码",
+      "newlyMintedTitle": "请立即复制新激活码（系统仅保留哈希）",
+      "copyAll": "全部复制",
+      "copiedToast": "已复制",
+      "empty": "暂无激活码。",
+      "revokedBadge": "已作废",
+      "proDaysBadge": "+{days}天 Pro",
+      "revokeAria": "作废激活码",
+      "revokeError": "作废失败。"
+    }
   }
 }

@@ -1013,6 +1013,29 @@
       "applyOne": "Apply to Resume",
       "appliedToast": "Updated bullet on resume",
       "appliedAllToast": "Applied all grounded rewrites (Ctrl+Z to undo)"
+    },
+    "blindBrand": {
+      "trigger": "Blind & Brand",
+      "title": "Export Blind / White-Label PDF",
+      "description": "Anonymize candidate identity and stamp organization branding without altering the saved CV.",
+      "orgPresetLabel": "Load Organization Preset",
+      "customPreset": "Custom Settings",
+      "maskLastName": "Shorten last name",
+      "maskContact": "Strip email, phone & address",
+      "maskSocial": "Strip social URLs & handles",
+      "maskEmployers": "Mask employer names",
+      "stripPhoto": "Strip headshot photo",
+      "aliasLabel": "Candidate Alias",
+      "aliasPlaceholder": "e.g. Candidate #104",
+      "headerNoteLabel": "White-Label Header Note",
+      "headerNotePlaceholder": "e.g. Presented by Talent Lab",
+      "previewHeading": "PDF Export Identity",
+      "previewLine": "Header name on exported PDF: {name}",
+      "cancel": "Cancel",
+      "exportButton": "Download Blind PDF",
+      "exporting": "Exporting...",
+      "exportedToast": "Exported anonymized PDF",
+      "exportError": "Could not generate blind PDF."
     }
   },
   "resume": {
@@ -1316,7 +1339,8 @@
       "hoursOnly": "{hours}h",
       "lessThanHour": "< 1h"
     },
-    "careerLedger": "Career Ledger"
+    "careerLedger": "Career Ledger",
+    "organizations": "Organizations"
   },
   "share": {
     "title": "Share",
@@ -1440,7 +1464,14 @@
     "welcomeToPro": "Welcome to Pro!",
     "subscriptionActive": "Your subscription is now active.",
     "from": "From",
-    "paypalNotConfigured": "PayPal not configured. Set NEXT_PUBLIC_PAYPAL_CLIENT_ID in .env.local"
+    "paypalNotConfigured": "PayPal not configured. Set NEXT_PUBLIC_PAYPAL_CLIENT_ID in .env.local",
+    "redeemCode": {
+      "title": "Redeem Organization or Cohort Access Code",
+      "description": "Received a Civy seat code from your university, bootcamp, agency, or partner? Activate your seat here.",
+      "button": "Activate Code",
+      "redeeming": "Activating...",
+      "successToast": "Activated access for {org} (+{days} Pro days)"
+    }
   },
   "versionHistory": {
     "title": "Version History",
@@ -1888,5 +1919,116 @@
     "rolesCount": "{count} roles",
     "mcpNote": "Agent endpoint: POST /api/mcp/talent (read-only zero-PII directory tools)",
     "backHome": "Back to civy.live"
+  },
+  "organizations": {
+    "title": "Organizations & Teams",
+    "subtitle": "White-label brand kits, anti-poaching blind CVs, and seat access codes for agencies, universities, and cohorts.",
+    "createButton": "New Organization",
+    "saveError": "Could not save organization settings.",
+    "savedToast": "Organization settings saved",
+    "emptyTitle": "Create an Agency or Campus Workspace",
+    "emptyDescription": "Launch white-label CV exports, blind candidate redaction, and batch seat codes for clients or students.",
+    "modes": {
+      "agency": "Recruiting Agency",
+      "campus": "University / Bootcamp"
+    },
+    "roles": {
+      "owner": "Owner",
+      "admin": "Admin",
+      "advisor": "Advisor",
+      "member": "Member"
+    },
+    "tabs": {
+      "brand": "Brand Kit",
+      "blind": "Blind Mode",
+      "codes": "Seat Codes"
+    },
+    "createDialog": {
+      "title": "Create Organization",
+      "description": "Set up a shared white-label and seat-code workspace.",
+      "modeLabel": "Workspace Type",
+      "nameLabel": "Organization Name",
+      "namePlaceholder": "e.g. Apex Tech Recruiting or Engineering Career Center",
+      "slugLabel": "Workspace Slug",
+      "domainLabel": "Email Domain (optional)",
+      "domainPlaceholder": "e.g. university.edu",
+      "cancel": "Cancel",
+      "creating": "Creating...",
+      "createButton": "Create Workspace",
+      "errorSlugTaken": "That workspace slug is already taken.",
+      "errorCreate": "Could not create organization.",
+      "createdToast": "Organization created"
+    },
+    "redeem": {
+      "label": "Have an org or cohort seat code?",
+      "button": "Redeem",
+      "redeeming": "Redeeming...",
+      "successToast": "Joined {org}!",
+      "errors": {
+        "invalid_code": "Invalid seat code.",
+        "code_revoked": "This seat code has been revoked.",
+        "code_expired": "This seat code has expired.",
+        "code_exhausted": "All uses for this seat code have been claimed.",
+        "already_redeemed": "You already redeemed this code.",
+        "seat_limit_reached": "This organization has reached its seat cap.",
+        "redeemFailed": "Could not redeem seat code right now."
+      }
+    },
+    "brandKit": {
+      "title": "White-Label Brand Kit",
+      "description": "Apply your agency or institution colors, header watermark, and footer across candidate PDFs.",
+      "displayNameLabel": "White-Label Brand Name",
+      "displayNamePlaceholder": "e.g. Apex Talent Partners",
+      "accentColorLabel": "Brand Accent Hex",
+      "logoUrlLabel": "HTTPS Logo URL (optional)",
+      "templateLabel": "House Resume Template",
+      "templateDefault": "Keep candidate template",
+      "headerNoteLabel": "PDF Top Note / Confidentiality Header",
+      "headerNotePlaceholder": "e.g. Confidential Candidate Dossier | Presented by Apex",
+      "footerTextLabel": "Custom PDF Footer",
+      "footerTextPlaceholder": "e.g. Prepared by Apex Recruiting | Page {{PAGE_NUMBER}}",
+      "hideBrandingLabel": "Hide Civy branding on branded PDF exports",
+      "hideBrandingDesc": "Omit default platform footer unless a custom footer is provided.",
+      "saveButton": "Save Brand Kit",
+      "saving": "Saving..."
+    },
+    "blindMode": {
+      "title": "Anti-Poaching Blind Mode",
+      "description": "Automatically strip candidate contacts, handles, photos, and employer names before pitching clients.",
+      "enableDefaultLabel": "Enable Blind Mode by default for org exports",
+      "maskLastNameLabel": "Shorten last name (Carlos B.)",
+      "maskContactLabel": "Strip email, phone & street address",
+      "maskSocialLabel": "Strip LinkedIn, GitHub & @handles",
+      "maskEmployersLabel": "Mask company names in Experience",
+      "stripPhotoLabel": "Remove candidate headshot photo",
+      "aliasLabel": "Candidate Alias Override (optional)",
+      "aliasPlaceholder": "e.g. Candidate #402",
+      "employerPlaceholderLabel": "Masked Employer Prefix",
+      "previewHeading": "Live Anonymization Preview",
+      "saveButton": "Save Blind Defaults",
+      "saving": "Saving..."
+    },
+    "seatCodes": {
+      "title": "Batch Seat & Access Codes",
+      "description": "Mint single-use or multi-seat codes with optional Civy Pro days for students, clients, or recruits.",
+      "countLabel": "Codes to Mint",
+      "maxUsesLabel": "Uses per Code",
+      "proDaysLabel": "Pro Days Granted",
+      "roleLabel": "Assigned Role",
+      "batchLabel": "Cohort / Client Label",
+      "batchPlaceholder": "e.g. Fall 2026 Engineering Cohort",
+      "mintButton": "Mint Codes",
+      "minting": "Minting...",
+      "mintError": "Could not generate seat codes.",
+      "mintedToast": "Minted {count} seat codes",
+      "newlyMintedTitle": "Copy your new codes now (only hashes are stored after refresh)",
+      "copyAll": "Copy All",
+      "copiedToast": "Copied codes to clipboard",
+      "empty": "No seat codes generated yet.",
+      "revokedBadge": "Revoked",
+      "proDaysBadge": "+{days}d Pro",
+      "revokeAria": "Revoke seat code",
+      "revokeError": "Could not revoke seat code."
+    }
   }
 }

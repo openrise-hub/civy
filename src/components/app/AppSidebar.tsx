@@ -6,6 +6,7 @@ import { useTranslations } from "next-intl";
 import {
   BarChart3,
   BookMarked,
+  Building2,
   ChevronRight,
   FileText,
   Lock,
@@ -65,6 +66,7 @@ function ShellNavList({
   const navItems: NavItem[] = [
     { href: "/dashboard", label: t("title"), icon: FileText, exact: true },
     { href: "/dashboard/ledger", label: t("careerLedger"), icon: BookMarked },
+    { href: "/dashboard/organizations", label: t("organizations"), icon: Building2 },
     { href: "/dashboard/analytics", label: t("analytics"), icon: BarChart3 },
     { href: "/dashboard/trash", label: t("trash"), icon: Trash2 },
     { href: "/dashboard/settings", label: t("settings"), icon: Settings },
